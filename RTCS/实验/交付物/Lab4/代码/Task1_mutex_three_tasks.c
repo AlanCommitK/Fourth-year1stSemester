@@ -18,9 +18,17 @@
  *        Task 2: counter = 71
  *        Task 3: counter = 72
  *
- *    A repeated value means two increments collapsed into one.  A skipped
- *    value means an increment was abandoned.  Both are the failure the
- *    mutex exists to prevent, and neither announces itself any other way.
+ *    A repeated or a skipped value means the mutex is not protecting the
+ *    counter.  Two increments can collapse into one; and because each
+ *    line prints the shared counter itself rather than a private copy, a
+ *    task can also print a value another task has already moved on, so
+ *    one number appears twice and the one before it never appears.
+ *    Neither failure announces itself any other way.
+ *
+ *    The handout's zero-timeout acquire fails differently: a task that
+ *    misses the mutex skips the whole round, neither incrementing nor
+ *    printing, so the count stays continuous and only that task's line
+ *    goes missing now and then.
  *
  *  BOARD
  *    NUCLEO-F103RB.  Nothing to wire up.
@@ -35,12 +43,18 @@
  *          the two fight and the board does nothing at all.
  *     3. Middleware and Software Packs > FREERTOS > Interface -> CMSIS_V2
  *     4. FREERTOS > Config parameters > TOTAL_HEAP_SIZE  ->  8192
- *          Three 256-word stacks are 3072 bytes on their own, before the
- *          three TCBs, the idle task and the timer service task.  The
- *          3072-byte default cannot hold them, and when it runs out
+ *          Three 256-word stacks are 3072 bytes on their own -- the whole
+ *          default heap -- before the three TCBs and the mutex are even
+ *          counted.  The default cannot hold them, and when it runs out
  *          osThreadNew() returns NULL and that task simply never exists:
  *          one task is silent from the first second while the others look
  *          perfectly normal.  See the NULL check further down.
+ *          The idle and timer service tasks are left out of the count:
+ *          with configSUPPORT_STATIC_ALLOCATION = 1, FreeRTOS creates both
+ *          with xTaskCreateStatic(), so they do not use this heap.  That it
+ *          is 1 here is an inference -- Figure 6 of the Lab 3 handout shows
+ *          Memory Allocation as "Dynamic / Static"; FreeRTOSConfig.h was
+ *          not available to check.
  *     5. FREERTOS > Tasks and Queues > Tasks:
  *              rename defaultTask -> counterTask1 / StartCounterTask1
  *              Add                -> counterTask2 / StartCounterTask2
@@ -126,10 +140,12 @@ static void RunCounterTask(unsigned int taskNumber, uint32_t initialDelay)
   {
     /* Wait for the mutex rather than testing for it.
      *
-     * The handout's own example passes a timeout of 0 and increments only
-     * if the call succeeded -- "it simply skips" otherwise.  That silently
-     * abandons work: the task was supposed to increment and did not, which
-     * is the same lost-update symptom the mutex was introduced to prevent.
+     * The handout's own example passes a timeout of 0 and does its work
+     * only if the call succeeded -- "it simply skips" otherwise.  That
+     * silently abandons work: for that round the task neither increments
+     * nor prints.  The counter is not corrupted and stays continuous; the
+     * only trace is a line that is sometimes missing, which with the
+     * 250 ms stagger above will rarely show at all.
      * Waiting costs nothing, because a task blocked on a mutex is off the
      * ready list and consumes no processor time. */
     if (osMutexAcquire(myMutex01Handle, osWaitForever) != osOK)
@@ -156,10 +172,15 @@ static void RunCounterTask(unsigned int taskNumber, uint32_t initialDelay)
      *     for a 23-character line at 115200 baud, during which neither of
      *     the other two tasks can enter.
      *   - for: the counter value and the line reporting it cannot be
-     *     separated.  Release immediately after the increment and another
-     *     task may print first, so the output shows values out of order
-     *     even though the counter itself was never corrupted.
-     * Since the output is the evidence for this exercise, ordering wins.
+     *     separated.  Release immediately after the increment and the
+     *     snprintf() above reads sharedCounter outside the lock: another
+     *     task may have incremented it again by then, so two lines show
+     *     the same value and the one before it is never printed -- a
+     *     repeat and a gap, even though the counter itself was never
+     *     corrupted.  Formatting under the lock and releasing before the
+     *     send avoids that, but then lines can come out of order.
+     * Since the output is the evidence for this exercise, keeping it
+     * faithful and in order wins.
      * On a real deadline the answer would be the opposite: format under
      * the lock, release, then transmit. */
     if (length > 0 && (size_t)length < sizeof line)
@@ -232,9 +253,20 @@ void StartCounterTask3(void *argument)
  *  The control experiment
  *      Removing the osMutexAcquire / osMutexRelease pair and rebuilding is
  *      the natural comparison.  The counter still advances and the output
- *      still looks plausible; what changes is that gaps appear under
- *      contention.  That is the whole argument for the mutex -- the
- *      failure it prevents is one that does not announce itself.
+ *      still looks plausible; what changes is that repeated and skipped
+ *      values can appear under contention -- a repeat when two increments
+ *      collapse into one, a repeat plus a gap when a task prints a value
+ *      another task has already moved on.  That is the whole argument for
+ *      the mutex -- the failure it prevents is one that does not announce
+ *      itself.
+ *
+ *      Two caveats before relying on that comparison.  With the 250 ms
+ *      stagger the three tasks do not overlap in steady state, so without
+ *      the mutex the output is likely to look exactly the same.  Remove
+ *      the stagger as well and the first thing to break is likely the
+ *      UART rather than the count: HAL_UART_Transmit() returns HAL_BUSY
+ *      to a task that tries to send while another is mid-line, and the
+ *      status check in RunCounterTask() turns that into Error_Handler().
  *
  *  Why all three tasks are at the same priority
  *      The exercise is about mutual exclusion, not scheduling.  Equal

@@ -23,7 +23,7 @@
 | ⚠ 1 | **HAL 时基** | System Core → SYS → Timebase Source 改成 **TIM4** | FreeRTOS 要独占 SysTick，HAL 默认也用 SysTick。不换走，**整个系统一动不动**。手册 §2 也提到了这一步 |
 | ⚠ 2 | **FREERTOS 接口** | Middleware → FREERTOS → Interface 选 **CMSIS_V2** | 选 CMSIS_V1 的话下面所有 `osXxx` 函数签名都对不上 |
 | ⚠ 3 | **USART2** | 模式 Asynchronous，**NVIC 里勾上 USART2 global interrupt** | Task 2 要求"UART 通过中断接收"，不勾中断 `HAL_UART_Receive_IT` 不会回调 |
-| ⚠ 4 | **FreeRTOS 堆大小** | Middleware → FREERTOS → Config parameters → `TOTAL_HEAP_SIZE` 从 **3072 改成 8192** | 任务栈、TCB、队列、空闲任务全从这 3072 字节里出。本次两个任务的栈就占 2048，**不够会让任务根本创建不出来**，见 §4 坑 4 |
+| ⚠ 4 | **FreeRTOS 堆大小** | Middleware → FREERTOS → Config parameters → `TOTAL_HEAP_SIZE` 从 **3072 改成 8192** | 你建的任务的栈和 TCB、队列全从这 3072 字节里出；空闲任务和定时器服务任务按 CubeMX 默认用静态内存，不算在内（见 §3.3）。本次两个任务的栈就占 2048，加上两个 TCB 和三个队列约 2.5 KB，只剩约 500 字节，栈稍一开大就会**让任务根本创建不出来**，见 §4 坑 4 |
 | ○ 5 | 波特率 | 115200-8-N-1 | 和前两次实验一致，串口助手不用改设置 |
 | ○ 6 | 抢占 | 保持 CubeMX 默认的 **enabled** | 手册特意点名说默认开着抢占，Task 1 演示优先级要靠它 |
 | ○ 7 | 时钟 | 用默认的就行，**不要为了好看去开 PLL** | 本次对主频不敏感（见 §0.5） |
@@ -160,8 +160,9 @@ $$150 \text{ 个 int} \times 4 \text{ 字节} = 600 \text{ 字节}$$
 
 > [!warning] ⚠ 还有一笔更容易漏的账：这些栈是从同一个堆里出的
 > 手册 Figure 6 那张 Config parameters 截图里有一行 **`TOTAL_HEAP_SIZE`，默认只有 3072 字节**（方案 `heap_4`）。
-> **任务的栈、任务的 TCB、三个队列，还有你没写但一定存在的空闲任务和软件定时器服务任务，全都从这 3072 字节里出。**
-> 本次两个任务都按 256 words 开，光栈就是 1024 × 2 = **2048 字节，三分之二没了**，再加上其余几样必然超。
+> **你建的任务的栈、任务的 TCB、三个队列，全都从这 3072 字节里出。**
+> 你没写但一定存在的空闲任务和软件定时器服务任务，在 `configSUPPORT_STATIC_ALLOCATION` 为 1 时用静态内存，不占这个堆；为 0 时也要从这里出，那就一定装不下。CubeMX 的 CMSIS_V2 默认是 1（这是推断，依据：手册 Figure 6 的 Memory Allocation 为 Dynamic / Static；`FreeRTOSConfig.h` 没拿到）。
+> 本次两个任务都按 256 words 开，光栈就是 1024 × 2 = **2048 字节，三分之二没了**；再加两个 TCB 和三个队列，合计约 2.5 KB，只剩约 500 字节，栈再开大一点、或者多建一个对象，就会装不下。
 > **症状和栈不够完全不同**：栈不够是任务能起来、跑一下才挂；堆不够是 **`osThreadNew()` 返回 `NULL`，那个任务从头到尾一声不吭**，别的任务却一切正常——极容易误判成逻辑写错了。
 > **⚠ 两件事**：① 按 §0.2 第 4 行把 `TOTAL_HEAP_SIZE` 调到 **8192**（F103RB 有 20 KB SRAM，放得下）；② 在 `main.c` 里**检查 `osThreadNew()` 和 `osMessageQueueNew()` 的返回值**，为 `NULL` 时点个灯或打一行，别让它静默失败。
 

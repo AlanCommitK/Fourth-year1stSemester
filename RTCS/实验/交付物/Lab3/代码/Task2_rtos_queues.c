@@ -35,11 +35,19 @@
  *        Without this HAL_UART_Receive_IT() never calls back, and the manual
  *        explicitly requires the UART data to arrive by interrupt.
  *     5. FREERTOS > Config parameters > TOTAL_HEAP_SIZE  ->  8192
- *          The default is 3072 bytes, and that is the budget the WHOLE of
- *          FreeRTOS allocates from: every task's stack, every task's TCB,
- *          the queues, plus the idle task and the timer service task that
- *          CubeMX creates for you.  The two tasks here (256 + 256 words)
- *          already eat 2048 bytes of the 3072, so the default is not enough.
+ *          The default is 3072 bytes, and that is the budget FreeRTOS
+ *          allocates from dynamically: every task's stack, every task's
+ *          TCB, the queues.  The two tasks here (256 + 256 words) take
+ *          2048 bytes for their stacks alone, roughly 2.5 KB with the TCBs
+ *          and the three queues, leaving about 500 bytes.  The idle task
+ *          and the timer service task (128 + 256 words more) use this heap
+ *          only when configSUPPORT_STATIC_ALLOCATION is 0; at 1, FreeRTOS
+ *          creates them with xTaskCreateStatic() and they live in static
+ *          memory.  It is most likely 1 here -- an inference: Figure 6 of
+ *          the handout shows Memory Allocation as "Dynamic / Static", and
+ *          FreeRTOSConfig.h was not available to check.  So the default
+ *          would only just fit, and not at all with static allocation off;
+ *          8192 settles it.
  *          When it runs out, osThreadNew() simply returns NULL and that
  *          task never exists -- the symptom is a task that is silent from
  *          the first second while the others look fine, which reads like a
