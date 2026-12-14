@@ -46,6 +46,7 @@ nav a:hover{color:var(--text); background:var(--surface2)}
 nav a.sub{padding-left:1.5rem; font-size:13px}
 nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
 main{padding:2.4rem 2.6rem 6rem; min-width:0}
+main a{color:var(--accent); text-underline-offset:.18em}
 header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
 header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
 header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
@@ -67,7 +68,7 @@ pre code{background:none; padding:0}
 .box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
   background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
 .box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
-.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
 .box p:last-child,.box ul:last-child,.box pre:last-child,.box table:last-child{margin-bottom:0}
 .box.def{--c:var(--accent); background:var(--accent-bg)}
 .box.warn{--c:var(--warn); background:var(--warn-bg)}
@@ -189,8 +190,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>这一讲是全课最值钱的一讲</div>
-  <p style="margin-bottom:0">IEEE-754 单精度转换在 2022-2023 与 2023-2024 两份主卷里<strong>都出现了，都是 8 分</strong>，且步骤固定、答案唯一。两年的题干都要求写出全部计算与步骤才给满分。下面 <a href="#s4-4">§4.4</a> 有可以自己出题练手的转换器。</p>
+  <div class="h"><span class="tag">考情</span>IEEE-754 转换在四份主卷里考过三次</div>
+  <p style="margin-bottom:0">IEEE-754 单精度转换在四份主卷里<strong>考过三次</strong>：2022-2023 Q1(b) 8 分、2023-2024 Q1(b)(ii) 8 分、2025-2026 Q1(c) 6 分，2024-2025 卷没有考。步骤固定、答案唯一，三次的题干都要求写出全部步骤才给满分。下面 <a href="#s4-4">§4.4</a> 有可以自己出题练手的转换器，三道真题都能一键载入。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>为什么是二进制</h2>
@@ -331,9 +332,10 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </div>
 
 <div class="box warn">
-  <div class="h"><span class="tag">勘误</span>课件在这里自相矛盾，考试按补码</div>
-  <p>课件 p15 给 <code>10100111</code> 标的有符号值是 <strong>−39</strong>，那是上面的<strong>原码</strong>读法；但紧接着 p16 定义 "Signed number (Two's complement)"，即有符号数用<strong>补码</strong>表示，同一串位应当读作 <strong>−89</strong>。两个数都不是笔误，只是用了两套不同的规则，而课件没有点破这个切换。</p>
-  <p style="margin-bottom:0">实际口径：C 语言的 <code>int</code>、硬件的加法器、以及历年真题用的<strong>全都是补码</strong>。考场上除非题目明写 sign-and-magnitude，一律按补码作答。</p>
+  <div class="h"><span class="tag">易错</span>课件两页的读法不一：p15 按原码，p16 起按补码</div>
+  <p>课件 p15 给 <code>10100111</code> 标的有符号值是 <strong>−39</strong>，那是上面的<strong>原码</strong>读法；但紧接着 p16 定义 "Signed number (Two's complement)"，按<strong>补码</strong>同一串位是 <strong>−89</strong>。两个数都不是笔误，只是切换了解释规则而课件没有点破。</p>
+  <p>两种读法都有出处。补码一侧：p16 的定义；C 语言的 <code>int</code>、硬件的加法器，以及四份主卷里涉及有符号整数的题（算术移位、符号扩展）用的都是补码；ARM 也按补码解释有符号的字节、半字和字（L12 课件第 6 页）。原码一侧：p15 这个例子，以及 Tutorial 1 Q22(b) 的官方答案，它把 ARM 寄存器 R0 里的 <span class="m">C5700000<sub>16</sub></span> 按原码读成 −1,164,967,936。</p>
+  <p style="margin-bottom:0">所以题目只说 signed、没写读法时，<strong>主答补码，括号里注明原码读法的值</strong>，两边的出处都照顾到：T1 Q22(b) 的作答写补码 −982,515,712，括注原码读法 −1,164,967,936（核对见「Tutorial 1-4 对照精讲」的 T1 Q22 一节）。题目写明 sign-and-magnitude 时按原码。</p>
 </div>
 
 <h3 id="s3-4"><span class="n">3.4</span>表示范围</h3>
@@ -413,7 +415,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </details>
 
 <h3 id="s4-4"><span class="n">4.4</span>转换五步法</h3>
-<p>这是必考题的固定流程。下面的转换器会把每一步都算给你看——先自己动笔做一遍，再输进去对答案。</p>
+<p>这是 IEEE-754 转换题的固定流程。下面的转换器会把每一步都算给你看——先自己动笔做一遍，再输进去对答案。</p>
 
 <div class="tool" id="ieee">
   <h4>IEEE-754 单精度转换器</h4>
@@ -425,6 +427,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
     <button class="btn" onclick="setF('-88')">−88 课件</button>
     <button class="btn" onclick="setF('33.8125')">33.8125 真题22</button>
     <button class="btn" onclick="setF('-121.3125')">−121.3125 真题23</button>
+    <button class="btn" onclick="setF('-45.5625')">−45.5625 真题25</button>
     <button class="btn" onclick="setF('0.1')">0.1 不终止</button>
   </div>
   <div class="steps" id="fsteps"></div>
@@ -449,9 +452,10 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p style="margin-bottom:0">乘 2 取整对 0.1、0.2 这类十进制小数<strong>永远停不下来</strong>——<span class="m">0.1<sub>10</sub></span> 在二进制里是无限循环。这正是 §4.1 那句"总得在某处截断"落到具体动作上的时刻：真实做法是取到尾数位数用完（单精度 23 位）为止再舍入，误差就是浮点数不精确的来源。上面的转换器点「0.1 不终止」可以直接看到这个现象——回代验算那一行不会正好等于 0.1。</p>
 </div>
 <div class="box exam">
-  <div class="h"><span class="tag">考点</span>两道真题的原话</div>
+  <div class="h"><span class="tag">考点</span>三道真题的原话</div>
   <p>2022-2023 Q1(b)：Represent the number <strong>+33.8125</strong> in IEEE-754 single precision standard floating point.「Show complete work (calculation and steps) to receive full marks.」［8 分］</p>
-  <p style="margin-bottom:0">2023-2024 Q1(b)(ii)：Represent the floating number <strong>−121.3125</strong> in IEEE-754 single precision standard floating point.「Show all the calculations and steps to receive full marks.」［8 分］<br>两年措辞不同，要求一致：<strong>五步都要写在卷面上，只给最终位串拿不到满分。</strong></p>
+  <p>2023-2024 Q1(b)(ii)：Represent the floating number <strong>−121.3125</strong> in IEEE-754 single precision standard floating point.「Show all the calculations and steps to receive full marks.」［8 分］</p>
+  <p style="margin-bottom:0">2025-2026 Q1(c)：The onboard sensors generate data over a large numerical range. The onboard processor converts the sensor data into the IEEE-754 single-precision floating-point standard before processing. One of the values received from a sensor is <strong>−45.5625<sub>10</sub></strong>. Represent this number in IEEE-754 single-precision floating-point format.「Show all steps clearly to receive full marks.」［6 分］<br>三年措辞不同，要求一致：<strong>五步都要写在卷面上，只给最终位串拿不到满分。</strong></p>
 </div>
 <details class="box">
   <summary>课件的另一条路：−88 直接对读，以及拿它当验算手段</summary>
@@ -567,7 +571,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 <footer>
 <p>下一讲 <strong>L03 性能</strong>，讲怎么定量比较两台机器的快慢——CPI、MIPS，以及算术平均与几何平均在换参考机时为什么会给出相反结论。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L02 数制.md</code> 的阅读优化版，内容一致。检索与双链请在 Obsidian 里用。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L02 数制.md</code> 的阅读优化版，内容以笔记为准。检索与双链请在 Obsidian 里用。</p>
 </footer>
 </main>
 </div>

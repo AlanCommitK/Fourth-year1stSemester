@@ -264,12 +264,12 @@ table.sum td.r{white-space:nowrap}
 <header class="top">
   <div class="kicker">Lecture 19 — CPU Scheduling (Part 1)</div>
   <h1>CPU 调度（上）</h1>
-  <p>这一页是 L19 笔记的交互附件：填一张进程表、选一种调度算法，页面排出甘特图，算出每个进程的周转时间、等待时间与响应时间，并按考场作答的顺序写出逐步算式。2023 卷 Q4(d)、课件例题与公式卡的自测题可以一键载入，载入后与笔记里的答案逐项核对。</p>
+  <p>这一页是 L19 笔记的交互附件：填一张进程表、选一种调度算法，页面排出甘特图，算出每个进程的周转时间、等待时间与响应时间，并按考场作答的顺序写出逐步算式。2023 卷 Q4(d)、2024-25 卷 Q4(d)(i)、2025-26 卷 Q4(e)、课件例题与公式卡的自测题可以一键载入，载入后与笔记或主考卷全解里的答案逐项核对。</p>
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>两年的 Q4 都以调度题收尾</div>
-  <p>2023 卷 Q4(d) 12 分，考非抢占式的最短作业优先：(i) 画甘特图、给出完成的先后 [8]，(ii) 求平均周转时间 [2]，(iii) 求平均等待时间 [2]。在 <a href="#s3">§3</a> 点「2023 卷 Q4(d)」载入这道题。2022 卷的调度题 Q4(c) 考 RMS 与 EDF，属于下一讲。</p>
+  <div class="h"><span class="tag">考情</span>四份主卷的 Q4 都以调度题收尾</div>
+  <p>2023 卷 Q4(d) 12 分，考非抢占式的最短作业优先：(i) 画甘特图、给出完成的先后 [8]，(ii) 求平均周转时间 [2]，(iii) 求平均等待时间 [2]。2024-25 卷 Q4(d) 8 分：(i) 多级队列的甘特图 [6]，队列 1 优先、用轮转（时间片 2），队列 2 用先来先服务；(ii) 什么是饥饿 [2]。2025-26 卷 Q4(e) 4 分，画抢占式最短剩余时间优先的甘特图。三道甘特图题都能在 <a href="#s3">§3</a> 一键载入：「2023 卷 Q4(d)」「2024-25 卷 Q4(d)(i)」「2025-26 卷 Q4(e)」。2022 卷的调度题 Q4(c) 考 RMS 与 EDF，2025-26 卷 Q4(f) 问 EDF 相对 RMS 的优点，都属于下一讲。</p>
   <p>课件第 27 页 Sample Questions 的第二问（编号 QXX）让人去看往年试卷里关于 CPU 调度的题，提示里给了算周转时间的两个式子，就是 <a href="#s1">§1</a> 的式 (1)、(2)。</p>
 </div>
 
@@ -406,7 +406,7 @@ table.sum td.r{white-space:nowrap}
 <p>第 22–23 页的例子碰到了「被打断」：P3 在 7–10 运行时 P4 到达队列 1，P3 被打断，P4 运行完后 P3 接着运行到完。队列 2 里只有 P3，留在队首还是排到队尾，结果一样；队列里有几个进程时，两种做法排出来的甘特图不同。本页让它留在队首，先来先服务的队列里就仍是先到的在前。</p>
 
 <h2 id="s5"><span class="n">5</span>预设与笔记答案</h2>
-<p>每个预设都记着笔记（或公式卡）里写下的答案。页面打开时把全部预设各算一遍、逐项比对，结果如下；「载入」把这组数据放进 §3 的模拟器，逐项的明细列在甘特图下方。</p>
+<p>每个预设都记着笔记、公式卡或主考卷全解里写下的答案。页面打开时把全部预设各算一遍、逐项比对，结果如下；「载入」把这组数据放进 §3 的模拟器，逐项的明细列在甘特图下方。</p>
 <div class="tw"><table class="sum stack" id="sumtab"></table></div>
 
 <h2 id="recap">计算速记</h2>
@@ -1097,6 +1097,28 @@ const SchedCore = (() => {
         gantt: 'P1（0–1）→ P2（1–5）→ P4（5–8）→ P1（8–13）→ P3（13–21）',
         C: { P1: 13, P2: 5, P3: 21, P4: 8 }, T: { P1: 13, P2: 4, P3: 19, P4: 5 }, W: { P1: 7, P2: 0, P3: 11, P4: 2 },
         avgT: ['41/4 = 10.25', 10.25], avgW: ['20/4 = 5', 5]
+      }
+    },
+    {
+      id: 'y24d', group: '真题', btn: '2024-25 卷 Q4(d)(i)', alg: 'mlq',
+      mlq: [{ type: 'rr', q: 2 }, { type: 'fcfs', q: 2 }, { type: 'fcfs', q: 2 }],
+      procs: [['P1', 0, 3, null, 1], ['P2', 0, 5, null, 2], ['P3', 3, 4, null, 1], ['P4', 10, 5, null, 2], ['P5', 10, 3, null, 1]], src: '2024-25 主考卷全解 Q4(d)(i)',
+      ask: '<b>2024-25 卷 Q4(d)(i)</b>［6 分］Consider the five processes listed in the table below for multilevel queue scheduling. Queue 1 has a higher priority than Queue 2. Round Robin scheduling (Time Quantum = 2) is used in Queue 1, while FCFS (First Come First Serve) is used in Queue 2. Plot a Gantt chart to show the sequence and execution times of the processes listed. [6]<br>被高优先级队列打断的进程排在本队列的什么位置，课件没有规定，本页的做法见 <a href="#s4-5">§4.5</a>。题目只要甘特图，下面另核对全解折叠框里的周转时间与等待时间。',
+      note: {
+        gantt: 'P1（0–3）→ P3（3–7）→ P2（7–10）→ P5（10–13）→ P2（13–15）→ P4（15–20）', order: 'P1 → P3 → P5 → P2 → P4',
+        C: { P1: 3, P2: 15, P3: 7, P4: 20, P5: 13 },
+        T: { P1: 3, P2: 15, P3: 4, P4: 10, P5: 3 }, W: { P1: 0, P2: 10, P3: 0, P4: 5, P5: 0 },
+        avgT: ['35/5 = 7', 7], avgW: ['15/5 = 3', 3]
+      }
+    },
+    {
+      id: 'y25e', group: '真题', btn: '2025-26 卷 Q4(e)', alg: 'srtf', procs: [['P1', 0, 7], ['P2', 1, 4], ['P3', 2, 2], ['P4', 3, 5]], src: '2025-26 主考卷全解 Q4(e)',
+      ask: '<b>2025-26 卷 Q4(e)</b>［4 分］Following table shows four processes with their arrival time and burst time. Show the scheduling of all four tasks, using pre-emptive shortest remaining time first scheduling algorithm, through a scheduling Gantt Chart. [4]<br>题目只要甘特图，下面另核对全解折叠框里的周转时间与等待时间。',
+      note: {
+        gantt: 'P1（0–1）→ P2（1–2）→ P3（2–4）→ P2（4–7）→ P4（7–12）→ P1（12–18）', order: 'P3 → P2 → P4 → P1',
+        C: { P1: 18, P2: 7, P3: 4, P4: 12 },
+        T: { P1: 18, P2: 6, P3: 2, P4: 9 }, W: { P1: 11, P2: 2, P3: 0, P4: 4 },
+        avgT: ['35/4 = 8.75', 8.75], avgW: ['17/4 = 4.25', 4.25]
       }
     },
     {

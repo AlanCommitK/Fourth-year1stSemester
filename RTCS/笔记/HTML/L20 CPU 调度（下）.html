@@ -256,8 +256,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>2022 卷 Q4(c) 考的就是这一页的内容，11 分</div>
-  <p style="margin-bottom:0">原题给四个周期任务，三问：从实现角度比较 RMS 与 EDF 的优缺点［3］、算单处理器的利用率［3］、画出 RMS 调度［5］，原题与解答见 <a href="#s4">§4</a>。<a href="#s3-2">§3.2</a> 的计算器点「2022 卷 Q4(c)」即载入这组任务。课件第 31 页 Sample Question 的 Q2 比较两条利用率不等式，见 <a href="#s2">§2</a>。</p>
+  <div class="h"><span class="tag">考情</span>四份主卷里三份考到这一页的内容</div>
+  <p style="margin-bottom:0">2022 卷 Q4(c) 11 分：原题给四个周期任务，三问：从实现角度比较 RMS 与 EDF 的优缺点［3］、算单处理器的利用率［3］、画出 RMS 调度［5］，原题与解答见 <a href="#s4">§4</a>。2024-25 卷 Q1(c)–(f) 17 分：三个周期任务的总利用率［5］、RMS 的可调度上界［3］、目标检测任务能否按时完成［4］、改设计让全部任务按时［5］。2025-26 卷 Q4(f) 4 分，问 EDF 相对 RMS 的优点，是文字题，主考卷全解举的例子就是公式卡自测 33 那组任务。<a href="#s3-2">§3.2</a> 的计算器点「2022 卷 Q4(c)」「2024-25 卷 Q1」「公式卡自测 33」即载入这几组任务。课件第 31 页 Sample Question 的 Q2 比较两条利用率不等式，见 <a href="#s2">§2</a>。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>周期任务与两种调度</h2>
@@ -331,6 +331,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <div class="row" id="presets">
     <span class="lab">载入</span>
     <button class="btn" data-preset="q2022">2022 卷 Q4(c)</button>
+    <button class="btn" data-preset="y24">2024-25 卷 Q1</button>
     <button class="btn" data-preset="t32">公式卡自测 32</button>
     <button class="btn" data-preset="t33">公式卡自测 33</button>
     <button class="btn" data-preset="p22">课件第 22 页</button>
@@ -935,6 +936,8 @@ var Sched = (function(){
 var PRESETS = {
   q2022:{label:'2022 卷 Q4(c)', src:'2022-2023 卷 Q4(c)；解答在笔记第 8 节「真题现场」', rows:[['A',5,20],['B',10,60],['C',10,40],['D',5,30]],
     q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见 §4。'},
+  y24:{label:'2024-25 卷 Q1', src:'2024-2025 卷 Q1(c)–(f)；解答在 2024-25 主考卷全解 Q1', rows:[['A',3,10],['B',5,20],['C',8,30]],
+    q:'You are tasked with designing a real-time system for an autonomous vehicle, where the object detection task must be completed within a strict deadline of 20 milliseconds to avoid collision. The system uses Rate Monotonic Scheduling (RMS) to manage three periodic tasks, one of which is object detection.<br>• Task A: Period = 10 ms, Execution time = 3 ms<br>• Task B: Period = 20 ms, Execution time = 5 ms<br>• Task C: Period = 30 ms, Execution time = 8 ms<br>c) Calculate the total CPU utilization when running these three tasks. [5]<br>d) Calculate the schedulability bound when using Rate Monotonic Scheduling (RMS) to manage these three periodic tasks? [3]<br>e) Can the object detection task in the given system be completed without missing its deadline? If yes, justify your answer with a clear explanation. If not, give reason. [4]<br>f) Redesign or optimize the system so that all tasks meet their deadlines. [5]<br><span class="src">(a)(b) 是 L01 的定义题，这里只列 (c)–(f)。任务表的时间单位是 ms，截止期限一栏空着，按截止期限等于周期算；题干的 20 ms 是目标检测任务的截止期限，题干没有点名是哪个任务。</span>'},
   t32:{label:'公式卡自测 32', src:'公式与算法卡，自测第 32 题', rows:[['T1',1,4],['T2',2,6],['T3',3,12]],
     q:'三个周期任务（括号里先写执行时间、后写周期）：T1 (1, 4)、T2 (2, 6)、T3 (3, 12)。(a) 求 <span class="m">U</span>，用 RMS 的利用率检验能下什么结论？(b) 按 RMS 画出一个超周期的调度，检查是否都按时完成；(c) 用 EDF 的检验呢？'},
   t33:{label:'公式卡自测 33', src:'公式与算法卡，自测第 33 题', rows:[['A',5,20],['B',20,60],['C',10,40],['D',5,30]],

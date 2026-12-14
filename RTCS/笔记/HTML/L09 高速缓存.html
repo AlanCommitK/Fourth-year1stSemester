@@ -250,7 +250,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 <div class="box exam">
   <div class="h"><span class="tag">考情</span>2023 卷 Q2(c) 原题［6 分］</div>
   <p>「A two-way set-associative cache has lines of 16 bytes and a total size of 8 kB. The 64-MB main memory is byte addressable. Calculate and show the configuration of designed main memory addresses.」</p>
-  <p>两份真卷里 Cache 地址划分只考过这一道，四步可解、答案唯一。<a href="#s3">§3</a> 的计算器点「2023 卷 Q2(c)」即载入原题，每栏展开「逐步算式」就是卷面上该写的四步与两道自查。</p>
+  <p>四份主卷里 Cache 地址划分考过两道：这一道，以及与它几乎同题的 2025-26 卷 Q2(c)［6 + 2 分］，后者是二路组相联、容量 16 KB、块 32 字节、主存 16 MB，另问组数。四步可解、答案唯一。<a href="#s3">§3</a> 的计算器点「2023 卷 Q2(c)」或「2025-26 卷 Q2(c)」即载入原题，每栏展开「逐步算式」就是卷面上该写的四步与两道自查。2024-25 卷 Q2(b) 考的是 Cache 的概念、两级 Cache 的平均访存时间与 5 亿次访存的总时间［4 + 6 + 6 分］，这一页不算平均访存时间，式子与算法见笔记 §9.1 与公式卡「两级 Cache 的平均访存时间」。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>为什么要映射</h2>
@@ -314,6 +314,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
   <div class="presets" id="presets">
     <span class="plab">载入</span>
     <button class="btn" type="button" data-p="q2c">2023 卷 Q2(c)</button>
+    <button class="btn" type="button" data-p="y25c">2025-26 卷 Q2(c)</button>
     <button class="btn" type="button" data-p="slides">课件例题</button>
     <button class="btn" type="button" data-p="t15">自测 15</button>
     <button class="btn" type="button" data-p="t16">自测 16</button>
@@ -763,6 +764,8 @@ function addrBits(inp){
 var PRESETS={
   q2c:{inp:{memMode:'cap', memVal:'64', memUnit:'MB', cacheMode:'cap', cacheVal:'8', cacheUnit:'kB', lineVal:'16', addrUnit:'byte', k:'2'}, addr:'1234567',
     q:'<strong>2023 卷 Q2(c) 原题［6 分］</strong>　A two-way set-associative cache has lines of 16 bytes and a total size of 8 kB. The 64-MB main memory is byte addressable. Calculate and show the configuration of designed main memory addresses.'},
+  y25c:{inp:{memMode:'cap', memVal:'16', memUnit:'MB', cacheMode:'cap', cacheVal:'16', cacheUnit:'kB', lineVal:'32', addrUnit:'byte', k:'2'}, addr:'123456',
+    q:'<strong>2025-26 卷 Q2(c) 原题［6 + 2 分］</strong>　The developed system uses a two-way set associative cache of size 16 KB with a block size of 32 bytes. The main memory is 16 MB and byte-addressable. (i) Show the division of a 24-bit memory address into tag, set index, and block offset. [6] (ii) How many sets are in the cache? [2]'},
   slides:{inp:{memMode:'cap', memVal:'16', memUnit:'MB', cacheMode:'lines', cacheVal:'16', cacheUnit:'Kline', lineVal:'4', addrUnit:'byte', k:'2'}, addr:'16339C',
     q:'<strong>课件例题</strong>　三种映射的例子共用同一套配置：16 MB 主存（按字节编址）、16 K 行 Cache、每行 4 字节。组相联的例子是二路。'},
   t15:{inp:{memMode:'cap', memVal:'1', memUnit:'GB', cacheMode:'cap', cacheVal:'16', cacheUnit:'kB', lineVal:'32', addrUnit:'byte', k:'4'}, addr:'12345678',

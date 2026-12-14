@@ -254,12 +254,12 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <header class="top">
   <div class="kicker">Lecture 17 — Multicore Computers</div>
   <h1>Amdahl 定律：多核能快多少</h1>
-  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。课件的两个例子、两道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
+  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。课件的两个例子、三道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>两年真卷各考一道 Amdahl 定律的计算</div>
-  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器）。课件第 8–9 页的集群例子与 2022 卷 Q4(b) 几乎同题。课件末尾 Sample Question 第一问是举例解释 Amdahl 定律。</p>
+  <div class="h"><span class="tag">考情</span>四份主卷里三份各考一道 Amdahl 定律的计算</div>
+  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器），2024-25 卷 Q4(c)(ii) 考过 2 分（串行部分 15%、六个处理器），2025-26 卷没有考。课件第 8–9 页的集群例子与 2022 卷 Q4(b) 几乎同题；2024-25 卷 Q4(c)(ii) 与 2023 卷 Q4(c)(i) 几乎同题，与课件第 7 页的例子问法相同、只差数字。课件末尾 Sample Question 第一问是举例解释 Amdahl 定律。</p>
   <p>2022 卷 Q1(d) 的八核并行也问加速比，但那道题从 CPI 算出两边的时间再相除，不用这条定律，解法在 L03 的八核并行一节。</p>
 </div>
 
@@ -297,7 +297,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </div>
 
 <h2 id="s2"><span class="n">2</span>例题与真题</h2>
-<p>六道题按笔记与公式卡里出现的顺序排。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
+<p>七道题依次是课件的两个例子、三道真题（按年份）和公式卡自测第 27、28 题。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
 
 <div class="tool" id="ex">
   <h4>一键载入</h4>
@@ -357,7 +357,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </figure>
 
 <h2 id="s4"><span class="n">4</span>反解：给目标加速比</h2>
-<p>两种问法：给 <span class="m">f</span> 和目标，问至少要几台（2023 卷 Q4(c)(ii)、自测第 28 题）；给 <span class="m">N</span> 和目标，问 <span class="m">f</span> 至少要多大（两年真卷都没考过）。把式 (2) 写成等式 <span class="mx">1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>) = <i>S</i><sub class="zh">目标</sub></span>，前一种解 <span class="m">N</span>，后一种解 <span class="m">f</span>：</p>
+<p>两种问法：给 <span class="m">f</span> 和目标，问至少要几台（2023 卷 Q4(c)(ii)、自测第 28 题）；给 <span class="m">N</span> 和目标，问 <span class="m">f</span> 至少要多大（四份主卷都没考过）。把式 (2) 写成等式 <span class="mx">1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>) = <i>S</i><sub class="zh">目标</sub></span>，前一种解 <span class="m">N</span>，后一种解 <span class="m">f</span>：</p>
 <div class="eq" style="font-size:1.08rem"><span class="mx"><span class="frac"><span><i>f</i></span><span><i>N</i></span></span> = <span class="frac"><span>1</span><span><i>S</i><sub class="zh">目标</sub></span></span> − (1 − <i>f</i>)，&nbsp;&nbsp; <i>f</i> = <span class="frac"><span>1 − 1/<i>S</i><sub class="zh">目标</sub></span><span>1 − 1/<i>N</i></span></span></span><span class="lbl">(5)</span></div>
 <p>前一式右边不是正数时没有正数解，等价于目标不低于上限 <span class="mx">1/(1 − <i>f</i>)</span>；有正数解但不是整数时，台数向上取整。</p>
 
@@ -385,7 +385,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <div class="box exam">
   <div class="h"><span class="tag">两种读法</span>2023 卷 Q4(c)(ii)</div>
   <p>题目问加几台才能让 speedup 比 6 台时提高 50%。按整体加速比读，目标是 <span class="mx">2 × 1.5 = 3</span>，高过上限 <span class="mx">1/0.4 = 2.5</span>，加多少处理器都做不到。把 speedup 读成<strong>并行那一段</strong>的提速：6 台时这一段快了 6 倍，提高 50% 是 9 倍，也就是用 9 台、再加 3 台；这样算整体加速比是 <span class="mx">1/(0.4 + 0.6/9) = 15/7 ≈ 2.14</span>，只比现在高约 7%。</p>
-  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的两份真卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
+  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
 </div>
 
 <h2 id="s5"><span class="n">5</span>加速比曲线</h2>
@@ -971,9 +971,20 @@ const PRESETS = [
           { h: '(i)', mk: '2 分', steps: ['这道题的 60% 是按"原来的执行时间"给的，就是 ' + mx(fF) + '：' + mx(fF + ' = 0.6') + '，' + mx('1 ' + MINUS + ' ' + fF + ' = 0.4') + '。', '代入 Amdahl 定律：' + sChain(f, 6).html + '。'], ans: ap(finalS(r.S)) + '。' },
           { h: '(ii) 按整体加速比读', mk: '2 分', steps: A.steps, ans: '做不到：上限 ' + ap(finalS(A.o.Smax)) + ' 低于目标 ' + ap(finalS(tgt)) + '，加多少台都达不到。' },
           { h: '(ii) 另一种读法：speedup 指并行那一段的提速', steps: B.steps, ans: '再加 ' + B.b.more + ' 台（共 ' + B.b.Nb + ' 台）。' }],
-        notes: ['(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的两份真卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。'],
+        notes: ['(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。'],
         vals: { S: r.S.x, tgt: tgt.x, Nreal: A.o.Nreal.x, R: rep(A.o.R).t, status: A.o.status, Smax: A.o.Smax.x,
           maxGain: sub(div(A.o.Smax, r.S), ONE).x, NbB: B.b.Nb, moreB: B.b.more, SB: B.b.S.x, SBfrac: B.b.S.q.n + '/' + B.b.S.q.d, gainB: B.b.gain.x } };
+    } },
+  { id: 'y24', btn: '2024-25 卷 Q4(c)(ii)', title: '2024-25 卷 Q4(c)(ii)：六个处理器', marks: '2 分',
+    q: '<p>(c) A multicore processor, also known as a chip multiprocessor, combines two or more processing units (called cores) on a single piece of silicon (called a die). Answer the following question:</p><p class="qi">(ii)&nbsp; If only 15% of the code is inherently serial, how much speedup can be achieved by running the program on a multicore system with six processors? [2]</p>',
+    state: { mode: 'serial', val: '0.15', N: '6' },
+    solve() {
+      const f = P('0.85'), fw = stepsForward(f, 6, 'serial'), r = fw.r;
+      const ex = rep(r.S, { maxDen: 100 });
+      return { parts: [{ h: '(ii)', mk: '2 分', steps: fw.steps.concat([shareStep(r)]),
+          ans: '加速比 ' + ap(finalS(r.S)) + '；上限 ' + ap(finalS(r.Smax)) + '。' }],
+        notes: ['(i) 是画图比较两种多核组织的题，不在这一页。(ii) 与 2023 卷 Q4(c)(i) 几乎同题，与课件第 7 页的例子问法相同、只差数字。'],
+        vals: { S: r.S.x, Sfrac: ex.t, Smax: r.Smax.x, share: r.share.x } };
     } },
   { id: 't27', btn: '自测第 27 题', title: '公式卡自测第 27 题：4 台集群、40%',
     q: '<p>一个程序在 4 台计算机组成的集群上运行，总时间里有 40% 是 4 台同时在跑，其余时间只有 1 台在跑。</p><p class="qi">(a) 相对单机的有效加速比是多少？并行化代码占多大比例？</p><p class="qi">(b) 并行部分改用 16 台，加速比变成多少？</p><p class="qi">(c) 不管用多少台，加速比的上限是多少？</p>',

@@ -202,8 +202,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>两份真卷里 I/O 的计算题</div>
-  <p style="margin-bottom:0">2022 卷 Q2(d) 处理器占用率三连问，<span class="nw">4 + 4 + 4 = 12 分</span>，是两份卷 Q2 里分值最高的一问；2023 卷 Q2(d) 轮询次数，<span class="nw">2 + 3 = 5 分</span>。两道都能在下面的计算器里一键载入原题、展开逐步算式。同属 I/O 的 2023 卷 Q2(a)（三种 I/O 技术的定义，6 分）与 Q2(b)（用五个寄存器做 I/O，8 分）是文字题，Q2(b) 的题干只给了寄存器的位宽，没有速率和时间。</p>
+  <div class="h"><span class="tag">考情</span>四份主卷里 I/O 的计算题</div>
+  <p style="margin-bottom:0">2022 卷 Q2(d) 处理器占用率三连问，<span class="nw">4 + 4 + 4 = 12 分</span>，在四份卷的 Q2 里仅次于 2024-25 卷 Q2(b) 两级 Cache 的 16 分；2023 卷 Q2(d) 轮询次数，<span class="nw">2 + 3 = 5 分</span>。这两道都能在下面的计算器里一键载入原题、展开逐步算式。2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 各 5 分，算的是 DMA 传一块数据要多久，即传送时间，不是处理器占用率；这一页的计算器不算传送时间，两道题的算法与 KB、MB 的取法见笔记 §8.4 与公式卡「DMA 传送时间」。同属 I/O 的文字题有 2023 卷 Q2(a)（三种 I/O 技术的定义，6 分）与 Q2(b)（用五个寄存器做 I/O，8 分；题干只给了寄存器的位宽，没有速率和时间）、2024-25 卷 Q2(a)(i)（DMA 是什么、为什么对实时系统重要，4 分）、2025-26 卷 Q2(e)（DMA 带来的效率得失，3 分）。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>处理器要出面几次</h2>
@@ -327,7 +327,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <li><strong>DMA</strong>：处理器只在每块的头尾出面。开头把四样信息（读还是写、设备地址、内存起始位置、字数）交给 DMA 模块，结尾响应一次传完的中断；块内逐字节的搬运由 DMA 模块完成。于是只剩每块的处理器开销 <span class="v"><span class="m">t</span><sub>块</sub></span>：</li>
 </ul>
 <div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每块的字节数</span></span>，</span>　<span class="v"><span class="m">f = n × t</span><sub>块</sub></span><span class="lbl">(6)</span></div>
-<p>课件和两份真卷都没有给 DMA 的数值。式 (6) 是按笔记 §5.2"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的固定开销，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断（这层与中断的对比是笔记 §8.2 补的，课件给的是断点位置不同、偷走一个总线周期）；课件没有给它的数值，这里不计入。</p>
+<p>课件没有给 DMA 的数值。四份主卷里 2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 给了 DMA 的数值，问的是传一块数据要多久，没有给每块的处理器开销，所以式 (6) 的占用率仍没有真题数值。式 (6) 是按笔记 §5.2"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的固定开销，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断（这层与中断的对比是笔记 §8.2 补的，课件给的是断点位置不同、偷走一个总线周期）；课件没有给它的数值，这里不计入。</p>
 
 <div class="tool" id="tCmp">
   <h4>同一台设备，三种技术各占多少处理器时间</h4>

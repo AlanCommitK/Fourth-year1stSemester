@@ -49,6 +49,7 @@ nav a.sub{padding-left:1.5rem; font-size:13px}
 nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
 /* ---------- 正文 ---------- */
 main{padding:2.4rem 2.6rem 6rem; min-width:0}
+main a{color:var(--accent); text-underline-offset:.18em}
 header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
 header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
 header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
@@ -69,7 +70,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
 .box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
   background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
 .box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
-.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
 .box p:last-child,.box ul:last-child{margin-bottom:0}
 .box.def{--c:var(--accent); background:var(--accent-bg)}
 .box.warn{--c:var(--warn); background:var(--warn-bg)}
@@ -516,8 +517,8 @@ footer a{color:var(--accent)}
 </ul></div>
 
 <footer>
-<p>下一讲 <strong>L02 数制</strong>，把「8 位分辨率」这类说法展开成完整的数的表示体系，其中 IEEE-754 单精度浮点是历年必考的 8 分计算题。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L01 实时系统.md</code> 的阅读优化版，内容一致。检索与双链请在 Obsidian 里用。</p>
+<p>下一讲 <strong>L02 数制</strong>，把「8 位分辨率」这类说法展开成完整的数的表示体系，其中 IEEE-754 单精度浮点转换在四份主卷里考过三次：2022、2023 卷各 8 分，2025-26 卷 6 分。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L01 实时系统.md</code> 的阅读优化版，内容以笔记为准。检索与双链请在 Obsidian 里用。</p>
 </footer>
 </main>
 </div>

@@ -155,16 +155,18 @@ input[type=checkbox]{accent-color:var(--accent); width:1rem; height:1rem; vertic
 .seg button + button{border-left:1px solid var(--line2)}
 .seg button:hover{color:var(--text)}
 .seg button.on{background:var(--accent); color:var(--on-accent); font-weight:600}
-.mixhead,.mixrow{display:grid; grid-template-columns:minmax(0,1fr) 4.7rem 4.7rem 1.9rem; gap:.35rem .45rem; align-items:center}
+.mixhead,.mixrow{display:grid; grid-template-columns:minmax(0,1fr) 7rem 4.7rem 1.9rem; gap:.35rem .45rem; align-items:center}
 .mixhead{font-size:12.5px; color:var(--muted); margin-top:.3rem}
 .mixrow{margin:.3rem 0}
 .mixrow input{width:100%}
+.mixrow input[type=number]{-moz-appearance:textfield; appearance:textfield}
+.mixrow input[type=number]::-webkit-inner-spin-button,.mixrow input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0}
 .mixrow .ml{display:none}
 .mixfoot{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; margin:.45rem 0 .2rem; font-size:13.5px; color:var(--muted)}
 .wsum.bad{color:var(--warn); font-weight:600}
 @container (max-width:440px){
   .mixhead{display:none}
-  .mixrow{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) 1.9rem;
+  .mixrow{grid-template-columns:auto minmax(0,1.7fr) auto minmax(0,1fr) 1.9rem;
     grid-template-areas:"n n n n x" "lw w lc c ."; padding:.35rem 0 .45rem; margin:0; border-bottom:1px solid var(--line)}
   .mixrow .tname{grid-area:n} .mixrow .iw{grid-area:w} .mixrow .ic{grid-area:c} .mixrow .x{grid-area:x}
   .mixrow .ml{display:block; font-size:12.5px; color:var(--muted)}
@@ -286,8 +288,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </header>
 
 <div class="box exam">
-  <div class="h"><span class="tag">考情</span>这一讲每年都在 Q1 考计算</div>
-  <p style="margin-bottom:0">2022 卷 Q1(c)(d) 合计 11 分，全是计算：平均 CPI、MIPS 与八核系统的<span class="term">加速比</span><span class="en">（speedup factor，同一件工作单处理器用时除以并行用时）</span>。2023 卷 Q1(c) 合计 12 分，其中 4 分是计算，另外 8 分要说明理由，并评价换参考机的做法是<span class="term">现实的</span><span class="en">（realistic）</span>还是<span class="term">误导性的</span><span class="en">（misleading）</span>。两个计算器都能一键载入原题，结果下方展开逐步算式，写法与笔记、公式卡一致。</p>
+  <div class="h"><span class="tag">考情</span>四份主卷里三份在 Q1 考这一讲的计算</div>
+  <p style="margin-bottom:0">2022 卷 Q1(c)(d) 合计 11 分，全是计算：平均 CPI、MIPS 与八核系统的<span class="term">加速比</span><span class="en">（speedup factor，同一件工作单处理器用时除以并行用时）</span>。2023 卷 Q1(c) 合计 12 分，其中 4 分是计算，另外 8 分要说明理由，并评价换参考机的做法是<span class="term">现实的</span><span class="en">（realistic）</span>还是<span class="term">误导性的</span><span class="en">（misleading）</span>。2025-26 卷 Q1(d) 合计 13 分：按各类指令的条数求平均 CPI、MIPS 与执行时间［3 + 4］，编译优化改变两类指令的条数后重算平均 CPI 与执行时间［4］，再评价这次优化值不值得采用［2］。2024-25 卷没有考这一讲。两个计算器都能一键载入原题，结果下方展开逐步算式，写法与笔记、公式卡一致；2025-26 卷给的是条数，载入时换算成占比，算出的平均 CPI 与按条数加权相同。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>由指令混合比算性能</h2>
@@ -785,7 +787,13 @@ const DIR1 = (name, clock, cpi, extra) => Object.assign({ name: name, clock: clo
 const EX1_MIX = [{ name: '算术与逻辑', w: '60', cpi: '1' }, { name: '装载/存储且 Cache 命中', w: '18', cpi: '2' }, { name: '分支', w: '12', cpi: '4' }, { name: '访存且 Cache 未命中', w: '10', cpi: '8' }];
 const Y22_MIX = cpiMiss => [{ name: '整数算术', w: '45', cpi: '2' }, { name: '装载/存储且 Cache 命中', w: '26', cpi: '3' }, { name: '分支', w: '14', cpi: '6' }, { name: '访存且 Cache 未命中', w: '15', cpi: String(cpiMiss) }];
 const ST12_MIX = [{ name: '算术', w: '50', cpi: '1' }, { name: '访存', w: '30', cpi: '4' }, { name: '分支', w: '20', cpi: '2' }];
-const MHZ = v => ({ value: String(v), unit: 'MHz' }), PS = v => ({ value: String(v), unit: 'ps' });
+/* 2025-26 卷 Table Q1 给的是条数（10⁶）：占比 = 条数 ÷ 总条数，取六位小数（四项合计正好 100） */
+const Y25_MIX = [{ name: '整数算术', w: '43.478261', cpi: '1' }, { name: '浮点', w: '21.739130', cpi: '4' }, { name: '装载/存储', w: '26.086957', cpi: '3' }, { name: '分支', w: '8.695652', cpi: '5' }];
+const Y25_OPT_MIX = [{ name: '整数算术', w: '46.728972', cpi: '1' }, { name: '浮点', w: '14.018692', cpi: '4' }, { name: '装载/存储', w: '28.037383', cpi: '3' }, { name: '分支', w: '11.214953', cpi: '5' }];
+const Y25_TAB = '<div class="tw"><table class="compact" style="width:auto;margin:.45rem 0 .55rem;font-size:14px;line-height:1.5"><thead><tr><th>Instruction Class</th><th>Instruction Count (10<sup>6</sup>)</th><th>CPI</th></tr></thead><tbody>' +
+  '<tr><td>Integer arithmetic</td><td>10</td><td>1</td></tr><tr><td>Floating point</td><td>5</td><td>4</td></tr><tr><td>Load/Store</td><td>6</td><td>3</td></tr><tr><td>Branch</td><td>2</td><td>5</td></tr></tbody></table></div>';
+const Y25_NOTE = s => '<br><span style="font-size:14px;color:var(--muted)">' + s + '</span>';
+const MHZ = v => ({ value: String(v), unit: 'MHz' }), PS = v => ({ value: String(v), unit: 'ps' }), GHZ = v => ({ value: String(v), unit: 'GHz' });
 
 const MIX_PRESETS = [
   { id: 'ex1', label: '课件 Example-1', src: '课件第 23 页（2026-27 版）· 笔记 §4.2',
@@ -809,6 +817,17 @@ const MIX_PRESETS = [
     state: { Ic: '2×10^6', compare: true, machines: [MIX1('单', MHZ(400), Y22_MIX(9)), MIX1('并', MHZ(400), Y22_MIX(12), { cores: '8', extra: '25000' })] },
     check: [{ key: 'Itask', m: 1, v: 275000, tol: 0.5, text: 'I<sub>任务</sub> 275,000' }, { key: 'cpi', m: 1, v: 4.32, tol: 0.005, text: 'CPI′ 4.32' }, { key: 'T', m: 1, v: 2.97e-3, tol: 0.005e-3, text: 'T<sub>并</sub> 2.97 ms' },
       { key: 'mipsTotal', m: 1, v: 740.7, tol: 0.05, text: 'MIPS 整机 740.7' }, { key: 'mips', m: 1, v: 92.59, tol: 0.005, text: '单核 92.59' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }, { key: 'speedup', v: 6.52, tol: 0.005, text: '加速比 6.52' }] },
+  { id: 'y25d', label: '2025-26 卷 Q1(d)(i)(ii)', src: '2025-2026 主卷 Q1(d)(i)(ii)［3 + 4 分］· 主考卷全解 Q1(d)',
+    q: 'A set of instruction classes from the onboard 2.5 GHz processor is listed in Table Q1. A benchmark workload runs on this processor with the following instruction classes:' + Y25_TAB +
+      '(i) Compute the average CPI. [3]<br>(ii) Calculate the MIPS rate and the execution time. [4]' +
+      Y25_NOTE('Table Q1 给的是各类指令的条数，计算器按占比输入：占比 = 该类条数 ÷ 总条数，总条数 10 + 5 + 6 + 2 = 23（× 10<sup>6</sup>）填在 I<sub>c</sub>，占比取六位小数。'),
+    state: { Ic: '23×10^6', compare: false, machines: [MIX1('A', GHZ(2.5), Y25_MIX), MIX1('B', GHZ(2.5), Y25_MIX)] },
+    check: [{ key: 'cpi', m: 0, v: 2.52, tol: 0.005, text: 'CPI 2.52' }, { key: 'mips', m: 0, v: 991.4, tol: 0.05, text: 'MIPS 991.4' }, { key: 'T', m: 0, v: 23.2e-3, tol: 0.05e-3, text: 'T 23.2 ms' }] },
+  { id: 'y25d3', label: '2025-26 卷 Q1(d)(iii)', src: '2025-2026 主卷 Q1(d)(iii)［4 分］· 主考卷全解 Q1(d)',
+    q: '(iii) Suppose a compiler optimization reduces floating-point instructions by 40% but increases branch instructions by 20%. Recompute the new average CPI and execution time. [4]' +
+      Y25_NOTE('条件同 Q1(d)(i)(ii)：Table Q1 与 2.5 GHz。计算器里的占比与 I<sub>c</sub> 按优化后的条数换算：浮点 5 × (1 − 0.4)、分支 2 × (1 + 0.2)，另两类不变，占比 = 该类条数 ÷ 新的总条数。'),
+    state: { Ic: '21.4×10^6', compare: false, machines: [MIX1('A', GHZ(2.5), Y25_OPT_MIX), MIX1('B', GHZ(2.5), Y25_OPT_MIX)] },
+    check: [{ key: 'cpi', m: 0, v: 2.43, tol: 0.005, text: 'CPI 2.43' }, { key: 'T', m: 0, v: 20.8e-3, tol: 0.05e-3, text: 'T 20.8 ms' }, { key: 'mips', m: 0, v: 1028.8, tol: 0.05, text: 'MIPS 1028.8' }] },
   { id: 'st12', label: '自测 12', src: '公式卡自测第 12 题',
     q: '某程序在 500 MHz 处理器上跑，指令混合比为：算术 50%（CPI 1）、访存 30%（CPI 4）、分支 20%（CPI 2）。求平均 CPI、MIPS，以及执行 10<sup>8</sup> 条指令要多久。',
     state: { Ic: '10^8', compare: false, machines: [MIX1('A', MHZ(500), ST12_MIX), MIX1('B', MHZ(500), ST12_MIX)] },
