@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L10 输入输出 · RTCS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em}
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
+.box p:last-child,.box ul:last-child,.box ol:last-child,.box table:last-child,.box .tw:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; color:var(--muted); font-weight:600; border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+.box table{margin:.6rem 0 .8rem; font-size:14.5px}
+.box thead th{background:transparent}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.orig{font-family:Georgia,"Times New Roman",serif}
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.v,.nw{white-space:nowrap}
+sub{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.eq .w{font-style:normal; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; font-size:.82em}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+/* 交互件 */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.35rem .55rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text)}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg); font-weight:600}
+.presets{display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:0 0 .9rem}
+.presets .pl{font-size:14px; color:var(--muted); margin-right:.1rem}
+.qbox{border-left:3px solid var(--exam); background:var(--exam-bg); border-radius:0 8px 8px 0;
+  padding:.65rem 1rem; margin:0 0 1.1rem; font-size:14.5px; line-height:1.75}
+.qbox .qt{font-weight:600; color:var(--exam); font-size:13.5px; margin-bottom:.25rem}
+.qbox .orig{font-size:14.5px}
+.qbox .orig div+div{margin-top:.2rem}
+.qbox .zh{color:var(--muted); margin-top:.45rem; font-size:14px}
+.qbox.custom{border-left-color:var(--line2); background:var(--surface2)}
+.qbox.custom .qt{color:var(--muted)}
+.fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:.75rem 1.3rem; margin:0 0 1.2rem}
+.fld{display:flex; flex-direction:column; gap:.25rem; min-width:0}
+.fld .lab{font-size:13.5px; color:var(--muted); line-height:1.5}
+.fld .ctl{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem}
+.fld input{width:7rem}
+.fld .unit{font-size:14px; color:var(--muted)}
+.strip{display:flex; height:24px; border:1px solid var(--line2); border-radius:5px; overflow:hidden; background:var(--surface2)}
+.strip .cell{flex:1 1 0; position:relative; border-left:1px dashed var(--line2)}
+.strip .cell:first-child{border-left:none}
+.strip .busy{position:absolute; left:0; top:0; bottom:0; min-width:2px; background:var(--accent)}
+.strip .busy.over{background:var(--warn)}
+.stripcap{font-size:13px; color:var(--muted); margin:.35rem 0 0; max-width:none}
+.readout{font-size:15px; color:var(--muted); margin-top:.9rem}
+.readout b{color:var(--text); font-size:1.35rem; font-family:ui-monospace,Menlo,monospace}
+.readout .rx{display:inline-block}
+.steps{font-size:15px; line-height:1.9}
+.steps>div{display:flex; gap:.55rem; align-items:flex-start; margin:.45rem 0}
+.steps .k{flex:0 0 auto; display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; margin-top:.2rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:var(--surface); font-size:12px; font-weight:700}
+.steps .tx{min-width:0; overflow-wrap:anywhere}
+.steps .sh{font-size:13.5px; font-weight:600; color:var(--muted); margin:1rem 0 .1rem}
+.steps .sh:first-child{margin-top:0}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.8rem; margin-top:.2rem}
+.three>div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.3rem; font-weight:600; font-family:ui-monospace,Menlo,monospace; line-height:1.5}
+.three .lab2{font-size:12.5px; color:var(--muted)}
+.cmp{display:grid; gap:1.05rem; margin:.2rem 0 .2rem}
+.cmp .row1{display:flex; justify-content:space-between; align-items:baseline; gap:.8rem; margin-bottom:.3rem}
+.cmp .nm{font-weight:600; font-size:15px}
+.cmp .vl{font-family:ui-monospace,Menlo,monospace; font-weight:600; font-size:1.1rem; white-space:nowrap}
+.bad{color:var(--warn)} .good{color:var(--ok)}
+.tabcap{font-size:13.5px; color:var(--muted); margin:-.6rem 0 1.2rem}
+#triTab tbody th{font-size:13.5px; font-weight:600; color:var(--muted); min-width:4.4em}
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media (max-width:520px){
+  .tool{padding:1rem .95rem}
+  .eq{font-size:1.05rem}
+  .eq .lbl{float:none; display:block; margin-top:.2rem}
+  th[style*="width"]{width:auto !important}
+  #triTab{font-size:14px}
+  #triTab th,#triTab td{padding:.3rem .45rem}
+}
+@media print{nav{display:none} .wrap{display:block} main{padding:0} .tool{display:none}
+  details.box>*{display:block !important}}
+
+/* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
+@media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">RTCS · Lecture 10</div>
+  <div class="tt">输入输出</div>
+  <div class="toc">
+    <a href="#s1">1 · 处理器出面几次</a>
+    <a href="#s2">2 · 中断驱动的占用率</a>
+    <a href="#s2-1" class="sub">2.1 三连问对照</a>
+    <a href="#s3">3 · 轮询次数与有效率</a>
+    <a href="#s4">4 · 三种方式对比</a>
+    <a href="#recap">本页速记</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <div class="kicker">Lecture 10 — Input/Output</div>
+  <h1>输入输出</h1>
+  <p>三种 I/O 技术的差别，落到数上是同一个问题：<strong>处理器每秒要为这台设备出面几次、每次花多久</strong>。这一页按这个问题给出三组计算：中断驱动 I/O 的处理器占用率、轮询的次数与有效率、同一台设备换用三种技术时各占多少处理器时间。</p>
+</header>
+
+<div class="box exam">
+  <div class="h"><span class="tag">考情</span>两份真卷里 I/O 的计算题</div>
+  <p style="margin-bottom:0">2022 卷 Q2(d) 处理器占用率三连问，<span class="nw">4 + 4 + 4 = 12 分</span>，是两份卷 Q2 里分值最高的一问；2023 卷 Q2(d) 轮询次数，<span class="nw">2 + 3 = 5 分</span>。两道都能在下面的计算器里一键载入原题、展开逐步算式。同属 I/O 的 2023 卷 Q2(a)（三种 I/O 技术的定义，6 分）与 Q2(b)（用五个寄存器做 I/O，8 分）是文字题，Q2(b) 的题干只给了寄存器的位宽，没有速率和时间。</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>处理器要出面几次</h2>
+<p>处理器比外设快得多，三种 I/O 技术是对付这道速度差的三种办法。下表左两列是课件的定义，右列是把一个数据块读进内存时处理器出面的次数（笔记 §5.2 对照课件的三张流程图得出）：</p>
+<div class="tw"><table>
+<thead><tr><th style="width:9.5rem">技术</th><th>课件的定义</th><th style="width:13rem">读一块数据，处理器出面</th></tr></thead>
+<tbody>
+<tr><td><span class="term">程序控制 I/O</span><br><span class="en">programmed I/O</span></td><td>处理器执行一段程序直接控制 I/O 操作，发出命令后<strong>必须一直等到操作完成</strong></td><td><strong>全程</strong>：反复读状态位直到数据就绪，整块搬完前一步都离不开</td></tr>
+<tr><td><span class="term">中断驱动 I/O</span><br><span class="en">interrupt-driven I/O</span></td><td>处理器发出 I/O 命令后继续执行别的指令，I/O 模块干完活再<strong>中断</strong>处理器</td><td><strong>每个字一次</strong>；设备带缓冲区时，每满一个缓冲区一次</td></tr>
+<tr><td><span class="term">直接内存访问</span><br><span class="en">direct memory access，DMA</span></td><td>I/O 模块与主存直接交换数据，<strong>处理器不参与</strong></td><td><strong>每块一次</strong>：开头发一条"读整块"命令，结尾被中断一次</td></tr>
+</tbody></table></div>
+
+<p>出面的次数乘上每次花的时间，就是这台设备拿走的处理器时间比例，即<span class="term">处理器占用率</span><span class="en">（fraction of processor time consumed）</span>：</p>
+<div class="eq"><span class="m">f = n × t</span><span class="lbl">(1)</span></div>
+<p><span class="m">n</span> 是每秒出面的次数，单位 次/s；<span class="m">t</span> 是每次出面花的时间，单位 s/次。两者相乘单位约掉，<span class="m">f</span> 是一个纯比例：处理器每 1 秒里有 <span class="m">f</span> 秒在为这台设备干活，所以 <span class="m">f</span> 落在 0 与 1 之间；算出超过 1，意味着每秒要花的时间比 1 秒还长，处理器服务不过来。例如每秒中断 8000 次、每次 100 μs，<span class="m">f</span> = 8000 × 100 × 10<sup>−6</sup> = 0.8：处理器八成的时间花在这一台设备上。</p>
+
+<h2 id="s2"><span class="n">2</span>中断驱动 I/O 的处理器占用率</h2>
+<p>中断驱动时，式 (1) 的两个量各由两项决定，写法照公式卡：</p>
+<div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每次中断搬的字节数</span></span></span><span class="lbl">(2)</span></div>
+<div class="eq"><span class="v"><span class="m">t = t</span><sub>固定</sub></span> <span class="v"><span class="m">+ t</span><sub>每字节</sub></span> <span class="m">×</span> <span class="w" style="font-size:.82em">每次中断搬的字节数</span><span class="lbl">(3)</span></div>
+<p><span class="v"><span class="m">t</span><sub>固定</sub></span> 是跳进<span class="term">中断服务程序</span><span class="en">（interrupt service routine，ISR）</span>、执行它、再返回主程序这一套<strong>与搬几个字节无关</strong>的开销，缓冲区再大，每次中断也要付一次；<span class="v"><span class="m">t</span><sub>每字节</sub></span> 是 ISR 里搬一个字节的时间。两个旋钮各管一头：<strong>加大缓冲区</strong>让 <span class="m">n</span> 变小，把固定开销摊薄；<strong>换用<span class="term">块传送指令</span></strong><span class="en">（block transfer I/O instruction）</span>让 <span class="v"><span class="m">t</span><sub>每字节</sub></span> 变小，压低每字节的单价。</p>
+
+<div class="box exam">
+  <div class="h"><span class="tag">原文</span>2022 卷 Q2(d) 的每个数挂在哪个参数上</div>
+  <div class="tw"><table class="compact">
+  <thead><tr><th>真卷原文</th><th style="width:10.5rem">参数</th></tr></thead>
+  <tbody>
+  <tr><td class="orig">transfers data at an average of <strong>8 KB/s</strong> on a continuous basis</td><td>每秒传的字节数</td></tr>
+  <tr><td class="orig">interrupt processing takes about <strong>100 μs</strong> (i.e., the time to jump to the interrupt service routine (ISR), execute it, and return to the main program)</td><td><span class="v"><span class="m">t</span><sub>固定</sub></span>，<strong>每次中断</strong></td></tr>
+  <tr><td class="orig">if it interrupts for <strong>every byte</strong></td><td>每次中断搬 1 字节</td></tr>
+  <tr><td class="orig">the device has two <strong>16-byte buffers</strong> and interrupts the processor when <strong>one</strong> of the buffers is full</td><td>每次中断搬 16 字节</td></tr>
+  <tr><td class="orig">the processor takes about <strong>8 μs</strong> for the transfer of <strong>each byte</strong></td><td><span class="v"><span class="m">t</span><sub>每字节</sub></span>，<strong>每个字节</strong></td></tr>
+  <tr><td class="orig">transfer <strong>each byte</strong> of a block in only <strong>2 μs</strong></td><td><span class="v"><span class="m">t</span><sub>每字节</sub></span>，<strong>每个字节</strong></td></tr>
+  </tbody></table></div>
+  <p>(i) 没有单列每字节的时间：那 100 μs 已经包括"执行 ISR"，搬这 1 个字节就在其中，所以 (i) 取 <span class="v"><span class="m">t</span><sub>每字节</sub></span> = 0，<span class="m">t</span> = 100 μs。(ii) 与 (iii) 沿用 (i) 的 100 μs，并在它之上加搬运时间。</p>
+</div>
+
+<div class="tool" id="tInt">
+  <h4>中断驱动 I/O 的处理器占用率</h4>
+  <p class="sub">载入原题，或改任一个数；占用率、时间带与逐步算式随之更新。</p>
+  <div class="presets" id="intPresets"><span class="pl">载入</span></div>
+  <div class="qbox" id="intQ"></div>
+  <div class="fields">
+    <label class="fld"><span class="lab">每秒传的字节数</span><span class="ctl"><input type="number" id="iRate" min="0" step="any" inputmode="decimal"><select id="iUnit"><option value="k1000">KB/s（1 KB = 1000 B）</option><option value="k1024">KB/s（1 KB = 1024 B）</option><option value="bps">B/s</option></select></span></label>
+    <label class="fld"><span class="lab">每次中断搬的字节数</span><span class="ctl"><input type="number" id="iBytes" min="0" step="any" inputmode="decimal"><span class="unit">字节</span></span></label>
+    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>固定</sub></span>：每次中断的固定开销</span><span class="ctl"><input type="number" id="iT0" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
+    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>每字节</sub></span>：ISR 搬一个字节的时间</span><span class="ctl"><input type="number" id="iTb" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
+  </div>
+  <div class="strip" id="iStrip" aria-hidden="true"></div>
+  <p class="stripcap" id="iCap"></p>
+  <div class="readout" id="iOut"></div>
+  <details class="box"><summary>逐步算式</summary><div class="steps" id="iSteps"></div></details>
+</div>
+
+<h3 id="s2-1"><span class="n">2.1</span>三连问对照</h3>
+<p>8 KB/s 有两种读法。取 8000 B/s，三问是 80% / 11.4% / 6.6%；取 8192 B/s，是 81.92% / 11.67% / 6.76%，后一套没有算错，差别只在口径。"8000 / 16 = 500 是整数"分不开两种读法（8192 / 16 = 512 同样是整数），倾向 8000 的线索只是三个百分比更整齐。笔记与公式卡的处理是开算前先写一句口径：take 8 KB/s = 8000 B/s。下表随计算器的单位下拉框切换口径：</p>
+<div class="tw"><table class="compact" id="triTab">
+<thead id="triHead"></thead>
+<tbody id="triBody"></tbody></table></div>
+<p class="tabcap" id="triCap"></p>
+
+<div class="box warn">
+  <div class="h"><span class="tag">易错</span>这道题的四个坑</div>
+  <ol>
+    <li><strong>(ii) 里那 100 μs 还要加上，不是被替换。</strong>原文 "interrupt processing takes longer because the ISR must transfer 16 bytes"：处理变得更久，是在 100 μs 之上加搬运时间。</li>
+    <li><strong>"两个 16 字节缓冲区"不会让中断频率翻倍。</strong>满一个才中断一次，仍是每 16 字节一次。第二个缓冲区让设备在 ISR 搬第一个缓冲区时继续接收数据，这叫<span class="term">双缓冲</span><span class="en">（double buffering）</span>，它保证不丢数据，不改变中断频率。</li>
+    <li><strong>两步省的是两件不同的事。</strong>(i)→(ii) 省的是固定开销的摊销（100 μs 从每字节付一次变成每 16 字节付一次），(ii)→(iii) 省的是每字节的单价（8 μs 压到 2 μs）。</li>
+    <li><strong>单位。</strong>100 μs = 10<sup>−4</sup> s；整道题的量纲是 (次/s) × (s/次)，结果必落在 0 与 1 之间。</li>
+  </ol>
+</div>
+
+<h2 id="s3"><span class="n">3</span>轮询次数与有效率</h2>
+<p>2023 卷 Q2(d) 的键盘也是程序控制 I/O：由处理器主动去查设备的状态，这叫<span class="term">轮询</span><span class="en">（polling）</span>。和第 1 节表里那种查到就绪为止的循环不同，这里处理器每隔一个固定的扫描周期才查一次，不论有没有人按键。这类题算两个数，写法照公式卡：</p>
+<div class="eq"><span class="m">N = <span class="frac"><span>T<sub>总时长</sub></span><span>T<sub>扫描周期</sub></span></span></span><span class="lbl">(4)</span></div>
+<div class="eq"><span class="m">η = <span class="frac"><span class="w">真正发生的事件数</span><span>N</span></span></span><span class="lbl">(5)</span></div>
+<p><span class="m">N</span> 是这段时间里扫描的总次数；<span class="m">η</span>（有效率）是其中真正碰上事件的比例，它的倒数 1/<span class="m">η</span> 就是平均扫多少次才碰上一次真事，是评价"这样做好不好"的量化依据。两个量都是计数之比，<span class="v"><span class="m">T</span><sub>总时长</sub></span> 与 <span class="v"><span class="m">T</span><sub>扫描周期</sub></span> 要先化成同一个单位再除。题目若另给了每次扫描的耗时，式 (1) 照样适用：轮询每秒出面 1 / <span class="v"><span class="m">T</span><sub>扫描周期</sub></span> 次。</p>
+
+<div class="box exam">
+  <div class="h"><span class="tag">原文</span>2023 卷 Q2(d) 的每个数挂在哪个参数上</div>
+  <div class="tw"><table class="compact">
+  <thead><tr><th>真卷原文</th><th style="width:10.5rem">参数</th></tr></thead>
+  <tbody>
+  <tr><td class="orig">The average number of commands entered in an <strong>8-hour</strong> interval is <strong>60</strong>.</td><td><span class="v"><span class="m">T</span><sub>总时长</sub></span> = 8 小时<br>真正发生的事件数 = 60</td></tr>
+  <tr><td class="orig">the processor scans the keyboard <strong>every 100 ms</strong></td><td><span class="v"><span class="m">T</span><sub>扫描周期</sub></span> = 100 ms</td></tr>
+  </tbody></table></div>
+  <p>题目没有给每次扫描与每次中断服务的耗时，计算器里这两格留空。</p>
+</div>
+
+<div class="tool" id="tPoll">
+  <h4>轮询次数与有效率</h4>
+  <p class="sub">载入原题，或改任一个数；两格选填的耗时填上后，另算两种做法各花多少处理器时间。</p>
+  <div class="presets" id="pollPresets"><span class="pl">载入</span></div>
+  <div class="qbox" id="pollQ"></div>
+  <div class="fields">
+    <label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>总时长</sub></span></span><span class="ctl"><input type="number" id="pSpan" min="0" step="any" inputmode="decimal"><select id="pSpanU"><option value="h">小时</option><option value="d">天</option><option value="min">分钟</option><option value="s">秒</option></select></span></label>
+    <label class="fld"><span class="lab">真正发生的事件数</span><span class="ctl"><input type="number" id="pEv" min="0" step="any" inputmode="decimal"><span class="unit">次</span></span></label>
+    <label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>扫描周期</sub></span></span><span class="ctl"><input type="number" id="pScan" min="0" step="any" inputmode="decimal"><select id="pScanU"><option value="ms">ms</option><option value="s">s</option><option value="us">μs</option></select></span></label>
+    <label class="fld"><span class="lab">每次扫描的耗时（选填）</span><span class="ctl"><input type="number" id="pTs" min="0" step="any" inputmode="decimal" placeholder="题目未给"><span class="unit">μs</span></span></label>
+    <label class="fld"><span class="lab">每次中断服务的耗时（选填）</span><span class="ctl"><input type="number" id="pTi" min="0" step="any" inputmode="decimal" placeholder="题目未给"><span class="unit">μs</span></span></label>
+  </div>
+  <div class="three">
+    <div><div class="lab">扫描次数 <span class="m">N</span></div><div class="val" id="pN">—</div><div class="lab2" id="pN2"></div></div>
+    <div><div class="lab">有效率 <span class="m">η</span></div><div class="val" id="pEta">—</div><div class="lab2" id="pEta2"></div></div>
+    <div><div class="lab">改成中断驱动后出面</div><div class="val" id="pInt">—</div><div class="lab2" id="pInt2"></div></div>
+  </div>
+  <div class="readout" id="pOut"></div>
+  <details class="box"><summary>逐步算式</summary><div class="steps" id="pSteps"></div></details>
+  <div id="pConcl"></div>
+</div>
+
+<div class="box def">
+  <div class="h"><span class="tag">同卷</span>2023 卷 Q2(b) 的握手也是轮询，但没有可算的量</div>
+  <p>题干给了五个寄存器：<code>INPR</code>、<code>OUTR</code> 各 8 位，<code>FGI</code>、<code>FGO</code>、<code>IEN</code> 各 1 位。(i) 只用前四个时，处理器反复测试 <code>FGI</code> / <code>FGO</code> 两个标志位，等 I/O 模块把它们置 1 再传送，这就是轮询；(ii) 用上 <code>IEN</code> 改成中断驱动，由 I/O 模块在标志位置 1 时中断处理器。题干没有速率与时间，完整的文字答案在笔记 §6.4。</p>
+</div>
+
+<h2 id="s4"><span class="n">4</span>三种方式放在一起比</h2>
+<p>同一台持续传输的设备换用三种技术，式 (1) 里的 <span class="m">n</span> 与 <span class="m">t</span> 各不相同：</p>
+<ul>
+  <li><strong>程序控制 I/O</strong>：处理器发出读命令后反复读状态位，数据就绪才读走、写进内存，再为下一个字节重新发命令。这种原地打转读状态位的等待叫<span class="term">忙等</span><span class="en">（busy waiting）</span>。设备持续传输时处理器出不了这个循环，<span class="m">f</span> = 100%。</li>
+  <li><strong>中断驱动 I/O</strong>：按式 (2)(3)，参数就是 §2 计算器里的当前值。</li>
+  <li><strong>DMA</strong>：处理器只在每块的头尾出面。开头把四样信息（读还是写、设备地址、内存起始位置、字数）交给 DMA 模块，结尾响应一次传完的中断；块内逐字节的搬运由 DMA 模块完成。于是只剩每块的处理器开销 <span class="v"><span class="m">t</span><sub>块</sub></span>：</li>
+</ul>
+<div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每块的字节数</span></span>，</span>　<span class="v"><span class="m">f = n × t</span><sub>块</sub></span><span class="lbl">(6)</span></div>
+<p>课件和两份真卷都没有给 DMA 的数值。式 (6) 是按笔记 §5.2"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的固定开销，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断（这层与中断的对比是笔记 §8.2 补的，课件给的是断点位置不同、偷走一个总线周期）；课件没有给它的数值，这里不计入。</p>
+
+<div class="tool" id="tCmp">
+  <h4>同一台设备，三种技术各占多少处理器时间</h4>
+  <p class="sub" id="cDev"></p>
+  <div class="fields">
+    <label class="fld"><span class="lab">DMA 每块的字节数</span><span class="ctl"><input type="number" id="cBlock" min="0" step="any" inputmode="decimal"><span class="unit">字节</span></span></label>
+    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>块</sub></span>：每块的处理器开销</span><span class="ctl"><input type="number" id="cTb" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
+  </div>
+  <div class="cmp" id="cRows"></div>
+  <details class="box"><summary>逐步算式</summary><div class="steps" id="cSteps"></div></details>
+</div>
+
+<p>以 2022 卷那台 8000 B/s 的设备为例：DMA 去掉的只是每字节那一项，每块的固定开销还在。块仍是 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> 仍是 100 μs 时，DMA 是 500 × 100 × 10<sup>−6</sup> = 0.05，即 5%，比 (iii) 的 6.6% 低得不多；每块加到 512 字节，每秒只剩 8000 / 512 = 15.625 块，占用率降到 15.625 × 100 × 10<sup>−6</sup> ≈ 0.156%。这与课件"数据量大时用 DMA"的说法一致：块越大，每块那份固定开销摊得越薄。</p>
+
+<h2 id="recap">本页速记</h2>
+<div class="recap"><ul>
+<li>处理器出面几次：<strong>程序控制全程，中断驱动每个字一次（有缓冲区时每满一个一次），DMA 每块一次</strong>。</li>
+<li><span class="m">f = n × t</span>：每秒出面次数 × 每次花的时间；量纲 (次/s) × (s/次)，结果必在 0 与 1 之间。</li>
+<li>中断驱动：<span class="m">n</span> = 每秒传的字节数 / 每次中断搬的字节数，<span class="m">t</span> = <span class="v"><span class="m">t</span><sub>固定</sub></span> + <span class="v"><span class="m">t</span><sub>每字节</sub></span> × 每次中断搬的字节数。<strong>加大缓冲 = 摊薄固定开销</strong>，<strong>块传送指令 = 压低每字节单价</strong>。</li>
+<li>2022 卷 Q2(d)，取 8 KB/s = 8000 B/s：(i) 8000 × 100 μs = <strong>80%</strong>；(ii) 500 × (100 + 16 × 8) μs = <strong>11.4%</strong>；(iii) 500 × (100 + 16 × 2) μs = <strong>6.6%</strong>。按 8192 B/s 是 81.92% / 11.67% / 6.76%。(ii) 的 100 μs 要加上；两个缓冲区不改变中断频率。</li>
+<li>轮询：<span class="m">N</span> = <span class="v"><span class="m">T</span><sub>总时长</sub></span> / <span class="v"><span class="m">T</span><sub>扫描周期</sub></span>，<span class="m">η</span> = 真正发生的事件数 / <span class="m">N</span>；1/<span class="m">η</span> 是平均扫多少次才碰上一次。</li>
+<li>2023 卷 Q2(d)：28,800 s / 0.1 s = <strong>288,000 次</strong>；<span class="m">η</span> = 60 / 288,000 = 1/4800，99.98% 的扫描是空转。不是最优，改成中断驱动只需 60 次中断服务；轮询的长处是时延确定（最坏一个扫描周期）、不需要中断控制器。</li>
+<li>DMA 只剩每块的固定开销：<span class="m">f</span> = (每秒传的字节数 / 每块的字节数) × <span class="v"><span class="m">t</span><sub>块</sub></span>，块越大越省；周期窃取不保存上下文，单次开销远小于一次中断。</li>
+</ul></div>
+
+<footer>
+<p>下一讲 <strong>L11 指令集的特征与功能（上）</strong>，离开硬件接口这条线，进入 Q3 区：一条机器指令里到底装了些什么，以及指令集是怎么设计出来的。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L10 输入输出.md</code> 计算题部分（§5.2、§6.5、§7.7）的交互附件，题干、记号与答案以笔记和 <code>公式与算法卡.md</code> 为准；第 4 节 DMA 的数值模型是笔记之外补的。检索与双链请在 Obsidian 里用。</p>
+</footer>
+</main>
+</div>
+
+<script>
+/* ==== CALC BEGIN ==== 纯函数：输入 → 结果对象。测试脚本按 BEGIN / END 两行截取这一段，在 Node 里运行。 */
+var IO = (function(){
+  'use strict';
+
+  var RATE_UNITS = {
+    k1000: {mult: 1000, kb: true},
+    k1024: {mult: 1024, kb: true},
+    bps:   {mult: 1,    kb: false}
+  };
+  var SPAN_UNITS = {
+    h:   {sec: 3600,  label: '小时', expand: '3600'},
+    d:   {sec: 86400, label: '天',   expand: '24 × 3600'},
+    min: {sec: 60,    label: '分钟', expand: '60'},
+    s:   {sec: 1,     label: '秒',   expand: ''}
+  };
+  var SCAN_UNITS = {
+    ms: {div: 1000, label: 'ms'},
+    s:  {div: 1,    label: 's'},
+    us: {div: 1e6,  label: 'μs'}
+  };
+
+  function fin(x){ return typeof x === 'number' && isFinite(x); }
+
+  /* 中断驱动：f = n × t，n = 每秒字节数 / 每次中断搬的字节数，t = t固定 + t每字节 × 每次中断搬的字节数 */
+  function interrupt(p){
+    var u = RATE_UNITS[p.unit];
+    if(!u) return {ok: false, err: '单位无效'};
+    if(!fin(p.rate) || p.rate <= 0) return {ok: false, err: '每秒传的字节数要大于 0'};
+    if(!fin(p.bytes) || p.bytes <= 0) return {ok: false, err: '每次中断搬的字节数要大于 0'};
+    if(!fin(p.tFixed) || p.tFixed < 0) return {ok: false, err: 't固定 不能为负，也不能空着'};
+    if(!fin(p.tPerByte) || p.tPerByte < 0) return {ok: false, err: 't每字节 不能为负，也不能空着（已含在 t固定 里时填 0）'};
+    var R = p.rate * u.mult;              /* B/s */
+    var n = R / p.bytes;                  /* 次/s */
+    var tMove = p.tPerByte * p.bytes;     /* μs */
+    var t = p.tFixed + tMove;             /* μs/次 */
+    var busyUs = n * t;                   /* 每秒耗的 μs */
+    var f = busyUs / 1e6;
+    return {ok: true, R: R, n: n, tMove: tMove, t: t, busyUs: busyUs, f: f,
+            periodUs: p.bytes / R * 1e6, perByteUs: t / p.bytes, over: f > 1};
+  }
+
+  /* DMA：每块一次，f = (每秒字节数 / 每块字节数) × t块 */
+  function dma(R, d){
+    if(!fin(R) || R <= 0) return {ok: false, err: '每秒传的字节数无效'};
+    if(!fin(d.block) || d.block <= 0) return {ok: false, err: '每块的字节数要大于 0'};
+    if(!fin(d.tBlock) || d.tBlock < 0) return {ok: false, err: 't块 不能为负，也不能空着'};
+    var n = R / d.block, busyUs = n * d.tBlock, f = busyUs / 1e6;
+    return {ok: true, n: n, busyUs: busyUs, f: f, periodUs: d.block / R * 1e6, over: f > 1};
+  }
+
+  /* 程序控制（忙等）：设备持续传输时全程在场 */
+  function pio(){ return {ok: true, f: 1, busyUs: 1e6}; }
+
+  /* 轮询：N = T总时长 / T扫描周期，η = 真正发生的事件数 / N */
+  function poll(p){
+    var su = SPAN_UNITS[p.spanUnit], cu = SCAN_UNITS[p.scanUnit];
+    if(!su || !cu) return {ok: false, err: '单位无效'};
+    if(!fin(p.span) || p.span <= 0) return {ok: false, err: 'T总时长 要大于 0'};
+    if(!fin(p.scan) || p.scan <= 0) return {ok: false, err: 'T扫描周期 要大于 0'};
+    if(!fin(p.events) || p.events < 0) return {ok: false, err: '事件数不能为负，也不能空着'};
+    if(p.tScan != null && (!fin(p.tScan) || p.tScan < 0)) return {ok: false, err: '每次扫描的耗时不能为负'};
+    if(p.tIsr != null && (!fin(p.tIsr) || p.tIsr < 0)) return {ok: false, err: '每次中断服务的耗时不能为负'};
+    var Ts = p.span * su.sec;             /* s */
+    var scanS = p.scan / cu.div;          /* s */
+    var N = Ts * cu.div / p.scan;         /* 次 */
+    var perSec = cu.div / p.scan;         /* 次/s */
+    var eta = p.events / N;
+    var r = {ok: true, Ts: Ts, scanS: scanS, N: N, perSec: perSec, eta: eta, idle: 1 - eta,
+             inv: p.events > 0 ? N / p.events : Infinity, ints: p.events};
+    if(p.tScan != null){ r.pollF = perSec * p.tScan / 1e6; r.pollTotalUs = N * p.tScan; }
+    if(p.tIsr != null){ r.intTotalUs = p.events * p.tIsr; r.intF = r.intTotalUs / 1e6 / Ts; }
+    return r;
+  }
+
+  /* 2022 卷 Q2(d) 三问并排（公式卡的对照表） */
+  var TRI_ROWS = [['(i) 每字节中断', '——'], ['(ii) 16 字节缓冲', '把固定开销摊薄了 16 倍'], ['(iii) 加块传送指令', '每字节从 8 μs 压到 2 μs']];
+  function tri(unit){
+    return PRESETS.interrupt.slice(0, 3).map(function(q, i){
+      var r = interrupt({rate: q.rate, unit: unit, bytes: q.bytes, tFixed: q.tFixed, tPerByte: q.tPerByte});
+      return {label: TRI_ROWS[i][0], note: TRI_ROWS[i][1], n: r.n, t: r.t, f: r.f};
+    });
+  }
+
+  /* ---------- 格式化（确定性；测试里与 Python 独立实现逐字比对） ---------- */
+  function rep(c, k){ var s = ''; while(k-- > 0) s += c; return s; }
+  function plain(v){                      /* 非负有限数 → 不带指数的最短十进制串 */
+    var s = String(v), m = /^(\d+)(?:\.(\d+))?e([+-]\d+)$/.exec(s);
+    if(!m) return s;
+    var digs = m[1] + (m[2] || ''), ip = m[1].length + parseInt(m[3], 10);
+    if(ip <= 0) return '0.' + rep('0', -ip) + digs;
+    if(ip >= digs.length) return digs + rep('0', ip - digs.length);
+    return digs.slice(0, ip) + '.' + digs.slice(ip);
+  }
+  function sig(x, s){                     /* s 位有效数字，去掉末尾的 0 */
+    if(!fin(x)) return '—';
+    if(x === 0) return '0';
+    return (x < 0 ? '−' : '') + plain(Number(Math.abs(x).toPrecision(s)));
+  }
+  function grp(str){                      /* 整数部分 5 位及以上时加千分位逗号 */
+    var neg = str.charAt(0) === '−', body = neg ? str.slice(1) : str;
+    var i = body.indexOf('.'), ip = i < 0 ? body : body.slice(0, i), fp = i < 0 ? '' : body.slice(i);
+    if(/^\d{5,}$/.test(ip)) ip = ip.replace(/\B(?=(\d{3})+$)/g, ',');
+    return (neg ? '−' : '') + ip + fp;
+  }
+  function isInt(x){ return fin(x) && Math.abs(x - Math.round(x)) <= 1e-9 * Math.max(1, Math.abs(x)); }
+  function num(x){                        /* 整数带千分位；非整数取 6 位有效数字 */
+    if(!fin(x)) return '—';
+    if(isInt(x)) return grp((x < 0 ? '−' : '') + plain(Math.abs(Math.round(x))));
+    return grp(sig(x, 6));
+  }
+  function trim0(s){ return s.indexOf('.') < 0 ? s : s.replace(/0+$/, '').replace(/\.$/, ''); }
+  function sci(x, s){                     /* |x| < 0.001 时写成 a × 10^b */
+    if(!fin(x) || x === 0 || Math.abs(x) >= 1e-3) return sig(x, s);
+    var m = /^(-?[\d.]+)e([+-]\d+)$/.exec(x.toExponential(s - 1)), e = parseInt(m[2], 10);
+    return trim0(m[1]).replace('-', '−') + ' × 10<sup>' + (e < 0 ? '−' + (-e) : e) + '</sup>';
+  }
+  function pct(f){                        /* 比例 → 百分数（不含 % 号）：至多三位小数时照写，否则 ≥1% 取两位小数、<1% 取三位有效数字 */
+    if(!fin(f)) return {s: '—', approx: false};
+    var p = f * 100;
+    if(p === 0) return {s: '0', approx: false};
+    var k = p * 1000, rk = Math.round(k);
+    if(Math.abs(k - rk) <= 1e-9 * Math.max(1, Math.abs(k))) return {s: grp(plain(rk / 1000)), approx: false};
+    if(Math.abs(p) >= 1) return {s: grp(trim0(p.toFixed(2))), approx: true};
+    if(Math.abs(p) < 1e-3) return {s: sci(p, 3), approx: true};
+    return {s: sig(p, 3), approx: true};
+  }
+  function time(us){                      /* μs → 带合适单位的时长 */
+    if(!fin(us)) return '—';
+    if(us < 1000) return sig(us, 4) + ' μs';
+    if(us < 1e6) return sig(us / 1000, 4) + ' ms';
+    return grp(sig(us / 1e6, 4)) + ' s';
+  }
+
+  /* ---------- 逐步算式（按公式卡的作答顺序） ---------- */
+  function M(v){ return '<span class="m">' + v + '</span>'; }
+  function V(v, s){ return '<span class="v">' + M(v) + '<sub>' + s + '</sub></span>'; }   /* 带下标的记号整体不断行 */
+  var T0 = V('t', '固定'), TB = V('t', '每字节'), TK = V('t', '块');
+  var E6 = ' × 10<sup>−6</sup>';
+  function eqDec(x){ var d = sig(x, 6); return (Number(d) === x ? '= ' : '≈ ') + d; }   /* 连同等号或约等号一起给出 */
+  function eqSmall(x){                    /* 小于 10⁻⁴ 的比例写成科学记数，前面标明是否近似 */
+    if(!fin(x) || x === 0 || Math.abs(x) >= 1e-4) return eqDec(x);
+    return (Number(x.toExponential(2)) === x ? '= ' : '≈ ') + sci(x, 3);
+  }
+
+  function stepsInterrupt(p, r, sub){
+    var u = RATE_UNITS[p.unit], st = [];
+    var n = sub ? V('n', sub) : M('n'), t = sub ? V('t', sub) : M('t'), f = sub ? V('f', sub) : M('f');
+    st.push(u.kb ? '口径：取 ' + num(p.rate) + ' KB/s = ' + num(p.rate) + ' × ' + u.mult + ' = <strong>' + num(r.R) + ' B/s</strong>'
+                 : '每秒传的字节数 = <strong>' + num(r.R) + ' B/s</strong>');
+    st.push(p.bytes === 1 ? '每秒中断次数 = 每秒字节数：' + n + ' = <strong>' + num(r.n) + ' 次/s</strong>'
+                          : n + ' = 每秒传的字节数 / 每次中断搬的字节数 = ' + num(r.R) + ' / ' + num(p.bytes) + ' = <strong>' + num(r.n) + ' 次/s</strong>');
+    st.push(p.tPerByte === 0 ? t + ' = ' + T0 + ' = <strong>' + num(r.t) + ' μs</strong>（' + TB + ' 取 0：' + T0 + ' 已包括执行 ISR 的全部时间）'
+                             : t + ' = ' + T0 + ' + ' + TB + ' × 每次中断搬的字节数 = ' + num(p.tFixed) + ' + ' + num(p.bytes) + ' × ' + num(p.tPerByte) + ' = ' + num(p.tFixed) + ' + ' + num(r.tMove) + ' = <strong>' + num(r.t) + ' μs</strong>');
+    st.push(f + ' = ' + n + ' × ' + t + ' = ' + num(r.n) + ' × ' + num(r.t) + E6 + ' ' + eqDec(r.f) + ' ⇒ <strong>' + pct(r.f).s + '%</strong>');
+    st.push('验算：每秒耗 ' + num(r.n) + ' × ' + num(r.t) + ' = ' + num(r.busyUs) + ' μs = ' + sig(r.busyUs / 1e6, 6) + ' s' +
+            (r.over ? '，比 1 s 还长：<span class="bad">' + M('f') + ' 超过 1，处理器服务不过来</span>' : '，落在 0 与 1 之间 ✓'));
+    if(p.bytes !== 1) st.push('换个角度：每字节平均代价 = ' + M('t') + ' / 每次中断搬的字节数 = ' + num(r.t) + ' / ' + num(p.bytes) + ' = ' + num(r.perByteUs) + ' μs，' + num(r.R) + ' × ' + num(r.perByteUs) + E6 + ' ' + eqDec(r.R * r.perByteUs / 1e6) + ' ✓');
+    if(u.kb){
+      var au = p.unit === 'k1000' ? 'k1024' : 'k1000';
+      var a = interrupt({rate: p.rate, unit: au, bytes: p.bytes, tFixed: p.tFixed, tPerByte: p.tPerByte});
+      st.push('另一口径（1 KB = ' + RATE_UNITS[au].mult + ' B）：' + num(p.rate) + ' KB/s = ' + num(a.R) + ' B/s，' + M('n') + ' = ' + num(a.n) + ' 次/s，' + M('f') + ' = ' + num(a.n) + ' × ' + num(a.t) + E6 + ' ' + eqDec(a.f) + ' ⇒ ' + pct(a.f).s + '%');
+    }
+    return st;
+  }
+
+  function stepsDma(R, d, r){
+    return [
+      M('n') + ' = 每秒传的字节数 / 每块的字节数 = ' + num(R) + ' / ' + num(d.block) + ' = <strong>' + num(r.n) + ' 块/s</strong>',
+      M('f') + ' = ' + M('n') + ' × ' + TK + ' = ' + num(r.n) + ' × ' + num(d.tBlock) + E6 + ' ' + eqDec(r.f) + ' ⇒ <strong>' + pct(r.f).s + '%</strong>',
+      '每 ' + time(r.periodUs) + ' 来一块，处理器只在这一块的头尾出面，合计 ' + time(d.tBlock) + '；块内逐字节的搬运交给 DMA 模块'
+    ];
+  }
+
+  function stepsPio(){
+    return [
+      '处理器发出读命令后反复读状态位，数据就绪才读走这个字节、写进内存，再为下一个字节重新发命令',
+      '设备持续传输，处理器一直在这个循环里：' + M('f') + ' = 1 ⇒ <strong>100%</strong>'
+    ];
+  }
+
+  function stepsPoll(p, r){
+    var su = SPAN_UNITS[p.spanUnit], cu = SCAN_UNITS[p.scanUnit];
+    var TT = V('T', '总时长'), TS = V('T', '扫描周期'), st = [];
+    st.push(TT + ' = ' + (p.spanUnit === 's' ? '' : num(p.span) + ' ' + su.label + ' = ' + num(p.span) + ' × ' + su.expand + ' = ') + '<strong>' + num(r.Ts) + ' s</strong>；' +
+            TS + ' = ' + (p.scanUnit === 's' ? '' : num(p.scan) + ' ' + cu.label + ' = ') + '<strong>' + num(r.scanS) + ' s</strong>');
+    st.push(M('N') + ' = ' + TT + ' / ' + TS + ' = ' + num(r.Ts) + ' / ' + num(r.scanS) + ' = <strong>' + (isInt(r.N) ? '' : '≈ ') + num(r.N) + ' 次</strong>');
+    st.push('验算：每秒扫 1 / ' + num(r.scanS) + ' = ' + num(r.perSec) + ' 次，' + num(r.Ts) + ' × ' + num(r.perSec) + ' = ' + num(r.Ts * r.perSec) + ' ✓');
+    if(p.events === 0){
+      st.push(M('η') + ' = 0 / ' + num(r.N) + ' = 0：这段时间没有事件，每一次扫描都是空转');
+    } else {
+      var ep = pct(r.eta), inv = isInt(r.inv) ? '1/' + num(r.inv) : '≈ 1/' + num(r.inv);
+      st.push(M('η') + ' = 真正发生的事件数 / ' + M('N') + ' = ' + num(p.events) + ' / ' + num(r.N) + ' = ' + (r.eta <= 1 ? inv + ' ' : '') + (ep.approx ? '≈ ' : '= ') + '<strong>' + ep.s + '%</strong>');
+      st.push(r.eta <= 1 ? '平均每 ' + num(r.inv) + ' 次扫描才碰上 1 次事件，其余 ' + pct(r.idle).s + '% 的扫描是空转'
+                         : '<span class="bad">' + M('η') + ' 超过 1：事件比扫描还多，两次扫描之间会积压不止一个事件</span>');
+    }
+    st.push('改成中断驱动：处理器只在事件发生时出面，共 <strong>' + num(p.events) + ' 次</strong>（' + num(r.N) + ' 次扫描 → ' + num(p.events) + ' 次中断服务）；轮询的长处是时延确定，最坏一个扫描周期 ' + num(p.scan) + ' ' + cu.label);
+    if(r.pollF != null) st.push('每次扫描耗 ' + num(p.tScan) + ' μs：轮询每秒出面 ' + num(r.perSec) + ' 次，' + M('f') + ' = ' + num(r.perSec) + ' × ' + num(p.tScan) + E6 + ' ' + eqSmall(r.pollF) + ' ⇒ ' + pct(r.pollF).s + '%；整段共 ' + num(r.N) + ' × ' + num(p.tScan) + ' μs = ' + time(r.pollTotalUs));
+    if(r.intF != null) st.push('每次中断服务耗 ' + num(p.tIsr) + ' μs：整段共 ' + num(p.events) + ' × ' + num(p.tIsr) + ' μs = ' + time(r.intTotalUs) + '，' + M('f') + ' = ' + time(r.intTotalUs) + ' / ' + num(r.Ts) + ' s ' + eqSmall(r.intF) + ' ⇒ ' + pct(r.intF).s + '%');
+    return st;
+  }
+
+  /* ---------- 预设：参数取自真卷原文与公式卡的题干；答案不写在这里，在测试脚本里与笔记核对 ---------- */
+  var PRESETS = {
+    interrupt: [
+      {id: 'q22i',   label: '2022 Q2(d)(i)',   sub: '1', rate: 8, unit: 'k1000', bytes: 1,  tFixed: 100, tPerByte: 0},
+      {id: 'q22ii',  label: '2022 Q2(d)(ii)',  sub: '2', rate: 8, unit: 'k1000', bytes: 16, tFixed: 100, tPerByte: 8},
+      {id: 'q22iii', label: '2022 Q2(d)(iii)', sub: '3', rate: 8, unit: 'k1000', bytes: 16, tFixed: 100, tPerByte: 2},
+      {id: 'z18a',   label: '自测 18(a)',      sub: '',  rate: 4, unit: 'k1000', bytes: 1,  tFixed: 80,  tPerByte: 0},
+      {id: 'z18b',   label: '自测 18(b)',      sub: '',  rate: 4, unit: 'k1000', bytes: 32, tFixed: 80,  tPerByte: 5}
+    ],
+    poll: [
+      {id: 'q23d', label: '2023 Q2(d)', span: 8, spanUnit: 'h', scan: 100, scanUnit: 'ms', events: 60,  tScan: null, tIsr: null},
+      {id: 'z19',  label: '自测 19',    span: 1, spanUnit: 'd', scan: 50,  scanUnit: 'ms', events: 200, tScan: null, tIsr: null}
+    ],
+    dma: {block: 16, tBlock: 100}
+  };
+
+  return {RATE_UNITS: RATE_UNITS, SPAN_UNITS: SPAN_UNITS, SCAN_UNITS: SCAN_UNITS, PRESETS: PRESETS,
+          interrupt: interrupt, dma: dma, pio: pio, poll: poll, tri: tri,
+          stepsInterrupt: stepsInterrupt, stepsDma: stepsDma, stepsPio: stepsPio, stepsPoll: stepsPoll,
+          plain: plain, sig: sig, grp: grp, num: num, pct: pct, sci: sci, time: time, isInt: isInt};
+})();
+/* ==== CALC END ==== */
+
+/* ================= 界面 ================= */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function req(id){ var v = $(id).value.trim(); return v === '' ? NaN : Number(v); }
+  function opt(id){ var v = $(id).value.trim(); return v === '' ? null : Number(v); }
+  var UNIT_GAP = /(\d) (?=(?:KB\/s|B\/s|次\/s|块\/s|μs|ms|s|次|字节|小时|分钟|天)(?![A-Za-z0-9]))/g;   /* 数与单位之间不断行 */
+  function stepsHtml(arr){
+    return arr.map(function(s, i){ return '<div><span class="k">' + (i + 1) + '</span><span class="tx">' + s.replace(UNIT_GAP, '$1\u00a0') + '</span></div>'; }).join('');
+  }
+  function strip(el, periodUs, busyUs, over, cells){      /* 时间带：画 cells 个周期，每格里深色部分 = 这一周期里处理器忙的时间 */
+    var w = over ? 100 : Math.min(100, busyUs / periodUs * 100), k = cells || 3, h = '';
+    var cell = '<div class="cell">' + (busyUs > 0 ? '<div class="busy' + (over ? ' over' : '') + '" style="width:' + w + '%"></div>' : '') + '</div>';
+    while(k-- > 0) h += cell;
+    el.innerHTML = h;
+  }
+  function qHtml(q){
+    if(!q) return '<div class="qt">自定义参数</div><div class="zh" style="margin-top:0">当前数值与任何一道载入的题都不同，结果按当前参数计算。</div>';
+    return '<div class="qt">' + q.tag + '</div>' + (q.en ? '<div class="orig">' + q.en.map(function(s){ return '<div>' + s + '</div>'; }).join('') + '</div>' : '') +
+           '<div class="zh"' + (q.en ? '' : ' style="margin-top:0;color:var(--text)"') + '>' + q.zh + '</div>';
+  }
+
+  /* 题干：英文照抄真卷原文，中文取自笔记与公式卡 */
+  var STEM22 = 'Consider a system employing interrupt-driven I/O for a particular device that transfers data at an average of 8 KB/s on a continuous basis.';
+  var STEM22ZH = '某系统对一个设备采用中断驱动 I/O，该设备持续地以平均 8 KB/s 的速率传输数据。';
+  var QT = {
+    q22i: {tag: '2022 卷 Q2(d)(i)［4 分］',
+      en: [STEM22, '(i) Assume that interrupt processing takes about 100 μs (i.e., the time to jump to the interrupt service routine (ISR), execute it, and return to the main program). Determine what fraction of processor time is consumed by this I/O device if it interrupts for every byte.'],
+      zh: STEM22ZH + '(i) 假设中断处理约需 100 μs（即跳进 ISR、执行它、再返回主程序的时间）。若设备每传一个字节就中断一次，这个 I/O 设备消耗了处理器时间的几分之几？'},
+    q22ii: {tag: '2022 卷 Q2(d)(ii)［4 分］　沿用题干的 8 KB/s 与 (i) 的 100 μs',
+      en: [STEM22, '(ii) Now assume that the device has two 16-byte buffers and interrupts the processor when one of the buffers is full. Naturally, interrupt processing takes longer because the ISR must transfer 16 bytes. While executing the ISR, the processor takes about 8 μs for the transfer of each byte. Determine what fraction of processor time is consumed by this I/O device in this case.'],
+      zh: STEM22ZH + '(ii) 现在假设设备有两个 16 字节的缓冲区，每当其中一个满了就中断处理器。中断处理自然更久，因为 ISR 要搬 16 个字节。执行 ISR 时，处理器搬每个字节约需 8 μs。这种情况下占处理器时间的几分之几？'},
+    q22iii: {tag: '2022 卷 Q2(d)(iii)［4 分］　沿用 (i) 的 100 μs 与 (ii) 的 16 字节缓冲区',
+      en: [STEM22, '(iii) Now assume that the processor is equipped with a block transfer I/O instruction such as that found on the Z8000. This permits the associated ISR to transfer each byte of a block in only 2 μs. Determine what fraction of processor time is consumed by this I/O device in this case.'],
+      zh: STEM22ZH + '(iii) 现在假设处理器配有块传送 I/O 指令（如 Z8000 上那种），使得对应的 ISR 搬一个块里的每个字节只需 2 μs。这种情况下占几分之几？'},
+    z18a: {tag: '公式卡 · 自测第 18 题 (a)',
+      zh: '某设备持续以 4 KB/s 的速率传输数据，一次中断处理的固定开销是 80 μs。(a) 若每传一个字节就中断一次，这个设备占处理器时间的几分之几？（先写明 kB 的口径，两套都给）'},
+    z18b: {tag: '公式卡 · 自测第 18 题 (b)',
+      zh: '某设备持续以 4 KB/s 的速率传输数据，一次中断处理的固定开销是 80 μs。(b) 若改成每 32 字节缓冲满了才中断、ISR 搬每个字节需 5 μs，又是多少？（先写明 kB 的口径，两套都给）'},
+    q23d: {tag: '2023 卷 Q2(d)［2 + 3 分］',
+      en: ['A particular system is controlled by an operator through commands entered from a keyboard. The average number of commands entered in an 8-hour interval is 60.',
+           '(i) In the current design, the processor scans the keyboard every 100 ms. How many times will the keyboard be checked in an 8-hour period?',
+           '(ii) As an embedded system engineer, do you think the approach used in part d(i) is the optimum method for this system? If your answer is Yes, justify. If your answer is No, propose a better approach (s).'],
+      zh: '某系统由操作员通过键盘输入命令来控制。在 8 小时内输入的命令平均为 60 条。(i) 在当前设计中，处理器每 100 ms 扫描一次键盘。8 小时内键盘会被检查多少次？［2 分］(ii) 作为一名嵌入式系统工程师，你认为 (i) 里用的办法对这个系统是最优的吗？是就说明理由；否就提出更好的做法。［3 分］'},
+    z19: {tag: '公式卡 · 自测第 19 题',
+      zh: '某系统每 50 ms 轮询一次传感器，一天之内传感器真正有数据的次数是 200 次。求一天的轮询次数与有效率，并说明该不该改成中断驱动。'}
+  };
+  /* 定性的那一问：取自笔记 §6.5 与公式卡自测 19 的答案 */
+  var CONCL = {
+    q23d: {sum: '(ii) 的答案要点（笔记 §6.5）',
+      html: '<p><strong>答：不是最优。</strong>量化依据：<span class="m">η</span> = 60 / 288,000 = 1/4800，每 4800 次扫描里只有 1 次真的查到命令，其余 99.98% 的扫描完全是空转，白白耗费处理器时间和功耗。</p>' +
+            '<p><strong>更好的做法：改成中断驱动 I/O。</strong>键盘有按键时主动向处理器发中断，处理器平时完全不用管它：288,000 次扫描 → 60 次中断服务。</p>' +
+            '<p>笔记补了一层权衡（课件没有讨论）：轮询的时延是确定的，最坏 100 ms，而且不需要中断控制器、代码更简单，对硬实时系统，可预测性有时比平均效率更重要；但人按键是稀疏的随机事件（60 次 / 8 小时），确定性在这里没有价值，浪费却是 4800 倍，所以中断明显更合适。</p>'},
+    z19: {sum: '该不该改（公式卡答案）',
+      html: '<p><strong>该改。</strong>平均每 8640 次扫描才碰上一次真数据，99.99% 的扫描是空转；改成中断后一天只需 200 次中断服务。</p>' +
+            '<p>成立的前提：传感器有中断输出，或能挂到外部中断引脚上，而且系统要的是事件捕获，不是定周期采样。若要的是固定速率采样，或必须保证最坏时延可预测（轮询最坏就是一个 50 ms 周期），保留轮询反而更合适。</p>'}
+  };
+
+  function presetButtons(box, list, onPick){
+    list.forEach(function(q){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.textContent = q.label; b.dataset.id = q.id;
+      b.addEventListener('click', function(){ onPick(q); });
+      box.appendChild(b);
+    });
+  }
+  function markOn(box, id){
+    [].forEach.call(box.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.id === id); });
+  }
+
+  /* ---------- §2 中断驱动 ---------- */
+  function intParams(){ return {rate: req('iRate'), unit: $('iUnit').value, bytes: req('iBytes'), tFixed: req('iT0'), tPerByte: req('iTb')}; }
+  function matchInt(p){
+    var ps = IO.PRESETS.interrupt, kb = IO.RATE_UNITS[p.unit].kb;
+    for(var i = 0; i < ps.length; i++){
+      var q = ps[i];
+      if(q.rate === p.rate && q.bytes === p.bytes && q.tFixed === p.tFixed && q.tPerByte === p.tPerByte && IO.RATE_UNITS[q.unit].kb === kb) return q;
+    }
+    return null;
+  }
+  function loadInt(q){
+    $('iRate').value = q.rate; $('iBytes').value = q.bytes; $('iT0').value = q.tFixed; $('iTb').value = q.tPerByte;
+    if(!IO.RATE_UNITS[$('iUnit').value].kb) $('iUnit').value = q.unit;
+    runInt();
+  }
+  function runInt(){
+    var p = intParams(), q = matchInt(p), r = IO.interrupt(p);
+    markOn($('intPresets'), q ? q.id : null);
+    $('intQ').className = 'qbox' + (q ? '' : ' custom');
+    $('intQ').innerHTML = qHtml(q ? QT[q.id] : null);
+    if(!r.ok){
+      $('iStrip').innerHTML = ''; $('iCap').textContent = '';
+      $('iOut').innerHTML = '<span class="bad">' + r.err + '</span>'; $('iSteps').innerHTML = '';
+    } else {
+      strip($('iStrip'), r.periodUs, r.t, r.over);
+      $('iCap').innerHTML = '一格 = 相邻两次中断的间隔 ' + IO.time(r.periodUs) + '；深色 = 每次中断处理器花掉的 ' + IO.time(r.t) + '。深色占整条的比例就是 <span class="m">f</span>。';
+      $('iOut').innerHTML = '占用率 <span class="m">f</span> = <b>' + IO.pct(r.f).s + '%</b>　<span class="rx">每秒有 ' + IO.sig(r.busyUs / 1e6, 6) + ' s 花在这台设备上' +
+        (r.over ? '，<span class="bad">比 1 s 还长，处理器服务不过来</span>' : '') + '</span>';
+      $('iSteps').innerHTML = stepsHtml(IO.stepsInterrupt(p, r, q ? q.sub : ''));
+    }
+    runTri(); runCmp();
+  }
+  function runTri(){                                    /* 三问各占一列，四行依次是中断频率、每次开销、占用率、省下来的来自哪 */
+    var u = $('iUnit').value; if(!IO.RATE_UNITS[u].kb) u = 'k1000';
+    var rows = IO.tri(u);
+    function line(name, cell){ return '<tr><th scope="row">' + name + '</th>' + rows.map(function(x){ return '<td>' + cell(x) + '</td>'; }).join('') + '</tr>'; }
+    $('triHead').innerHTML = '<tr><th></th>' + rows.map(function(x){ return '<th>' + x.label + '</th>'; }).join('') + '</tr>';
+    $('triBody').innerHTML = line('中断频率', function(x){ return IO.num(x.n) + '\u00a0次/s'; }) +
+                             line('每次开销', function(x){ return IO.num(x.t) + '\u00a0μs'; }) +
+                             line('占用率', function(x){ return '<strong>' + IO.pct(x.f).s + '%</strong>'; }) +
+                             line('省下来的来自哪', function(x){ return x.note.replace(UNIT_GAP, '$1 '); });
+    $('triCap').textContent = '当前按 8 KB/s = ' + IO.num(8 * IO.RATE_UNITS[u].mult) + ' B/s 计。';
+  }
+
+  /* ---------- §4 三种方式对比 ---------- */
+  function cmpRow(name, val, periodUs, busyUs, over, cap, cells){
+    return '<div><div class="row1"><span class="nm">' + name + '</span><span class="vl' + (over ? ' bad' : '') + '">' + val + '</span></div>' +
+           '<div class="strip" data-p="' + periodUs + '" data-b="' + busyUs + '" data-o="' + (over ? 1 : 0) + '" data-c="' + (cells || 3) + '" aria-hidden="true"></div><p class="stripcap">' + cap + '</p></div>';
+  }
+  function runCmp(){
+    var p = intParams(), ri = IO.interrupt(p), d = {block: req('cBlock'), tBlock: req('cTb')};
+    if(!ri.ok){
+      $('cDev').innerHTML = '<span class="bad">§2 计算器的参数无效，这里无法比较。</span>';
+      $('cRows').innerHTML = ''; $('cSteps').innerHTML = ''; return;
+    }
+    $('cDev').innerHTML = '设备参数沿用 §2 的计算器：每秒 ' + IO.num(ri.R) + ' 字节；中断每次搬 ' + IO.num(p.bytes) + ' 字节，<span class="v"><span class="m">t</span><sub>固定</sub></span> = ' + IO.num(p.tFixed) + ' μs，<span class="v"><span class="m">t</span><sub>每字节</sub></span> = ' + IO.num(p.tPerByte) + ' μs。';
+    var rd = IO.dma(ri.R, d);
+    var html = cmpRow('程序控制 I/O（忙等）', '100%', 1, 1, false, '设备持续传输，处理器一直在读状态位、搬数据，没有空下来的时候', 1) +
+               cmpRow('中断驱动 I/O', IO.pct(ri.f).s + '%', ri.periodUs, ri.t, ri.over, '每 ' + IO.time(ri.periodUs) + ' 中断一次，每次忙 ' + IO.time(ri.t));
+    var steps = '<div class="sh">程序控制 I/O（忙等）</div>' + stepsHtml(IO.stepsPio()) +
+                '<div class="sh">中断驱动 I/O（逐步算式见 §2）</div>' + stepsHtml([IO.stepsInterrupt(p, ri, '')[3]]);
+    if(rd.ok){
+      html += cmpRow('DMA', IO.pct(rd.f).s + '%', rd.periodUs, d.tBlock, rd.over, '每 ' + IO.time(rd.periodUs) + ' 一块，每块忙 ' + IO.time(d.tBlock));
+      steps += '<div class="sh">DMA</div>' + stepsHtml(IO.stepsDma(ri.R, d, rd));
+    } else {
+      html += '<div><div class="row1"><span class="nm">DMA</span><span class="vl bad">—</span></div><p class="stripcap bad">' + rd.err + '</p></div>';
+    }
+    $('cRows').innerHTML = html;
+    [].forEach.call($('cRows').querySelectorAll('.strip'), function(el){ strip(el, +el.dataset.p, +el.dataset.b, el.dataset.o === '1', +el.dataset.c); });
+    $('cSteps').innerHTML = steps;
+  }
+
+  /* ---------- §3 轮询 ---------- */
+  function pollParams(){ return {span: req('pSpan'), spanUnit: $('pSpanU').value, scan: req('pScan'), scanUnit: $('pScanU').value, events: req('pEv'), tScan: opt('pTs'), tIsr: opt('pTi')}; }
+  function matchPoll(p){
+    var ps = IO.PRESETS.poll;
+    for(var i = 0; i < ps.length; i++){
+      var q = ps[i];
+      if(q.span * IO.SPAN_UNITS[q.spanUnit].sec === p.span * IO.SPAN_UNITS[p.spanUnit].sec &&
+         q.scan === p.scan && q.scanUnit === p.scanUnit && q.events === p.events) return q;
+    }
+    return null;
+  }
+  function loadPoll(q){
+    $('pSpan').value = q.span; $('pSpanU').value = q.spanUnit; $('pScan').value = q.scan; $('pScanU').value = q.scanUnit;
+    $('pEv').value = q.events; $('pTs').value = ''; $('pTi').value = '';
+    runPoll();
+  }
+  function runPoll(){
+    var p = pollParams(), q = matchPoll(p), r = IO.poll(p);
+    markOn($('pollPresets'), q ? q.id : null);
+    $('pollQ').className = 'qbox' + (q ? '' : ' custom');
+    $('pollQ').innerHTML = qHtml(q ? QT[q.id] : null) +
+      (q && (p.tScan != null || p.tIsr != null) ? '<div class="zh">另填的耗时不在题目里，是自己加的假设；N 与 η 不受影响。</div>' : '');
+    var c = q ? CONCL[q.id] : null;
+    $('pConcl').innerHTML = c ? '<details class="box"><summary>' + c.sum + '</summary>' + c.html + '</details>' : '';
+    if(!r.ok){
+      ['pN', 'pEta', 'pInt'].forEach(function(id){ $(id).textContent = '—'; });
+      ['pN2', 'pEta2', 'pInt2'].forEach(function(id){ $(id).textContent = ''; });
+      $('pOut').innerHTML = '<span class="bad">' + r.err + '</span>'; $('pSteps').innerHTML = ''; return;
+    }
+    $('pN').textContent = (IO.isInt(r.N) ? '' : '≈ ') + IO.num(r.N) + ' 次';
+    $('pN2').textContent = '每秒扫 ' + IO.num(r.perSec) + ' 次';
+    if(p.events === 0){ $('pEta').textContent = '0'; $('pEta2').textContent = '没有事件'; }
+    else {
+      var ep = IO.pct(r.eta);
+      $('pEta').innerHTML = (ep.approx ? '≈ ' : '') + ep.s + '%';
+      $('pEta2').textContent = r.eta <= 1 ? (IO.isInt(r.inv) ? '' : '约 ') + '1/' + IO.num(r.inv) + '，每 ' + IO.num(r.inv) + ' 次扫描碰上 1 次' : '超过 1：扫描比事件还稀';
+    }
+    $('pInt').textContent = IO.num(p.events) + ' 次';
+    $('pInt2').textContent = '原来 ' + IO.num(r.N) + ' 次扫描';
+    var out = r.eta <= 1 ? '其余 <b>' + IO.pct(r.idle).s + '%</b> 的扫描是空转' : '<span class="bad">事件比扫描还多，两次扫描之间会积压不止一个事件</span>';
+    if(r.pollF != null) out += '；轮询占用率 ' + IO.pct(r.pollF).s + '%';
+    if(r.intF != null) out += '；中断驱动占用率 ' + IO.pct(r.intF).s + '%';
+    $('pOut').innerHTML = out;
+    $('pSteps').innerHTML = stepsHtml(IO.stepsPoll(p, r));
+  }
+
+  /* ---------- 绑定与初始状态 ---------- */
+  presetButtons($('intPresets'), IO.PRESETS.interrupt, loadInt);
+  presetButtons($('pollPresets'), IO.PRESETS.poll, loadPoll);
+  ['iRate', 'iUnit', 'iBytes', 'iT0', 'iTb'].forEach(function(id){ $(id).addEventListener('input', runInt); $(id).addEventListener('change', runInt); });
+  ['cBlock', 'cTb'].forEach(function(id){ $(id).addEventListener('input', runCmp); $(id).addEventListener('change', runCmp); });
+  ['pSpan', 'pSpanU', 'pScan', 'pScanU', 'pEv', 'pTs', 'pTi'].forEach(function(id){ $(id).addEventListener('input', runPoll); $(id).addEventListener('change', runPoll); });
+  $('cBlock').value = IO.PRESETS.dma.block; $('cTb').value = IO.PRESETS.dma.tBlock;
+  loadInt(IO.PRESETS.interrupt[0]);
+  loadPoll(IO.PRESETS.poll[0]);
+})();
+
+/* ================= 目录高亮 ================= */
+(function(){
+  var links = [].slice.call(document.querySelectorAll('nav a'));
+  var map = new Map(links.map(function(a){ return [a.getAttribute('href').slice(1), a]; }));
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var a = map.get(e.target.id); if(!a) return;
+    if(e.isIntersecting){ links.forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on'); } }); },
+    {rootMargin: '0px 0px -75% 0px'});
+  map.forEach(function(a, id){ var el = document.getElementById(id); if(el) io.observe(el); });
+})();
+</script>
+<script>/* print-details-fix */(function(){var opened=[];window.addEventListener('beforeprint',function(){opened=[].slice.call(document.querySelectorAll('details:not([open])'));opened.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){opened.forEach(function(d){d.open=false;});opened=[];});})();</script>
+</body>
+</html>

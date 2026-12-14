@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L17 多核计算机 · RTCS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --par:#2D6FA3; --ser:#B8692A;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+    --par:#5AA2D8; --ser:#CF8440;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+main a{color:var(--accent); text-underline-offset:.18em}
+.en{color:var(--faint); font-size:.88em}
+/* ---------- 盒子 ---------- */
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
+.box p:last-child,.box ul:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+/* ---------- 表 ---------- */
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; color:var(--muted); font-weight:600; border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+table.num td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+table.num tr.cur td{color:var(--accent); font-weight:600}
+/* ---------- 数学 ---------- */
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.mx{font-family:"Times New Roman",Georgia,serif; font-size:1.06em}
+.mx i{font-style:italic}
+.mx sub,.mx sup{font-size:.7em}
+.mx .zh,.m .zh{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif; font-style:normal}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em; line-height:1.3}
+.frac>span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac>span:last-child{padding:0 .25em}
+.chain .st{display:inline-block; white-space:nowrap; vertical-align:middle}
+.chain .rel{white-space:nowrap}
+/* ---------- 图 ---------- */
+figure{margin:1.8rem 0; max-width:100%}
+figcaption{font-size:14px; color:var(--muted); margin-top:.6rem; max-width:70ch}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem; display:flex; flex-wrap:wrap; gap:.3rem .7rem; align-items:baseline}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.row{display:flex; flex-wrap:wrap; gap:.5rem .7rem; align-items:center; margin-bottom:.8rem}
+.row>.lab,.row>label{font-size:14px; color:var(--muted)}
+.row label.opt{display:inline-flex; align-items:center; gap:.3rem; color:var(--text); font-size:14.5px; cursor:pointer;
+  border:1px solid var(--line2); border-radius:6px; padding:.18rem .6rem; background:var(--surface)}
+.row label.opt:has(input:checked){border-color:var(--accent); background:var(--accent-bg)}
+.row label.opt input{margin:0; accent-color:var(--accent)}
+.row .grp{display:inline-flex; align-items:center; gap:.45rem; flex-wrap:nowrap}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.3rem .5rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input[type=text]{width:6.5rem} input[type=number]{width:5.5rem}
+input:focus,select:focus,.chartbox:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+input[type=range]{accent-color:var(--accent); flex:1 1 9rem; min-width:7rem; max-width:18rem; margin:0}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text); line-height:1.6}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg); font-weight:600}
+.err{font-size:13.5px; color:var(--warn)}
+.err:empty{display:none}
+.srctag{font-size:12px; font-weight:400; color:var(--muted); border:1px solid var(--line2); border-radius:20px; padding:0 .55rem}
+.srctag.mod{border-style:dashed}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.7rem; margin:.4rem 0 .9rem}
+.three>div{background:var(--surface2); border-radius:8px; padding:.6rem .85rem; min-width:0}
+.three .lab{font-size:12.5px; color:var(--muted); line-height:1.5}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace; line-height:1.5; overflow-wrap:anywhere}
+.three .sm{font-size:12.5px; color:var(--muted); line-height:1.5; overflow-wrap:anywhere}
+.three .val.no{color:var(--warn); font-family:inherit; font-size:1.15rem}
+/* 逐步算式 */
+.steps{font-size:15px; line-height:2}
+.steps>div{display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:.55rem; margin:.4rem 0; align-items:start}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center; margin-top:.25rem;
+  border-radius:50%; background:var(--accent); color:var(--surface); font-size:12px; font-weight:700}
+.steps .x{min-width:0; overflow-wrap:break-word}
+.steps.plain>div{grid-template-columns:minmax(0,1fr)}
+.tool details.box{max-width:none; margin:.9rem 0}
+.tool details.box .steps{margin-top:.5rem}
+/* 题目与逐问解答 */
+.q{border-left:3px solid var(--exam); background:var(--exam-bg); border-radius:0 8px 8px 0; padding:.7rem 1rem; margin:.4rem 0 1rem; font-size:15px; line-height:1.75}
+.q p{margin:0 0 .5rem; max-width:none} .q p:last-child{margin-bottom:0}
+.q .src{font-size:13px; color:var(--muted)}
+.q .qi{padding-left:1.6rem; text-indent:-1.6rem}
+.part{margin:1.1rem 0 0; padding-top:.8rem; border-top:1px dashed var(--line2)}
+.part:first-of-type{border-top:none; padding-top:0}
+.part .ph{font-weight:600; font-size:15px; display:flex; flex-wrap:wrap; gap:.2rem .6rem; align-items:baseline}
+.part .mk{font-weight:400; font-size:13px; color:var(--exam)}
+.part .ans{font-size:15px; margin:.3rem 0 0; padding:.35rem .8rem; background:var(--ok-bg); border-radius:6px; border-left:3px solid var(--ok)}
+.part.warnp .ph{color:var(--warn)}
+.part .pn,.pnote{font-size:14px; color:var(--muted); margin:.5rem 0 0; line-height:1.8; max-width:none}
+/* 时间条 */
+.legend{display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; font-size:12.5px; color:var(--muted); margin:.2rem 0 .5rem}
+.legend span{white-space:nowrap; display:inline-flex; align-items:center; gap:.4rem}
+.legend .sw{width:14px; height:10px; border-radius:2px; display:inline-block}
+.legend .lk{width:18px; height:0; border-top:2px solid; display:inline-block}
+.legend .lk.dash{border-top:1.5px dashed}
+.tbbox,.chartbox{position:relative; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); overflow:hidden}
+.tbbox svg,.chartbox svg{display:block}
+.tbsum{font-size:13.5px; color:var(--muted); line-height:1.8; margin-top:.5rem}
+.tbsum div{padding-left:1rem; text-indent:-1rem}
+/* SVG 元件 */
+.s-par{fill:var(--par)} .s-ser{fill:var(--ser)} .s-idle{fill:var(--line)}
+.s-gap{stroke:var(--surface); stroke-width:2}
+.t-lab{fill:var(--muted); font-size:12px} .t-val{fill:var(--text); font-size:12px; font-weight:600}
+.t-tick{fill:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums}
+.t-ax{fill:var(--muted); font-size:12px}
+.g-grid{stroke:var(--line); stroke-width:1; shape-rendering:crispEdges}
+.g-base{stroke:var(--line2); stroke-width:1; shape-rendering:crispEdges}
+.ln-main{fill:none; stroke:var(--par); stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.ln-ctx{fill:none; stroke:var(--faint); stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.ln-ref{fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 4}
+.t-ref{fill:var(--muted); font-size:12px}
+.pt-main{fill:var(--par); stroke:var(--surface); stroke-width:2}
+.pt-ctx{fill:var(--faint); stroke:var(--surface); stroke-width:2}
+.pt-hollow{fill:var(--surface); stroke:var(--par); stroke-width:2}
+.t-pt{fill:var(--text); font-size:12px; font-weight:600}
+.t-halo{stroke:var(--surface); stroke-width:4; stroke-linejoin:round; paint-order:stroke}
+.xh{stroke:var(--muted); stroke-width:1; opacity:.7}
+.tip{position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--line2); border-radius:8px;
+  padding:.4rem .65rem; font-size:12.5px; line-height:1.55; box-shadow:0 4px 14px rgba(0,0,0,.12); min-width:8.5rem; z-index:2}
+.tip .th{color:var(--muted); font-size:12px; margin-bottom:.1rem}
+.tip .tr{display:flex; align-items:center; gap:.45rem; white-space:nowrap}
+.tip .tr b{font-family:ui-monospace,Menlo,monospace; font-size:13px; color:var(--text)}
+.tip .tr span.n{color:var(--muted)}
+.tip .lk{width:14px; height:0; border-top:2px solid; display:inline-block; flex:none}
+.tip .lk.dash{border-top:1.5px dashed}
+.chhint{font-size:13px; color:var(--muted)}
+/* ---------- 速记 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+/* ---------- 窄屏 ---------- */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media (max-width:520px){
+  main{padding:1.6rem 1rem 4rem}
+  nav{padding:1.4rem 1rem}
+  .tool{padding:1rem .9rem}
+  .box{padding:.9rem 1rem}
+  .three{grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem}
+  .three>div{padding:.5rem .65rem}
+  .three .val{font-size:1.15rem}
+  .eq{font-size:1.05rem}
+  .eq .lbl{float:none; display:block; text-align:right; margin-top:.2rem}
+  .steps{font-size:14.5px}
+  input[type=range]{flex-basis:100%; max-width:none}
+}
+@media print{nav{display:none} .wrap{display:block} main{padding:0}
+  .row,.chhint{display:none} details.box>*{display:block !important}}
+
+/* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
+@media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">RTCS · Lecture 17</div>
+  <div class="tt">多核计算机</div>
+  <div class="toc">
+    <a href="#s1">1 · 定律</a>
+    <a href="#s1-1" class="sub">1.1 加速比与 Amdahl 定律</a>
+    <a href="#s1-2" class="sub">1.2 上限与效率</a>
+    <a href="#s1-3" class="sub">1.3 集群上的时间先换回单机</a>
+    <a href="#s2">2 · 例题与真题</a>
+    <a href="#s3">3 · 正算</a>
+    <a href="#s3-1" class="sub">3.1 时间条</a>
+    <a href="#s4">4 · 反解</a>
+    <a href="#s5">5 · 加速比曲线</a>
+    <a href="#s6">6 · 开销与最优台数</a>
+    <a href="#recap">本讲速记</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <div class="kicker">Lecture 17 — Multicore Computers</div>
+  <h1>Amdahl 定律：多核能快多少</h1>
+  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。课件的两个例子、两道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
+</header>
+
+<div class="box exam">
+  <div class="h"><span class="tag">考情</span>两年真卷各考一道 Amdahl 定律的计算</div>
+  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器）。课件第 8–9 页的集群例子与 2022 卷 Q4(b) 几乎同题。课件末尾 Sample Question 第一问是举例解释 Amdahl 定律。</p>
+  <p>2022 卷 Q1(d) 的八核并行也问加速比，但那道题从 CPI 算出两边的时间再相除，不用这条定律，解法在 L03 的八核并行一节。</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>定律</h2>
+
+<h3 id="s1-1"><span class="n">1.1</span>加速比与 Amdahl 定律</h3>
+<p>课件第 6 页先定义<span class="term">加速比</span><span class="en">（speedup）</span>：同一个程序在单个处理器上的执行时间，除以它在 <span class="m">N</span> 个并行处理器上的执行时间。</p>
+<div class="eq"><span class="mx"><i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(1)</span></div>
+<p><span class="m">T</span><sub>1</sub> 是单处理器上的执行时间，<span class="m">T<sub>N</sub></span> 是 <span class="m">N</span> 个处理器上的执行时间。加速比是 3，就是 <span class="m">N</span> 个处理器用的时间只有单个处理器的三分之一。</p>
+
+<div class="box def">
+  <div class="h"><span class="tag">定律</span>Amdahl 定律 Amdahl's law</div>
+  <p>设 <span class="m">f</span> 是程序中<strong>能并行</strong>的部分占单处理器执行时间的比例，<span class="mx">1 − <i>f</i></span> 是仍然<strong>只能串行</strong>的比例，那么用 <span class="m">N</span> 个处理器能得到的最大加速比是</p>
+  <div class="eq" style="margin:.8rem 0 .2rem"><span class="mx"><i>S</i> = <span class="frac"><span>1</span><span>(1 − <i>f</i>) + <i>f</i>/<i>N</i></span></span></span><span class="lbl">(2)</span></div>
+</div>
+<p>式 (2) 的来历（课件只给了结论，推导是我补的）：把单处理器上的执行时间记作 1，其中 <span class="mx">1 − <i>f</i></span> 只能串行，<span class="m">f</span> 能分给 <span class="m">N</span> 个处理器。串行那一段用多少个处理器都还是 <span class="mx">1 − <i>f</i></span>；能并行的那一段被 <span class="m">N</span> 个处理器均分，缩成 <span class="mx"><i>f</i>/<i>N</i></span>。新的执行时间是 <span class="mx">(1 − <i>f</i>) + <i>f</i>/<i>N</i></span>，用 1 除以它就是式 (2)。"最大"的意思是：假设并行那一段能被完美均分，而且没有任何额外开销。<a href="#s3-1">§3.1 的时间条</a>把这两段按比例画了出来。</p>
+
+<h3 id="s1-2"><span class="n">1.2</span>上限与效率</h3>
+<p><span class="m">N</span> 越大，<span class="mx"><i>f</i>/<i>N</i></span> 越小，但分母永远不会小于 <span class="mx">1 − <i>f</i></span>，所以加速比有一个上限，加多少处理器都超不过它：</p>
+<div class="eq"><span class="mx"><i>S</i><sub>max</sub> = <span class="frac"><span>1</span><span>1 − <i>f</i></span></span></span><span class="lbl">(3)</span></div>
+<p>上限只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时上限是 10，<span class="mx"><i>f</i> = 0.6</span> 时只有 2.5。目标加速比不低于上限时，加多少台都达不到，<a href="#s4">§4 的反解</a>会碰到这种情况。</p>
+<p><span class="term">效率</span><span class="en">（efficiency）</span><span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 是加速比除以处理器数，表示平均每个处理器发挥出单机的几成。课件没有讲效率，这是并行计算里的通用定义（我补的）。它把"台数越多、每台越闲"变成一个数：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span> 时 <span class="mx"><i>S</i> ≈ 4.71</span>，<span class="mx"><i>E</i> ≈ 58.8%</span>；<span class="mx"><i>N</i> = 64</span> 时 <span class="mx"><i>S</i> ≈ 8.77</span>，<span class="mx"><i>E</i></span> 只剩约 13.7%。</p>
+
+<h3 id="s1-3"><span class="n">1.3</span>集群上的时间先换回单机</h3>
+<p>式 (2) 里的 <span class="m">f</span> 是按<strong>单机</strong>执行时间算的比例。课件第 8–9 页的例子和 2022 卷 Q4(b) 给的却是<strong>集群上</strong>的时间分配。<span class="term">集群</span><span class="en">（cluster）</span>是一组互连起来、作为一个计算资源一起工作的完整计算机。题目的说法是：在 <span class="mx"><i>N</i><sub>0</sub></span> 台的集群上测得总时间 <span class="m">T</span>，其中比例 <span class="m">p</span> 的时间是 <span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑，其余 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 只有 1 台在跑。</p>
+<p>换回单机的办法，是把这些活全挪到一台计算机上，看它要跑多久：<span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑的那 <span class="mx"><i>pT</i></span> 里，每台各干了 <span class="mx"><i>pT</i></span> 的活，一台单机全干要 <span class="mx"><i>N</i><sub>0</sub><i>pT</i></span>；只有 1 台在跑的 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 不变。于是</p>
+<div class="eq" style="font-size:1.08rem"><span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i>，&nbsp; <i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i></span></span> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>，&nbsp; <i>f</i> = <span class="frac"><span><i>N</i><sub>0</sub><i>p</i></span><span><i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span></span></span><span class="lbl">(4)</span></div>
+<p>课件只按具体数字算，没有写这组通式，式 (4) 是我推的；公式卡里把台数也记作 <span class="m">N</span>，这里记作 <span class="mx"><i>N</i><sub>0</sub></span>，是为了和之后改用的台数分开。之后若并行部分改用 <span class="m">N</span> 台（2022 卷 (ii) 的 17 台），<span class="m">f</span> 不变，照式 (2) 算。</p>
+
+<div class="box warn">
+  <div class="h"><span class="tag">易错</span>p 不是 f，也不是串行比例</div>
+  <p><span class="m">p</span> 是<strong>集群上</strong>那段并行时间占集群总时间 <span class="m">T</span> 的比例；<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例。2022 卷 Q4(b) 里 <span class="mx"><i>p</i> = 25%</span>，直接拿 <span class="mx"><i>f</i> = 0.25</span> 去算，得到 <span class="mx">1/(0.75 + 0.25/9) ≈ 1.29</span>，是错的；正确的 <span class="m">f</span> 是 0.75。</p>
+  <p>把 25% 当成串行比例（<span class="mx">1 − <i>f</i> = 0.25</span>），这道题碰巧也能算出 3 和 3.4，因为 9 台时单机上的串行比例恰好也是 0.25。换一组数就对不上了：课件那道 5 台、40% 的例子，把 40% 当成串行比例，算得 <span class="mx">1/(0.4 + 0.6/5) ≈ 1.92</span>，课件的答案是 2.6（这一段是我补的）。</p>
+  <p>恰好相等的条件：单机上的串行比例 <span class="mx">(1 − <i>p</i>)/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span> 等于 <span class="m">p</span>，整理得 <span class="mx">(1 − <i>p</i>)<sup>2</sup> = <i>N</i><sub>0</sub><i>p</i><sup>2</sup></span>，即 <span class="mx"><i>p</i> = 1/(1 + √<i>N</i><sub>0</sub>)</span>；<span class="mx"><i>N</i><sub>0</sub> = 9</span> 时正好是 <span class="mx">1/(1 + 3) = 0.25</span>（这个条件是我推的）。</p>
+</div>
+
+<h2 id="s2"><span class="n">2</span>例题与真题</h2>
+<p>六道题按笔记与公式卡里出现的顺序排。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
+
+<div class="tool" id="ex">
+  <h4>一键载入</h4>
+  <div class="row" id="exbtns" role="group" aria-label="选择例题或真题"></div>
+  <div id="exbody" aria-live="polite"></div>
+</div>
+
+<h2 id="s3"><span class="n">3</span>正算：给 f 与 N，求加速比</h2>
+<p>题目给比例的方式有三种：直接给 <span class="m">f</span>，给串行比例 <span class="mx">1 − <i>f</i></span>，或者给集群上的时间比例 <span class="m">p</span>（这时先按式 (4) 换回单机）。计算器的第一行就是在这三种里选一种。</p>
+
+<div class="tool" id="calc">
+  <h4>加速比计算器 <span class="srctag" id="srctag" hidden></span></h4>
+  <p class="sub">改任一格，四个结果、逐步算式、时间条和 §5 的曲线一起变。比例可以写成 0.9、90% 或 9/10。</p>
+  <div class="row" role="radiogroup" aria-label="题目给的是哪个比例">
+    <span class="lab">题目给的是</span>
+    <label class="opt"><input type="radio" name="mode" value="f"> 能并行的比例 <span class="m">f</span></label>
+    <label class="opt"><input type="radio" name="mode" value="serial"> 只能串行的比例 <span class="mx">1 − <i>f</i></span></label>
+    <label class="opt"><input type="radio" name="mode" value="cluster"> 集群上的时间比例 <span class="m">p</span></label>
+  </div>
+  <div class="row" id="rowF">
+    <span class="grp"><label for="fv" id="fvlab"><span class="m">f</span> =</label><input type="text" id="fv" inputmode="decimal" autocomplete="off"></span>
+    <input type="range" id="fr" min="0" max="100" step="1" aria-label="比例滑块（百分数）">
+    <span class="err" id="fverr"></span>
+  </div>
+  <div class="row" id="rowP" hidden>
+    <span class="grp"><label for="pv"><span class="m">p</span> =</label><input type="text" id="pv" inputmode="decimal" autocomplete="off"></span>
+    <input type="range" id="pr" min="0" max="100" step="1" aria-label="p 的滑块（百分数）">
+    <span class="grp"><label for="n0v">测时间时的台数 <span class="mx"><i>N</i><sub>0</sub></span> =</label><input type="number" id="n0v" min="1" step="1"></span>
+    <span class="err" id="pverr"></span>
+  </div>
+  <div class="row">
+    <span class="grp"><label for="nv">处理器数 <span class="m">N</span> =</label><input type="number" id="nv" min="1" step="1"></span>
+    <input type="range" id="nr" min="1" max="64" step="1" aria-label="处理器数滑块">
+    <span class="err" id="nverr"></span>
+  </div>
+  <div class="three">
+    <div><div class="lab">能并行的比例 <span class="m">f</span></div><div class="val" id="t_f">—</div><div class="sm" id="t_f2"></div></div>
+    <div><div class="lab">加速比 <span class="m">S</span></div><div class="val" id="t_S">—</div><div class="sm" id="t_S2"></div></div>
+    <div><div class="lab">效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span></div><div class="val" id="t_E">—</div><div class="sm" id="t_E2"></div></div>
+    <div><div class="lab">上限（<span class="mx"><i>N</i> → ∞</span>）</div><div class="val" id="t_M">—</div><div class="sm" id="t_M2"></div></div>
+  </div>
+  <details class="box" open><summary>逐步算式</summary><div id="steps"></div></details>
+  <details class="box" id="ctrbox" open hidden><summary>对照：把 p 读错的两种算法</summary><div id="ctr"></div></details>
+</div>
+
+<h3 id="s3-1"><span class="n">3.1</span>时间条</h3>
+<p>横向长度就是时间，各组用同一把尺。给 <span class="m">f</span> 时，上面一组是单机（执行时间记作 1），下面一组是 <span class="m">N</span> 台；给集群上的 <span class="m">p</span> 时，上面一组是题目测的那个集群（总时间记作 <span class="m">T</span>），中间一组是换回的单机；<span class="m">N</span> 与 <span class="mx"><i>N</i><sub>0</sub></span> 不同时，最下面再画一组改用 <span class="m">N</span> 台后的情形。</p>
+<figure>
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw" style="background:var(--ser)"></i>串行段：只有 1 台在跑</span>
+    <span><i class="sw" style="background:var(--par)"></i>并行段：分给各台同时跑</span>
+    <span><i class="sw" style="background:var(--line)"></i>空闲</span>
+  </div>
+  <div class="tbbox" id="tbbox"></div>
+  <div class="tbsum" id="tbsum"></div>
+  <figcaption>串行段在每一组里都一样长；台数再多，压缩的也只是并行段。单机那一条的并行段画成若干等份，每份是多台同时跑时一台分到的活（给 <span class="m">f</span> 时分成 <span class="m">N</span> 份，集群题分成 <span class="mx"><i>N</i><sub>0</sub></span> 份）。</figcaption>
+</figure>
+
+<h2 id="s4"><span class="n">4</span>反解：给目标加速比</h2>
+<p>两种问法：给 <span class="m">f</span> 和目标，问至少要几台（2023 卷 Q4(c)(ii)、自测第 28 题）；给 <span class="m">N</span> 和目标，问 <span class="m">f</span> 至少要多大（两年真卷都没考过）。把式 (2) 写成等式 <span class="mx">1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>) = <i>S</i><sub class="zh">目标</sub></span>，前一种解 <span class="m">N</span>，后一种解 <span class="m">f</span>：</p>
+<div class="eq" style="font-size:1.08rem"><span class="mx"><span class="frac"><span><i>f</i></span><span><i>N</i></span></span> = <span class="frac"><span>1</span><span><i>S</i><sub class="zh">目标</sub></span></span> − (1 − <i>f</i>)，&nbsp;&nbsp; <i>f</i> = <span class="frac"><span>1 − 1/<i>S</i><sub class="zh">目标</sub></span><span>1 − 1/<i>N</i></span></span></span><span class="lbl">(5)</span></div>
+<p>前一式右边不是正数时没有正数解，等价于目标不低于上限 <span class="mx">1/(1 − <i>f</i>)</span>；有正数解但不是整数时，台数向上取整。</p>
+
+<div class="tool" id="inv">
+  <h4>反解</h4>
+  <p class="sub"><span class="m">f</span> 与 <span class="m">N</span> 取自 §3 的计算器。</p>
+  <div class="row" role="radiogroup" aria-label="求什么">
+    <span class="lab">求</span>
+    <label class="opt"><input type="radio" name="itype" value="N"> 至少要几台（<span class="m">f</span> 用 §3 的值）</label>
+    <label class="opt"><input type="radio" name="itype" value="f"> <span class="m">f</span> 至少要多大（<span class="m">N</span> 用 §3 的值）</label>
+  </div>
+  <div class="row" role="radiogroup" aria-label="目标怎么给">
+    <span class="lab">目标</span>
+    <label class="opt"><input type="radio" name="tmode" value="abs"> 加速比 =</label>
+    <input type="text" id="tv" inputmode="decimal" autocomplete="off" aria-label="目标加速比">
+    <label class="opt"><input type="radio" name="tmode" value="rel"> 比 §3 的 <span class="m">N</span> 台提高</label>
+    <span class="grp"><input type="text" id="iv" inputmode="decimal" autocomplete="off" aria-label="提高的百分数" style="width:4.5rem">%</span>
+    <span class="err" id="tverr"></span>
+  </div>
+  <div class="three" id="itiles"></div>
+  <details class="box" open><summary>逐步算式</summary><div id="isteps"></div></details>
+  <details class="box" id="ibbox" hidden><summary>另一种读法：speedup 指并行那一段的提速</summary><div id="ibsteps"></div></details>
+</div>
+
+<div class="box exam">
+  <div class="h"><span class="tag">两种读法</span>2023 卷 Q4(c)(ii)</div>
+  <p>题目问加几台才能让 speedup 比 6 台时提高 50%。按整体加速比读，目标是 <span class="mx">2 × 1.5 = 3</span>，高过上限 <span class="mx">1/0.4 = 2.5</span>，加多少处理器都做不到。把 speedup 读成<strong>并行那一段</strong>的提速：6 台时这一段快了 6 倍，提高 50% 是 9 倍，也就是用 9 台、再加 3 台；这样算整体加速比是 <span class="mx">1/(0.4 + 0.6/9) = 15/7 ≈ 2.14</span>，只比现在高约 7%。</p>
+  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的两份真卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
+</div>
+
+<h2 id="s5"><span class="n">5</span>加速比曲线</h2>
+<p>课件第 10 页画的是串行部分占 0%、2%、5%、10% 时加速比随处理器个数的变化：0% 是一条斜率为 1 的直线，8 个处理器时正好是 8；串行部分越大，曲线越早弯下来，10% 那条在 8 个处理器时约为 4.7。下图画的是 §3 当前那个 <span class="m">f</span> 的曲线，并标出 §3 的 <span class="m">N</span> 与 §4 的目标。</p>
+<figure>
+  <div class="row" style="margin-bottom:.5rem">
+    <label for="xr">横轴到</label>
+    <select id="xr"><option value="auto">自动</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option><option>1024</option></select>
+    <span class="chhint">鼠标移到图上（或用方向键）看每个 <span class="m">N</span> 的数值，点一下把 §3 的 <span class="m">N</span> 设成那一列。</span>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="lk" style="border-color:var(--par)"></i>式 (2) 的加速比</span>
+    <span><i class="lk dash" style="border-color:var(--muted)"></i>参考线：理想直线、上限、目标</span>
+  </div>
+  <div class="chartbox" id="chbox" tabindex="0" role="img" aria-label="加速比随处理器数变化的曲线"></div>
+  <figcaption>实线是式 (2)。虚线分别是理想直线 <span class="mx"><i>S</i> = <i>N</i></span>（没有串行部分时的情形）、上限 <span class="mx">1/(1 − <i>f</i>)</span>、§4 的目标加速比，每条都在末端标了名字。实心点是 §3 的 <span class="m">N</span>；空心点是集群题测时间的那台数，或反解得到的最少台数。</figcaption>
+  <details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="chtab"></table></div></details>
+</figure>
+
+<h2 id="s6"><span class="n">6</span>开销与最优台数</h2>
+<p>课件第 11 页：软件通常还会有<span class="term">开销</span><span class="en">（overhead）</span>，来自在多个处理器之间通信和分配工作，以及维护<span class="term">缓存一致性</span><span class="en">（cache coherence，几个处理器各自缓存同一块数据时，保证它们看到的值一致）</span>。这些开销让性能曲线先升到一个峰值，然后因为使用多个处理器的开销（例如协调与操作系统管理）越来越重而开始下降。这一页的图里四条曲线标着 5%、10%、15%、20%（课件没有说明这几个百分比指什么），都在 5 个处理器左右到顶。式 (2) 里没有开销这一项，所以它给出的是不计开销时的上限。</p>
+<p>课件没有给开销的式子。下面用一个最简单的模型演示先升后降（模型是我补的，不是课件或真卷的式子）：每多用一个处理器，执行时间多出单机时间的 <span class="m">c</span> 倍，单机时间仍记作 1，</p>
+<div class="eq"><span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <span class="frac"><span><i>f</i></span><span><i>N</i></span></span> + <i>c</i>(<i>N</i> − 1)，&nbsp; <i>S</i> = <span class="frac"><span>1</span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(6)</span></div>
+<p><span class="mx"><i>f</i>/<i>N</i></span> 随 <span class="m">N</span> 增大而减小，<span class="mx"><i>c</i>(<i>N</i> − 1)</span> 随 <span class="m">N</span> 增大而增大，两者此消彼长，执行时间在中间某处最短，加速比在那里到顶。令 <span class="mx"><i>T</i><sub><i>N</i></sub></span> 对 <span class="m">N</span> 的导数为零：<span class="mx">−<i>f</i>/<i>N</i><sup>2</sup> + <i>c</i> = 0</span>，得 <span class="mx"><i>N</i> = √(<i>f</i>/<i>c</i>)</span>；台数只能取整数，比较它两侧的两个整数，执行时间短的那个就是最优台数。<span class="mx"><i>c</i> = 0</span> 时式 (6) 退回式 (2)。</p>
+
+<div class="tool" id="ovh">
+  <h4>开销与最优台数</h4>
+  <p class="sub"><span class="m">f</span> 取自 §3；<span class="m">c</span> 可以写成 0.02 或 2%。</p>
+  <div class="row">
+    <span class="grp"><label for="cv"><span class="m">c</span> =</label><input type="text" id="cv" inputmode="decimal" autocomplete="off"></span>
+    <input type="range" id="cr" min="0" max="100" step="1" aria-label="c 的滑块（0 到 0.1）">
+    <span class="err" id="cverr"></span>
+  </div>
+  <div class="three" id="otiles"></div>
+  <details class="box" open><summary>逐步算式</summary><div id="osteps"></div></details>
+  <div class="legend" aria-hidden="true" style="margin-top:.8rem">
+    <span><i class="lk" style="border-color:var(--par)"></i>计开销，式 (6)</span>
+    <span><i class="lk" style="border-color:var(--faint)"></i>不计开销，式 (2)</span>
+  </div>
+  <div class="chartbox" id="ohbox" tabindex="0" role="img" aria-label="计开销与不计开销的加速比曲线"></div>
+  <details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="ohtab"></table></div></details>
+</div>
+
+<h2 id="recap">本讲速记</h2>
+<div class="recap"><ul>
+<li><strong>加速比</strong> <span class="mx"><i>S</i> = <i>T</i><sub>1</sub>/<i>T</i><sub><i>N</i></sub></span>；<strong>Amdahl 定律</strong> <span class="mx"><i>S</i> = 1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>)</span>，<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例；算出的是并行段完美均分、没有开销时的最大值。</li>
+<li><strong>上限</strong> <span class="mx">1/(1 − <i>f</i>)</span>，只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时 10，<span class="mx"><i>f</i> = 0.6</span> 时 2.5。效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 随台数增加一路下降（效率是补充的）。</li>
+<li><strong>集群上的时间先换回单机</strong>：<span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i></span>，<span class="mx"><i>S</i> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span>，<span class="mx"><i>f</i> = <i>N</i><sub>0</sub><i>p</i>/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span>。<span class="m">p</span> 不是 <span class="m">f</span>，也不是串行比例；2022 卷把 25% 当串行比例碰巧算对，是因为 <span class="mx"><i>p</i> = 1/(1 + √9)</span>。</li>
+<li><strong>反解台数</strong>：<span class="mx"><i>f</i>/<i>N</i> = 1/<i>S</i><sub class="zh">目标</sub> − (1 − <i>f</i>)</span>，右边不是正数就做不到（目标不低于上限），解出非整数就向上取整。<strong>反解 f</strong>：<span class="mx"><i>f</i> = (1 − 1/<i>S</i><sub class="zh">目标</sub>)/(1 − 1/<i>N</i>)</span>。</li>
+<li><strong>课件例子</strong>：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span>，约 4.71（课件写 4.70）；5 台、40%：单机 <span class="mx">2.6<i>T</i></span>，加速比 2.6，并行化比例 <span class="mx">2/2.6 ≈ 76.9%</span>。</li>
+<li><strong>2022 卷 Q4(b)</strong>：单机 <span class="mx">9 × 0.25<i>T</i> + 0.75<i>T</i> = 3<i>T</i></span>，加速比 3，<span class="mx"><i>f</i> = 75%</span>；改用 17 台 3.4。<strong>2023 卷 Q4(c)</strong>：(i) 2；(ii) 按整体加速比读，目标 3 高过上限 2.5，做不到；按并行段提速读，再加 3 台。</li>
+<li><strong>开销</strong>（通信、分配工作、缓存一致性）让曲线先升后降；按补的模型 <span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <i>f</i>/<i>N</i> + <i>c</i>(<i>N</i> − 1)</span>，最优台数在 <span class="mx">√(<i>f</i>/<i>c</i>)</span> 两侧的整数里。</li>
+</ul></div>
+
+<footer>
+<p>下一讲 <strong>L18 通用图形处理器</strong>，专门讲 GPU：为什么它能同时跑数以千计的线程，以及它与 CPU 在结构上差在哪里。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L17 多核计算机.md</code> 第 2 节（Amdahl 定律）的交互附件；第 1、3、4 节（为什么走到多核、多核的组织、异构多核）只在笔记里。检索与双链请在 Obsidian 里用。</p>
+</footer>
+</main>
+</div>
+
+<script id="amdahl-core">
+/* ================= 计算核心：全部是纯函数（输入 → 结果对象 / HTML 字符串），不碰 DOM ================= */
+(function (G) {
+'use strict';
+const MINUS = '−';
+const SAFE = Number.MAX_SAFE_INTEGER;
+
+/* ---------- 有理数：分子分母都是安全整数；溢出时返回 null，由浮点值兜底 ---------- */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
+function mulS(a, b) { const r = a * b; return Math.abs(r) <= SAFE ? r : NaN; }
+function mkQ(n, d) {
+  if (d === undefined) d = 1;
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d) || d === 0) return null;
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1;
+  const nn = n / g;
+  return { n: nn === 0 ? 0 : nn, d: d / g };
+}
+const Q = {
+  add(a, b) {
+    if (!a || !b) return null;
+    const g = gcd(a.d, b.d), l = mulS(a.d / g, b.d);
+    if (isNaN(l)) return null;
+    const x = mulS(a.n, l / a.d), y = mulS(b.n, l / b.d);
+    if (isNaN(x) || isNaN(y)) return null;
+    return mkQ(x + y, l);
+  },
+  neg(a) { return a ? { n: a.n === 0 ? 0 : -a.n, d: a.d } : null; },
+  mul(a, b) {
+    if (!a || !b) return null;
+    const g1 = gcd(a.n, b.d) || 1, g2 = gcd(b.n, a.d) || 1;
+    const n = mulS(a.n / g1, b.n / g2), d = mulS(a.d / g2, b.d / g1);
+    if (isNaN(n) || isNaN(d)) return null;
+    return mkQ(n, d);
+  },
+  inv(a) { return a && a.n !== 0 ? mkQ(a.d, a.n) : null; }
+};
+/* 数 = { q: 有理数或 null, x: 浮点值 } */
+function V(q, x) { return { q: q, x: q ? q.n / q.d : x }; }
+function I(n) { return V(mkQ(n, 1), n); }
+const ONE = I(1), HUNDRED = I(100);
+function add(a, b) { return V(Q.add(a.q, b.q), a.x + b.x); }
+function neg(a) { return V(Q.neg(a.q), -a.x); }
+function sub(a, b) { return add(a, neg(b)); }
+function mul(a, b) { return V(Q.mul(a.q, b.q), a.x * b.x); }
+function inv(a) { return V(Q.inv(a.q), 1 / a.x); }
+function div(a, b) { return mul(a, inv(b)); }
+function sgn(a) { if (a.q) return Math.sign(a.q.n); return Math.abs(a.x) < 1e-12 ? 0 : Math.sign(a.x); }
+function cmp(a, b) { return sgn(sub(a, b)); }
+function isInt(a) { return a.q ? a.q.d === 1 : Math.abs(a.x - Math.round(a.x)) < 1e-9; }
+function ceilInt(a) {
+  if (a.q) {
+    const n = a.q.n, d = a.q.d;
+    let k = Math.floor(n / d);
+    while (k * d < n) k++;
+    while ((k - 1) * d >= n) k--;
+    return k;
+  }
+  return isInt(a) ? Math.round(a.x) : Math.ceil(a.x);
+}
+
+/* ---------- 解析输入：0.9、90%、9/10 ---------- */
+function decToQ(s) {
+  if (s.charAt(0) === '.') s = '0' + s;
+  const parts = s.split('.'), ip = parts[0] || '0', fp = (parts[1] || '').replace(/0+$/, '');
+  if (fp.length > 12 || ip.length > 12) return null;
+  const d = Math.pow(10, fp.length);
+  const n = mulS(parseInt(ip, 10), d);
+  if (isNaN(n)) return null;
+  return mkQ(n + (fp ? parseInt(fp, 10) : 0), d);
+}
+function parseNum(str) {
+  const s = String(str == null ? '' : str).trim().replace(/％/g, '%').replace(/[−－]/g, '-').replace(/．/g, '.').replace(/／/g, '/');
+  if (!s) return { ok: false, err: '没有填' };
+  let m = s.match(/^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(%?)$/);
+  if (m) {
+    let v = V(decToQ(m[2]), Number(m[2]));
+    if (m[1]) v = neg(v);
+    if (m[3]) v = div(v, HUNDRED);
+    return { ok: true, v: v };
+  }
+  m = s.match(/^(\d+(?:\.\d*)?|\.\d+)\s*\/\s*(\d+(?:\.\d*)?|\.\d+)$/);
+  if (m) {
+    const a = V(decToQ(m[1]), Number(m[1])), b = V(decToQ(m[2]), Number(m[2]));
+    if (b.x === 0) return { ok: false, err: '分母不能是 0' };
+    return { ok: true, v: div(a, b) };
+  }
+  return { ok: false, err: '写成 0.9、90% 或 9/10 这样的形式' };
+}
+function parsePosInt(str) {
+  const s = String(str == null ? '' : str).trim();
+  if (!/^\d+$/.test(s)) return { ok: false, err: '填正整数' };
+  const n = parseInt(s, 10);
+  if (n < 1) return { ok: false, err: '至少是 1' };
+  if (n > 1000000) return { ok: false, err: '不超过 1000000' };
+  return { ok: true, n: n };
+}
+
+/* ---------- 显示：整数 / 有限小数 / 小分母分数 / 近似值 ---------- */
+function decDigits(q) {
+  let d = q.d, a = 0, b = 0;
+  while (d % 2 === 0) { d /= 2; a++; }
+  while (d % 5 === 0) { d /= 5; b++; }
+  return d === 1 ? Math.max(a, b) : -1;
+}
+function qDec(q) {
+  const k = decDigits(q);
+  if (k < 0) return null;
+  const m = mulS(q.n, Math.pow(10, k) / q.d);
+  if (isNaN(m) || !Number.isSafeInteger(m)) return null;
+  let s = String(Math.abs(m));
+  if (k > 0) {
+    while (s.length < k + 1) s = '0' + s;
+    s = s.slice(0, s.length - k) + '.' + s.slice(s.length - k);
+    s = s.replace(/0+$/, '').replace(/\.$/, '');
+  }
+  return (m < 0 ? MINUS : '') + s;
+}
+function fx(x, d) {
+  if (!isFinite(x)) return x > 0 ? '∞' : MINUS + '∞';
+  const p = Math.pow(10, d);
+  let s = (Math.round(Math.abs(x) * p * (1 + 1e-12)) / p).toFixed(d);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (Number(s) === 0) return '0';
+  return (x < 0 ? MINUS : '') + s;
+}
+function rep(v, o) {
+  o = o || {};
+  const maxDec = o.maxDec == null ? 6 : o.maxDec, maxDen = o.maxDen == null ? 100 : o.maxDen, ad = o.ad == null ? 4 : o.ad;
+  const q = v.q;
+  if (q) {
+    if (q.d === 1) return { kind: 'int', t: (q.n < 0 ? MINUS : '') + Math.abs(q.n), exact: true };
+    const k = decDigits(q);
+    if (k > 0 && k <= maxDec) { const s = qDec(q); if (s !== null) return { kind: 'dec', t: s, exact: true }; }
+    if (q.d <= maxDen && Math.abs(q.n) <= 1e6) return { kind: 'frac', t: (q.n < 0 ? MINUS : '') + Math.abs(q.n) + '/' + q.d, exact: true };
+  }
+  return { kind: 'approx', t: fx(v.x, ad), exact: false };
+}
+function fracT(v) {
+  const q = v.q;
+  if (!q || q.d > 1000 || Math.abs(q.n) > 1e6) return null;
+  return (q.n < 0 ? MINUS : '') + Math.abs(q.n) + (q.d === 1 ? '' : '/' + q.d);
+}
+function finalS(v) {
+  if (!isFinite(v.x)) return { t: '∞', exact: true };
+  const r = rep(v, { maxDec: 4, maxDen: 0 });
+  if (r.kind === 'int' || r.kind === 'dec') return { t: r.t, exact: true };
+  return { t: fx(v.x, 2), exact: false };
+}
+function pct(v) {
+  const h = mul(v, HUNDRED);
+  if (h.q) { const k = decDigits(h.q); if (k >= 0 && k <= 1) return { t: qDec(h.q) + '%', exact: true }; }
+  return { t: fx(h.x, 1) + '%', exact: false };
+}
+function eqv(v, o) { const r = rep(v, o); return (r.exact ? ' = ' : ' ≈ ') + r.t; }
+function ap(x) { return x.exact ? x.t : '≈ ' + x.t; }   /* 等式与答句里报一个值：近似值前加 ≈ */
+function sp(x) { return x.exact ? ' ' + x.t : '约 ' + x.t; }   /* 叙述句里紧跟在中文后面报一个值：精确值前空一格，近似值前加"约" */
+function limTxt(v) { const r = rep(v); if (!isFinite(v.x)) return ' ∞'; if (r.kind === 'int' || r.kind === 'dec') return ' ' + r.t; return r.kind === 'frac' ? ' ' + r.t + '（约 ' + fx(v.x, 2) + '）' : '约 ' + fx(v.x, 2); }
+
+/* ---------- 拼 HTML 的小工具 ---------- */
+const it = s => '<i>' + s + '</i>';
+const fF = it('f'), fN = it('N'), fS = it('S'), fT = it('T'), fP = it('p'), fE = it('E'), fC = it('c');
+const N0 = it('N') + '<sub>0</sub>';
+const SMAX = it('S') + '<sub>max</sub>';
+const STGT = it('S') + '<sub class="zh">目标</sub>';
+const TN = it('T') + '<sub>' + it('N') + '</sub>';
+const fr = (a, b) => '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
+const mx = s => '<span class="mx">' + s + '</span>';
+const paren = r => (r.kind === 'frac' || r.t.charAt(0) === MINUS) ? '(' + r.t + ')' : r.t;
+/* 等式链：每一节连同它前面的 = 或 ≈ 不拆行，换行只发生在两节之间 */
+function chain(lead, stages) {
+  const parts = [];
+  let prev = null;
+  stages.forEach((s, i) => {
+    const r = (prev ? prev.exact : true) && s.exact !== false ? '=' : '≈';
+    if (i === 0) parts.push(lead ? lead + ' <span class="rel">' + r + '</span> ' + s.h : s.h);
+    else parts.push('<span class="rel">' + r + '</span> ' + s.h);
+    prev = s;
+  });
+  return '<span class="mx chain">' + parts.map(x => '<span class="st">' + x + '</span>').join(' ') + '</span>';
+}
+
+/* ---------- 计算 ---------- */
+function forward(f, N) {
+  const s = sub(ONE, f), T = add(s, div(f, I(N))), S = inv(T), E = div(S, I(N));
+  const Smax = sgn(s) > 0 ? inv(s) : V(null, Infinity);
+  return { f: f, s: s, N: N, T: T, S: S, E: E, Smax: Smax, share: div(s, T) };
+}
+function cluster(p, n0) {
+  const par = mul(I(n0), p), ser = sub(ONE, p), T1 = add(par, ser);
+  return { p: p, N0: n0, par: par, ser: ser, T1: T1, S: T1, f: div(par, T1) };
+}
+function inverseN(f, tgt) {
+  const s = sub(ONE, f), iv = inv(tgt), R = sub(iv, s);
+  const o = { f: f, s: s, tgt: tgt, inv: iv, R: R, Smax: sgn(s) > 0 ? inv(s) : V(null, Infinity) };
+  if (cmp(tgt, ONE) <= 0) { o.status = 'trivial'; o.Nmin = 1; return o; }
+  if (sgn(f) === 0) { o.status = 'f0'; return o; }
+  const k = sgn(R);
+  if (k > 0) { o.status = 'ok'; o.Nreal = div(f, R); o.Nmin = Math.max(1, ceilInt(o.Nreal)); }
+  else if (k === 0) o.status = 'limit';
+  else { o.status = 'none'; o.Nreal = div(f, R); }
+  return o;
+}
+function inverseF(N, tgt) {
+  const o = { N: N, tgt: tgt };
+  if (cmp(tgt, ONE) <= 0) { o.status = 'trivial'; return o; }
+  if (N === 1) { o.status = 'n1'; return o; }
+  o.a = sub(ONE, inv(tgt)); o.b = sub(ONE, inv(I(N))); o.f = div(o.a, o.b);
+  const k = cmp(o.f, ONE);
+  o.status = k < 0 ? 'ok' : (k === 0 ? 'one' : 'over');
+  return o;
+}
+function readingB(f, N, inc) {
+  const NB = mul(I(N), add(ONE, inc));
+  const Nb = Math.max(N, ceilInt(NB));
+  const S0 = forward(f, N).S, S = forward(f, Nb).S;
+  return { NB: NB, Nb: Nb, more: Nb - N, S0: S0, S: S, gain: sub(div(S, S0), ONE) };
+}
+function ohT(f, c, N) { return add(add(sub(ONE, f), div(f, I(N))), mul(c, I(N - 1))); }
+function overhead(f, c) {
+  const o = { f: f, c: c };
+  if (sgn(c) <= 0) { o.status = 'noc'; return o; }
+  if (sgn(f) <= 0) { o.status = 'f0'; o.Nopt = 1; o.Tpeak = ohT(f, c, 1); o.Speak = inv(o.Tpeak); return o; }
+  const Ns = Math.sqrt(f.x / c.x);
+  o.Nstar = Ns;
+  const lo = Math.max(1, Math.floor(Ns)), hi = Math.max(1, Math.ceil(Ns));
+  o.lo = lo; o.hi = hi; o.Tlo = ohT(f, c, lo); o.Thi = ohT(f, c, hi);
+  const pickHi = hi !== lo && cmp(o.Thi, o.Tlo) < 0;
+  o.tie = hi !== lo && cmp(o.Thi, o.Tlo) === 0;
+  o.Nopt = pickHi ? hi : lo;
+  o.Tpeak = pickHi ? o.Thi : o.Tlo;
+  o.Speak = inv(o.Tpeak);
+  o.Sam = forward(f, o.Nopt).S;
+  o.status = Ns < 1 ? 'one' : 'peak';
+  return o;
+}
+function speedupX(f, N) { return 1 / ((1 - f) + f / N); }
+function speedupOhX(f, c, N) { return 1 / ((1 - f) + f / N + c * (N - 1)); }
+
+/* ---------- 逐步算式 ---------- */
+/* S 的等式链。o.paren：写成 (1 − f) 的形式（f 是刚换算出来的）；否则直接写 1 − f 的值。o.noSym：省掉符号式那一节 */
+function sChain(f, N, o) {
+  o = o || {};
+  const r = forward(f, N), fn = div(f, I(N));
+  const rf = rep(f), rs = rep(r.s);
+  const fin = rf.kind === 'frac' ? '(' + rf.t + ')' : rf.t;
+  const st = [];
+  if (!o.noSym) st.push({ h: fr('1', '(1 ' + MINUS + ' ' + fF + ') + ' + fF + '/' + fN), exact: true });
+  if (o.paren) st.push({ h: fr('1', '(1 ' + MINUS + ' ' + rf.t + ') + ' + fin + '/' + N), exact: rf.exact });
+  else st.push({ h: fr('1', rs.t + ' + ' + fin + '/' + N), exact: rs.exact && rf.exact });
+  if (rf.kind === 'frac' || rf.kind === 'approx') {
+    const ra = rep(r.s), rb = rep(fn), mixed = ra.exact !== rb.exact;   /* 一项能写成分数、另一项只能近似时，两项都写成小数 */
+    st.push({ h: fr('1', (mixed ? fx(r.s.x, 4) : ra.t) + ' + ' + (mixed ? fx(fn.x, 4) : rb.t)), exact: !mixed && ra.exact && rb.exact });
+  }
+  const rT = rep(r.T);
+  st.push({ h: fr('1', rT.t), exact: rT.exact });
+  if (rT.kind === 'frac') {
+    if (isInt(r.S)) st.push({ h: rep(r.S).t, exact: true });
+    else {
+      st.push({ h: r.S.q.n + '/' + r.S.q.d, exact: true });
+      const fs = finalS(r.S); st.push({ h: fs.t, exact: fs.exact });
+    }
+  } else { const fs = finalS(r.S); st.push({ h: fs.t, exact: fs.exact }); }
+  return { html: chain(o.noSym ? null : fS, st), r: r };
+}
+function limChain(f, o) {
+  o = o || {};
+  const s = sub(ONE, f);
+  if (sgn(s) <= 0) return { html: mx(SMAX + ' = ∞'), Smax: V(null, Infinity), inf: true };
+  const S = inv(s), rf = rep(f), rs = rep(s), st = [];
+  if (!o.noSym) st.push({ h: fr('1', '1 ' + MINUS + ' ' + fF), exact: true });
+  if (o.paren) st.push({ h: fr('1', '1 ' + MINUS + ' ' + rf.t), exact: rf.exact });
+  st.push({ h: fr('1', rs.t), exact: rs.exact });
+  if (rs.kind === 'frac' && !isInt(S)) st.push({ h: S.q.n + '/' + S.q.d, exact: true });
+  const fs = finalS(S); st.push({ h: fs.t, exact: fs.exact });
+  return { html: chain(o.noSym ? null : SMAX, st), Smax: S };
+}
+function shareStep(r) {
+  const rs = rep(r.s), rT = rep(r.T), sh = pct(r.share);
+  return '串行段在 ' + r.N + ' 台上占的时间比例：' + chain(null, [
+    { h: fr('1 ' + MINUS + ' ' + fF, TN), exact: true },
+    { h: fr(rs.t, rT.t), exact: rs.exact && rT.exact },
+    { h: sh.t, exact: sh.exact }]) + '。';
+}
+function effStep(r) {
+  if (!isFinite(r.S.x)) return '';
+  const fs = finalS(r.S), e = pct(r.E);
+  return '效率（补充）：' + chain(fE, [
+    { h: fS + '/' + fN, exact: true },
+    { h: fs.t + '/' + r.N, exact: fs.exact },
+    { h: e.t, exact: e.exact }]) + '，即加速比摊到每一台。';
+}
+function stepsForward(f, N, mode) {
+  const r = forward(f, N), rf = rep(f), rs = rep(r.s), steps = [];
+  steps.push(mode === 'serial'
+    ? '定 ' + mx(fF) + '：只能串行的比例 ' + mx('1 ' + MINUS + ' ' + fF + eqv(r.s)) + '，所以能并行的比例 ' + mx(fF + eqv(f)) + '。'
+    : '定 ' + mx(fF) + '：能并行的比例 ' + mx(fF + eqv(f)) + '，只能串行的比例 ' + mx('1 ' + MINUS + ' ' + fF + eqv(r.s)) + '。');
+  steps.push('代入 Amdahl 定律，' + mx(fN + ' = ' + N) + '：' + sChain(f, N).html + '。');
+  steps.push('上限（' + mx(fN + ' → ∞') + '）：' + limChain(f).html + (sgn(r.s) <= 0 ? '：没有串行部分，加速比等于 ' + mx(fN) + '，随台数一直涨。' : '。'));
+  return { steps: steps, r: r };
+}
+function tT(v) { const r = rep(v); return { t: (r.kind === 'frac' ? '(' + r.t + ')' : r.t) + fT, exact: r.exact }; }
+function rel(a, b) { return (a.exact && b.exact) ? ' = ' : ' ≈ '; }
+function stepsCluster(p, n0, N) {
+  const c = cluster(p, n0), g = {};
+  const P = tT(p), SER = tT(c.ser), PAR = tT(c.par), T1 = tT(c.T1);
+  const rT1 = rep(c.T1), rf = rep(c.f), pf = pct(c.f);
+  g.convert = [
+    '集群上：' + mx(P.t) + ' 是 ' + n0 + ' 台同时在跑，' + mx(SER.t) + ' 只有 1 台在跑。',
+    '换到单机上：那 ' + mx(P.t) + ' 里 ' + n0 + ' 台各干了 ' + mx(P.t) + ' 的活，换成一台单机全干，用时 ' +
+      mx(n0 + ' × ' + P.t + rel(P, PAR) + PAR.t) + '；只有 1 台在跑的那 ' + mx(SER.t) + ' 不变。单机总时间 ' +
+      mx('=' + ' ' + PAR.t + ' + ' + SER.t + rel(PAR, T1) + T1.t) + '。',
+    '有效加速比 ' + mx('= ' + fr(T1.t, fT) + ' ' + (rT1.exact ? '=' : '≈') + ' ' + rT1.t) + '。'
+  ];
+  g.fraction = ['并行化代码的比例，按单机执行时间算：' + mx(fF + ' = ' + fr(PAR.t, T1.t) + (rf.exact ? ' = ' : ' ≈ ') + rf.t) +
+    ((rf.kind === 'int' || rf.kind === 'dec') ? (pf.exact ? '，即 ' + pf.t : '，约 ' + pf.t) : ' ' + (pf.exact ? '= ' : '≈ ') + pf.t) + '。'];
+  const ck = sChain(c.f, n0, { paren: true });
+  g.check = ['用 Amdahl 定律复核：' + ck.html + '，与换算出的有效加速比' + sp(finalS(c.S)) + ' 一致。'];
+  g.scaleR = null;
+  if (N !== n0) {
+    const sc = sChain(c.f, N, { paren: true });
+    g.scale = ['并行部分改用 ' + N + ' 台，' + mx(fF + (rf.exact ? ' = ' : ' ≈ ') + rf.t) + ' 不变：' + sc.html + '。'];
+    g.scaleR = sc.r;
+  }
+  const s1 = sub(ONE, c.f), rs1 = rep(s1);
+  g.limit = ['上限：串行部分占单机时间的 ' + mx('1 ' + MINUS + ' ' + fF + ' = ' + fr(SER.t, T1.t) + (rs1.exact ? ' = ' : ' ≈ ') + rs1.t) + '，' + limChain(c.f).html + '。'];
+  return { g: g, c: c };
+}
+function verdictTxt(a, b) { return cmp(a, b) === 0 ? '，与正确结果相同' : '，与正确结果' + sp(finalS(b)) + ' 不符'; }
+function contrast(p, n0, N, o) {
+  o = o || {};
+  const c = cluster(p, n0), out = {};
+  const who = o.byPct ? pct(p).t : mx(fP);   /* 预设里照笔记写成"把 25% ……"，计算器里写成"把 p ……" */
+  const a = sChain(p, n0, { noSym: true });
+  out.asF = { html: '把 ' + who + ' 直接当 ' + mx(fF) + '（' + mx(fF + eqv(p)) + '）：' + a.html, S: a.r.S, same: cmp(a.r.S, c.S) === 0 };
+  const fw = sub(ONE, p);
+  const b = sChain(fw, n0, { noSym: true });
+  out.asSer = { html: '把 ' + who + ' 当成串行比例（' + mx('1 ' + MINUS + ' ' + fF + eqv(p)) + '）：' + b.html, S: b.r.S, same: cmp(b.r.S, c.S) === 0 };
+  if (N !== n0) {
+    const b2 = sChain(fw, N, { noSym: true }), cN = forward(c.f, N).S;
+    out.asSerN = { html: b2.html, S: b2.r.S, same: cmp(b2.r.S, cN) === 0, correct: cN };
+  }
+  out.cond = null;
+  if (out.asSer.same && n0 > 1) {
+    const r = Math.sqrt(n0);
+    const rt = Number.isInteger(r) ? String(r) : fx(r, 4);
+    out.cond = '相等是碰巧：单机上的串行比例 ' + mx('(1 ' + MINUS + ' ' + fP + ')/(' + N0 + fP + ' + 1 ' + MINUS + ' ' + fP + ')') +
+      ' 恰好等于 ' + mx(fP) + '，条件是 ' + mx('(1 ' + MINUS + ' ' + fP + ')<sup>2</sup> = ' + N0 + fP + '<sup>2</sup>') + '，即 ' +
+      mx(fP + ' = 1/(1 + √' + N0 + ')') + '；' + mx(N0 + ' = ' + n0) + ' 时 ' + mx('1/(1 + √' + n0 + ') = 1/(1 + ' + rt + ')' + eqv(p)) + '（这个条件是我推的）。';
+  }
+  out.c = c;
+  return out;
+}
+function contrastLines(p, n0, N) {
+  const k = contrast(p, n0, N), c = k.c, lines = [];
+  lines.push(k.asF.html + verdictTxt(k.asF.S, c.S) + '。');
+  let l2 = k.asSer.html + verdictTxt(k.asSer.S, c.S);
+  if (k.asSerN) l2 += '；改用 ' + N + ' 台时这样读得 ' + k.asSerN.html + verdictTxt(k.asSerN.S, k.asSerN.correct);
+  lines.push(l2 + '。');
+  if (k.cond) lines.push(k.cond);
+  return lines;
+}
+/* 相对目标的第一步：S目标 = S现在 × (1 + x%)。S 是分数时照写分数，再给近似值 */
+function valTxt(v) { const r = rep(v), fs = finalS(v); if (r.kind === 'frac') return { t: r.t, exact: true, approx: fs.exact ? null : fs.t }; return { t: fs.t, exact: fs.exact, approx: null }; }
+function incStep(Nnow, Snow, inc, tgt) {
+  const now = valTxt(Snow), tg = valTxt(tgt), rk = rep(add(ONE, inc)), pi = pct(inc);
+  const nowShow = now.t + (now.approx ? ' ≈ ' + now.approx : '');
+  const st = [{ h: now.t + ' × (1 + ' + pi.t + ')', exact: now.exact }, { h: now.t + ' × ' + rk.t, exact: now.exact && rk.exact }, { h: tg.t, exact: tg.exact }];
+  if (tg.approx) st.push({ h: tg.approx, exact: false });
+  return '目标：比现在提高 ' + pi.t + '。现在 ' + Nnow + ' 台时 ' + mx(fS + (now.exact ? ' = ' : ' ≈ ') + nowShow) + '，' + chain(STGT, st) + '。';
+}
+function tgtText(t) { const r = rep(t, { maxDec: 4 }); return r.kind === 'approx' ? fx(t.x, 4) : r.t; }
+function stepsInverseN(f, tgt, ctx) {
+  ctx = ctx || {};
+  const o = inverseN(f, tgt), steps = [];
+  const rf = rep(f), rs = rep(o.s), fin = rf.kind === 'frac' ? '(' + rf.t + ')' : rf.t;
+  const ft = finalS(tgt), T = tgtText(tgt);
+  if (ctx.inc) steps.push(incStep(ctx.Nnow, ctx.Snow, ctx.inc, tgt));
+  if (o.status === 'trivial') { steps.push('目标不超过 1：单机（' + mx(fN + ' = 1') + '）的加速比就是 1，已经够了。'); return { steps: steps, o: o }; }
+  if (o.status === 'f0') { steps.push(mx(fF + ' = 0') + '：没有能并行的部分，加速比恒为 1，上限也是 1；目标' + sp(ft) + ' 做不到。'); return { steps: steps, o: o }; }
+  const ri = rep(o.inv);
+  const invTxt = '1/' + (rep(tgt).kind === 'frac' ? '(' + T + ')' : T);
+  const invShow = (ri.kind === 'int' || ri.kind === 'dec') ? invTxt + ' = ' + ri.t : (ri.kind === 'frac' && ri.t === invTxt ? invTxt : invTxt + (ri.exact ? ' = ' : ' ≈ ') + ri.t);
+  steps.push('列方程：' + mx(fr('1', rs.t + ' + ' + fin + '/' + fN) + ' = ' + T) + '，即 ' + mx(rs.t + ' + ' + fin + '/' + fN + ' = ' + invShow) + '。');
+  let A = ri.t, B = rs.t;
+  if (ri.kind === 'frac' || rs.kind === 'frac') { const a2 = fracT(o.inv), b2 = fracT(o.s); if (a2 && b2) { A = a2; B = b2; } }
+  const rR = rep(o.R);
+  steps.push('移项：' + chain(fin + '/' + fN, [{ h: A + ' ' + MINUS + ' ' + B, exact: ri.exact && rs.exact }, { h: rR.t, exact: rR.exact }]) + '。');
+  const lim = limChain(f, { noSym: true });
+  if (o.status === 'ok') {
+    const rN = finalS(o.Nreal);
+    let t = '解出 ' + chain(fN, [{ h: rf.t + ' ÷ ' + paren(rR), exact: rf.exact && rR.exact }, { h: rN.t, exact: rN.exact }]);
+    if (isInt(o.Nreal)) t += '，至少 ' + o.Nmin + ' 台。';
+    else {
+      t += '。台数只能取整数，向上取整：至少 ' + o.Nmin + ' 台。';
+      const up = finalS(forward(f, o.Nmin).S);
+      t += '验算：' + o.Nmin + ' 台时 ' + mx(fS + (up.exact ? ' = ' : ' ≈ ') + up.t) + '，达到目标';
+      if (o.Nmin - 1 >= 1) { const dn = finalS(forward(f, o.Nmin - 1).S); t += '；' + (o.Nmin - 1) + ' 台时 ' + mx(fS + (dn.exact ? ' = ' : ' ≈ ') + dn.t) + '，不到目标'; }
+      t += '。';
+    }
+    steps.push(t);
+    if (ctx.Nnow) {
+      if (o.Nmin > ctx.Nnow) steps.push('比现在的 ' + ctx.Nnow + ' 台再加 ' + mx(o.Nmin + ' ' + MINUS + ' ' + ctx.Nnow + ' = ' + (o.Nmin - ctx.Nnow)) + ' 台。');
+      else steps.push('现在的 ' + ctx.Nnow + ' 台已经达到目标，不用再加。');
+    }
+  } else if (o.status === 'none') {
+    const rN = finalS(V(o.Nreal.q, o.Nreal.x)), sm = finalS(o.Smax);
+    let t = '解出 ' + chain(fN, [{ h: rf.t + ' ÷ ' + paren(rR), exact: rf.exact && rR.exact }, { h: rN.t, exact: rN.exact }]) + '，没有正数解。' +
+      '换个角度：加速比的上限是 ' + lim.html + '，目标' + sp(ft) + ' 比上限还高。所以加多少处理器都做不到；就算处理器无穷多，加速比也只能逼近' + limTxt(o.Smax);
+    if (ctx.inc) t += '，比现在最多提高' + sp(pct(sub(div(o.Smax, ctx.Snow), ONE))) + '，达不到 ' + pct(ctx.inc).t;
+    steps.push(t + '。');
+  } else if (o.status === 'limit') {
+    steps.push('右边等于 0：目标恰好等于上限 ' + lim.html + '。只有 ' + mx(fN + ' → ∞') + ' 时加速比才逼近它，有限台数达不到。');
+  }
+  return { steps: steps, o: o };
+}
+function stepsInverseF(N, tgt, ctx) {
+  ctx = ctx || {};
+  const o = inverseF(N, tgt), steps = [], ft = finalS(tgt), T = tgtText(tgt);
+  if (ctx.inc) steps.push(incStep(N, ctx.Snow, ctx.inc, tgt));
+  if (o.status === 'trivial') { steps.push('目标不超过 1：单机就达到了，不需要并行，' + mx(fF) + ' 取多少都行。'); return { steps: steps, o: o }; }
+  if (o.status === 'n1') { steps.push(mx(fN + ' = 1') + ' 时 ' + mx(fF + '/' + fN + ' = ' + fF) + '，执行时间恒为 1，加速比恒为 1，与 ' + mx(fF) + ' 无关；目标' + sp(ft) + ' 做不到。'); return { steps: steps, o: o }; }
+  const Tp = T.indexOf('/') >= 0 ? '(' + T + ')' : T;
+  steps.push('列方程：' + mx(fr('1', '(1 ' + MINUS + ' ' + fF + ') + ' + fF + '/' + N) + ' = ' + T) + '，即 ' + mx('(1 ' + MINUS + ' ' + fF + ') + ' + fF + '/' + N + ' = 1/' + Tp) + '。');
+  steps.push('整理：' + mx('1 ' + MINUS + ' ' + fF + '(1 ' + MINUS + ' 1/' + fN + ') = 1/' + STGT) + '，所以 ' + mx(fF + ' = ' + fr('1 ' + MINUS + ' 1/' + STGT, '1 ' + MINUS + ' 1/' + fN)) + '。');
+  let ra = rep(o.a), rb = rep(o.b);
+  let A = ra.t, B = rb.t;
+  if (ra.kind === 'frac' || rb.kind === 'frac') { const a2 = fracT(o.a), b2 = fracT(o.b); if (a2 && b2) { A = a2; B = b2; } }
+  const rfq = rep(o.f), st = [
+    { h: fr('1 ' + MINUS + ' 1/' + Tp, '1 ' + MINUS + ' 1/' + N), exact: true },
+    { h: fr(A, B), exact: ra.exact && rb.exact }];
+  if (rfq.kind === 'frac') { st.push({ h: rfq.t, exact: true }); st.push({ h: fx(o.f.x, 4), exact: false }); }
+  else st.push({ h: rfq.t, exact: rfq.exact });
+  let t = '代入：' + chain(fF, st);
+  if (o.status === 'ok') t += '，即能并行的部分至少占' + sp(pct(o.f)) + '（串行部分不超过' + sp(pct(sub(ONE, o.f))) + '）。';
+  else if (o.status === 'one') t += '：要求全部能并行，一点串行都不能有；这时 ' + N + ' 台的加速比正好是 ' + N + '。';
+  else t += '，大于 1，不可能：' + mx(fF) + ' 最大是 1，这时 ' + N + ' 台的加速比也只有 ' + N + '，目标' + sp(ft) + ' 超过了它，做不到。';
+  steps.push(t);
+  return { steps: steps, o: o };
+}
+function stepsReadingB(f, N, inc) {
+  const b = readingB(f, N, inc), steps = [], rk = rep(add(ONE, inc)), rN = rep(b.NB), pi = pct(inc);
+  let t = N + ' 台时，并行那一段快了 ' + N + ' 倍；提高 ' + pi.t + ' 是 ' + mx(N + ' × ' + rk.t + (rN.exact ? ' = ' : ' ≈ ') + rN.t) + ' 倍';
+  if (isInt(b.NB)) t += '，也就是用 ' + b.Nb + ' 台，再加 ' + mx(b.Nb + ' ' + MINUS + ' ' + N + ' = ' + b.more) + ' 台。';
+  else t += '，台数取整数，至少 ' + b.Nb + ' 台，再加 ' + b.more + ' 台。';
+  steps.push(t);
+  const sc = sChain(f, b.Nb, { noSym: true }), s0 = finalS(b.S0), g = pct(b.gain);
+  steps.push('这样算，整体加速比 = ' + sc.html + '，只比现在（' + mx(fS + (s0.exact ? ' = ' : ' ≈ ') + s0.t) + '）高' + (g.exact ? ' ' : '约 ') + g.t + '。');
+  return { steps: steps, b: b };
+}
+function stepsOverhead(f, c) {
+  const o = overhead(f, c), steps = [], rf = rep(f), rc = rep(c), rs = rep(sub(ONE, f));
+  const fin = rf.kind === 'frac' ? '(' + rf.t + ')' : rf.t;
+  if (o.status === 'noc') { steps.push(mx(fC + ' = 0') + '：没有开销项，' + mx(TN) + ' 随 ' + mx(fN) + ' 单调减小，曲线一路上升、逼近上限 ' + mx('1/(1 ' + MINUS + ' ' + fF + ')') + '，没有峰值，就是式 (2)。'); return { steps: steps, o: o }; }
+  steps.push('含开销的执行时间（单机时间记作 1）：' + mx(TN + ' = (1 ' + MINUS + ' ' + fF + ') + ' + fF + '/' + fN + ' + ' + fC + '(' + fN + ' ' + MINUS + ' 1)') + '，代入 ' + mx(fF + eqv(f)) + '、' + mx(fC + eqv(c)) + '：' + mx(TN + ' = ' + rs.t + ' + ' + fin + '/' + fN + ' + ' + rc.t + '(' + fN + ' ' + MINUS + ' 1)') + '。');
+  if (o.status === 'f0') { steps.push(mx(fF + ' = 0') + '：没有能并行的部分，多一个处理器只多一份开销，' + mx(fN + ' = 1') + ' 最好，' + mx(fS + ' = 1') + '。'); return { steps: steps, o: o }; }
+  const fc = div(f, c), rfc = rep(fc), Ns = o.Nstar, sqExact = Number.isInteger(Ns) && fc.q && fc.q.d === 1;
+  steps.push('令 ' + mx(TN) + ' 对 ' + mx(fN) + ' 的导数为 0：' + mx(MINUS + fF + '/' + fN + '<sup>2</sup> + ' + fC + ' = 0') + '，' +
+    mx(fN + ' = √(' + fF + '/' + fC + ') = √(' + rf.t + '/' + rc.t + ')' + (rfc.exact ? ' = √' + rfc.t : ' ≈ √' + rfc.t) + (sqExact ? ' = ' : ' ≈ ') + fx(Ns, 2)) + '。');
+  if (o.status === 'one') { steps.push('这个值小于 1：开销比并行带来的收益还大，' + mx(fN + ' = 1') + ' 最好，' + mx(fS + ' = 1') + '。'); return { steps: steps, o: o }; }
+  const tline = (n, Tv) => { const rT = rep(Tv), fsv = finalS(inv(Tv)); return chain(it('T') + '<sub>' + n + '</sub>', [{ h: rs.t + ' + ' + fin + '/' + n + ' + ' + rc.t + ' × ' + (n - 1), exact: rs.exact && rf.exact && rc.exact }, { h: rT.t, exact: rT.exact }]) + '，' + mx(fS + (fsv.exact ? ' = ' : ' ≈ ') + fsv.t); };
+  if (o.lo === o.hi) steps.push('这个值正好是整数，最优台数就是 ' + o.lo + '：' + tline(o.lo, o.Tlo) + '。');
+  else {
+    let t = '台数只能取整数，比较两侧：' + tline(o.lo, o.Tlo) + '；' + tline(o.hi, o.Thi) + '。';
+    t += o.tie ? '两者一样，取台数少的 ' + o.Nopt + ' 台。' : '取执行时间短的 ' + o.Nopt + ' 台。';
+    steps.push(t);
+  }
+  const sp = finalS(o.Speak), sa = finalS(o.Sam);
+  steps.push('最优 ' + mx(fN + ' = ' + o.Nopt) + '，峰值加速比' + (sp.exact ? ' ' : '约 ') + sp.t + '；同样 ' + o.Nopt + ' 台不计开销时，式 (2) 给出 ' + mx(fS + (sa.exact ? ' = ' : ' ≈ ') + sa.t) + '。台数再加，开销项继续变大，加速比反而下降。');
+  return { steps: steps, o: o };
+}
+
+/* ---------- 预设：按原题数字现算，逐问组装 ---------- */
+function P(s) { return parseNum(s).v; }
+const PRESETS = [
+  { id: 'kj7', btn: '课件第 7 页', title: '课件第 7 页：8 个处理器',
+    q: '<p>如果代码里只有 10% 是固有串行的，在 8 个处理器的多核系统上运行，性能能提升多少？</p><p class="src">课件第 7 页，取笔记里的译文。</p>',
+    state: { mode: 'serial', val: '0.1', N: '8' },
+    solve() {
+      const f = P('0.9'), fw = stepsForward(f, 8, 'serial'), r = fw.r;
+      const ex = rep(r.S, { maxDen: 100 });
+      return { parts: [{ h: '解', steps: fw.steps.concat([shareStep(r).replace(/。$/, '') + '，将近一半，所以 8 个处理器只快了不到 5 倍（这个比例是我算的）。']),
+          ans: '加速比 ' + ap(finalS(r.S)) + '；上限 ' + ap(finalS(r.Smax)) + '。',
+          notes: ['课件写作 4.70。精确值是 ' + mx(ex.t + ' ≈ ' + fx(r.S.x, 4)) + '，保留两位小数应为 4.71；4.70 像是截断所致（这是推断）。'] }],
+        vals: { S: r.S.x, Sfrac: ex.t, Smax: r.Smax.x, share: r.share.x } };
+    } },
+  { id: 'kj89', btn: '课件第 8–9 页', title: '课件第 8–9 页：5 台集群、40%',
+    q: '<p><b>Problem:</b> An application program is executed on a 5-computer cluster. A benchmark program took time T on this cluster. Further, it was found that 40% of T was the time in which the application was running simultaneously on all five computers. For the remaining time, the application had to run on a single computer.</p><p class="qi">Calculate the effective speedup under the afore-mentioned condition as compared to executing the program on a single computer.（第 8 页）</p><p class="qi">Calculate the percentage of code that has been parallelized（第 9 页）</p>',
+    state: { mode: 'cluster', p: '0.4', N0: '5', N: '5' },
+    solve() {
+      const p = P('0.4'), cs = stepsCluster(p, 5, 5), c = cs.c, k = contrast(p, 5, 5, { byPct: true });
+      return { parts: [
+          { h: '第 8 页：有效加速比', steps: cs.g.convert, ans: '有效加速比 ' + ap(finalS(c.S)) + '。' },
+          { h: '第 9 页：并行化代码的比例', steps: cs.g.fraction.concat(cs.g.check), ans: '并行化比例 ' + rep(c.f).t + ' ≈ ' + pct(c.f).t + '。' },
+          { h: '对照：把 40% 当成串行比例', warn: true, plain: true, steps: [k.asSer.html + '，课件的答案是 ' + ap(finalS(c.S)) + '，对不上（这一段是我补的）。'] }],
+        vals: { T1: c.T1.x, S: c.S.x, f: c.f.x, ffrac: rep(c.f).t, check: forward(c.f, 5).S.x, wrongSerial: k.asSer.S.x } };
+    } },
+  { id: 'y22', btn: '2022 卷 Q4(b)', title: '2022 卷 Q4(b)：九机集群', marks: '8 分',
+    q: '<p>(b) An application program is executed on a nine-computer cluster. A benchmark program took time T on this cluster. Further, it was found that 25% of T was the time in which the application was running simultaneously on all nine computers. For the remaining time, the application had to run on a single computer.</p><p class="qi">(i)&nbsp; Calculate the effective speedup under the aforementioned condition as compared to executing the program on a single computer. Also, calculate the percentage of code that has been parallelized (programmed or compiled so as to use the cluster mode) in the preceding program. [6]</p><p class="qi">(ii)&nbsp; Suppose that we are able to effectively use 17 computers rather than 9 computers on the parallelized portion of the code. Calculate the effective speedup that is achieved. [2]</p>',
+    state: { mode: 'cluster', p: '0.25', N0: '9', N: '17' },
+    solve() {
+      const p = P('0.25'), cs = stepsCluster(p, 9, 17), c = cs.c, k = contrast(p, 9, 17, { byPct: true });
+      const S17 = cs.g.scaleR.S, kj = contrast(P('0.4'), 5, 5, { byPct: true });
+      return { parts: [
+          { h: '(i)', mk: '6 分', steps: cs.g.convert.concat(cs.g.fraction, cs.g.check), ans: '有效加速比 ' + ap(finalS(c.S)) + '；并行化比例 ' + ap(pct(c.f)) + '。' },
+          { h: '(ii)', mk: '2 分', steps: cs.g.scale.concat(['台数从 9 加到 17，几乎翻倍，加速比只从 ' + ap(finalS(c.S)) + ' 涨到 ' + ap(finalS(S17)) + '。' + cs.g.limit[0]]), ans: ap(finalS(S17)) + '。' },
+          { h: '对照：25% 不是 ' + mx(fF) + '，也不是串行比例', warn: true, plain: true, steps: [
+              k.asF.html + verdictTxt(k.asF.S, c.S) + '。',
+              k.asSer.html + '；改用 17 台：' + k.asSerN.html + '。这道题碰巧也能算出 ' + ap(finalS(k.asSer.S)) + ' 和 ' + ap(finalS(k.asSerN.S)) + '，因为 9 台时单机上的串行比例恰好也是 0.25。',
+              k.cond,
+              '换一组数就对不上了：课件那道 5 台、40% 的例子，' + kj.asSer.html + '，课件的答案是 ' + ap(finalS(kj.c.S)) + '（这一段是我补的）。'] }],
+        vals: { T1: c.T1.x, S: c.S.x, f: c.f.x, S17: S17.x, S17frac: S17.q.n + '/' + S17.q.d, Smax: forward(c.f, 17).Smax.x,
+          wrongF: k.asF.S.x, wrongSer9: k.asSer.S.x, wrongSer17: k.asSerN.S.x, sameSer: k.asSer.same && k.asSerN.same, kjWrongSer: kj.asSer.S.x, kjS: kj.c.S.x } };
+    } },
+  { id: 'y23', btn: '2023 卷 Q4(c)', title: '2023 卷 Q4(c)：六台处理器', marks: '4 分',
+    q: '<p>(c) You are working on a computation that can be divided into two parts: a parallelizable portion and a sequential portion. The parallelizable portion accounts for 60% of the original execution time, and the remaining 40% is sequential and cannot be parallelized. You currently have 6 parallel processors to speed up the computation.</p><p class="qi">(i)&nbsp; Calculate the theoretical speedup you can achieve with the current setup of 6 parallel processors. [2]</p><p class="qi">(ii)&nbsp; How many additional processors would you need to add to achieve a 50% increase in speedup compared to the current setup (with 6 parallel processors)? [2]</p>',
+    state: { mode: 'f', val: '0.6', N: '6', itype: 'N', tmode: 'rel', inc: '50' },
+    solve() {
+      const f = P('0.6'), inc = P('50%'), r = forward(f, 6), tgt = mul(r.S, add(ONE, inc));
+      const A = stepsInverseN(f, tgt, { inc: inc, Nnow: 6, Snow: r.S }), B = stepsReadingB(f, 6, inc);
+      return { parts: [
+          { h: '(i)', mk: '2 分', steps: ['这道题的 60% 是按"原来的执行时间"给的，就是 ' + mx(fF) + '：' + mx(fF + ' = 0.6') + '，' + mx('1 ' + MINUS + ' ' + fF + ' = 0.4') + '。', '代入 Amdahl 定律：' + sChain(f, 6).html + '。'], ans: ap(finalS(r.S)) + '。' },
+          { h: '(ii) 按整体加速比读', mk: '2 分', steps: A.steps, ans: '做不到：上限 ' + ap(finalS(A.o.Smax)) + ' 低于目标 ' + ap(finalS(tgt)) + '，加多少台都达不到。' },
+          { h: '(ii) 另一种读法：speedup 指并行那一段的提速', steps: B.steps, ans: '再加 ' + B.b.more + ' 台（共 ' + B.b.Nb + ' 台）。' }],
+        notes: ['(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的两份真卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。'],
+        vals: { S: r.S.x, tgt: tgt.x, Nreal: A.o.Nreal.x, R: rep(A.o.R).t, status: A.o.status, Smax: A.o.Smax.x,
+          maxGain: sub(div(A.o.Smax, r.S), ONE).x, NbB: B.b.Nb, moreB: B.b.more, SB: B.b.S.x, SBfrac: B.b.S.q.n + '/' + B.b.S.q.d, gainB: B.b.gain.x } };
+    } },
+  { id: 't27', btn: '自测第 27 题', title: '公式卡自测第 27 题：4 台集群、40%',
+    q: '<p>一个程序在 4 台计算机组成的集群上运行，总时间里有 40% 是 4 台同时在跑，其余时间只有 1 台在跑。</p><p class="qi">(a) 相对单机的有效加速比是多少？并行化代码占多大比例？</p><p class="qi">(b) 并行部分改用 16 台，加速比变成多少？</p><p class="qi">(c) 不管用多少台，加速比的上限是多少？</p>',
+    state: { mode: 'cluster', p: '0.4', N0: '4', N: '16' },
+    solve() {
+      const p = P('0.4'), cs = stepsCluster(p, 4, 16), c = cs.c, k = contrast(p, 4, 4, { byPct: true });
+      const S16 = cs.g.scaleR.S, lim = forward(c.f, 16).Smax;
+      return { parts: [
+          { h: '(a)', steps: cs.g.convert.concat(cs.g.fraction), ans: '加速比 ' + ap(finalS(c.S)) + '；并行化比例 ' + rep(c.f).t + ' ≈ ' + pct(c.f).t + '。' },
+          { h: '(b)', steps: cs.g.scale, ans: S16.q.n + '/' + S16.q.d + ' ≈ ' + fx(S16.x, 2) + '。' },
+          { h: '(c)', steps: cs.g.limit, ans: lim.q.n + '/' + lim.q.d + ' ≈ ' + fx(lim.x, 2) + '。' },
+          { h: '验算与对照', warn: true, plain: true, steps: [cs.g.check[0], k.asF.html + verdictTxt(k.asF.S, c.S) + '。', k.asSer.html + verdictTxt(k.asSer.S, c.S) + '。'] }],
+        vals: { S: c.S.x, f: c.f.x, ffrac: rep(c.f).t, S16: S16.x, S16frac: S16.q.n + '/' + S16.q.d, Smax: lim.x, Smaxfrac: lim.q.n + '/' + lim.q.d,
+          check: forward(c.f, 4).S.x, wrongF: k.asF.S.x, wrongSer: k.asSer.S.x } };
+    } },
+  { id: 't28', btn: '自测第 28 题', title: '公式卡自测第 28 题：反求台数',
+    q: '<p>某计算能并行的部分占原来执行时间的 80%。</p><p class="qi">(a) 要达到 4 倍加速比，至少需要几个处理器？</p><p class="qi">(b) 要达到 6 倍呢？</p>',
+    state: { mode: 'f', val: '0.8', N: '16', itype: 'N', tmode: 'abs', target: '4' },
+    solve() {
+      const f = P('0.8'), a = stepsInverseN(f, P('4')), b = stepsInverseN(f, P('6'));
+      return { parts: [
+          { h: '(a)', steps: a.steps, ans: '至少 ' + a.o.Nmin + ' 个处理器。' },
+          { h: '(b)', steps: b.steps, ans: '做不到：上限 ' + ap(finalS(b.o.Smax)) + ' 低于目标 6。' }],
+        notes: ['(b) 的结论和 2023 卷 Q4(c)(ii) 按整体加速比读时一样。'],
+        vals: { Na: a.o.Nmin, NrealA: a.o.Nreal.x, Ra: rep(a.o.R).t, statusB: b.o.status, Rb: rep(b.o.R).t, NrealB: b.o.Nreal.x, SmaxB: b.o.Smax.x } };
+    } }
+];
+function preset(id) { return PRESETS.find(p => p.id === id) || null; }
+
+/* ---------- 把页面状态一次算完：界面只负责显示 ---------- */
+function evaluate(st) {
+  const out = { errs: {}, ok: true };
+  const np = parsePosInt(st.N);
+  if (!np.ok) { out.errs.N = np.err; out.ok = false; }
+  let f = null, cl = null;
+  if (st.mode === 'cluster') {
+    const pp = parseNum(st.p), n0 = parsePosInt(st.N0);
+    if (!pp.ok) out.errs.p = pp.err;
+    else if (pp.v.x < 0 || pp.v.x > 1) out.errs.p = 'p 在 0 到 1 之间（0% 到 100%）';
+    if (!n0.ok) out.errs.N0 = '测时间时的台数：' + n0.err;
+    if (out.errs.p || out.errs.N0) out.ok = false;
+    else { cl = cluster(pp.v, n0.n); f = cl.f; out.p = pp.v; out.N0 = n0.n; }
+  } else {
+    const vp = parseNum(st.val);
+    if (!vp.ok) { out.errs.val = vp.err; out.ok = false; }
+    else if (vp.v.x < 0 || vp.v.x > 1) { out.errs.val = '比例在 0 到 1 之间（0% 到 100%）'; out.ok = false; }
+    else f = st.mode === 'serial' ? sub(ONE, vp.v) : vp.v;
+  }
+  if (!out.ok) return out;
+  const N = np.n, r = forward(f, N);
+  out.mode = st.mode; out.f = f; out.N = N; out.r = r; out.cl = cl;
+  if (st.mode === 'cluster') {
+    const cs = stepsCluster(out.p, out.N0, N), g = cs.g;
+    out.steps = g.convert.concat(g.fraction, g.check, g.scale || [], g.limit);
+    out.contrast = contrastLines(out.p, out.N0, N);
+  } else {
+    out.steps = stepsForward(f, N, st.mode).steps;
+    out.contrast = null;
+  }
+  out.extra = [effStep(r), sgn(r.s) > 0 && N > 1 ? shareStep(r) : ''].filter(Boolean);
+  /* 反解 */
+  const iv = { type: st.itype === 'f' ? 'f' : 'N', rel: st.tmode === 'rel' };
+  let tgt = null;
+  if (iv.rel) {
+    const ip = parseNum(st.inc);
+    if (!ip.ok) iv.err = '提高的百分数：' + ip.err;
+    else if (ip.v.x < 0) iv.err = '提高的百分数不能是负数';
+    else { iv.inc = div(ip.v, HUNDRED); tgt = mul(r.S, add(ONE, iv.inc)); }
+  } else {
+    const tp = parseNum(st.target);
+    if (!tp.ok) iv.err = '目标加速比：' + tp.err;
+    else if (tp.v.x <= 0) iv.err = '目标加速比要大于 0';
+    else tgt = tp.v;
+  }
+  if (!iv.err) {
+    iv.tgt = tgt;
+    const ctx = iv.rel ? { inc: iv.inc, Nnow: N, Snow: r.S } : { Nnow: N };
+    if (iv.type === 'N') {
+      const x = stepsInverseN(f, tgt, ctx); iv.steps = x.steps; iv.o = x.o;
+      if (iv.rel) { const b = stepsReadingB(f, N, iv.inc); iv.bsteps = b.steps; iv.b = b.b; }
+    } else { const x = stepsInverseF(N, tgt, ctx); iv.steps = x.steps; iv.o = x.o; }
+  }
+  out.inv = iv;
+  /* 开销 */
+  const ov = {};
+  const cp = parseNum(st.c);
+  if (!cp.ok) ov.err = cp.err;
+  else if (cp.v.x < 0) ov.err = 'c 不能是负数';
+  else if (cp.v.x > 1) ov.err = 'c 不超过 1';
+  else { ov.c = cp.v; const x = stepsOverhead(f, cp.v); ov.steps = x.steps; ov.o = x.o; }
+  out.ovh = ov;
+  return out;
+}
+
+G.Amdahl = {
+  parseNum, parsePosInt, rep, finalS, pct, fx,
+  forward, cluster, inverseN, inverseF, readingB, overhead, ohT, speedupX, speedupOhX,
+  sChain, limChain, stepsForward, stepsCluster, contrast, contrastLines, stepsInverseN, stepsInverseF, stepsReadingB, stepsOverhead,
+  PRESETS, preset, evaluate, V, I, ONE, add, sub, mul, div, inv, cmp, isInt, ceilInt
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+/* ================= 界面：读输入 → Amdahl.evaluate → 显示 ================= */
+(function () {
+'use strict';
+const A = window.Amdahl;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const st = { mode: 'serial', val: '0.1', p: '0.25', N0: '9', N: '8', itype: 'N', tmode: 'abs', target: '6', inc: '50', c: '0.02', xr: 'auto', preset: null, dirty: false };
+let last = null;
+
+/* ---------- 例题与真题 ---------- */
+function renderPresetButtons() {
+  const box = $('exbtns'); box.innerHTML = '';
+  A.PRESETS.forEach(P => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.textContent = P.btn; b.dataset.id = P.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => loadPreset(P.id));
+    box.appendChild(b);
+  });
+}
+function stepsHTML(list, plain) {
+  return '<div class="steps' + (plain ? ' plain' : '') + '">' + list.filter(Boolean).map((s, i) =>
+    '<div>' + (plain ? '' : '<span class="k">' + (i + 1) + '</span>') + '<div class="x">' + s + '</div></div>').join('') + '</div>';
+}
+function renderPreset(id) {
+  const P = A.preset(id); if (!P) return;
+  document.querySelectorAll('#exbtns .btn').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const sol = P.solve();
+  let h = '<div class="part" style="border-top:none;padding-top:0;margin-top:.2rem"><div class="ph">' + P.title + (P.marks ? ' <span class="mk">［' + P.marks + '］</span>' : '') + '</div></div>';
+  h += '<div class="q">' + P.q + '</div>';
+  sol.parts.forEach(pt => {
+    h += '<div class="part' + (pt.warn ? ' warnp' : '') + '"><div class="ph">' + pt.h + (pt.mk ? ' <span class="mk">［' + pt.mk + '］</span>' : '') + '</div>';
+    h += stepsHTML(pt.steps, pt.plain);
+    if (pt.ans) h += '<div class="ans">答：' + pt.ans + '</div>';
+    (pt.notes || []).forEach(n => { h += '<p class="pn">' + n + '</p>'; });
+    h += '</div>';
+  });
+  (sol.notes || []).forEach(n => { h += '<p class="pnote">' + n + '</p>'; });
+  $('exbody').innerHTML = h;
+}
+function loadPreset(id) {
+  const P = A.preset(id); if (!P) return;
+  Object.assign(st, P.state);
+  if (P.state.mode === 'cluster') { /* 正算的 f 输入框留着上一次的值 */ }
+  st.preset = id; st.dirty = false;
+  syncInputs(); renderPreset(id); update();
+}
+
+/* ---------- 输入同步 ---------- */
+function setRadio(name, v) { document.querySelectorAll('input[name="' + name + '"]').forEach(r => { r.checked = r.value === v; }); }
+function pctSlider(v) { const r = A.parseNum(v); return r.ok && r.v.x >= 0 && r.v.x <= 1 ? Math.round(r.v.x * 100) : null; }
+function syncInputs() {
+  setRadio('mode', st.mode); setRadio('itype', st.itype); setRadio('tmode', st.tmode);
+  $('fv').value = st.val; $('pv').value = st.p; $('n0v').value = st.N0; $('nv').value = st.N;
+  $('tv').value = st.target; $('iv').value = st.inc; $('cv').value = st.c; $('xr').value = st.xr;
+  syncSliders(); syncModeRows();
+}
+function syncSliders() {
+  const a = pctSlider(st.val); if (a !== null) $('fr').value = a;
+  const b = pctSlider(st.p); if (b !== null) $('pr').value = b;
+  const n = parseInt(st.N, 10); if (n >= 1) $('nr').value = Math.min(n, 64);
+  const c = A.parseNum(st.c); if (c.ok && c.v.x >= 0) $('cr').value = Math.min(100, Math.round(c.v.x * 1000));
+}
+function syncModeRows() {
+  $('rowF').hidden = st.mode === 'cluster';
+  $('rowP').hidden = st.mode !== 'cluster';
+  $('fvlab').innerHTML = st.mode === 'serial' ? '<span class="mx">1 − <i>f</i></span> =' : '<span class="m">f</span> =';
+}
+function touched() { if (st.preset) st.dirty = true; }
+function bind() {
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', () => {
+    const prev = st.mode, nv = r.value;
+    if (last && last.ok && last.f) {
+      if (nv === 'f') st.val = textOf(last.f);
+      else if (nv === 'serial') st.val = textOf(A.sub(A.ONE, last.f));
+    } else if ((prev === 'f' && nv === 'serial') || (prev === 'serial' && nv === 'f')) {
+      const v = A.parseNum(st.val); if (v.ok) st.val = textOf(A.sub(A.ONE, v.v));
+    }
+    st.mode = nv; touched(); $('fv').value = st.val; syncSliders(); syncModeRows(); update();
+  }));
+  $('fv').addEventListener('input', e => { st.val = e.target.value; touched(); syncSliders(); update(); });
+  $('fr').addEventListener('input', e => { st.val = String(+e.target.value / 100); $('fv').value = st.val; touched(); update(); });
+  $('pv').addEventListener('input', e => { st.p = e.target.value; touched(); syncSliders(); update(); });
+  $('pr').addEventListener('input', e => { st.p = String(+e.target.value / 100); $('pv').value = st.p; touched(); update(); });
+  $('n0v').addEventListener('input', e => { st.N0 = e.target.value; touched(); update(); });
+  $('nv').addEventListener('input', e => { st.N = e.target.value; touched(); syncSliders(); update(); });
+  $('nr').addEventListener('input', e => { st.N = String(e.target.value); $('nv').value = st.N; touched(); update(); });
+  document.querySelectorAll('input[name="itype"]').forEach(r => r.addEventListener('change', () => { st.itype = r.value; touched(); update(); }));
+  document.querySelectorAll('input[name="tmode"]').forEach(r => r.addEventListener('change', () => { st.tmode = r.value; touched(); update(); }));
+  $('tv').addEventListener('input', e => { st.target = e.target.value; if (st.tmode !== 'abs') { st.tmode = 'abs'; setRadio('tmode', 'abs'); } touched(); update(); });
+  $('iv').addEventListener('input', e => { st.inc = e.target.value; if (st.tmode !== 'rel') { st.tmode = 'rel'; setRadio('tmode', 'rel'); } touched(); update(); });
+  $('cv').addEventListener('input', e => { st.c = e.target.value; syncSliders(); update(); });
+  $('cr').addEventListener('input', e => { st.c = String(+e.target.value / 1000); $('cv').value = st.c; update(); });
+  $('xr').addEventListener('change', e => { st.xr = e.target.value; if (last) drawMain(last); });
+}
+function textOf(v) { const r = A.rep(v, { maxDec: 6, maxDen: 1000 }); return r.kind === 'approx' ? A.fx(v.x, 6) : r.t.replace('−', '-'); }
+
+/* ---------- 正算 ---------- */
+function tile(id, val, sm, bad) { const e = $(id); e.textContent = val; e.classList.toggle('no', !!bad); $(id + '2').innerHTML = sm || ''; }
+function renderCalc(r) {
+  $('fverr').textContent = r.errs.val || '';
+  $('pverr').textContent = [r.errs.p, r.errs.N0].filter(Boolean).join('；');
+  $('nverr').textContent = r.errs.N || '';
+  const tag = $('srctag');
+  if (st.preset) { const P = A.preset(st.preset); tag.hidden = false; tag.textContent = (st.dirty ? '由 ' + P.btn + ' 改动' : '参数来自 ' + P.btn); tag.classList.toggle('mod', st.dirty); }
+  else tag.hidden = true;
+  if (!r.ok) {
+    ['t_f', 't_S', 't_E', 't_M'].forEach(id => tile(id, '—', ''));
+    $('steps').innerHTML = '<p class="err" style="margin:0">先把上面标红的输入改对。</p>';
+    $('ctrbox').hidden = true; return;
+  }
+  const R = r.r, rf = A.rep(r.f), pf = A.pct(r.f), fs = A.finalS(R.S), e = A.pct(R.E), m = A.finalS(R.Smax);
+  tile('t_f', (rf.exact ? '' : '≈ ') + pf.t.replace(/%$/, '') + '%', '<span class="mx"><i>f</i> ' + (rf.exact ? '=' : '≈') + ' ' + rf.t + '，1 − <i>f</i> ' + A.rep(R.s).t.replace(/^/, A.rep(R.s).exact ? '= ' : '≈ ') + '</span>');
+  const Sx = A.rep(R.S, { maxDen: 100 });
+  tile('t_S', (fs.exact ? '' : '≈ ') + fs.t, fs.exact ? '<span class="mx"><i>N</i> = ' + r.N + '</span>' : '<span class="mx">' + (Sx.kind === 'frac' ? '= ' + Sx.t + ' ' : '') + '≈ ' + A.fx(R.S.x, 4) + '</span>');
+  tile('t_E', (e.exact ? '' : '≈ ') + e.t, '加速比摊到每一台');
+  tile('t_M', isFinite(R.Smax.x) ? (m.exact ? '' : '≈ ') + m.t : '∞', isFinite(R.Smax.x) ? '<span class="mx">= 1/(1 − <i>f</i>)</span>' : '没有串行部分');
+  $('steps').innerHTML = stepsHTML(r.steps) + '<div style="margin-top:.4rem">' + stepsHTML(r.extra, true) + '</div>';
+  const cb = $('ctrbox');
+  if (r.contrast) { cb.hidden = false; $('ctr').innerHTML = stepsHTML(r.contrast, true); }
+  else cb.hidden = true;
+}
+
+/* ---------- 时间条 ---------- */
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function tw(s) { let w = 0; for (const ch of s) w += /[　-鿿＀-￯]/.test(ch) ? 12 : 6.7; return w; }
+function drawTimebar(r) {
+  const box = $('tbbox'), sum = $('tbsum');
+  box.innerHTML = ''; sum.innerHTML = '';
+  if (!r.ok) { sum.textContent = '输入有误，时间条暂不显示。'; return; }
+  const W = Math.max(280, Math.floor(box.clientWidth || 600));
+  const cl = r.mode === 'cluster', f = r.f.x, N = r.N;
+  const blocks = [];
+  if (cl) {
+    const n0 = r.N0, T1 = r.cl.T1.x;
+    blocks.push({ title: n0 + ' 台（题目测的集群）', n: n0, unit: 'T', ser: 1 - r.p.x, par: r.p.x, total: 1 });
+    blocks.push({ title: '单机（换算出来的）', n: 1, unit: 'T', ser: 1 - r.p.x, par: T1 - (1 - r.p.x), total: T1, split: n0 });
+    if (N !== n0) blocks.push({ title: N + ' 台（改用后）', n: N, unit: 'T', ser: 1 - r.p.x, par: (T1 - (1 - r.p.x)) / N, total: (1 - r.p.x) + (T1 - (1 - r.p.x)) / N });
+  } else {
+    blocks.push({ title: '单机', n: 1, unit: '', ser: 1 - f, par: f, total: 1, split: N });
+    blocks.push({ title: N + ' 台', n: N, unit: '', ser: 1 - f, par: f / N, total: (1 - f) + f / N });
+  }
+  const maxT = Math.max.apply(null, blocks.map(b => b.total));
+  const labW = W < 420 ? 50 : 64, padR = W < 420 ? 64 : 76, x0 = labW, span = W - labW - padR;
+  const X = t => x0 + (t / maxT) * span;
+  const rowH = 12, gap = 5, titleH = 22, blockGap = 16;
+  let y = 10;
+  const svg = el('svg', { width: W, role: 'img', 'aria-label': '单机与多台的执行时间条' });
+  blocks.forEach((b, bi) => {
+    el('text', { x: 6, y: y + 12, class: 't-val' }, svg, b.title);
+    y += titleH;
+    let rows = [];
+    if (b.n === 1) rows = [{ lab: '', first: true }];
+    else if (b.n <= 8) for (let i = 1; i <= b.n; i++) rows.push({ lab: '第 ' + i + ' 台', first: i === 1 });
+    else rows = [{ lab: '第 1 台', first: true }, { lab: '第 2 台' }, { dots: true }, { lab: '第 ' + b.n + ' 台' }];
+    const h = b.n === 1 ? 16 : rowH;
+    rows.forEach((rw, ri) => {
+      if (rw.dots) { el('text', { x: labW - 8, y: y + 9, class: 't-lab', 'text-anchor': 'end' }, svg, '⋮'); el('text', { x: X(b.ser) + 4, y: y + 9, class: 't-lab' }, svg, '第 3–' + (b.n - 1) + ' 台同上'); y += 12 + gap; return; }
+      if (rw.lab) el('text', { x: labW - 8, y: y + h - 1.5, class: 't-lab', 'text-anchor': 'end' }, svg, rw.lab);
+      const sx = X(0), sw = X(b.ser) - X(0);
+      if (sw > 0) el('rect', { x: sx, y: y, width: Math.max(0, sw), height: h, rx: 2, class: rw.first ? 's-ser' : 's-idle' }, svg);
+      const px = X(b.ser) + (sw > 0 ? 1 : 0), pw = X(b.ser + b.par) - X(b.ser) - (sw > 0 ? 1 : 0);
+      if (pw > 0) el('rect', { x: px, y: y, width: Math.max(0.5, pw), height: h, rx: 2, class: 's-par' }, svg);
+      if (b.split && b.split > 1 && pw / b.split >= 5) {
+        for (let k = 1; k < b.split; k++) { const gx = px + pw * k / b.split; el('line', { x1: gx, x2: gx, y1: y, y2: y + h, class: 's-gap' }, svg); }
+      }
+      if (ri === 0) {
+        const tl = (b.unit === 'T' ? fmtT(b.total) : fmtU(b.total));
+        el('text', { x: X(b.total) + 6, y: y + h - 2, class: 't-val' }, svg, tl);
+      }
+      y += h + gap;
+    });
+    y += bi < blocks.length - 1 ? blockGap - gap : 4;
+  });
+  svg.setAttribute('height', y + 6);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (y + 6));
+  box.appendChild(svg);
+  /* 文字说明：每组一行 */
+  const L = [];
+  if (cl) {
+    const R = A.rep, p = r.p, ser = A.sub(A.ONE, p), n0 = r.N0, T1 = r.cl.T1, par1 = r.cl.par;
+    const tt = v => { const x = R(v); return (x.exact ? '' : '≈ ') + (x.kind === 'frac' ? '(' + x.t + ')' : x.t) + 'T'; };
+    L.push(n0 + ' 台（题目测的）：串行 ' + tt(ser) + '（只有第 1 台在跑）＋ 并行 ' + tt(p) + '（' + n0 + ' 台同时在跑），共 T。');
+    L.push('单机：串行 ' + tt(ser) + ' ＋ 并行 ' + n0 + ' × ' + tt(p) + ' = ' + tt(par1) + '，共 ' + tt(T1) + '。');
+    if (N !== n0) { const TN = A.add(ser, A.div(par1, A.I(N))); L.push(N + ' 台（改用后）：串行 ' + tt(ser) + ' ＋ 并行 ' + tt(par1) + '/' + N + '，共 ' + tt(TN) + '。'); }
+  } else {
+    const R = A.rep, s = A.sub(A.ONE, r.f), T = r.r.T, fN = A.div(r.f, A.I(N));
+    const u = v => { const x = R(v); return (x.exact ? '' : '≈ ') + x.t; };
+    L.push('单机（执行时间记作 1）：串行 1 − f = ' + u(s).replace(/^≈ /, '≈ ') + ' ＋ 并行 f = ' + u(r.f) + '，共 1。');
+    L.push(N + ' 台：串行 ' + u(s) + ' 不变 ＋ 并行 f/N = ' + u(fN) + '，共 ' + u(T) + '；串行段占 ' + (A.pct(r.r.share).exact ? '' : '≈ ') + A.pct(r.r.share).t + '。');
+  }
+  L.forEach(t => { const d = document.createElement('div'); d.textContent = t; sum.appendChild(d); });
+}
+function fmtT(x) { const s = A.fx(x, 4); return (Math.abs(+s.replace('−', '-') - x) < 1e-9 ? '' : '≈ ') + (s === '1' ? '' : s) + 'T'; }
+function fmtU(x) { const s = A.fx(x, 4); return (Math.abs(+s.replace('−', '-') - x) < 1e-9 ? '' : '≈ ') + s; }
+
+/* ---------- 折线图（§5 与 §6 共用） ---------- */
+function niceStep(max, target) {
+  const raw = max / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const k = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+  return k * p;
+}
+function xTicks(xmax) {
+  if (xmax <= 10) { const a = []; for (let i = 1; i <= xmax; i++) a.push(i); return a; }
+  const step = xmax / 4, a = [1]; for (let v = step; v <= xmax + 1e-9; v += step) a.push(Math.round(v)); return a;
+}
+function lineChart(box, cfg) {
+  box.innerHTML = '';
+  const W = Math.max(280, Math.floor(box.clientWidth || 600));
+  const H = Math.round(Math.min(380, Math.max(240, W * 0.52)));
+  const m = { l: W < 420 ? 38 : 46, r: W < 420 ? 12 : 18, t: 30, b: 40 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, xmax = cfg.xmax;
+  const ystep = niceStep(cfg.ymaxRaw, W < 420 ? 4 : 5), ymax = Math.max(ystep, Math.ceil(cfg.ymaxRaw / ystep - 1e-9) * ystep);
+  const X = n => m.l + (xmax === 1 ? 0 : (n - 1) / (xmax - 1)) * pw;
+  const Y = s => m.t + ph - (Math.min(s, ymax * 1.5) / ymax) * ph;
+  const svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+  const clipId = 'clip' + Math.random().toString(36).slice(2, 8);
+  const defs = el('defs', {}, svg), cp = el('clipPath', { id: clipId }, defs);
+  el('rect', { x: m.l, y: m.t - 2, width: pw + 2, height: ph + 2 }, cp);
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) {
+    const yy = Math.round(Y(v)) + 0.5;
+    el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, class: v === 0 ? 'g-base' : 'g-grid' }, svg);
+    el('text', { x: m.l - 6, y: yy + 4, class: 't-tick', 'text-anchor': 'end' }, svg, A.fx(v, 2));
+  }
+  xTicks(xmax).forEach(n => { el('text', { x: X(n), y: m.t + ph + 16, class: 't-tick', 'text-anchor': 'middle' }, svg, String(n)); });
+  el('text', { x: m.l + pw / 2, y: H - 6, class: 't-ax', 'text-anchor': 'middle' }, svg, '处理器数 N');
+  el('text', { x: 4, y: 14, class: 't-ax' }, svg, '加速比 S');
+  const g = el('g', { 'clip-path': 'url(#' + clipId + ')' }, svg);
+  /* 线条在像素坐标里的 y(x)，供文字避让 */
+  const lines = [];
+  const interp = pts => x => {
+    const n = 1 + (x - m.l) / pw * (xmax - 1); if (n < 1 || n > xmax) return null;
+    const i = Math.min(pts.length - 2, Math.max(0, Math.floor(n) - 1)), a = pts[i], b = pts[i + 1] || a;
+    const t = b[0] === a[0] ? 0 : (n - a[0]) / (b[0] - a[0]);
+    return Y(a[1] + (b[1] - a[1]) * t);
+  };
+  /* 参考线 */
+  const labels = [];
+  (cfg.refs || []).forEach(rf => {
+    if (rf.kind === 'diag') {
+      const ne = Math.min(xmax, ymax);
+      el('line', { x1: X(1), y1: Y(1), x2: X(ne), y2: Y(ne), class: 'ln-ref' }, g);
+      lines.push({ fn: x => { const n = 1 + (x - m.l) / pw * (xmax - 1); return n >= 1 && n <= ne ? Y(n) : null; }, data: false });
+      /* 先试出图处的右侧；再试斜线左侧（斜线左边就是它的上方），离线 10 像素 */
+      const cands = [];
+      if (ne < xmax) cands.push({ x: X(ne) + 6, y: m.t + 12, a: 'start' });
+      const slope = (ph / ymax) / (pw / Math.max(1, xmax - 1)), dx = 6 + 8 / slope;   /* 斜线越平，字要离得越远 */
+      [0.9, 0.78, 0.66, 0.54].forEach(t => { const n = 1 + (ne - 1) * t; cands.push({ x: X(n) - dx, y: Y(n) + 4, a: 'end' }); });
+      if (ne >= xmax) cands.push({ x: X(xmax) - 4, y: Y(xmax) + 15, a: 'end' });
+      labels.push({ t: rf.label, cls: 't-ref', c: cands });
+    } else if (rf.kind === 'h') {
+      if (rf.y <= ymax) {
+        el('line', { x1: m.l, x2: m.l + pw, y1: Y(rf.y), y2: Y(rf.y), class: 'ln-ref' }, g);
+        const own = { fn: () => Y(rf.y), data: false };
+        lines.push(own);
+        const up = { x: m.l + pw - 4, y: Y(rf.y) - 5, a: 'end' }, dn = { x: m.l + pw - 4, y: Y(rf.y) + 15, a: 'end' };
+        const upL = { x: m.l + 6, y: Y(rf.y) - 5, a: 'start' }, dnL = { x: m.l + 6, y: Y(rf.y) + 15, a: 'start' };
+        const upM = { x: m.l + pw * 0.55, y: Y(rf.y) - 5, a: 'middle' }, dnM = { x: m.l + pw * 0.55, y: Y(rf.y) + 15, a: 'middle' };
+        labels.push({ t: rf.label, cls: 't-ref', own: own, c: rf.below ? [dn, up, dnL, upL, dnM, upM] : [up, dn, upL, dnL, upM, dnM] });
+      } else if (rf.offLabel) labels.push({ t: rf.offLabel, cls: 't-ref', c: [{ x: m.l + pw - 4, y: m.t + 12, a: 'end' }, { x: m.l + 6, y: m.t + 12, a: 'start' }] });
+    }
+  });
+  /* 曲线 */
+  cfg.series.forEach(s => {
+    const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    el('path', { d: d, class: s.cls }, g);
+    lines.push({ fn: interp(s.pts), data: true });
+    if (s.endLabel) { const p = s.pts[s.pts.length - 1], up = { x: X(p[0]) - 4, y: Y(p[1]) - 8, a: 'end' }, dn = { x: X(p[0]) - 4, y: Y(p[1]) + 17, a: 'end' }; labels.push({ t: s.endLabel, cls: 't-ref', c: s.endBelow ? [dn, up] : [up, dn] }); }
+  });
+  /* 点：标签依次试左上、右上、右下、左下，选第一个不压线、不压别的字的位置 */
+  (cfg.marks || []).forEach(mk => {
+    if (mk.x < 1 || mk.x > xmax) return;
+    el('circle', { cx: X(mk.x), cy: Y(mk.y), r: mk.hollow ? 4.5 : 5, class: mk.hollow ? 'pt-hollow' : 'pt-main' }, svg);
+    if (mk.label) {
+      const px = X(mk.x), py = Y(mk.y);
+      const ul = { x: px - 8, y: py - 10, a: 'end' }, ur = { x: px + 8, y: py - 10, a: 'start' }, dr = { x: px + 8, y: py + 19, a: 'start' }, dl = { x: px - 8, y: py + 19, a: 'end' };
+      const u2 = { x: px - 4, y: py - 22, a: 'end' }, d2 = { x: px + 4, y: py + 31, a: 'start' };
+      labels.push({ t: mk.label, cls: 't-pt', pri: 1, c: mk.below ? [dr, dl, ur, ul, d2, u2] : [ul, ur, dr, dl, u2, d2] });
+    }
+  });
+  /* 文字：点的标签先放，参考线的名字后放；都画在线条上层 */
+  const placed = [];
+  const boxOf = (cd, w) => { const x1 = cd.a === 'end' ? cd.x - w : (cd.a === 'middle' ? cd.x - w / 2 : cd.x); return { x1: x1, x2: x1 + w, y1: cd.y - 11, y2: cd.y + 3 }; };
+  const inPlot = b => b.x1 >= m.l + 2 && b.x2 <= m.l + pw + 2 && b.y1 >= m.t - 2 && b.y2 <= m.t + ph - 2;
+  const hitLab = b => placed.some(p => !(b.x2 < p.x1 - 2 || b.x1 > p.x2 + 2 || b.y2 < p.y1 - 1 || b.y1 > p.y2 + 1));
+  const hitLine = (b, own, dataOnly) => lines.some(L => {
+    if (L === own || (dataOnly && !L.data)) return false;
+    for (let x = b.x1; x <= b.x2; x += 2) { const y = L.fn(x); if (y != null && y >= b.y1 - 2 && y <= b.y2 + 2) return true; }
+    return false;
+  });
+  labels.sort((a, b) => (b.pri || 0) - (a.pri || 0)).forEach(lb => {
+    const w = tw(lb.t), ok = (cd, lvl) => { const b = boxOf(cd, w); return inPlot(b) && (lvl > 2 || !hitLab(b)) && (lvl > 1 || !hitLine(b, lb.own, lvl === 1)); };
+    let pick = lb.c.find(cd => ok(cd, 0)) || lb.c.find(cd => ok(cd, 1)) || lb.c.find(cd => ok(cd, 2)) || lb.c.find(cd => ok(cd, 3)) || lb.c[0];
+    const b = boxOf(pick, w);
+    if (b.x1 < m.l + 2) { pick = Object.assign({}, pick, { x: m.l + 2, a: 'start' }); }
+    if (b.x2 > m.l + pw + 2) { pick = Object.assign({}, pick, { x: m.l + pw, a: 'end' }); }
+    placed.push(boxOf(pick, w));
+    el('text', { x: pick.x, y: pick.y, class: lb.cls + ' t-halo', 'text-anchor': pick.a }, svg, lb.t);
+  });
+  /* 悬停：十字线吸附到整数 N，提示框列出这一列的全部数值 */
+  const xh = el('line', { y1: m.t, y2: m.t + ph, class: 'xh', visibility: 'hidden' }, svg);
+  const hot = el('g', { visibility: 'hidden' }, svg);
+  const ov = el('rect', { x: m.l - 6, y: m.t, width: pw + 12, height: ph, fill: 'transparent', style: 'cursor:crosshair' }, svg);
+  box.appendChild(svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+  let curN = null;
+  function show(n, py) {
+    n = Math.max(1, Math.min(xmax, n)); curN = n;
+    const xx = X(n);
+    xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('visibility', 'visible');
+    while (hot.firstChild) hot.removeChild(hot.firstChild);
+    const rows = cfg.tip(n);
+    rows.forEach(rw => { if (rw.y != null && rw.y <= ymax * 1.5) el('circle', { cx: xx, cy: Y(rw.y), r: 4, class: rw.ptCls || 'pt-main' }, hot); });
+    hot.setAttribute('visibility', 'visible');
+    tip.innerHTML = '';
+    const th = document.createElement('div'); th.className = 'th'; th.textContent = 'N = ' + n; tip.appendChild(th);
+    rows.forEach(rw => {
+      const d = document.createElement('div'); d.className = 'tr';
+      const k = document.createElement('i'); k.className = 'lk' + (rw.dash ? ' dash' : ''); k.style.borderColor = rw.color; d.appendChild(k);
+      const b = document.createElement('b'); b.textContent = rw.v; d.appendChild(b);
+      const s = document.createElement('span'); s.className = 'n'; s.textContent = rw.name; d.appendChild(s);
+      tip.appendChild(d);
+    });
+    tip.hidden = false;
+    const tWd = tip.offsetWidth, tHt = tip.offsetHeight;
+    let left = xx + 14; if (left + tWd > W - 4) left = xx - 14 - tWd;
+    let top = (py == null ? m.t + 8 : py - tHt / 2); top = Math.max(4, Math.min(H - tHt - 4, top));
+    tip.style.left = Math.max(4, left) + 'px'; tip.style.top = top + 'px';
+  }
+  function hide() { xh.setAttribute('visibility', 'hidden'); hot.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+  function nAt(evt) { const rc = svg.getBoundingClientRect(); const px = (evt.clientX - rc.left) * (W / rc.width); return { n: Math.round(1 + (px - m.l) / pw * (xmax - 1)), py: (evt.clientY - rc.top) * (H / rc.height) }; }
+  ov.addEventListener('pointermove', e => { const a = nAt(e); show(a.n, a.py); });
+  ov.addEventListener('pointerleave', hide);
+  if (cfg.pick) ov.addEventListener('click', e => { const a = nAt(e); cfg.pick(Math.max(1, Math.min(xmax, a.n))); });
+  box.onkeydown = e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show((curN || cfg.cur || 1) + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
+    else if (e.key === 'Home') { e.preventDefault(); show(1); }
+    else if (e.key === 'End') { e.preventDefault(); show(xmax); }
+    else if (e.key === 'Enter' && cfg.pick && curN) { e.preventDefault(); cfg.pick(curN); }
+    else if (e.key === 'Escape') hide();
+  };
+  box.onfocus = () => show(curN || cfg.cur || 1);
+  box.onblur = hide;
+}
+function autoX(need) { let x = 8; while (x < need && x < 1048576) x *= 2; return x; }
+function sTxt(x) { return isFinite(x) ? A.fx(x, 2) : '∞'; }
+
+/* ---------- §5 主图 ---------- */
+function drawMain(r) {
+  const box = $('chbox'), tab = $('chtab');
+  if (!r.ok) { box.innerHTML = '<p class="err" style="margin:1rem">输入有误，曲线暂不显示。</p>'; tab.innerHTML = ''; return; }
+  const f = r.f.x, N = r.N, iv = r.inv;
+  const nminOk = iv && !iv.err && iv.type === 'N' && iv.o && iv.o.status === 'ok' ? iv.o.Nmin : null;
+  let need = N + 1;
+  if (r.mode === 'cluster') need = Math.max(need, r.N0 + 1);
+  if (nminOk) need = Math.max(need, nminOk + 1);
+  const xmax = st.xr === 'auto' ? autoX(need) : +st.xr;
+  const pts = []; for (let n = 1; n <= xmax; n++) pts.push([n, A.speedupX(f, n)]);
+  const Sm = r.r.Smax.x, Send = pts[pts.length - 1][1];
+  let ymaxRaw = Math.max(Send, 1.2);
+  if (isFinite(Sm) && Sm <= Math.max(xmax, 3 * Send)) ymaxRaw = Math.max(ymaxRaw, Sm * 1.08);
+  const tgt = iv && !iv.err ? iv.tgt.x : null;
+  if (tgt && tgt <= Math.max(3 * Send, isFinite(Sm) ? Sm * 1.5 : 0)) ymaxRaw = Math.max(ymaxRaw, tgt * 1.08);
+  if (f >= 1) ymaxRaw = Math.max(ymaxRaw, xmax);
+  const refs = [{ kind: 'diag', label: '理想 S = N' }];
+  const smLab = isFinite(Sm) ? '上限 1/(1 − f) = ' + sTxt(Sm) : null;
+  const tgLab = tgt ? '目标 ' + sTxt(tgt) : null;
+  const both = smLab && tgLab && isFinite(Sm);
+  if (smLab) refs.push({ kind: 'h', y: Sm, label: smLab, offLabel: '上限 ' + sTxt(Sm) + '（在图上方）', below: both && Sm < tgt });
+  if (tgLab) refs.push({ kind: 'h', y: tgt, label: tgLab, offLabel: '目标 ' + sTxt(tgt) + '（在图上方）', below: both && tgt < Sm });
+  const SN = A.speedupX(f, N);
+  const marks = [{ x: N, y: SN, label: 'N = ' + N + '，S ' + (A.finalS(r.r.S).exact ? '= ' : '≈ ') + A.finalS(r.r.S).t }];
+  if (r.mode === 'cluster' && r.N0 !== N) marks.push({ x: r.N0, y: A.speedupX(f, r.N0), hollow: true, label: '测时 ' + r.N0 + ' 台', below: true });
+  if (nminOk && nminOk !== N) marks.push({ x: nminOk, y: A.speedupX(f, nminOk), hollow: true, label: '至少 ' + nminOk + ' 台', below: true });
+  const C = getComputedStyle(document.documentElement);
+  const cPar = C.getPropertyValue('--par').trim(), cMut = C.getPropertyValue('--muted').trim();
+  box.setAttribute('aria-label', '加速比随处理器数变化的曲线：f ≈ ' + A.fx(f, 4) + '，N = ' + N + ' 时 S ≈ ' + sTxt(SN) + (smLab ? '，上限 ' + sTxt(Sm) : '') + '。数值见下方数值表。');
+  lineChart(box, {
+    xmax: xmax, ymaxRaw: ymaxRaw, cur: N,
+    series: [{ cls: 'ln-main', pts: pts }],
+    refs: refs, marks: marks,
+    tip: n => {
+      const s = A.speedupX(f, n), rows = [{ v: sTxt(s), name: '加速比 S', color: cPar, y: s }, { v: A.fx(s / n * 100, 1) + '%', name: '效率 E', color: 'transparent' }];
+      if (isFinite(Sm)) rows.push({ v: A.fx(s / Sm * 100, 1) + '%', name: '占上限', color: 'transparent' });
+      rows.push({ v: String(n), name: '理想 S = N', color: cMut, dash: true });
+      return rows;
+    },
+    pick: n => { st.N = String(n); touched(); $('nv').value = st.N; syncSliders(); update(); }
+  });
+  /* 数值表 */
+  const set = new Set([1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024].filter(n => n <= xmax));
+  set.add(N); set.add(xmax); if (r.mode === 'cluster') set.add(r.N0); if (nminOk) set.add(nminOk);
+  const ns = Array.from(set).sort((a, b) => a - b);
+  let h = '<thead><tr><th>N</th><th>加速比 S</th><th>效率 E</th></tr></thead><tbody>';
+  ns.forEach(n => { const s = A.speedupX(f, n); h += '<tr' + (n === N ? ' class="cur"' : '') + '><td>' + n + '</td><td>' + A.fx(s, 4) + '</td><td>' + A.fx(s / n * 100, 1) + '%</td></tr>'; });
+  if (isFinite(Sm)) h += '<tr><td>∞</td><td>' + A.fx(Sm, 4) + '</td><td>0%</td></tr>';
+  tab.innerHTML = h + '</tbody>';
+}
+
+/* ---------- §4 反解 ---------- */
+function renderInv(r) {
+  const tiles = $('itiles'), steps = $('isteps'), bb = $('ibbox');
+  $('tverr').textContent = r.ok && r.inv && r.inv.err ? r.inv.err : '';
+  if (!r.ok) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">§3 的输入有误。</p>'; bb.hidden = true; return; }
+  const iv = r.inv;
+  if (iv.err) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">' + esc(iv.err) + '</p>'; bb.hidden = true; return; }
+  const ft = A.finalS(iv.tgt), o = iv.o;
+  const T = (lab, val, sm, bad) => '<div><div class="lab">' + lab + '</div><div class="val' + (bad ? ' no' : '') + '">' + val + '</div><div class="sm">' + (sm || '') + '</div></div>';
+  let h = T('目标加速比', (ft.exact ? '' : '≈ ') + ft.t, iv.rel ? '§3 的 <span class="m">S</span> × (1 + ' + A.pct(iv.inc).t + ')' : '');
+  if (iv.type === 'N') {
+    if (o.status === 'ok' || o.status === 'trivial') {
+      h += T('至少要几台', String(o.Nmin), o.status === 'ok' ? '解出 <span class="mx"><i>N</i> ' + (A.rep(o.Nreal).exact ? '= ' : '≈ ') + A.rep(o.Nreal).t + '</span>' : '目标不超过 1');
+      h += T('比 §3 的 ' + r.N + ' 台', o.Nmin > r.N ? '再加 ' + (o.Nmin - r.N) : '不用加', o.Nmin > r.N ? '共 ' + o.Nmin + ' 台' : '');
+    } else {
+      h += T('至少要几台', '做不到', o.status === 'f0' ? 'f = 0' : (o.status === 'limit' ? '目标恰好等于上限' : '没有正数解'), true);
+    }
+    h += T('上限 <span class="mx">1/(1 − <i>f</i>)</span>', isFinite(o.Smax.x) ? A.finalS(o.Smax).t.replace(/^/, A.finalS(o.Smax).exact ? '' : '≈ ') : '∞', '');
+  } else {
+    if (o.status === 'ok' || o.status === 'one') h += T('<span class="m">f</span> 至少要', (A.pct(o.f).exact ? '' : '≈ ') + A.pct(o.f).t, '串行部分不超过 ' + A.pct(A.sub(A.ONE, o.f)).t);
+    else if (o.status === 'trivial') h += T('<span class="m">f</span> 至少要', '0', '目标不超过 1');
+    else h += T('<span class="m">f</span> 至少要', '做不到', o.status === 'n1' ? '<span class="mx"><i>N</i> = 1</span> 时加速比恒为 1' : '目标超过 <span class="m">N</span>', true);
+    h += T('§3 的 <span class="m">N</span>', String(r.N), '');
+  }
+  tiles.innerHTML = h;
+  steps.innerHTML = stepsHTML(iv.steps);
+  if (iv.bsteps) { bb.hidden = false; $('ibsteps').innerHTML = stepsHTML(iv.bsteps); }
+  else bb.hidden = true;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- §6 开销 ---------- */
+function renderOvh(r) {
+  const tiles = $('otiles'), steps = $('osteps'), box = $('ohbox'), tab = $('ohtab');
+  $('cverr').textContent = r.ok && r.ovh.err ? r.ovh.err : '';
+  if (!r.ok || r.ovh.err) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">' + (r.ok ? '先把 c 改对。' : '§3 的输入有误。') + '</p>'; box.innerHTML = ''; tab.innerHTML = ''; return; }
+  const o = r.ovh.o, f = r.f.x, c = r.ovh.c.x;
+  const T = (lab, val, sm) => '<div><div class="lab">' + lab + '</div><div class="val">' + val + '</div><div class="sm">' + (sm || '') + '</div></div>';
+  let h = '';
+  if (o.status === 'noc') h = T('最优台数', '越多越好', 'c = 0，没有峰值') + T('上限', sTxt(r.r.Smax.x), '式 (3)');
+  else {
+    const sp = A.finalS(o.Speak);
+    h = T('最优台数 <span class="m">N</span>', String(o.Nopt), o.Nstar != null ? '<span class="mx">√(<i>f</i>/<i>c</i>) ≈ ' + A.fx(o.Nstar, 2) + '</span>' : '') + T('峰值加速比', (sp.exact ? '' : '≈ ') + sp.t, '计开销') +
+        T('同样台数不计开销', o.Sam ? sTxt(o.Sam.x) : '1', '式 (2)') + T('不计开销的上限', sTxt(r.r.Smax.x), '式 (3)');
+  }
+  tiles.innerHTML = h;
+  steps.innerHTML = stepsHTML(r.ovh.steps);
+  const nopt = o.Nopt || 1;
+  const xmax = autoX(Math.max(8, Math.ceil(3 * nopt), o.status === 'noc' ? 16 : 0));
+  const p1 = [], p2 = [];
+  for (let n = 1; n <= xmax; n++) { p1.push([n, A.speedupOhX(f, c, n)]); p2.push([n, A.speedupX(f, n)]); }
+  const ymaxRaw = Math.max(p2[p2.length - 1][1], p1.reduce((a, p) => Math.max(a, p[1]), 0), 1.2) * 1.08;
+  const C = getComputedStyle(document.documentElement), cPar = C.getPropertyValue('--par').trim(), cFt = C.getPropertyValue('--faint').trim();
+  const endOh = p1[p1.length - 1][1], endAm = p2[p2.length - 1][1];
+  lineChart(box, {
+    xmax: xmax, ymaxRaw: ymaxRaw, cur: nopt,
+    series: [{ cls: 'ln-ctx', pts: p2, endLabel: '不计开销', endBelow: endAm < endOh }, { cls: 'ln-main', pts: p1, endLabel: o.status === 'noc' ? null : '计开销', endBelow: endOh < endAm }],
+    refs: [],
+    marks: o.status === 'noc' ? [] : [{ x: nopt, y: A.speedupOhX(f, c, nopt), label: '最优 N = ' + nopt + '，S ≈ ' + sTxt(A.speedupOhX(f, c, nopt)) }],
+    tip: n => [{ v: sTxt(A.speedupOhX(f, c, n)), name: '计开销', color: cPar, y: A.speedupOhX(f, c, n) }, { v: sTxt(A.speedupX(f, n)), name: '不计开销', color: cFt, y: A.speedupX(f, n), ptCls: 'pt-ctx' }]
+  });
+  box.setAttribute('aria-label', '计开销与不计开销的加速比曲线：c = ' + A.fx(c, 4) + (o.status === 'noc' ? '，没有峰值' : '，最优 N = ' + nopt + '，峰值约 ' + sTxt(A.speedupOhX(f, c, nopt))) + '。数值见下方数值表。');
+  const set = new Set([1, 2, 4, 8, 16, 32, 64, 128].filter(n => n <= xmax)); set.add(nopt); if (nopt > 1) set.add(nopt - 1); if (nopt < xmax) set.add(nopt + 1); set.add(xmax);
+  let t = '<thead><tr><th>N</th><th>计开销 S</th><th>不计开销 S</th></tr></thead><tbody>';
+  Array.from(set).sort((a, b) => a - b).forEach(n => { t += '<tr' + (n === nopt && o.status !== 'noc' ? ' class="cur"' : '') + '><td>' + n + '</td><td>' + A.fx(A.speedupOhX(f, c, n), 4) + '</td><td>' + A.fx(A.speedupX(f, n), 4) + '</td></tr>'; });
+  tab.innerHTML = t + '</tbody>';
+}
+
+/* ---------- 总更新 ---------- */
+function update() {
+  const r = A.evaluate(st); last = r;
+  renderCalc(r); drawTimebar(r); renderInv(r); drawMain(r); renderOvh(r);
+}
+renderPresetButtons();
+bind();
+loadPreset('kj7');
+let rt = null;
+const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (last) { drawTimebar(last); drawMain(last); renderOvh(last); } }, 80); });
+['tbbox', 'chbox', 'ohbox'].forEach(id => ro.observe($(id)));
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+if (mq.addEventListener) mq.addEventListener('change', () => { if (last) { drawMain(last); renderOvh(last); } });
+
+/* ---------- 目录高亮 ---------- */
+const links = [...document.querySelectorAll('nav a')];
+const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(es => { es.forEach(e => { const a = map.get(e.target.id); if (!a) return;
+  if (e.isIntersecting) { links.forEach(x => x.classList.remove('on')); a.classList.add('on'); } }); }, { rootMargin: '0px 0px -75% 0px' });
+map.forEach((a, id) => { const e = document.getElementById(id); if (e) io.observe(e); });
+})();
+</script>
+<script>/* print-details-fix */(function(){var opened=[];window.addEventListener('beforeprint',function(){opened=[].slice.call(document.querySelectorAll('details:not([open])'));opened.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){opened.forEach(function(d){d.open=false;});opened=[];});})();</script>
+</body>
+</html>

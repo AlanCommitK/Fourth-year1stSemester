@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L20 CPU 调度（下） · RTCS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac; --s5:#008a17;
+  --on0:#fff; --on1:#fff; --on2:#fff; --on3:#0b0b0b; --on4:#fff; --on5:#fff;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+    --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b; --s5:#0aac23;
+    --on3:#fff;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+/* ---------- 侧栏目录 ---------- */
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+/* ---------- 正文 ---------- */
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em; font-style:normal}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* ---------- 盒子 ---------- */
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
+.box p:last-child,.box ul:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+details.box.wide{max-width:none}
+/* ---------- 表 ---------- */
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; color:var(--muted); font-weight:600; border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+/* ---------- 数学 ---------- */
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.row{display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin-bottom:.9rem}
+.row .lab{font-size:14px; color:var(--muted); margin-right:.2rem}
+input[type=text]{font:inherit; font-size:15px; padding:.32rem .5rem; width:100%;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input:focus{outline:2px solid var(--accent); outline-offset:1px}
+input.bad{border-color:var(--warn)}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text); line-height:1.6}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg)}
+.btn:disabled{opacity:.45; cursor:default}
+.btn.x{border:none; background:none; color:var(--faint); padding:.2rem .4rem; font-size:16px}
+.btn.x:hover{color:var(--warn)}
+.tool table.tasks{margin:0 0 .7rem; font-size:15px}
+.tool table.tasks th,.tool table.tasks td{padding:.38rem .4rem; vertical-align:middle}
+.tool table.tasks td.u{font-family:ui-monospace,Menlo,monospace; font-size:14px; color:var(--muted); white-space:nowrap}
+.namecell{display:flex; align-items:center; gap:.35rem}
+.sw{display:inline-block; flex:none; width:10px; height:10px; border-radius:3px; background:var(--c)}
+.qb{background:var(--surface2); border-radius:8px; padding:.7rem .95rem; margin:0 0 1rem; font-size:15px; line-height:1.8}
+.qb .src{color:var(--muted); font-size:13.5px}
+.qb p{margin:.3rem 0 0; max-width:none}
+.qb .chg{color:var(--exam); font-size:13.5px}
+.err{color:var(--warn); font-size:14.5px; margin:.4rem 0 0}
+.err:empty{display:none}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.8rem; margin-top:1rem}
+.three>div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace; line-height:1.5}
+.three .note{font-size:13px; color:var(--muted); line-height:1.6}
+.meterwrap{position:relative; margin:1rem 0 2.1rem}
+.meter{height:22px; border-radius:6px; background:var(--surface2); overflow:hidden}
+.meter .fill{height:100%; background:var(--ok); transition:width .25s, background .25s}
+.tick{position:absolute; top:0; height:22px; width:2px; background:var(--text); opacity:.4}
+.tick b{position:absolute; top:26px; left:50%; transform:translateX(-50%); font-size:11px;
+  font-weight:600; color:var(--muted); white-space:nowrap}
+.tick.end b{left:auto; right:0; transform:none}
+ul.verdicts{list-style:none; padding:0; margin:.4rem 0 0; max-width:none}
+ul.verdicts li{margin:.5rem 0; font-size:15px; line-height:1.75}
+.badge{display:inline-block; font-size:12px; font-weight:600; line-height:1.5; padding:.02rem .5rem;
+  border-radius:20px; border:1px solid currentColor; margin-right:.45rem; white-space:nowrap}
+.badge.ok{color:var(--ok); background:var(--ok-bg)}
+.badge.mid{color:var(--exam); background:var(--exam-bg)}
+.badge.bad{color:var(--warn); background:var(--warn-bg)}
+.badge.na{color:var(--muted); background:var(--surface2)}
+.steps{font-size:15px; line-height:1.95}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; margin-right:.5rem}
+.steps>div{margin:.45rem 0}
+.steps .ind{margin-left:2rem; color:var(--muted); font-size:14.5px}
+.stale{opacity:.35; pointer-events:none; transition:opacity .2s}
+.outhead{font-size:15.5px; margin:0 0 .8rem; max-width:none}
+.outline{font-size:15px; margin:.5rem 0; max-width:none}
+.outline .k2{color:var(--muted)}
+.gantt{font-size:14.5px; line-height:1.9}
+.gi{white-space:nowrap}
+ul.verdicts li.mut{color:var(--muted)}
+/* ---------- 时间线 ---------- */
+figure{margin:1.2rem 0}
+figcaption{font-size:14px; color:var(--muted); margin-top:.6rem; max-width:70ch}
+.legend{display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; font-size:12.5px; color:var(--muted); margin:0 0 .5rem}
+.legend span{white-space:nowrap; display:inline-flex; align-items:center; gap:.35rem}
+.legend svg{display:block}
+.figwrap{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); overflow-x:auto; padding:.4rem 0 .1rem}
+.figwrap svg{display:block}
+.tl text{font-family:inherit}
+.tl .lab{fill:var(--text); font-size:12.5px; font-weight:600}
+.tl .lab2{fill:var(--muted); font-size:11.5px; font-weight:600}
+.tl .track{fill:var(--surface2)}
+.tl .grid line{stroke:var(--line); stroke-width:1}
+.tl .sep{stroke:var(--line2); stroke-width:1}
+.tl .axis line{stroke:var(--line2); stroke-width:1}
+.tl .axis text{fill:var(--muted); font-size:11px}
+.tl .jl{font-size:11px; font-weight:600}
+.seg0{fill:var(--s0)} .seg1{fill:var(--s1)} .seg2{fill:var(--s2)} .seg3{fill:var(--s3)} .seg4{fill:var(--s4)} .seg5{fill:var(--s5)}
+.in0{fill:var(--on0)} .in1{fill:var(--on1)} .in2{fill:var(--on2)} .in3{fill:var(--on3)} .in4{fill:var(--on4)} .in5{fill:var(--on5)}
+.mk-rel{fill:var(--muted)}
+.mk-rel.next{opacity:.4}
+.mk-dl{fill:var(--faint)}
+.mk-miss{stroke:var(--warn); stroke-width:2; stroke-linecap:round; fill:none}
+.mk-done{fill:var(--text); stroke:var(--surface); stroke-width:1.5}
+.mk-pre{fill:var(--surface); stroke:var(--text); stroke-width:1.5}
+.mk-idle{fill:none; stroke:var(--line2); stroke-width:1; stroke-dasharray:3 3}
+.mk-idlet{fill:var(--faint); font-size:11px}
+.hatch{stroke:var(--text); stroke-width:1.6; opacity:.6}
+.mk-hatchbox{fill:var(--surface2); stroke:var(--line2)}
+table.log,table.jobs{font-size:14px; margin:.6rem 0; max-width:none}
+table.log th,table.jobs th{white-space:nowrap}
+table.log th:nth-child(3){white-space:normal}
+table.log{min-width:36rem}
+table.jobs td{white-space:nowrap}
+table.log td,table.log th,table.jobs td,table.jobs th{padding:.38rem .6rem}
+table.log td:first-child,table.jobs td:nth-child(n+2){font-family:ui-monospace,Menlo,monospace; font-size:13.5px}
+table.jobs td:first-child,table.jobs td:last-child,table.jobs td:nth-child(6){font-family:inherit; font-size:14px}
+table.log .mut,table.jobs .mut{color:var(--muted)}
+table.log .pre{color:var(--warn)}
+td.late{color:var(--warn)}
+/* ---------- 速记 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+/* ---------- 窄屏 ---------- */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media (max-width:560px){
+  .tool{padding:1rem .8rem}
+  .tool table.tasks .u{display:none}
+  .tool table.tasks th,.tool table.tasks td{padding:.35rem .25rem}
+  .eq{font-size:1.05rem}
+}
+@media print{nav{display:none} .wrap{display:block} main{padding:0} .tool{display:none}
+  details.box>*{display:block !important}}
+
+/* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
+@media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">RTCS · Lecture 20</div>
+  <div class="tt">CPU 调度（下）</div>
+  <div class="toc">
+    <a href="#s1">1 · 周期任务与两种调度</a>
+    <a href="#s2">2 · 两条利用率检验</a>
+    <a href="#s3">3 · 算一算</a>
+    <a href="#s3-1" class="sub">3.1 本页的约定</a>
+    <a href="#s3-2" class="sub">3.2 任务表与利用率</a>
+    <a href="#s3-3" class="sub">3.3 RMS 的调度</a>
+    <a href="#s3-4" class="sub">3.4 EDF 的调度</a>
+    <a href="#s3-5" class="sub">3.5 响应时间分析</a>
+    <a href="#s4">4 · 真题现场</a>
+    <a href="#recap">本讲速记</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <div class="kicker">Lecture 20 — CPU Scheduling (Part 2)</div>
+  <h1>CPU 调度（下）</h1>
+  <p>周期任务的 RMS 与 EDF 调度。填入各任务的执行时间与周期，页面算出利用率与两条可调度性检验的结论，并在一个超周期上画出两种算法的抢占式调度；每个结果都能展开看逐步算式。</p>
+</header>
+
+<div class="box exam">
+  <div class="h"><span class="tag">考情</span>2022 卷 Q4(c) 考的就是这一页的内容，11 分</div>
+  <p style="margin-bottom:0">原题给四个周期任务，三问：从实现角度比较 RMS 与 EDF 的优缺点［3］、算单处理器的利用率［3］、画出 RMS 调度［5］，原题与解答见 <a href="#s4">§4</a>。<a href="#s3-2">§3.2</a> 的计算器点「2022 卷 Q4(c)」即载入这组任务。课件第 31 页 Sample Question 的 Q2 比较两条利用率不等式，见 <a href="#s2">§2</a>。</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>周期任务与两种调度</h2>
+<p>实时任务有三个时间要素（课件第 7 页）：周期、执行时间、截止期限。本页的记号与笔记相同：</p>
+<div class="tw"><table>
+<thead><tr><th style="width:3.6rem">记号</th><th style="width:10rem">名称</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><span class="m">C</span></td><td><span class="term">执行时间</span><br><span class="en">execution time</span></td><td>任务每次要在 CPU 上运行多久，取最坏情况执行时间<span class="en">（worst-case execution time, WCET）</span>，因为要保证的是每一次都按时。</td></tr>
+<tr><td><span class="m">T</span></td><td><span class="term">周期</span><br><span class="en">period</span></td><td>任务每隔多久释放一次。课件第 22、26 页的表里记作 P。</td></tr>
+<tr><td><span class="m">D</span></td><td><span class="term">相对截止期限</span><br><span class="en">relative deadline</span></td><td>从释放时刻量起，要在多长时间之内做完。课件的例子与 2022 卷都是 <span class="m">D = T</span>。</td></tr>
+</tbody></table></div>
+<ul>
+  <li><span class="term">释放</span><span class="en">（release）</span>：任务的一次执行请求出现，从这一刻起可以运行。</li>
+  <li><span class="term">作业</span><span class="en">（job）</span>：任务的一次释放对应的那一次执行。周期任务每个周期释放一个作业；本页把任务 A 的第 k 个作业记作 A<sub>k</sub>，A<sub>2</sub> 就是 A 的第 2 个作业。</li>
+  <li><span class="term">绝对截止期限</span><span class="en">（absolute deadline）</span>：释放时刻加上 <span class="m">D</span>，是这个作业必须完成的时刻。</li>
+  <li><span class="term">超周期</span><span class="en">（hyperperiod）</span>：各任务周期的最小公倍数，记作 <span class="m">H</span>。所有任务在 0 同时释放时，到 <span class="m">H</span> 又同时释放；0 到 <span class="m">H</span> 之间释放的作业若都按时做完，<span class="m">H</span> 时没有遗留，之后的调度就是这一段的重复，所以画到 <span class="m">H</span> 就够了。</li>
+  <li><span class="term">响应时间</span><span class="en">（response time）</span>：作业从释放到完成所用的时间。一个任务各个作业里最长的那个，是这个任务的<span class="term">最坏情况响应时间</span><span class="en">（worst-case response time, WCRT）</span>；任务可调度，就是它的 WCRT 不超过截止期限。</li>
+</ul>
+<p>两种调度都按优先级挑作业：每个时刻运行已释放、还没做完的作业里优先级最高的那个。两种都是<span class="term">抢占式</span><span class="en">（preemptive）</span>的：更高优先级的作业一释放，正在运行的低优先级作业就让出 CPU（课件第 15、28 页）。差别在优先级怎么定：</p>
+<div class="tw"><table>
+<thead><tr><th style="width:12.5rem">算法</th><th>优先级的依据</th><th style="width:6.5rem">类型</th></tr></thead>
+<tbody>
+<tr><td><span class="term">速率单调调度</span><br><span class="en">rate monotonic scheduling, RMS</span></td><td>周期越短，优先级越高（课件第 20、21 页）。优先级在设计时按周期定一次，运行时不变。</td><td>固定优先级<br><span class="en">fixed priority</span></td></tr>
+<tr><td><span class="term">最早截止期限优先</span><br><span class="en">earliest deadline first, EDF</span></td><td>绝对截止期限越近，优先级越高（课件第 25、28 页）。同一任务的各个作业截止期限不同，任务之间谁先谁后随时间变。</td><td>动态优先级<br><span class="en">dynamic priority</span></td></tr>
+</tbody></table></div>
+
+<h2 id="s2"><span class="n">2</span>两条利用率检验</h2>
+<p>判断一组任务能不能都按时完成，叫<span class="term">可调度性分析</span><span class="en">（schedulability analysis）</span>。两种算法各有一条只看利用率的检验，不必画出调度：</p>
+<div class="eq"><span class="m">U = ∑ <span class="frac"><span>C<sub>i</sub></span><span>T<sub>i</sub></span></span></span><span class="lbl">(1)</span></div>
+<div class="eq">RMS：<span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span>　　EDF：<span class="m">U ≤ 1</span><span class="lbl">(2)</span></div>
+<p><span class="m">U</span> 是 <span class="m">n</span> 个任务的 CPU 利用率<span class="en">（utilization）</span>，定义见 L01；<span class="m">C<sub>i</sub></span>、<span class="m">T<sub>i</sub></span> 是任务 <span class="m">i</span> 的执行时间与周期。RMS 那条是课件第 23 页的<span class="term">速率单调分析</span><span class="en">（rate-monotonic analysis, RMA）</span>，EDF 那条是第 25 页的检验。两条的前提相同：周期任务、相互独立、截止期限等于周期、可抢占、不计切换开销；RMS 的界由 Liu 与 Layland 在 1973 年给出。</p>
+<div class="tw"><table class="compact">
+<thead><tr><th><span class="m">n</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>趋于无穷</th></tr></thead>
+<tbody><tr><td><span class="m">n(2<sup>1/n</sup> − 1)</span></td><td>1</td><td>0.828</td><td>0.780</td><td>0.757</td><td>0.743</td><td>0.735</td><td>ln 2 ≈ 0.693</td></tr></tbody>
+</table></div>
+<ul>
+  <li><strong>RMS 的界是充分条件</strong>：<span class="m">U</span> 不超过它，用 RMS 所有任务总能满足截止期限；超过了不能下结论，要画出一个超周期的调度另做检查。界随 <span class="m">n</span> 增大而下降，从 1 降向 ln 2 ≈ 0.693，L01 的 70% 那条线就是这个极限（课件第 23 页把极限写成 <span class="m">lim(<sup>n</sup>√2 − 1) = ln 2</span>，漏了前面的 <span class="m">n</span>）。</li>
+  <li><strong>EDF 的界是 1</strong>：在与 RMS 那条界相同的前提下（单处理器），<span class="m">U ≤ 1</span> 既是充分条件也是必要条件。<span class="m">U</span> &gt; 1 时要做的活比时间还多，任何算法都排不下，就是 L01 说的时间过载<span class="en">（time-overloaded）</span>；<span class="m">U</span> 正好等于 1 也排得下。</li>
+  <li>有任务的 <span class="m">D</span> 小于 <span class="m">T</span> 时，前提不成立：RMS 的界不能用，EDF 的 <span class="m">U ≤ 1</span> 只剩必要条件，能不能排下要看画出来的调度。</li>
+</ul>
+<div class="box warn">
+  <div class="h"><span class="tag">误区</span>超过上界不等于排不下</div>
+  <p>误：<span class="m">U</span> 超过 <span class="m">n(2<sup>1/n</sup> − 1)</span>，就说明 RMS 排不下。</p>
+  <p>正：这条界是充分条件，不是必要条件，超过了只是不再有保证。例如 T1（执行 2、周期 4）与 T2（执行 4、周期 8）：<span class="m">U = 0.5 + 0.5 = 1</span>，超过 2 个任务的上界 0.828，RMS 排成 T1（0–2）→ T2（2–4）→ T1（4–6）→ T2（6–8），全部按时；周期成倍数关系时，RMS 能把 CPU 用到 1。</p>
+  <p><button class="btn" data-preset="n53">载入这组任务</button></p>
+</div>
+<div class="box exam">
+  <div class="h"><span class="tag">Sample Q2</span>从利用率不等式比较 RMS 与 EDF 的可调度性</div>
+  <p>课件第 31 页：Compare Rate-Monotonic vs Earliest Deadline First schedulability regarding utilization inequality formula.</p>
+  <p>RMS 的界随任务数 <span class="m">n</span> 下降，从 1 降向 0.693，是充分条件；EDF 的界不管几个任务都是 1，CPU 能用到 100%。<span class="m">n ≥ 2</span> 时 EDF 的界更高：<span class="m">U</span> 落在 RMS 的界与 1 之间的任务组，EDF 的检验能保证排下，RMS 的检验给不出保证。EDF 为此付出的代价是运行时开销更高、过载时不可预测（课件第 28 页的比较表）。</p>
+</div>
+
+<h2 id="s3"><span class="n">3</span>算一算</h2>
+<h3 id="s3-1"><span class="n">3.1</span>本页的约定</h3>
+<div class="box def">
+  <div class="h"><span class="tag">约定</span>时间线按下面几条排</div>
+  <ul>
+    <li>所有任务在时刻 0 同时释放第一个作业，之后每隔 <span class="m">T</span> 释放一个（2022 卷原题：assume that all tasks arrive at time 0）。时间都取正整数；<span class="m">D</span> 取 1 到 <span class="m">T</span>，空着即 <span class="m">D = T</span>。</li>
+    <li>抢占式，不计上下文切换<span class="en">（context switch）</span>的开销；每个时刻运行已释放、还没做完的作业里优先级最高的那个。</li>
+    <li><strong>RMS 的平局</strong>：周期相同的任务，任务表里排在上面的优先级高。笔记没有规定这一条，这是本页的规则。</li>
+    <li><strong>EDF 的平局</strong>：课件第 25 页说截止期限相同时谁先谁后无所谓。本页取：绝对截止期限相同的作业，先释放的先运行；释放时刻也相同，任务表里排在上面的先运行。按这条，正在运行的作业不会被截止期限相同的新作业抢占，与课件第 26 页时刻 8 的排法一致（T2 运行到 9，T1 运行 9–10）。</li>
+    <li><strong>误期</strong>：截止期限到时还没做完的作业不丢弃，继续运行到做完；同一任务有两个作业都没做完时，先释放的先运行。EDF 过载时的<span class="term">多米诺效应</span><span class="en">（domino effect）</span>就是这样来的：已经迟了的作业截止期限最早，优先级仍然最高，继续占着 CPU，把后面本来来得及的作业也拖过截止期限（课件第 28 页）。时间线只画 0 到 <span class="m">H</span>。</li>
+    <li>每条时间线下面另给一行<span class="term">甘特图</span><span class="en">（Gantt chart）</span>的文字写法，与 L19 相同：A（0–5）→ D（5–10）表示 A 运行 0–5、接着 D 运行 5–10，括号里是这一段的起止时刻。</li>
+  </ul>
+</div>
+
+<h3 id="s3-2"><span class="n">3.2</span>任务表与利用率</h3>
+<div class="tool" id="sched">
+  <h4>RMS 与 EDF 调度计算器</h4>
+  <p class="sub">改任务表里的数，利用率、两条检验以及 3.3–3.5 的时间线和算式跟着变。最多 6 个任务，时间取 1 到 1000 的整数。</p>
+  <div class="row" id="presets">
+    <span class="lab">载入</span>
+    <button class="btn" data-preset="q2022">2022 卷 Q4(c)</button>
+    <button class="btn" data-preset="t32">公式卡自测 32</button>
+    <button class="btn" data-preset="t33">公式卡自测 33</button>
+    <button class="btn" data-preset="p22">课件第 22 页</button>
+    <button class="btn" data-preset="p24">课件第 24 页</button>
+    <button class="btn" data-preset="p26">课件第 26 页</button>
+    <button class="btn" data-preset="n53">笔记 5.3 的反例</button>
+  </div>
+  <div class="qb" id="qbox"></div>
+  <div class="tw"><table class="tasks">
+    <thead><tr><th style="width:6.2rem">任务</th><th>执行时间 <span class="m">C</span></th><th>周期 <span class="m">T</span></th><th>截止期限 <span class="m">D</span></th><th class="u" style="width:4.6rem"><span class="m">C/T</span></th><th style="width:2rem"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <button class="btn" id="addRow">+ 加一个任务</button>
+  <div class="err" id="err"></div>
+  <div id="sumout">
+    <div class="three">
+      <div><div class="lab">利用率 <span class="m">U</span></div><div class="val" id="vU">—</div><div class="note" id="vUn"></div></div>
+      <div><div class="lab" id="vBl">RMS 的上界</div><div class="val" id="vB">—</div><div class="note" id="vBn"></div></div>
+      <div><div class="lab">EDF 的界</div><div class="val">1</div><div class="note" id="vEn"></div></div>
+    </div>
+    <div class="meterwrap" aria-hidden="true">
+      <div class="meter"><div class="fill" id="mfill" style="width:0"></div></div>
+      <div class="tick" id="mtick"><b id="mtickl"></b></div>
+      <div class="tick end" style="left:calc(100% - 2px)"><b>1</b></div>
+    </div>
+    <ul class="verdicts" id="verdicts"></ul>
+    <details class="box" id="dU"><summary>逐步算式：利用率与两条检验</summary><div class="steps" id="dUb"></div></details>
+  </div>
+</div>
+
+<h3 id="s3-3"><span class="n">3.3</span>RMS 的调度</h3>
+<div id="rmsout"></div>
+
+<h3 id="s3-4"><span class="n">3.4</span>EDF 的调度</h3>
+<div id="edfout"></div>
+
+<h3 id="s3-5"><span class="n">3.5</span>响应时间分析（课件之外）</h3>
+<p>画时间线之外，RMS 还能逐个任务直接算出第一个作业什么时候完成。截止期限不超过周期、任务相互独立时，所有任务在同一时刻释放，各任务的第一个作业遇到的干扰（比它优先级高的作业占去的 CPU 时间）最多，这些作业的响应时间就是各任务的最坏情况响应时间；这个同时释放的时刻叫<span class="term">临界时刻</span><span class="en">（critical instant）</span>。用<span class="term">响应时间分析</span><span class="en">（response time analysis）</span>可以直接算：固定优先级下，任务 <span class="m">i</span> 的最坏情况响应时间 <span class="m">R<sub>i</sub></span> 满足</p>
+<div class="eq"><span class="m">R<sub>i</sub> = C<sub>i</sub> + ∑<sub>j ∈ hp(i)</sub> ⌈<span class="frac"><span>R<sub>i</sub></span><span>T<sub>j</sub></span></span>⌉ C<sub>j</sub></span><span class="lbl">(3)</span></div>
+<p><span class="m">hp(i)</span> 是比任务 <span class="m">i</span> 优先级高的任务；<span class="m">⌈R<sub>i</sub>/T<sub>j</sub>⌉</span> 是任务 <span class="m">j</span> 在从 0 开始、长为 <span class="m">R<sub>i</sub></span> 的这一段里释放的次数，每次占去 <span class="m">C<sub>j</sub></span>。式子两边都有 <span class="m">R<sub>i</sub></span>，要迭代求解：先取初值 <span class="m">C<sub>i</sub> + ∑ C<sub>j</sub></span>（每个高优先级任务在 0 至少释放一次），代进右边算出新的 <span class="m">R</span>，再代回去，直到前后两次相同。<span class="m">R</span> 一旦超过 <span class="m">D<sub>i</sub></span>，第一个作业就误期，不必再算。下面按 RMS 的优先级算；EDF 的优先级随作业变化，不用这条式子。</p>
+<div id="rtaout"></div>
+
+<h2 id="s4"><span class="n">4</span>真题现场：2022 卷 Q4(c) 四个周期任务</h2>
+<div class="box exam">
+  <div class="h"><span class="tag">原题</span>2022-2023 卷 Q4(c)［3 + 3 + 5］</div>
+  <p>(c) Consider the problem of scheduling the following sets of tasks (assume that all tasks arrive at time 0).</p>
+  <div class="tw"><table class="compact" style="max-width:26rem; margin:.6rem 0 .8rem">
+    <thead><tr><th>Task</th><th>Period</th><th>Execution Time</th></tr></thead>
+    <tbody><tr><td>A</td><td>20</td><td>5</td></tr><tr><td>B</td><td>60</td><td>10</td></tr><tr><td>C</td><td>40</td><td>10</td></tr><tr><td>D</td><td>30</td><td>5</td></tr></tbody>
+  </table></div>
+  <p>(i) From an implementation perspective, what are the advantages/disadvantages of an RMS vs an EDF scheduler? [3]<br>(ii) What is the utilization of a single processor running the tasks? [3]<br>(iii) Find an RMS schedule for the tasks. [5]</p>
+  <p><button class="btn" data-preset="q2022">载入这道题</button></p>
+</div>
+<p><strong>(ii) 利用率</strong>：<span class="m">U = 5/20 + 10/60 + 10/40 + 5/30 = 1/4 + 1/6 + 1/4 + 1/6 = 5/6 ≈ 0.833</span>，即 83.3%。拿它对两条检验：EDF 的 0.833 ≤ 1，用 EDF 一定排得下；RMS 的 4 个任务上界 <span class="m">4(2<sup>1/4</sup> − 1) ≈ 0.757</span>，0.833 &gt; 0.757，检验下不了结论，要靠 (iii) 把调度画出来。</p>
+<p><strong>(iii) RMS 调度</strong>：题目只给了周期和执行时间，按截止期限等于周期处理，这也是课件第 20 页说 RMS 最优的前提。① 定优先级，周期越短优先级越高：A（20）&gt; D（30）&gt; C（40）&gt; B（60）。② 定画多长：超周期 120。③ 逐段排，每个时刻运行已释放、还没做完的作业里优先级最高的，有更高优先级的任务释放就抢占：</p>
+<ul>
+  <li>0–20：A（0–5）→ D（5–10）→ C（10–20）。</li>
+  <li>20–40：A 在 20 释放，A（20–25）→ B（25–30）；D 在 30 释放，抢占 B，D（30–35）→ B（35–40），B 的第一个作业在 40 完成。</li>
+  <li>40–60：A、C 在 40 释放，A（40–45）→ C（45–55）；55–60 空闲。</li>
+  <li>60–80：A、D、B 在 60 释放，A（60–65）→ D（65–70）→ B（70–80）。</li>
+  <li>80–100：A、C 在 80 释放，A（80–85）→ C（85–90）；D 在 90 释放，抢占 C，D（90–95）→ C（95–100）。</li>
+  <li>100–120：A 在 100 释放，A（100–105）；105–120 空闲。</li>
+</ul>
+<p>④ 检查：每个作业都在下一次释放，也就是它的截止期限之前完成。第一个作业的完成时刻是 A 5、D 10、C 20、B 40，都不超过各自的周期 20、30、40、60；空闲一共 20 个单位，<span class="m">120 × (1 − 5/6) = 20</span>，对得上。B 的 40 也可以用 <a href="#s3-5">3.5 的响应时间分析</a>直接算出来。</p>
+<div class="box warn">
+  <div class="h"><span class="tag">易错</span>两个常见的错</div>
+  <p>误：B 在 25 开始后一直运行到 35。<br>正：RMS 是抢占式的，D 在 30 释放，优先级比 B 高，B 要让出 CPU，35 才接着运行。</p>
+  <p>误：C 在 85 开始后一直运行到 95。<br>正：D 在 90 释放，同样抢占 C，C 的后一半在 95–100 运行。</p>
+</div>
+<p>同一组任务换成 EDF，30 时释放的 D<sub>2</sub> 截止期限是 60，与正在运行的 B<sub>1</sub> 相同，按 <a href="#s3-1">3.1 的平局规则</a> B<sub>1</sub> 接着运行到 35；90 时的 C<sub>3</sub> 与 D<sub>4</sub> 也一样。载入这道题后，两种排法的差别见 3.3 与 3.4 的两条时间线。</p>
+<details class="box">
+  <summary>(i) 从实现角度比较 RMS 与 EDF</summary>
+  <p>实现层面的结论：RMS 的优先级在设计时按周期定好，一个按固定优先级抢占的内核（比如 Lab 3 的 FreeRTOS）就能跑，商用 RTOS 普遍采用；EDF 要内核在运行时跟踪每个作业的绝对截止期限，每次释放、完成都要重排，开销较高，课件第 28 页说它多用于更高级或学术性的系统。按课件第 20、21、23、27、28、29 页整理：</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:4rem">方面</th><th>RMS</th><th>EDF</th></tr></thead>
+    <tbody>
+      <tr><td><strong>优点</strong></td><td>优先级在设计时按周期定一次，运行时不用重算，开销低、实现简单；行为确定、可预测，过载时高优先级任务照样按时，先舍弃低优先级任务；商用 RTOS 普遍采用；特别适合周期明确且不变的周期任务</td><td>能把 CPU 用到 100%（检验是 <span class="m">U ≤ 1</span>）；在动态优先级调度里最优；处理非周期、偶发任务更灵活</td></tr>
+      <tr><td><strong>缺点</strong></td><td>能保证的利用率较低：检验 <span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span> 随任务数降向 69%，超过这条界就要另做分析</td><td>每个作业释放或完成都要重算优先级、监视截止期限，运行时开销较高；动态优先级变化引起的抢占会影响系统整体性能；过载（<span class="m">U</span> &gt; 1）时会随机错过截止期限，可能连锁失效；多用于更高级或学术性的系统，商用 RTOS 少有现成支持</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<h2 id="recap">本讲速记</h2>
+<div class="recap"><ul>
+<li><strong>RMS</strong>：周期越短优先级越高，固定优先级、抢占式。<strong>EDF</strong>：绝对截止期限越近优先级越高，动态优先级、抢占式。绝对截止期限 = 释放时刻 + <span class="m">D</span>。</li>
+<li>利用率 <span class="m">U = ∑ C<sub>i</sub>/T<sub>i</sub></span>。RMS 的检验 <span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span>：1、0.828、0.780、0.757、0.743……降向 ln 2 ≈ 0.693，是充分条件，超过了下不了结论。EDF 的检验 <span class="m">U ≤ 1</span>，截止期限等于周期时充分且必要。</li>
+<li><strong>画调度</strong>：① 定优先级；② 画一个超周期，<span class="m">H</span> = 各周期的最小公倍数；③ 每个时刻运行已释放、没做完的作业里优先级最高的，更高优先级的作业一释放就抢占；④ 检查每个作业都在截止期限前完成（截止期限等于周期时，就是下一次释放之前）。</li>
+<li><strong>响应时间分析</strong>：<span class="m">R<sub>i</sub> = C<sub>i</sub> + ∑ ⌈R<sub>i</sub>/T<sub>j</sub>⌉ C<sub>j</sub></span>，从 <span class="m">C<sub>i</sub> + ∑ C<sub>j</sub></span> 迭代到前后两次相同；<span class="m">R<sub>i</sub> ≤ D<sub>i</sub></span> 即按时。</li>
+<li><strong>2022 卷 Q4(c)</strong>：<span class="m">U = 5/6 ≈ 0.833</span> &gt; 0.757，RMS 的检验下不了结论；优先级 A &gt; D &gt; C &gt; B，画 0–120；B 在 30、C 在 90 被 D 抢占；第一个作业完成于 5、10、20、40，全部按时。</li>
+<li><strong>公式卡自测 33</strong>（B 的执行时间改成 20）：<span class="m">U = 1</span>；RMS 下 B 的第一个作业到 60 还差 5，误期；EDF 的检验通过，0–120 全部按时。</li>
+</ul></div>
+
+<footer>
+<p>这是本课的最后一讲。调度器与分派程序、资源与抢占、RMS 与 EDF 的比较表等其余内容在笔记里。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L20 CPU 调度（下）.md</code> 的交互附件，只收周期任务的 RMS 与 EDF 调度；检索与双链在 Obsidian 里。</p>
+</footer>
+</main>
+</div>
+
+<script>
+/* PURE-BEGIN：下面全是纯函数（输入 → 结果对象或 HTML 字符串），不碰 DOM；界面只负责展示。 */
+var Sched = (function(){
+  'use strict';
+  var MAX_TASKS = 6, MAX_H = 1000, MAX_VAL = 1000;
+  var SUBS = '₀₁₂₃₄₅₆₇₈₉';
+
+  /* ---------- 小工具 ---------- */
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function gcdN(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+  function gcdB(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+  function lcmB(a,b){ return a/gcdB(a,b)*b; }
+  function toInt(s){ s=String(s==null?'':s).trim(); if(!/^\d{1,4}$/.test(s)) return null; var v=Number(s); return (v>=1 && v<=MAX_VAL)? v : null; }
+  function subDigits(k){ return String(k).split('').map(function(d){ return SUBS[+d]; }).join(''); }
+  function textW(s, fs){
+    var w=0; Array.from(String(s)).forEach(function(ch){
+      var c=ch.codePointAt(0);
+      w += c>0x2e80? fs : (/[A-Z0-9]/.test(ch)? fs*0.64 : (/[a-z]/.test(ch)? fs*0.54 : fs*0.5));
+    }); return w;
+  }
+  function fracStr(n,d){ return d===1n? String(n) : n+'/'+d; }
+  /* BigInt 分数 n/d 的小数：能在三位以内除尽就写准确值，否则四舍五入到三位 */
+  function decimal(n,d){
+    if((n*1000n)%d===0n){ var v=n*1000n/d; var ip=v/1000n, fp=(v%1000n).toString().padStart(3,'0').replace(/0+$/,''); return {exact:true, s: fp? ip+'.'+fp : String(ip)}; }
+    var q=(n*2000n + d)/(2n*d); var ip2=q/1000n, fp2=(q%1000n).toString().padStart(3,'0');
+    return {exact:false, s: ip2+'.'+fp2};
+  }
+
+  /* ---------- 输入校验 ---------- */
+  function parseRows(rows){
+    var errors=[], tasks=[], seen={};
+    if(rows.length<1) errors.push('至少要有 1 个任务');
+    if(rows.length>MAX_TASKS) errors.push('最多 '+MAX_TASKS+' 个任务');
+    rows.forEach(function(r,i){
+      var name=String(r.name==null?'':r.name).trim();
+      var label=name? name : '第 '+(i+1)+' 行';
+      if(!name) errors.push('第 '+(i+1)+' 行的任务名空着');
+      else if(seen[name]) errors.push('任务名 '+name+' 重复');
+      seen[name]=true;
+      var C=toInt(r.c), T=toInt(r.t);
+      var dRaw=String(r.d==null?'':r.d).trim();
+      var D=dRaw===''? T : toInt(dRaw);
+      if(C===null) errors.push(label+' 的执行时间 C 要填 1 到 '+MAX_VAL+' 的整数');
+      if(T===null) errors.push(label+' 的周期 T 要填 1 到 '+MAX_VAL+' 的整数');
+      if(dRaw!=='' && D===null) errors.push(label+' 的截止期限 D 要填正整数，或者空着');
+      else if(T!==null && D!==null && D>T) errors.push(label+' 的截止期限 D 不能大于周期 T（'+T+'）');
+      tasks.push({name:name, C:C, T:T, D:D});
+    });
+    return {tasks: errors.length? null : tasks, errors:errors};
+  }
+
+  /* ---------- 利用率 ---------- */
+  function utilization(tasks){
+    var terms=tasks.map(function(t){ var g=gcdN(t.C,t.T); return {c:t.C, t:t.T, rn:t.C/g, rd:t.T/g}; });
+    var L=1n; terms.forEach(function(x){ L=lcmB(L, BigInt(x.rd)); });
+    var nums=terms.map(function(x){ return BigInt(x.rn)*(L/BigInt(x.rd)); });
+    var sum=nums.reduce(function(a,b){ return a+b; }, 0n);
+    var g=gcdB(sum,L);
+    var value=tasks.reduce(function(a,t){ return a+t.C/t.T; }, 0);
+    return {terms:terms, lcd:L, lcdNums:nums, sum:sum, num:sum/g, den:L/g, value:value, dec:decimal(sum/g, L/g)};
+  }
+  function uText(U){ return U.dec.exact? '= '+U.dec.s : '≈ '+U.dec.s; }        /* 「= 0.725」或「≈ 0.833」 */
+  function uShort(U){ return fracStr(U.num,U.den)===U.dec.s? U.dec.s : fracStr(U.num,U.den)+' '+uText(U); }
+
+  /* ---------- RMS 的上界 ---------- */
+  function rmsBound(n){ return n*(Math.pow(2,1/n)-1); }
+  function boundInfo(n){
+    var b=rmsBound(n);
+    if(n===1) return {n:1, value:1, s3:'1', s5:'1', html:'1 × (2<sup>1</sup> − 1) = 1'};
+    var r=Math.pow(2,1/n);
+    return {n:n, value:b, s3:b.toFixed(3), s5:b.toFixed(5), r6:r.toFixed(6), f6:(r-1).toFixed(6),
+      html: n+' × (2<sup>1/'+n+'</sup> − 1) = '+n+' × ('+r.toFixed(6)+' − 1) = '+n+' × '+(r-1).toFixed(6)+' ≈ '+b.toFixed(5)+' ≈ '+b.toFixed(3)};
+  }
+
+  /* ---------- 超周期 ---------- */
+  function factorize(x){ var f=[]; for(var p=2;p*p<=x;p++){ var e=0; while(x%p===0){ x/=p; e++; } if(e) f.push([p,e]); } if(x>1) f.push([x,1]); return f; }
+  function factHTML(f){ return f.length? f.map(function(pe){ return pe[1]>1? pe[0]+'<sup>'+pe[1]+'</sup>' : String(pe[0]); }).join(' × ') : '1'; }
+  function hyper(tasks){
+    var L=1n, mx={}, uniq=[];
+    tasks.forEach(function(t){
+      L=lcmB(L,BigInt(t.T));
+      if(uniq.indexOf(t.T)<0) uniq.push(t.T);
+      factorize(t.T).forEach(function(pe){ if(!(pe[0] in mx) || mx[pe[0]]<pe[1]) mx[pe[0]]=pe[1]; });
+    });
+    var lf=Object.keys(mx).map(Number).sort(function(a,b){ return a-b; }).map(function(p){ return [p,mx[p]]; });
+    return {H:L, uniq:uniq, lcmFact:lf};
+  }
+  function hyperHTML(hyp){
+    var u=hyp.uniq;
+    if(u.length===1) return '只有一种周期，<span class="m">H</span> = '+u[0]+'。';
+    var parts=u.filter(function(T){ return T>1; }).map(function(T){ return T+' = '+factHTML(factorize(T)); }).join('，');
+    return '<span class="m">H</span> 是 '+u.join('、')+' 的最小公倍数：'+parts+'；每个质因数取最高次幂，'+factHTML(hyp.lcmFact)+' = '+hyp.H+'。';
+  }
+
+  /* ---------- RMS 的优先级：周期短的在前，周期相同按任务表的先后 ---------- */
+  function rmsOrder(tasks){ return tasks.map(function(t,i){ return i; }).sort(function(a,b){ return (tasks[a].T-tasks[b].T) || (a-b); }); }
+
+  /* ---------- 抢占式调度的模拟（按事件推进：释放、完成、截止期限） ---------- */
+  function addSeg(list, job, s, e){
+    if(e<=s) return;
+    var last=list[list.length-1];
+    if(last && last.job===job && last.e===s) last.e=e; else list.push({job:job, s:s, e:e});
+  }
+  function simulate(tasks, alg, H){
+    var order=rmsOrder(tasks), rank=[]; order.forEach(function(ti,p){ rank[ti]=p; });
+    var jobs=[];
+    tasks.forEach(function(t,i){ for(var k=0; k*t.T<H; k++) jobs.push({task:i, k:k+1, r:k*t.T, d:k*t.T+t.D, C:t.C, rem:t.C, f:null, segs:[], pre:[], missAt:null, remAtD:null}); });
+    var rel=jobs.slice().sort(function(a,b){ return (a.r-b.r) || (a.task-b.task); });
+    var dl=[]; jobs.forEach(function(j){ if(j.d<=H && dl.indexOf(j.d)<0) dl.push(j.d); }); dl.sort(function(a,b){ return a-b; });
+    function cmp(a,b){
+      if(alg==='RMS') return (rank[a.task]-rank[b.task]) || (a.r-b.r);
+      return (a.d-b.d) || (a.r-b.r) || (a.task-b.task);
+    }
+    var pending=[], ri=0, di=0, t=0, prev=null, segs=[], log=[], pre=[], doneAt={};
+    for(var guard=0; guard<100000; guard++){
+      var released=[];
+      while(ri<rel.length && rel[ri].r===t){ pending.push(rel[ri]); released.push(rel[ri]); ri++; }
+      var missed=pending.filter(function(j){ return j.d===t; });
+      missed.forEach(function(j){ j.missAt=t; j.remAtD=j.rem; });
+      var completed=doneAt[t]||[];
+      if(t>=H){
+        log.push({t:t, released:[], completed:completed, missed:missed, ready:pending.map(function(j){ return {job:j, rem:j.rem}; }), run:null, preempted:null, end:true});
+        break;
+      }
+      pending.sort(cmp);
+      var best=pending.length? pending[0] : null;
+      var preempted=null;
+      if(prev && prev.rem>0 && best!==prev){ preempted=prev; prev.pre.push({t:t, by:best}); pre.push({t:t, job:prev, by:best}); }
+      log.push({t:t, released:released, completed:completed, missed:missed, ready:pending.map(function(j){ return {job:j, rem:j.rem}; }), run:best, preempted:preempted, end:false});
+      while(di<dl.length && dl[di]<=t) di++;
+      var horizon=Math.min(ri<rel.length? rel[ri].r : H, di<dl.length? dl[di] : H, H);
+      if(!best){ addSeg(segs,null,t,horizon); prev=null; t=horizon; continue; }
+      var end=Math.min(horizon, t+best.rem);
+      addSeg(segs,best,t,end); addSeg(best.segs,best,t,end);
+      best.rem-=end-t;
+      if(best.rem===0){ best.f=end; pending.shift(); (doneAt[end]=doneAt[end]||[]).push(best); }
+      prev=best; t=end;
+    }
+    var idle=0; segs.forEach(function(s){ if(!s.job) idle+=s.e-s.s; });
+    var missedJobs=jobs.filter(function(j){ return j.missAt!==null; }).sort(function(a,b){ return (a.missAt-b.missAt) || (a.task-b.task) || (a.k-b.k); });
+    var backlog=jobs.filter(function(j){ return j.f===null; });
+    var first=tasks.map(function(t,i){ var j=jobs.find(function(x){ return x.task===i && x.k===1; }); return j? j.f : null; });
+    return {alg:alg, H:H, jobs:jobs, segs:segs, pre:pre, log:log, idle:idle, missed:missedJobs, backlog:backlog, first:first, order:order};
+  }
+
+  /* ---------- 响应时间分析（固定优先级，按 RMS 的先后） ---------- */
+  function rta(tasks){
+    var order=rmsOrder(tasks);
+    return order.map(function(i,p){
+      var t=tasks[i], hp=order.slice(0,p), res={task:i, hp:hp, init:null, iters:[], R:null, ok:null};
+      if(!hp.length){ res.R=t.C; res.ok=t.C<=t.D; return res; }
+      var R=t.C+hp.reduce(function(a,j){ return a+tasks[j].C; },0);
+      res.init=R;
+      if(R>t.D){ res.R=R; res.ok=false; return res; }
+      for(var g=0; g<100000; g++){
+        var terms=hp.map(function(j){ var c=Math.ceil(R/tasks[j].T); return {j:j, ceil:c, prod:c*tasks[j].C}; });
+        var Rn=t.C+terms.reduce(function(a,x){ return a+x.prod; },0);
+        res.iters.push({R:R, terms:terms, Rn:Rn});
+        if(Rn===R){ res.R=R; res.ok=true; break; }
+        if(Rn>t.D){ res.R=Rn; res.ok=false; break; }
+        R=Rn;
+      }
+      return res;
+    });
+  }
+
+  /* ---------- 汇总 ---------- */
+  function analyze(rows){
+    var p=parseRows(rows);
+    if(p.errors.length) return {ok:false, errors:p.errors};
+    var tasks=p.tasks, n=tasks.length;
+    var U=utilization(tasks), B=boundInfo(n), hyp=hyper(tasks);
+    var allDT=tasks.every(function(t){ return t.D===t.T; });
+    var le1=U.num<=U.den;
+    var rmsPass= n===1? le1 : U.value<=B.value;
+    var rmsTest= !le1? 'overload' : (!allDT? 'na' : (rmsPass? 'pass' : 'inconclusive'));
+    var edfTest= !le1? 'overload' : (allDT? 'pass' : 'necessary');
+    var drawable= hyp.H<=BigInt(MAX_H);
+    var H= drawable? Number(hyp.H) : null;
+    return {ok:true, tasks:tasks, n:n, U:U, B:B, hyp:hyp, allDT:allDT, rmsTest:rmsTest, edfTest:edfTest,
+      drawable:drawable, H:H, order:rmsOrder(tasks),
+      sims: drawable? {RMS:simulate(tasks,'RMS',H), EDF:simulate(tasks,'EDF',H)} : null,
+      rta: rta(tasks)};
+  }
+
+  /* ---------- 文字：作业名、比较、甘特图 ---------- */
+  function jn(tasks, j){ return esc(tasks[j.task].name)+'<sub>'+j.k+'</sub>'; }
+  function jnPlain(tasks, j){ return tasks[j.task].name+subDigits(j.k); }
+  function sym(a,b){ return a<b? '&lt;' : (a>b? '&gt;' : '='); }
+  function uVsBound(res){
+    var U=res.U, B=res.B, us=U.dec.s, bs=B.s3;
+    if(us===bs && res.n>1){ us=U.value.toFixed(5); bs=B.s5; }
+    var ul= (U.dec.exact && us===U.dec.s)? 'U = '+us : 'U ≈ '+us;
+    return {left:ul, sym:sym(U.value,B.value), right:bs};
+  }
+  function ganttText(res, alg){
+    var tasks=res.tasks;
+    return res.sims[alg].segs.map(function(s){ return '<span class="gi">'+(s.job? esc(tasks[s.job.task].name) : '空闲')+'（'+s.s+'–'+s.e+'）</span>'; }).join('→ ');
+  }
+  function orderText(res){
+    return res.order.map(function(i){ return '<span class="gi">'+esc(res.tasks[i].name)+'（'+res.tasks[i].T+'）</span>'; }).join('&gt; ');
+  }
+  function tieNote(res){
+    var groups={}, out=[];
+    res.order.forEach(function(i){ var T=res.tasks[i].T; (groups[T]=groups[T]||[]).push(i); });
+    Object.keys(groups).forEach(function(T){ if(groups[T].length>1) out.push(groups[T].map(function(i){ return esc(res.tasks[i].name); }).join('、')+' 的周期都是 '+T+'，按任务表的先后排'); });
+    return out.length? out.join('；')+'。' : '';
+  }
+
+  /* ---------- 文字：两条检验的结论（措辞照笔记） ---------- */
+  function testLines(res){
+    var L=[], U=res.U, n=res.n, c=uVsBound(res);
+    if(res.rmsTest==='overload'){
+      L.push('<li><span class="badge bad">时间过载</span><span class="m">U</span> '+(U.dec.exact?'= ':'≈ ')+U.dec.s+' &gt; 1：要做的活比时间还多，任何算法都排不下，RMS 与 EDF 都一样。</li>');
+      return L;
+    }
+    if(res.rmsTest==='pass') L.push('<li><span class="badge ok">通过</span>RMS 的检验：'+c.left+' '+c.sym+' '+c.right+'（'+n+' 个任务的上界），一定可调度。</li>');
+    else if(res.rmsTest==='inconclusive') L.push('<li><span class="badge mid">下不了结论</span>RMS 的检验：'+c.left+' '+c.sym+' '+c.right+'（'+n+' 个任务的上界），检验下不了结论，要画出调度另做检查。</li>');
+    else L.push('<li><span class="badge na">不适用</span>RMS 的检验：有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，这条界的前提（截止期限等于周期）不成立，不能用。</li>');
+    var ue=(U.dec.exact?'U = ':'U ≈ ')+U.dec.s;
+    if(res.edfTest==='pass') L.push('<li><span class="badge ok">通过</span>EDF 的检验：'+ue+' ≤ 1，用 EDF 一定排得下'+(U.num===U.den? '，<span class="m">U</span> 正好等于 1 也排得下' : '')+'。</li>');
+    else L.push('<li><span class="badge na">只是必要条件</span>EDF 的检验：'+ue+' ≤ 1；有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，<span class="m">U ≤ 1</span> 只是必要条件，能不能排下看时间线。</li>');
+    return L;
+  }
+  function missText(res, alg){
+    var tasks=res.tasks, sim=res.sims[alg];
+    return sim.missed.map(function(j){
+      return jn(tasks,j)+'（截止期限 '+j.d+'，到 '+j.d+' 还差 '+j.remAtD+(j.f!==null? '，完成于 '+j.f : '，到 '+res.H+' 还没做完')+'）';
+    }).join('；');
+  }
+  function simLine(res, alg){
+    var name=alg==='RMS'? 'RMS' : 'EDF';
+    if(!res.drawable) return '<li><span class="badge na">没画</span>'+name+' 的时间线：超周期 <span class="m">H</span> = '+res.hyp.H+'，超过 '+MAX_H+'，不画。</li>';
+    var sim=res.sims[alg];
+    if(!sim.missed.length) return '<li><span class="badge ok">全部按时</span>'+name+' 的时间线：0–'+res.H+' 里每个作业都在截止期限前完成，这组任务用 '+name+' 排得下。</li>';
+    return '<li><span class="badge bad">有误期</span>'+name+' 的时间线：'+missText(res,alg)+'，这组任务用 '+name+' 排不下。</li>';
+  }
+  function remarkLines(res){
+    var L=[];
+    if(!res.drawable || res.rmsTest==='overload') return L;
+    var rOK=!res.sims.RMS.missed.length, eOK=!res.sims.EDF.missed.length;
+    if(res.rmsTest==='inconclusive' && rOK) L.push('<li class="mut">U 超过 RMS 的上界，画出来却全部按时：上界只是充分条件，超过了也可能排得下。</li>');
+    if(eOK && !rOK) L.push('<li class="mut">'+(res.allDT? 'U 落在 RMS 的界与 1 之间时，EDF 排得下的任务组，RMS 不一定排得下，这组就是。' : '这组任务 EDF 排得下，RMS 排不下。')+'</li>');
+    return L;
+  }
+  function verdictsHTML(res){ return testLines(res).concat([simLine(res,'RMS'), simLine(res,'EDF')]).concat(remarkLines(res)).join(''); }
+
+  /* ---------- 文字：利用率与两条检验的逐步算式 ---------- */
+  function uStepsHTML(res){
+    var U=res.U, n=res.n, out=[];
+    var orig=U.terms.map(function(x){ return x.c+'/'+x.t; }).join(' + ');
+    var red=U.terms.map(function(x){ return x.rd===1? String(x.rn) : x.rn+'/'+x.rd; }).join(' + ');
+    var s='<span class="m">U</span> = ∑ <span class="m">C<sub>i</sub>/T<sub>i</sub></span> = '+orig;
+    if(red!==orig) s+=' = '+red;
+    var allInt=U.terms.every(function(x){ return x.rd===1; });
+    if(n>1 && !allInt){
+      s+=' = ('+U.lcdNums.join(' + ')+')/'+U.lcd;
+      if(U.sum!==U.num || U.lcd!==U.den) s+=' = '+fracStr(U.sum,U.lcd);
+    }
+    var fin=fracStr(U.num,U.den);
+    if(!(n===1 && red===fin) && s.slice(-fin.length-3)!==' = '+fin) s+=' = '+fin;
+    if(fin!==U.dec.s) s+=' '+uText(U);
+    var pct=(U.value*100).toFixed(1).replace(/\.0$/,'');
+    out.push('<div><span class="k">1</span>利用率：'+s+'（'+pct+'%）。</div>');
+    var c=uVsBound(res);
+    var b='<div><span class="k">2</span>RMS 的上界，<span class="m">n</span> = '+n+'：'+res.B.html+'。';
+    if(res.rmsTest==='pass') b+=c.left+' '+c.sym+' '+c.right+'，RMS 的检验通过，一定可调度。';
+    else if(res.rmsTest==='inconclusive') b+=c.left+' '+c.sym+' '+c.right+'，RMS 的检验下不了结论。';
+    else if(res.rmsTest==='overload') b+=c.left+' '+c.sym+' '+c.right+'，检验不通过；而且 <span class="m">U</span> &gt; 1。';
+    else b+='有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，这条界的前提不成立，不能用。';
+    out.push(b+'</div>');
+    var ue=(U.dec.exact?'U = ':'U ≈ ')+U.dec.s;
+    var e='<div><span class="k">3</span>EDF：';
+    if(res.edfTest==='pass') e+=ue+' ≤ 1，EDF 的检验通过。';
+    else if(res.edfTest==='necessary') e+=ue+' ≤ 1，必要条件满足；有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，结论看 3.4 的时间线。';
+    else e+=ue+' &gt; 1，时间过载，任何算法都排不下。';
+    out.push(e+'</div>');
+    return out.join('');
+  }
+
+  /* ---------- 文字：时间线一节 ---------- */
+  function readyCell(res, alg, row){
+    var tasks=res.tasks;
+    if(!row.ready.length) return '<span class="mut">—</span>';
+    return row.ready.map(function(x){
+      var a=[];
+      if(alg==='EDF') a.push(String(x.job.d));
+      if(x.rem<x.job.C) a.push('剩 '+x.rem);
+      return jn(tasks,x.job)+(a.length? '<span class="mut">（'+a.join('，')+'）</span>' : '');
+    }).join('、');
+  }
+  /* 这一刻的选择若是靠平局规则定的，写明是哪一条 */
+  function tieWhy(res, alg, row){
+    var tasks=res.tasks, a=row.run, b=row.ready.length>1? row.ready[1].job : null;
+    if(!a || !b) return '';
+    var why='';
+    if(a.task===b.task) why='同一任务，先释放的先运行';
+    else if(alg==='EDF' && a.d===b.d) why='与 '+jn(tasks,b)+' 截止期限相同，'+(a.r<b.r? '先释放的先运行' : '表里在上的先运行');
+    else if(alg==='RMS' && tasks[a.task].T===tasks[b.task].T) why='与 '+jn(tasks,b)+' 周期相同，表里在上的优先级高';
+    return why? '<br><span class="mut">（'+why+'）</span>' : '';
+  }
+  function logHTML(res, alg){
+    var tasks=res.tasks, sim=res.sims[alg], rows=[];
+    sim.log.forEach(function(r){
+      if(!(r.t===0 || r.end || r.released.length || r.completed.length || r.missed.length)) return;
+      var ev=[];
+      r.completed.forEach(function(j){ ev.push(jn(tasks,j)+' 完成'+(j.missAt!==null? '（迟了 '+(j.f-j.d)+'）' : '')); });
+      r.missed.forEach(function(j){ ev.push('<span class="pre">'+jn(tasks,j)+' 误期，还差 '+j.remAtD+'</span>'); });
+      if(r.released.length) ev.push(r.released.map(function(j){ return jn(tasks,j); }).join('、')+' 释放');
+      var run;
+      if(r.end) run='<span class="mut">超周期结束</span>'+(r.ready.length? '；还没做完：'+r.ready.map(function(x){ return jn(tasks,x.job)+'（剩 '+x.rem+'）'; }).join('、') : '');
+      else if(!r.run) run='空闲';
+      else run=jn(tasks,r.run)+(r.preempted? '<span class="pre">（抢占 '+jn(tasks,r.preempted)+'）</span>' : '')+tieWhy(res,alg,r);
+      rows.push('<tr><td>'+r.t+'</td><td>'+(ev.join('；')||'<span class="mut">—</span>')+'</td><td>'+(r.end? '<span class="mut">—</span>' : readyCell(res,alg,r))+'</td><td>'+run+'</td></tr>');
+    });
+    var h3= alg==='EDF'? '已释放、没做完的作业<span class="mut">（括号里是绝对截止期限，越近越先）</span>' : '已释放、没做完的作业<span class="mut">（按优先级从高到低）</span>';
+    return '<div class="tw"><table class="log"><thead><tr><th style="width:3.4rem">时刻</th><th>发生了什么</th><th>'+h3+'</th><th>接下来运行</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  }
+  function jobsHTML(res, alg){
+    var tasks=res.tasks, sim=res.sims[alg];
+    var list=sim.jobs.slice().sort(function(a,b){ return (a.task-b.task) || (a.k-b.k); });
+    var rows=list.map(function(j){
+      var pre=j.pre.length? j.pre.map(function(p){ return p.t+'（被 '+jn(tasks,p.by)+'）'; }).join('、') : '<span class="mut">—</span>';
+      var f=j.f!==null? String(j.f) : '<span class="mut">—</span>';
+      var rt=j.f!==null? String(j.f-j.r) : '<span class="mut">—</span>';
+      var st=j.missAt===null? '按时' : '<span class="pre">误期</span>'+(j.f!==null? '，迟了 '+(j.f-j.d) : '，到 '+res.H+' 还差 '+j.rem);
+      return '<tr><td>'+jn(tasks,j)+'</td><td>'+j.r+'</td><td>'+j.d+'</td><td'+(j.missAt!==null?' class="late"':'')+'>'+f+'</td><td>'+rt+'</td><td>'+pre+'</td><td>'+st+'</td></tr>';
+    });
+    return '<div class="tw"><table class="jobs"><thead><tr><th>作业</th><th>释放</th><th>截止期限</th><th>完成</th><th>响应时间</th><th>被抢占</th><th>结果</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  }
+  function firstText(res, alg){
+    var tasks=res.tasks, sim=res.sims[alg];
+    var idx= alg==='RMS'? res.order : tasks.map(function(t,i){ return i; });
+    return idx.map(function(i){ var f=sim.first[i]; return esc(tasks[i].name)+(f===null? ' 到 '+res.H+' 还没做完' : ' '+f); }).join('、');
+  }
+  function preText(res, alg){
+    var tasks=res.tasks, sim=res.sims[alg];
+    if(!sim.pre.length) return '没有作业被抢占。';
+    return sim.pre.map(function(p){ return jn(tasks,p.job)+' 在 '+p.t+' 被 '+jn(tasks,p.by)+' 抢占'; }).join('；')+'。';
+  }
+  function checkText(res, alg){
+    var sim=res.sims[alg], U=res.U;
+    if(sim.missed.length) return '误期：'+missText(res,alg)+'。';
+    var s='每个作业都在截止期限前完成，全部按时。';
+    s+='空闲一共 '+sim.idle+' 个单位，<span class="m">H × (1 − U)</span> = '+res.H+' × (1 − '+fracStr(U.num,U.den)+') = '+sim.idle+'，对得上。';
+    return s;
+  }
+  function sectionHTML(res, alg){
+    var tasks=res.tasks, isR=alg==='RMS';
+    if(!res.drawable) return '<p class="outhead">超周期 <span class="m">H</span> = '+res.hyp.H+'，超过 '+MAX_H+'，时间线和逐个时刻的表不画。利用率检验见 3.2'+(isR? '，各任务第一个作业的响应时间见 3.5' : '')+'。</p>';
+    var sim=res.sims[alg];
+    var head= isR? '优先级（周期越短越高）：'+orderText(res)+'。'+tieNote(res)+'超周期 <span class="m">H</span> = '+res.H+'。'
+                 : '优先级：每个时刻比较已释放、没做完的作业的绝对截止期限，越近越先。超周期 <span class="m">H</span> = '+res.H+'。';
+    var out=[];
+    out.push('<p class="outhead">'+head+'</p>');
+    out.push('<figure><div class="legend" data-legend="'+alg+'"></div><div class="figwrap" data-tl="'+alg+'"></div>');
+    out.push('<figcaption>'+(isR? 'RMS' : 'EDF')+' 在 0–'+res.H+' 上的抢占式调度。每行一个任务，最下面一行是 CPU 上实际运行的先后。鼠标停在色块或标记上可看起止与原因，下面的作业表里有同样的数据；时间线比屏幕宽时可以左右拖动。</figcaption></figure>');
+    out.push('<ul class="verdicts">'+simLine(res,alg)+'</ul>');
+    out.push('<p class="outline"><span class="k2">甘特图：</span><span class="gantt">'+ganttText(res,alg)+'</span></p>');
+    out.push('<p class="outline"><span class="k2">被抢占：</span>'+preText(res,alg)+'</p>');
+    out.push('<p class="outline"><span class="k2">第一个作业完成于：</span>'+firstText(res,alg)+'。</p>');
+    var steps=[];
+    steps.push('<div><span class="k">1</span>定优先级：'+(isR? '周期越短优先级越高，'+orderText(res)+'。'+tieNote(res) : '每个时刻比较绝对截止期限（释放时刻 + <span class="m">D</span>），越近越先；截止期限相同，先释放的先运行。')+'</div>');
+    steps.push('<div><span class="k">2</span>定画多长：'+hyperHTML(res.hyp)+'</div>');
+    steps.push('<div><span class="k">3</span>逐个时刻挑作业：只在有作业释放、完成或到截止期限的时刻重新挑，其余时刻接着运行。</div>');
+    steps.push(logHTML(res,alg));
+    steps.push('<div><span class="k">4</span>检查：'+checkText(res,alg)+'</div>');
+    out.push('<details class="box wide" data-keep="'+alg+'-steps"><summary>逐步算式：定优先级、定超周期、逐个时刻挑作业</summary><div class="steps">'+steps.join('')+'</div></details>');
+    out.push('<details class="box wide" data-keep="'+alg+'-jobs"><summary>每个作业的释放、截止期限、完成与响应时间</summary>'+jobsHTML(res,alg)+'</details>');
+    return out.join('');
+  }
+
+  /* ---------- 文字：响应时间分析 ---------- */
+  function rtaHTML(res){
+    var tasks=res.tasks, rows=[], det=[];
+    res.rta.forEach(function(r){
+      var t=tasks[r.task], nm=esc(t.name);
+      var hpn=r.hp.length? r.hp.map(function(j){ return esc(tasks[j].name); }).join('、') : '<span class="mut">—</span>';
+      var sim=res.drawable? res.sims.RMS : null, f1=sim? sim.first[r.task] : null;
+      var verdict=r.ok? '按时' : '<span class="pre">误期</span>';
+      rows.push('<tr><td>'+nm+'</td><td>'+hpn+'</td><td>'+(r.ok? r.R : '&gt; '+t.D)+'</td><td>'+t.D+'</td><td>'+verdict+'</td></tr>');
+      var L=[];
+      if(!r.hp.length){
+        L.push(nm+' 的优先级最高，没有任务干扰它：<span class="m">R</span><sub>'+nm+'</sub> = <span class="m">C</span><sub>'+nm+'</sub> = '+t.C+(r.ok? ' ≤ '+t.D+'（'+nm+' 的截止期限），按时。' : ' &gt; '+t.D+'（'+nm+' 的截止期限），误期。'));
+      }else{
+        L.push(nm+' 的高优先级任务：'+hpn+'。初值 <span class="m">R</span> = '+t.C+' + '+r.hp.map(function(j){ return tasks[j].C; }).join(' + ')+' = '+r.init+(r.init>t.D? '，已经超过 <span class="m">D</span> = '+t.D+'。' : '。'));
+        r.iters.forEach(function(it){
+          var a='<span class="m">R</span> = '+t.C+' + '+it.terms.map(function(x){ return '⌈'+it.R+'/'+tasks[x.j].T+'⌉ × '+tasks[x.j].C; }).join(' + ')
+               +' = '+t.C+' + '+it.terms.map(function(x){ return x.prod; }).join(' + ')+' = '+it.Rn;
+          if(it.Rn===it.R) a+='，与上一次相同，不再变化。';
+          else if(it.Rn>t.D) a+='，超过 <span class="m">D</span> = '+t.D+'，不必再算。';
+          else a+='；';
+          L.push(a);
+        });
+        if(r.ok) L.push('<span class="m">R</span><sub>'+nm+'</sub> = '+r.R+' ≤ '+t.D+'（'+nm+' 的截止期限），按时。');
+        else L.push(nm+' 的第一个作业误期。');
+      }
+      if(sim){
+        if(r.ok) L.push('<span class="mut">与 3.3 的时间线一致：'+nm+'<sub>1</sub> 完成于 '+f1+'。</span>');
+        else L.push('<span class="mut">与 3.3 的时间线一致：'+nm+'<sub>1</sub> '+(f1!==null? '完成于 '+f1+'，晚于截止期限 '+t.D : '到 '+res.H+' 还没做完')+'。</span>');
+      }
+      det.push('<div><strong>'+nm+'</strong><div class="ind">'+L.join('<br>')+'</div></div>');
+    });
+    return '<div class="tw"><table class="compact" style="max-width:40rem"><thead><tr><th>任务</th><th>比它优先级高的任务</th><th><span class="m">R</span></th><th><span class="m">D</span></th><th>第一个作业</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'
+      +'<details class="box" data-keep="rta"><summary>逐步算式：逐个任务迭代</summary><div class="steps">'+det.join('')+'</div></details>';
+  }
+
+  /* ---------- 时间线 SVG ---------- */
+  function ticks(H, ppu){
+    var lw=String(H).length*6.6+8, cand=[1,2,4,5,10,20,25,50,100,200,250,500,1000], step=cand[cand.length-1];
+    for(var i=0;i<cand.length;i++){ if(cand[i]*ppu>=Math.max(26,lw)){ step=cand[i]; break; } }
+    var out=[]; for(var v=0; v<=H; v+=step) out.push({v:v, lab:true});
+    if(out[out.length-1].v!==H){
+      if((H-out[out.length-1].v)*ppu<lw) out[out.length-1].lab=false;
+      out.push({v:H, lab:true});
+    }
+    return out;
+  }
+  function tri(x,y,up){ return up? 'M'+x+','+y+' l-3.5,6 h7 z' : 'M'+x+','+y+' l-3.5,-6 h7 z'; }
+  function cross(x,y,h){ return 'M'+(x-h)+','+(y-h)+' L'+(x+h)+','+(y+h)+' M'+(x+h)+','+(y-h)+' L'+(x-h)+','+(y+h); }
+  function timelineSVG(res, alg, width){
+    var tasks=res.tasks, sim=res.sims[alg], H=res.H, n=tasks.length, idp='tl-'+alg.toLowerCase();
+    var nameW=textW('CPU',11.5); tasks.forEach(function(t){ nameW=Math.max(nameW, textW(t.name,12.5)); });
+    var labelW=Math.ceil(nameW)+16, padR=16, padT=2, rowH=40, barY=15, barH=16;
+    var W=Math.max(Math.floor(width), labelW+padR+H*5);
+    var ppu=(W-labelW-padR)/H;
+    function X(t){ return Math.round((labelW+t*ppu)*100)/100; }
+    var cpuTop=padT+n*rowH+8, cpuH=22, axisY=cpuTop+cpuH+8, Ht=axisY+22;
+    var o=[];
+    o.push('<svg class="tl" xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Ht+'" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="'+alg+' 调度时间线，0 到 '+H+'">');
+    o.push('<defs><pattern id="'+idp+'-late" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>');
+    var tk=ticks(H,ppu);
+    o.push('<g class="grid">'); tk.forEach(function(k){ o.push('<line x1="'+X(k.v)+'" y1="'+padT+'" x2="'+X(k.v)+'" y2="'+axisY+'"/>'); }); o.push('</g>');
+    tasks.forEach(function(t,i){
+      var top=padT+i*rowH, by=top+barY, mid=by+barH/2;
+      o.push('<text class="lab" x="'+(labelW-10)+'" y="'+(mid+4.5)+'" text-anchor="end">'+esc(t.name)+'</text>');
+      o.push('<rect class="track" x="'+X(0)+'" y="'+by+'" width="'+(X(H)-X(0))+'" height="'+barH+'" rx="2"/>');
+      var tj=sim.jobs.filter(function(j){ return j.task===i; });
+      tj.forEach(function(j){
+        j.segs.forEach(function(s){
+          var x=X(s.s)+1, w=Math.max(1, X(s.e)-X(s.s)-2);
+          var why= j.f===s.e? '完成' : (j.pre.some(function(p){ return p.t===s.e; })? '被 '+jnPlain(tasks, j.pre.filter(function(p){ return p.t===s.e; })[0].by)+' 抢占' : '到 '+H+' 还没做完');
+          o.push('<rect class="seg'+i+'" x="'+x+'" y="'+by+'" width="'+w+'" height="'+barH+'" rx="2"><title>'+esc(jnPlain(tasks,j))+' 运行 '+s.s+'–'+s.e+'，'+esc(why)+'</title></rect>');
+          if(j.missAt!==null && s.e>j.d){
+            var ls=Math.max(s.s,j.d), lx=X(ls)+(ls===s.s?1:0), lw2=Math.max(1, X(s.e)-1-lx);
+            o.push('<rect x="'+lx+'" y="'+by+'" width="'+lw2+'" height="'+barH+'" fill="url(#'+idp+'-late)"><title>'+esc(jnPlain(tasks,j))+' 误期后继续运行 '+ls+'–'+s.e+'</title></rect>');
+          }
+          var lab=esc(t.name), lwid=textW(t.name,11)+String(j.k).length*6+2;
+          if(w>=lwid+3) o.push('<text class="jl in'+i+'" x="'+(x+w/2)+'" y="'+(mid+3.8)+'" text-anchor="middle">'+lab+'<tspan dy="2.5" font-size="8.5">'+j.k+'</tspan></text>');
+        });
+      });
+      tj.forEach(function(j){ o.push('<path class="mk-rel" d="'+tri(X(j.r),by+barH+2,true)+'"><title>'+esc(jnPlain(tasks,j))+' 在 '+j.r+' 释放</title></path>'); });
+      o.push('<path class="mk-rel next" d="'+tri(X(H),by+barH+2,true)+'"/>');
+      tj.forEach(function(j){
+        if(j.missAt!==null) o.push('<path class="mk-miss" d="'+cross(X(j.d),by-6,3.2)+'"><title>'+esc(jnPlain(tasks,j))+' 误期：截止期限 '+j.d+'，还差 '+j.remAtD+'</title></path>');
+        else if(t.D<t.T) o.push('<path class="mk-dl" d="'+tri(X(j.d),by-2,false)+'"><title>'+esc(jnPlain(tasks,j))+' 的截止期限 '+j.d+'</title></path>');
+      });
+      tj.forEach(function(j){
+        j.pre.forEach(function(p){ o.push('<circle class="mk-pre" cx="'+X(p.t)+'" cy="'+mid+'" r="3.5"><title>'+esc(jnPlain(tasks,j))+' 在 '+p.t+' 被 '+esc(jnPlain(tasks,p.by))+' 抢占</title></circle>'); });
+        if(j.f!==null) o.push('<circle class="mk-done" cx="'+X(j.f)+'" cy="'+mid+'" r="3.5"><title>'+esc(jnPlain(tasks,j))+' 在 '+j.f+' 完成</title></circle>');
+      });
+    });
+    o.push('<line class="sep" x1="'+X(0)+'" y1="'+(cpuTop-4)+'" x2="'+X(H)+'" y2="'+(cpuTop-4)+'"/>');
+    o.push('<text class="lab2" x="'+(labelW-10)+'" y="'+(cpuTop+cpuH/2+4)+'" text-anchor="end">CPU</text>');
+    sim.segs.forEach(function(s){
+      var x=X(s.s)+1, w=Math.max(1, X(s.e)-X(s.s)-2);
+      if(!s.job){
+        o.push('<rect class="mk-idle" x="'+x+'" y="'+(cpuTop+0.5)+'" width="'+w+'" height="'+(cpuH-1)+'" rx="2"><title>空闲 '+s.s+'–'+s.e+'</title></rect>');
+        if(w>=30) o.push('<text class="mk-idlet" x="'+(x+w/2)+'" y="'+(cpuTop+cpuH/2+4)+'" text-anchor="middle">空闲</text>');
+        return;
+      }
+      var i=s.job.task;
+      o.push('<rect class="seg'+i+'" x="'+x+'" y="'+cpuTop+'" width="'+w+'" height="'+cpuH+'" rx="2"><title>'+esc(jnPlain(tasks,s.job))+' '+s.s+'–'+s.e+'</title></rect>');
+      if(w>=textW(tasks[i].name,11)+3) o.push('<text class="jl in'+i+'" x="'+(x+w/2)+'" y="'+(cpuTop+cpuH/2+4)+'" text-anchor="middle">'+esc(tasks[i].name)+'</text>');
+    });
+    o.push('<g class="axis"><line x1="'+X(0)+'" y1="'+axisY+'" x2="'+X(H)+'" y2="'+axisY+'"/>');
+    tk.forEach(function(k){
+      o.push('<line x1="'+X(k.v)+'" y1="'+axisY+'" x2="'+X(k.v)+'" y2="'+(axisY+4)+'"/>');
+      if(k.lab) o.push('<text x="'+X(k.v)+'" y="'+(axisY+16)+'" text-anchor="'+(k.v===H && W-X(H)<14? 'end' : 'middle')+'">'+k.v+'</text>');
+    });
+    o.push('</g></svg>');
+    return {svg:o.join(''), width:W, height:Ht};
+  }
+  function legendHTML(res, alg){
+    var it=res.tasks.map(function(t,i){ return '<span><svg width="12" height="12" aria-hidden="true"><rect class="seg'+i+'" x="0.5" y="0.5" width="11" height="11" rx="2.5"/></svg>'+esc(t.name)+'</span>'; });
+    it.push('<span><svg width="10" height="10" aria-hidden="true"><path class="mk-rel" d="M5,2 l-3.5,6 h7 z"/></svg>释放</span>');
+    if(res.tasks.some(function(t){ return t.D<t.T; })) it.push('<span><svg width="10" height="10" aria-hidden="true"><path class="mk-dl" d="M5,8 l-3.5,-6 h7 z"/></svg>截止期限（D &lt; T 时画；D = T 时就是下一次释放）</span>');
+    it.push('<span><svg width="10" height="10" aria-hidden="true"><circle class="mk-done" cx="5" cy="5" r="3.5"/></svg>完成</span>');
+    it.push('<span><svg width="10" height="10" aria-hidden="true"><circle class="mk-pre" cx="5" cy="5" r="3.5"/></svg>被抢占</span>');
+    it.push('<span><svg width="10" height="10" aria-hidden="true"><path class="mk-miss" d="M2,2 L8,8 M8,2 L2,8"/></svg>误期</span>');
+    if(res.sims && res.sims[alg].missed.some(function(j){ return j.segs.some(function(s){ return s.e>j.d; }); })) it.push('<span><svg width="14" height="10" aria-hidden="true"><defs><pattern id="lg-'+alg+'" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="5"/></pattern></defs><rect class="mk-hatchbox" x="0.5" y="0.5" width="13" height="9" rx="2"/><rect x="0.5" y="0.5" width="13" height="9" rx="2" fill="url(#lg-'+alg+')"/></svg>误期后继续运行</span>');
+    return it.join('');
+  }
+
+  return {MAX_TASKS:MAX_TASKS, MAX_H:MAX_H, MAX_VAL:MAX_VAL, esc:esc, parseRows:parseRows, utilization:utilization, rmsBound:rmsBound, boundInfo:boundInfo,
+    hyper:hyper, rmsOrder:rmsOrder, simulate:simulate, rta:rta, analyze:analyze, uShort:uShort, uText:uText, fracStr:fracStr,
+    verdictsHTML:verdictsHTML, uStepsHTML:uStepsHTML, sectionHTML:sectionHTML, rtaHTML:rtaHTML, ganttText:ganttText,
+    timelineSVG:timelineSVG, legendHTML:legendHTML, ticks:ticks, textW:textW};
+})();
+/* PURE-END */
+
+/* ================= 预设：都取自笔记与公式卡 ================= */
+var PRESETS = {
+  q2022:{label:'2022 卷 Q4(c)', src:'2022-2023 卷 Q4(c)；解答在笔记第 8 节「真题现场」', rows:[['A',5,20],['B',10,60],['C',10,40],['D',5,30]],
+    q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见 §4。'},
+  t32:{label:'公式卡自测 32', src:'公式与算法卡，自测第 32 题', rows:[['T1',1,4],['T2',2,6],['T3',3,12]],
+    q:'三个周期任务（括号里先写执行时间、后写周期）：T1 (1, 4)、T2 (2, 6)、T3 (3, 12)。(a) 求 <span class="m">U</span>，用 RMS 的利用率检验能下什么结论？(b) 按 RMS 画出一个超周期的调度，检查是否都按时完成；(c) 用 EDF 的检验呢？'},
+  t33:{label:'公式卡自测 33', src:'公式与算法卡，自测第 33 题', rows:[['A',5,20],['B',20,60],['C',10,40],['D',5,30]],
+    q:'把 2022 卷 Q4(c) 里 B 的执行时间从 10 改成 20，其余不变。(a) <span class="m">U</span> 是多少？(b) 用 RMS，B 的第一个作业能按时完成吗？(c) 用 EDF 呢？'},
+  p22:{label:'课件第 22 页', src:'课件第 22 页，RMS 的例子；笔记 5.2', rows:[['T1',2,5,5],['T2',3,10,10]],
+    q:'T1 执行时间 2、周期 5、相对截止期限 5，RM 优先级 1（最高）；T2 执行时间 3、周期 10、相对截止期限 10，优先级 2。课件的甘特图：T1（0–2）→ T2（2–5）→ T1（5–7）→ 空闲（7–10）。'},
+  p24:{label:'课件第 24 页', src:'课件第 24 页，速率单调分析的例子；笔记 5.4', rows:[['P1',1,8],['P2',2,5],['P3',2,10]],
+    q:'P1、P2、P3 的执行时间与周期分别是 (1, 8)、(2, 5)、(2, 10)。课件的结论：<span class="m">U</span> = 1/8 + 2/5 + 2/10 = 0.725，3 个进程的充分条件 <span class="m">U<sub>L</sub></span> = 3(2<sup>1/3</sup> − 1) = 0.77976，0.725 &lt; 0.77976，系统一定可调度。课件没有画这组的调度。'},
+  p26:{label:'课件第 26 页', src:'课件第 26 页，EDF 的例子；笔记 6.2', rows:[['T1',1,4,4],['T2',3,6,6]],
+    q:'T1 执行时间 1、周期 4、相对截止期限 4；T2 执行时间 3、周期 6、相对截止期限 6；优先级动态，按最小的绝对截止期限。课件的甘特图：T1（0–1）→ T2（1–4）→ T1（4–5）→ 空闲（5–6）→ T2（6–9）→ T1（9–10）→ 空闲（10–12）。时刻 8，T1 的第三个作业与正在运行的 T2 截止期限都是 12，课件让 T2 运行到 9。'},
+  n53:{label:'笔记 5.3 的反例', src:'笔记 5.3「超过上界不等于排不下」', rows:[['T1',2,4],['T2',4,8]],
+    q:'T1 执行 2、周期 4，T2 执行 4、周期 8：<span class="m">U</span> = 1，超过 2 个任务的上界 0.828，笔记里 RMS 排成 T1（0–2）→ T2（2–4）→ T1（4–6）→ T2（6–8），全部按时。'}
+};
+
+/* ================= 界面 ================= */
+(function(){
+  var state={rows:[], preset:null};
+  var $=function(id){ return document.getElementById(id); };
+  var lastRes=null;
+
+  function presetRows(key){ return PRESETS[key].rows.map(function(r){ return {name:r[0], c:String(r[1]), t:String(r[2]), d:r.length>3? String(r[3]) : ''}; }); }
+  function sameAsPreset(){
+    if(!state.preset) return false;
+    var p=presetRows(state.preset);
+    return p.length===state.rows.length && p.every(function(r,i){ var s=state.rows[i]; return r.name===s.name.trim() && r.c===s.c.trim() && r.t===s.t.trim() && r.d===s.d.trim(); });
+  }
+  function load(key){
+    state.preset=key; state.rows=presetRows(key);
+    renderRows(); recompute();
+  }
+  function nextName(){
+    var names=state.rows.map(function(r){ return r.name.trim(); });
+    var m=names.length && names.every(function(s){ return /^[A-Za-z]+\d+$/.test(s); }) ? names[0].match(/^([A-Za-z]+)/)[1] : null;
+    if(m && names.every(function(s){ return s.indexOf(m)===0; })){ for(var k=1;;k++){ if(names.indexOf(m+k)<0) return m+k; } }
+    for(var c=65;c<91;c++){ var ch=String.fromCharCode(c); if(names.indexOf(ch)<0) return ch; }
+    return 'X';
+  }
+  function renderRows(){
+    var tb=$('rows'); tb.innerHTML='';
+    state.rows.forEach(function(r,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td><div class="namecell"><span class="sw" style="--c:var(--s'+i+')"></span><input type="text" maxlength="6" data-i="'+i+'" data-f="name" aria-label="任务名"></div></td>'
+        +'<td><input type="text" inputmode="numeric" data-i="'+i+'" data-f="c" aria-label="执行时间 C"></td>'
+        +'<td><input type="text" inputmode="numeric" data-i="'+i+'" data-f="t" aria-label="周期 T"></td>'
+        +'<td><input type="text" inputmode="numeric" data-i="'+i+'" data-f="d" placeholder="同 T" aria-label="相对截止期限 D"></td>'
+        +'<td class="u"></td>'
+        +'<td><button class="btn x" title="删除这一行" data-del="'+i+'"'+(state.rows.length<=1?' disabled':'')+'>×</button></td>';
+      tb.appendChild(tr);
+      tr.querySelector('[data-f=name]').value=r.name;
+      tr.querySelector('[data-f=c]').value=r.c;
+      tr.querySelector('[data-f=t]').value=r.t;
+      tr.querySelector('[data-f=d]').value=r.d;
+    });
+    $('addRow').disabled=state.rows.length>=Sched.MAX_TASKS;
+  }
+  function renderQ(){
+    var q=$('qbox');
+    if(!state.preset){ q.style.display='none'; return; }
+    var p=PRESETS[state.preset];
+    q.style.display='';
+    q.innerHTML='<strong>'+p.label+'</strong>　<span class="src">'+p.src+'</span>'+(sameAsPreset()? '' : '　<span class="chg">（已改动，下面按当前任务表算）</span>')+'<p>'+p.q+'</p>';
+    document.querySelectorAll('#presets .btn').forEach(function(b){ b.classList.toggle('on', b.dataset.preset===state.preset && sameAsPreset()); });
+  }
+  function recompute(){
+    renderQ();
+    var res=Sched.analyze(state.rows.map(function(r){ return {name:r.name, c:r.c, t:r.t, d:r.d}; }));
+    // 每行的 C/T 与输入框标红
+    document.querySelectorAll('#rows tr').forEach(function(tr,i){
+      var r=state.rows[i], c=+r.c, t=+r.t, okc=/^\d+$/.test(r.c.trim())&&c>=1&&c<=1000, okt=/^\d+$/.test(r.t.trim())&&t>=1&&t<=1000;
+      tr.querySelector('.u').textContent= okc&&okt? (c/t).toFixed(3) : '—';
+      tr.querySelector('[data-f=c]').classList.toggle('bad', !okc);
+      tr.querySelector('[data-f=t]').classList.toggle('bad', !okt);
+      var d=r.d.trim(); tr.querySelector('[data-f=d]').classList.toggle('bad', d!=='' && (!/^\d+$/.test(d) || +d<1 || (okt && +d>t)));
+      tr.querySelector('[data-f=name]').classList.toggle('bad', !r.name.trim());
+    });
+    var outs=[$('sumout'),$('rmsout'),$('edfout'),$('rtaout')];
+    if(!res.ok){
+      $('err').textContent='输入有误，下面的结果没有更新：'+res.errors.join('；')+'。';
+      outs.forEach(function(e){ e.classList.add('stale'); });
+      return;
+    }
+    $('err').textContent='';
+    outs.forEach(function(e){ e.classList.remove('stale'); });
+    lastRes=res;
+    renderSummary(res);
+    renderSection(res,'RMS',$('rmsout'));
+    renderSection(res,'EDF',$('edfout'));
+    renderRTA(res);
+    drawTimelines();
+  }
+  function renderSummary(res){
+    var U=res.U;
+    $('vU').textContent=Sched.uShort(U);
+    $('vUn').textContent='即 '+(U.value*100).toFixed(1).replace(/\.0$/,'')+'%';
+    $('vBl').innerHTML='RMS 的上界（<span class="m">n</span> = '+res.n+'）';
+    $('vB').textContent=res.B.s3;
+    var rn={pass:'U 不超过它：一定可调度', inconclusive:'U 超过它：下不了结论', overload:'U > 1：时间过载', na:'有任务 D < T：不适用'}[res.rmsTest];
+    var en={pass:'U ≤ 1：一定排得下', necessary:'U ≤ 1：只是必要条件', overload:'U > 1：排不下'}[res.edfTest];
+    $('vBn').textContent=rn; $('vEn').textContent=en;
+    var cs=getComputedStyle(document.documentElement);
+    var f=$('mfill'); f.style.width=Math.min(U.value,1)*100+'%';
+    f.style.background= U.value>1? cs.getPropertyValue('--warn') : (res.rmsTest==='pass'? cs.getPropertyValue('--ok') : cs.getPropertyValue('--exam'));
+    var tk=$('mtick'); tk.style.left='calc('+(res.B.value*100)+'% - 1px)';
+    tk.style.display= res.n===1? 'none' : '';
+    $('mtickl').textContent='RMS 上界 '+res.B.s3;
+    $('verdicts').innerHTML=Sched.verdictsHTML(res);
+    $('dUb').innerHTML=Sched.uStepsHTML(res);
+  }
+  function keepOpen(container){
+    var m={}; container.querySelectorAll('details[data-keep]').forEach(function(d){ m[d.dataset.keep]=d.open; }); return m;
+  }
+  function restoreOpen(container, m){
+    container.querySelectorAll('details[data-keep]').forEach(function(d){ if(m[d.dataset.keep]) d.open=true; });
+  }
+  function renderSection(res, alg, el){
+    var m=keepOpen(el);
+    el.innerHTML=Sched.sectionHTML(res,alg);
+    restoreOpen(el,m);
+    var lg=el.querySelector('[data-legend]'); if(lg) lg.innerHTML=Sched.legendHTML(res,alg);
+  }
+  function renderRTA(res){
+    var el=$('rtaout'), m=keepOpen(el);
+    el.innerHTML=Sched.rtaHTML(res);
+    restoreOpen(el,m);
+  }
+  function drawTimelines(){
+    if(!lastRes || !lastRes.drawable) return;
+    document.querySelectorAll('[data-tl]').forEach(function(box){
+      var alg=box.dataset.tl, w=box.clientWidth-2;
+      box.innerHTML=Sched.timelineSVG(lastRes, alg, w).svg;
+    });
+  }
+
+  /* 事件 */
+  $('rows').addEventListener('input', function(e){
+    var t=e.target; if(!t.dataset || t.dataset.i===undefined) return;
+    state.rows[+t.dataset.i][t.dataset.f]=t.value;
+    recompute();
+  });
+  $('rows').addEventListener('click', function(e){
+    var b=e.target.closest('[data-del]'); if(!b || state.rows.length<=1) return;
+    state.rows.splice(+b.dataset.del,1); renderRows(); recompute();
+  });
+  $('addRow').addEventListener('click', function(){
+    if(state.rows.length>=Sched.MAX_TASKS) return;
+    state.rows.push({name:nextName(), c:'1', t:'10', d:''}); renderRows(); recompute();
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(b){
+    b.addEventListener('click', function(){
+      load(b.dataset.preset);
+      if(!b.closest('#sched')) document.getElementById('s3-2').scrollIntoView();
+    });
+  });
+  var rt=null;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(drawTimelines,150); });
+  load('q2022');
+})();
+
+/* ---------- 目录高亮 ---------- */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var map=new Map(links.map(function(a){ return [a.getAttribute('href').slice(1),a]; }));
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var a=map.get(e.target.id); if(!a) return;
+    if(e.isIntersecting){ links.forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on'); } }); },
+    {rootMargin:'0px 0px -75% 0px'});
+  map.forEach(function(a,id){ var el=document.getElementById(id); if(el) io.observe(el); });
+})();
+</script>
+<script>/* print-details-fix */(function(){var opened=[];window.addEventListener('beforeprint',function(){opened=[].slice.call(document.querySelectorAll('details:not([open])'));opened.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){opened.forEach(function(d){d.open=false;});opened=[];});})();</script>
+</body>
+</html>

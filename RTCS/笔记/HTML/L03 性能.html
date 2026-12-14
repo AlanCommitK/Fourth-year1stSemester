@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L03 性能 · RTCS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14; --on-accent:#fff;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A; --on-accent:#15181B;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+main a{color:var(--accent)}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em}
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85; white-space:nowrap}
+.box p:last-child,.box ul:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; color:var(--muted); font-weight:600; border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em; line-height:1.45}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+.box .eq{margin:.7rem 0; font-size:1.12rem}
+.box .eq + p{margin-top:.2rem}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.tool table{margin:0 0 .8rem; font-size:15px}
+.row{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.9rem}
+.row label{font-size:14px; color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.35rem .55rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px; min-width:0; max-width:100%}
+input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+input[type=range]{accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent); width:1rem; height:1rem; vertical-align:-2px}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text)}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg); font-weight:600}
+.btn.x{border:none; background:none; color:var(--faint); padding:.1rem .35rem; font-size:17px; line-height:1}
+.btn.x:hover{color:var(--warn)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn:disabled:hover{border-color:var(--line2); color:var(--text)}
+.steps{font-size:15px; line-height:2}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:var(--on-accent); font-size:12px; font-weight:700; margin-right:.5rem}
+.steps > div{margin:.45rem 0}
+.steps .sh{font-size:13px; font-weight:600; color:var(--muted); letter-spacing:.04em; margin:1rem 0 .2rem; padding-top:.5rem; border-top:1px solid var(--line)}
+.steps .sh:first-child{margin-top:0; padding-top:0; border-top:none}
+.steps .ref{color:var(--faint); font-size:13px}
+.steps .aside{color:var(--muted); font-size:14px}
+.steps .trap{color:var(--warn); font-size:14.5px}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.8rem; margin-top:.8rem}
+.three > div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem; min-width:0}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere}
+.three .val .m{font-size:.95em}
+.three .note{font-size:12.5px; color:var(--muted); line-height:1.6}
+.bad{color:var(--warn)} .good{color:var(--ok)}
+/* 预设与题干 */
+.presets{display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin:0 0 .9rem}
+.presets .plab{font-size:13.5px; color:var(--muted); margin-right:.15rem}
+.qbox{border-left:3px solid var(--exam); background:var(--exam-bg); border-radius:0 8px 8px 0;
+  padding:.65rem 1rem; margin:0 0 1rem; font-size:15px; line-height:1.85}
+.qbox .qh{font-weight:600; color:var(--exam); font-size:14px}
+.qbox .qs{font-size:12.5px; color:var(--muted); font-weight:400; margin-left:.5rem}
+.qbox .qd{font-size:12.5px; color:var(--warn); font-weight:400; margin-left:.5rem}
+.qbox ol{margin:.25rem 0 0; padding-left:1.5rem}
+.qbox li{margin:.1rem 0}
+/* 机器卡片 */
+.mgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:.8rem; margin:.3rem 0 1rem}
+.mcard{border:1px solid var(--line2); border-radius:8px; padding:.7rem .85rem .5rem; container-type:inline-size; min-width:0}
+.mtitle{display:flex; align-items:center; gap:.5rem; margin-bottom:.3rem}
+.mtitle .mlab{font-size:13px; color:var(--muted)}
+.mtitle input{width:6rem; font-weight:600}
+.frow{display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .5rem; margin:.5rem 0}
+.frow > .fl{font-size:14px; color:var(--muted); min-width:2.4rem}
+.frow .unit{font-size:14px; color:var(--muted)}
+.frow input[type=range]{flex:1 1 6rem; min-width:5rem}
+.pair{display:inline-flex; align-items:center; gap:.35rem; white-space:nowrap}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--line2); border-radius:7px; overflow:hidden}
+.seg button{font:inherit; font-size:13.5px; padding:.26rem .7rem; border:none; background:var(--surface2); color:var(--muted); cursor:pointer}
+.seg button + button{border-left:1px solid var(--line2)}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent); color:var(--on-accent); font-weight:600}
+.mixhead,.mixrow{display:grid; grid-template-columns:minmax(0,1fr) 4.7rem 4.7rem 1.9rem; gap:.35rem .45rem; align-items:center}
+.mixhead{font-size:12.5px; color:var(--muted); margin-top:.3rem}
+.mixrow{margin:.3rem 0}
+.mixrow input{width:100%}
+.mixrow .ml{display:none}
+.mixfoot{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; margin:.45rem 0 .2rem; font-size:13.5px; color:var(--muted)}
+.wsum.bad{color:var(--warn); font-weight:600}
+@container (max-width:440px){
+  .mixhead{display:none}
+  .mixrow{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) 1.9rem;
+    grid-template-areas:"n n n n x" "lw w lc c ."; padding:.35rem 0 .45rem; margin:0; border-bottom:1px solid var(--line)}
+  .mixrow .tname{grid-area:n} .mixrow .iw{grid-area:w} .mixrow .ic{grid-area:c} .mixrow .x{grid-area:x}
+  .mixrow .ml{display:block; font-size:12.5px; color:var(--muted)}
+  .mixrow .lw{grid-area:lw} .mixrow .lc{grid-area:lc}
+}
+.errs{color:var(--warn); font-size:14.5px; margin:.4rem 0}
+.errs div{margin:.15rem 0}
+/* 结论 */
+.verdict{border-left:3px solid var(--accent); background:var(--accent-bg); border-radius:0 8px 8px 0;
+  padding:.6rem 1rem; margin:.9rem 0 .4rem; font-size:15.5px; line-height:1.85}
+.verdict > div + div{margin-top:.35rem}
+.verdict .trap{color:var(--warn); font-size:14.5px}
+.verdict .aside{color:var(--muted); font-size:14px}
+/* 条形 */
+.bars{margin:.7rem 0 .3rem}
+.brow{display:grid; grid-template-columns:3.4rem minmax(0,1fr); align-items:center; gap:.5rem; height:26px}
+.bn{font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.btrack{position:relative; height:26px}
+.bfill{position:absolute; left:0; top:7px; height:12px; border-radius:0 4px 4px 0; background:var(--accent); transition:width .35s ease}
+.bfill.dim{background:var(--faint)}
+.bval{position:absolute; top:3px; line-height:20px; font-size:13px; white-space:nowrap; padding:0 .3rem 0 .35rem; background:var(--surface); border-radius:3px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; transition:left .35s ease; z-index:1}
+.bval .m{font-size:1em}
+.rline{position:absolute; top:1px; bottom:1px; border-left:1.5px dashed var(--muted); opacity:.8}
+.tbars .btrack{margin-right:7.6rem}
+.bcap{font-size:12.5px; color:var(--muted); margin-top:.2rem}
+.mpanels{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:.5rem 1.3rem; margin:.9rem 0 .2rem}
+.mp h5{margin:0 0 .1rem; font-size:13px; color:var(--muted); font-weight:600}
+.mp .brow{grid-template-columns:2.6rem minmax(0,1fr)}
+.mp .btrack{margin-right:3.6rem}
+/* 基准矩阵与结果表 */
+table.mat{width:auto; margin:.2rem 0 .5rem}
+table.mat th, table.mat td{padding:.3rem .35rem; vertical-align:middle; white-space:nowrap}
+table.mat input[type=number]{width:5.2rem}
+table.mat input[type=text]{width:3.8rem; font-weight:600}
+table.mat .tot{font-family:ui-monospace,Menlo,monospace; color:var(--muted); padding-left:.7rem}
+table.mat th .btn.x{font-size:15px; vertical-align:-1px}
+.refbar{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .7rem; margin:.8rem 0 .2rem}
+.refbar .fl{font-size:14px; color:var(--muted)}
+.restabs{display:flex; flex-wrap:wrap; gap:.2rem 1.6rem; align-items:flex-start; margin-top:.4rem}
+.restabs > div{min-width:0; max-width:100%}
+.tcap{font-size:12.5px; color:var(--muted); margin:.3rem 0 .15rem}
+.restabs table.res{width:auto; margin:0 0 .4rem}
+table.res td, table.res th{padding:.4rem .6rem; white-space:nowrap}
+table.res td.num{font-family:ui-monospace,Menlo,monospace}
+table.res.cmpt td, table.res.cmpt th{white-space:normal}
+table.res.cmpt td:first-child{white-space:nowrap}
+table.res tr.isref td:first-child{color:var(--accent); font-weight:600}
+table.res td.fast{background:var(--ok-bg)}
+table.res td.slow{background:var(--warn-bg)}
+.rk{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif; font-size:12.5px; color:var(--muted); margin-left:.35rem; white-space:nowrap; display:inline-block}
+table.xref td, table.xref th{padding:.45rem .6rem}
+table.xref td{font-size:14.5px}
+table.xref tr.cur td{background:var(--accent-bg)}
+table.xref td:first-child{white-space:nowrap; font-weight:600}
+.legend{font-size:12.5px; color:var(--muted); margin:.1rem 0 .6rem}
+.legend .sw{display:inline-block; width:.8rem; height:.8rem; border-radius:3px; vertical-align:-1px; margin:0 .3rem 0 .8rem}
+.legend .sw:first-child{margin-left:0}
+.check{font-size:13.5px; color:var(--muted); margin-top:.8rem; line-height:1.8}
+.check .ok{color:var(--ok)} .check .no{color:var(--warn); font-weight:600}
+/* ---------- 速记与页脚 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media (max-width:600px){
+  .tool{padding:1rem .95rem}
+  .eq .lbl{float:none; display:block; margin-top:.1rem}
+  table.xref thead{display:none}
+  table.xref, table.xref tbody, table.xref tr, table.xref td{display:block; width:100%}
+  table.xref tr{border-bottom:1px solid var(--line2); padding:.35rem 0}
+  table.xref td{border:none; padding:.12rem .5rem}
+  table.xref td::before{content:attr(data-l); display:block; font-size:12px; color:var(--muted); font-weight:400}
+  table.xref td:first-child::before{display:none}
+  table.res td, table.res th{padding:.35rem .4rem}
+  table.mat th, table.mat td{padding:.25rem .18rem}
+  table.mat input[type=number]{width:4rem}
+  table.mat input[type=text]{width:2.8rem}
+  table.mat .tot{padding-left:.3rem}
+}
+@media print{nav{display:none} .wrap{display:block} main{padding:0}
+  details.box>*{display:block !important}}
+
+/* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
+@media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">RTCS · Lecture 03</div>
+  <div class="tt">性能</div>
+  <div class="toc">
+    <a href="#s1">1 · 由指令混合比算性能</a>
+    <a href="#s1-1" class="sub">1.1 五条式子</a>
+    <a href="#s1-2" class="sub">1.2 计算器</a>
+    <a href="#s2">2 · 三种均值</a>
+    <a href="#s2-1" class="sub">2.1 定义与选用</a>
+    <a href="#s2-2" class="sub">2.2 计算器</a>
+    <a href="#s2-3" class="sub">2.3 换参考机为什么会翻转</a>
+    <a href="#recap">本页速记</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <div class="kicker">Lecture 03 — Performance</div>
+  <h1>性能</h1>
+  <p>两台机器摆在眼前，凭什么说哪台更快？这一讲的计算题只有两类：给出指令混合比，求 CPI、MIPS 与执行时间，再按时间之比比较两台机器；给出一组基准程序的运行时间，按参考机归一化后取平均，看结论会不会随参考机改变。下面两个计算器各对应一类。</p>
+</header>
+
+<div class="box exam">
+  <div class="h"><span class="tag">考情</span>这一讲每年都在 Q1 考计算</div>
+  <p style="margin-bottom:0">2022 卷 Q1(c)(d) 合计 11 分，全是计算：平均 CPI、MIPS 与八核系统的<span class="term">加速比</span><span class="en">（speedup factor，同一件工作单处理器用时除以并行用时）</span>。2023 卷 Q1(c) 合计 12 分，其中 4 分是计算，另外 8 分要说明理由，并评价换参考机的做法是<span class="term">现实的</span><span class="en">（realistic）</span>还是<span class="term">误导性的</span><span class="en">（misleading）</span>。两个计算器都能一键载入原题，结果下方展开逐步算式，写法与笔记、公式卡一致。</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>由指令混合比算性能</h2>
+<p>这一类题的数据是一张<span class="term">指令混合比</span><span class="en">（instruction mix）</span>表：程序里每类指令各占多大比例、每条要几个时钟周期。表来自对程序的一次<span class="term">跟踪实验</span><span class="en">（program trace）</span>，即把程序真跑一遍，统计每类指令各执行了多少条。由它出发，先求平均每条指令占几个周期，再换算成执行速率与执行时间。</p>
+
+<h3 id="s1-1"><span class="n">1.1</span>五条式子</h3>
+<div class="box def">
+  <p><span class="term">时钟频率</span><span class="en">（clock rate）</span> <span class="m">f</span> 是每秒的时钟脉冲数，日常说的主频就是它；<span class="term">周期时间</span><span class="en">（cycle time）</span> <span class="m">τ</span> 是相邻两个脉冲的间隔。两者互为倒数：</p>
+  <div class="eq"><span class="m">τ = <span class="frac"><span>1</span><span>f</span></span></span><span class="lbl">(1)</span></div>
+  <p><span class="term">CPI</span><span class="en">（cycles per instruction）</span>是平均每条指令占几个时钟周期。第 <span class="m">i</span> 类指令每条要 <span class="m">CPI<sub>i</sub></span> 个周期、在程序里的出现占比是 <span class="m">w<sub>i</sub></span>（<span class="m">∑ w<sub>i</sub> = 1</span>）时，按占比加权：</p>
+  <div class="eq"><span class="m">CPI = ∑ CPI<sub>i</sub> × w<sub>i</sub></span><span class="lbl">(3)</span></div>
+  <p><span class="term">指令条数</span><span class="en">（instruction count）</span> <span class="m">I<sub>c</sub></span> 是程序<strong>实际执行</strong>的机器指令条数（循环体跑一百遍就算一百遍）。执行时间是三者之积：</p>
+  <div class="eq"><span class="m">T = I<sub>c</sub> × CPI × τ</span><span class="lbl">(4)</span></div>
+  <p><span class="term">MIPS</span><span class="en">（millions of instructions per second）</span>是每秒执行的百万条指令数。把式 (4) 代进左边、约掉 <span class="m">I<sub>c</sub></span>，就得到只含 <span class="m">f</span> 与 CPI 的右边：</p>
+  <div class="eq"><span class="m">MIPS = <span class="frac"><span>I<sub>c</sub></span><span>T × 10<sup>6</sup></span></span> = <span class="frac"><span>f</span><span>CPI × 10<sup>6</sup></span></span></span><span class="lbl">(6)</span></div>
+  <p>两台机器跑同一个程序时，性能与时间互为倒数，所以性能之比是时间之比反过来写：</p>
+  <div class="eq"><span class="m"><span class="frac"><span>性能<sub>A</sub></span><span>性能<sub>B</sub></span></span> = <span class="frac"><span>T<sub>B</sub></span><span>T<sub>A</sub></span></span></span><span class="lbl">(8)</span></div>
+  <p style="margin-bottom:0">式号与笔记一致。<span class="m">f</span> 是时钟频率，<span class="m">w<sub>i</sub></span> 是指令占比，两个都是小写字母，作答时下标写清楚。</p>
+</div>
+
+<h3 id="s1-2"><span class="n">1.2</span>计算器</h3>
+<div class="tool" id="mix">
+  <h4>指令混合比 → CPI、MIPS、执行时间</h4>
+  <p class="sub">改占比、CPI、时钟或指令条数，结果随之更新。勾选「比较两台机器」后两台并排计算，结论按时间之比给出；拖动「CPI 变化」可以看到结论在哪一点翻转。</p>
+  <div class="presets" id="mixPresets"><span class="plab">预设</span></div>
+  <div class="qbox" id="mixQ"></div>
+  <div class="row">
+    <label for="mixIc">指令条数 <span class="m">I<sub>c</sub></span></label>
+    <input type="text" id="mixIc" data-k="Ic" style="width:11rem" placeholder="不填则保留符号" autocomplete="off">
+    <label style="margin-left:.4rem"><input type="checkbox" id="mixCmp" data-k="cmp"> 比较两台机器</label>
+  </div>
+  <div class="mgrid" id="mixCards"></div>
+  <div id="mixOut"></div>
+  <details class="box" id="mixStepsBox"><summary>逐步算式（按考场作答顺序）</summary><div class="steps" id="mixSteps"></div></details>
+  <div class="check" id="mixCheck"></div>
+</div>
+
+<div class="box warn">
+  <div class="h"><span class="tag">勘误</span>课件 Example-1 的解答有一处笔误</div>
+  <p>课件第 23 页（2026-27 版；旧版在第 20 页）的解答把最后一项写成 <span class="m">(12 × 0.1)</span>，同一页表里「访存且 Cache 未命中」的 CPI 是 8。按 12 算得 2.64，课件自己给的答案 2.24 是按 8 算的，所以错的是算式里的 12。</p>
+  <p style="margin-bottom:0">第 19–20 页 CPU Detective 活动的表与 Example-1 长得几乎一样，数值却不是同一组：那里 Store 的 CPI 是 4、Branch 的 CPI 是 12。两张表混用同样会算出 2.64。</p>
+</div>
+
+<h2 id="s2"><span class="n">2</span>多个基准程序的三种均值</h2>
+<p>一个程序测不出全貌，实际做法是跑一整套<span class="term">基准程序</span><span class="en">（benchmark）</span>，即一组有代表性的测试程序，再把得到的一堆运行时间合成一个数。合成的办法有三种均值，选哪一种取决于被平均的量是什么。</p>
+
+<h3 id="s2-1"><span class="n">2.1</span>三个定义与选用</h3>
+<div class="box def">
+  <p>给定 <span class="m">n</span> 个正数 <span class="m">x<sub>1</sub>, …, x<sub>n</sub></span>：</p>
+  <div class="eq"><span class="m">AM = <span class="frac"><span>x<sub>1</sub> + ⋯ + x<sub>n</sub></span><span>n</span></span></span><span class="lbl">(9)</span></div>
+  <div class="eq"><span class="m">GM = (x<sub>1</sub> × ⋯ × x<sub>n</sub>)<sup>1/n</sup></span><span class="lbl">(10)</span></div>
+  <div class="eq"><span class="m">HM = <span class="frac"><span>n</span><span>1/x<sub>1</sub> + ⋯ + 1/x<sub>n</sub></span></span></span><span class="lbl">(11)</span></div>
+  <p><span class="term">算术平均</span><span class="en">（arithmetic mean, AM）</span>是日常说的平均数；<span class="term">几何平均</span><span class="en">（geometric mean, GM）</span>是连乘之后开 <span class="m">n</span> 次方；<span class="term">调和平均</span><span class="en">（harmonic mean, HM）</span>是先取倒数、平均、再取倒数。拿 <span class="m">x</span> = (1, 4) 过一遍：AM = 2.5，GM = 2，HM = 1.6。三者恒有</p>
+  <div class="eq"><span class="m">AM ≥ GM ≥ HM</span><span class="lbl">(12)</span></div>
+  <p style="margin-bottom:0">数越不齐，三个值拉得越开；全部相等时三者重合成同一个数。式 (12) 左半边叫<span class="term">均值不等式</span><span class="en">（AM–GM inequality）</span>，取等当且仅当所有数相等。</p>
+</div>
+
+<p>基准测试的结果通常以某台<span class="term">参考机</span><span class="en">（reference machine）</span>为基准做<span class="term">归一化</span><span class="en">（normalization）</span>：每台机器在每个基准程序上的时间，除以参考机在<strong>同一个</strong>基准程序上的时间，得到一组比值。比值小于 1，表示在这个基准上比参考机快；比较的是比值，所以平均之后也是<strong>数值小者快</strong>。</p>
+<p>被平均的量不同，该用的均值也不同：</p>
+<div class="tw"><table>
+<thead><tr><th style="width:11rem">被平均的量</th><th style="width:5rem">用哪个</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>执行<strong>时间</strong></td><td>AM</td><td>时间加起来就是总时间，AM 与总时间成正比</td></tr>
+<tr><td>执行<strong>速率</strong>（MIPS、MFLOPS）</td><td>HM</td><td>平均速率应与总时间成<strong>反比</strong>；HM 的分母恰好是总时间，AM 做不到</td></tr>
+<tr><td>归一化后的<strong>比值</strong></td><td>GM</td><td>比值的 GM 等于 GM 的比值，换参考机结论不变</td></tr>
+</tbody></table></div>
+
+
+<h3 id="s2-2"><span class="n">2.2</span>计算器</h3>
+<div class="tool" id="bench">
+  <h4>基准程序 → 归一化后的三种均值</h4>
+  <p class="sub">表里填各机器在各基准程序上的执行时间（秒）。点「参考机」切换归一化的基准，看三种均值与排名怎么变；「换参考机对照」一次列出所有参考机下的排名。</p>
+  <div class="presets" id="benchPresets"><span class="plab">预设</span></div>
+  <div class="qbox" id="benchQ"></div>
+  <div class="tw"><table class="mat" id="benchMat"></table></div>
+  <div class="row" style="margin-bottom:.4rem">
+    <button class="btn" data-act="addb">+ 加一个基准程序</button>
+    <button class="btn" data-act="addm">+ 加一台机器</button>
+  </div>
+  <div class="refbar"><span class="fl">参考机</span><div class="seg" id="refSeg" role="group" aria-label="参考机"></div></div>
+  <div id="benchOut"></div>
+  <details class="box" id="benchStepsBox"><summary>逐步算式（当前参考机）</summary><div class="steps" id="benchSteps"></div></details>
+  <div class="check" id="benchCheck"></div>
+</div>
+
+<h3 id="s2-3"><span class="n">2.3</span>换参考机为什么会翻转</h3>
+<p>参考机自己的比值全是 1，所以它的 AM、GM、HM 都恰好等于 1。别的机器只要各个基准上的比值不全相等，由式 (12)，它的 AM 严格大于自己的 GM。归一化后的算术平均因此<strong>系统性地偏袒参考机</strong>：参考机的 AM 恰好等于它的 GM，别的机器的 AM 却被这条不等式抬到自己的 GM 之上。调和平均的方向正好相反：同样的条件下，别的机器的 HM 严格小于自己的 GM，参考机反而吃亏。</p>
+<p>几何平均不受影响。把参考机从 A 换成 B，机器 X 在第 <span class="m">i</span> 个基准上的比值从 <span class="m">t<sub>X,i</sub> / t<sub>A,i</sub></span> 变成 <span class="m">t<sub>X,i</sub> / t<sub>B,i</sub></span>，相当于乘上 <span class="m">t<sub>A,i</sub> / t<sub>B,i</sub></span>。这个因子只跟是第几个基准有关，跟是哪台机器无关。比值的 GM 等于 GM 的比值（笔记式 (15)），于是每台机器的 GM 都乘上同一个数 <span class="m">(∏ t<sub>A,i</sub> / t<sub>B,i</sub>)<sup>1/n</sup></span>，相互之间的大小关系原样保留。AM 没有这条性质：给每个基准乘上不同的因子，各机器的 AM 被放大的倍数各不相同，次序就可能变。</p>
+
+<div class="box warn">
+  <div class="h"><span class="tag">易错</span>两条结论都不能说过头</div>
+  <p>「谁当参考谁最快」靠的是 2023 卷那组数据的巧合：三台机器在两个基准上的时间乘积都是 800（<span class="m">20 × 40 = 10 × 80 = 40 × 20</span>），所以不论拿谁当参考，三台的 GM 都是 1，参考机恰为 1 的 AM 必然最小。若某台机器在<strong>每个</strong>基准上都比参考机快，它的比值全小于 1，AM 也可以小于 1，参考机就不再显得最好。真题要指出的是 AM 的<strong>结论不稳定</strong>，不是参考机一定赢。</p>
+  <p style="margin-bottom:0">GM 全为 1 只说明在这两个基准上，三台机器的相对表现恰好互相抵消。按总时间，A 和 C 都是 60 秒、B 是 90 秒，三台并不等价。GM 的一致性是优点，但一致不等于全面：谁总共跑得久，仍然看总时间。</p>
+</div>
+
+<h2 id="recap">本页速记</h2>
+<div class="recap"><ul>
+<li><strong><span class="m">CPI = ∑ CPI<sub>i</sub> × w<sub>i</sub></span></strong>，<span class="m">w<sub>i</sub></span> 是占比；给占比就能算 CPI，不需要 <span class="m">I<sub>c</sub></span>。</li>
+<li><strong><span class="m">T = I<sub>c</sub> × CPI × τ</span></strong>，<strong><span class="m">MIPS = f / (CPI × 10<sup>6</sup>)</span></strong>。作答顺序 CPI → MIPS → <span class="m">T</span>；求 <span class="m">T</span> 才用得上 <span class="m">I<sub>c</sub></span>。</li>
+<li>比两台机器：先各自算 <span class="m">T</span>，再相除。<strong>性能之比是时间之比的倒数</strong>，问「快多少倍」用大时间除以小时间。CPI 更低、主频更高，都不等于更快；负载一换，结论可能翻转。</li>
+<li>并行题：先数清每个核实际跑多少条指令（含同步开销），再算新 CPI 与并行时间，最后 <span class="m">S = T<sub>单</sub> / T<sub>并</sub></span>。MIPS 写清是单核还是整机，整机值是单核值乘核数。</li>
+<li>时间用 AM（与总时间成正比），速率用 HM（与总时间成反比），归一化比值用 GM（比值的 GM 等于 GM 的比值）；恒有 AM ≥ GM ≥ HM。</li>
+<li>归一化后取 AM，参考机的 AM 恰为 1，别的机器由均值不等式只会被抬高，所以<strong>结论随参考机翻转，是误导性的</strong>；GM 换参考机只是全体乘同一个因子，<strong>排名不变，是现实的</strong>。</li>
+<li>GM 一致不等于全面：谁总共跑得久，看总时间（2023 卷：A、C 各 60 s，B 90 s）。</li>
+</ul></div>
+
+<footer>
+<p>页内的式号与笔记一致；逐步算式按笔记与公式卡「性能度量」条目的写法排列，顺序与考场作答一致。</p>
+<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L03 性能.md</code> 的交互附件，只收这一讲的两类计算；概念、推导与文字题的完整作答在笔记里。检索与双链请在 Obsidian 里用。</p>
+</footer>
+</main>
+</div>
+
+<script id="l03-core">
+/* ================= L03 计算核心：纯函数（输入 → 结果对象），不碰 DOM ================= */
+(function (root) {
+'use strict';
+
+/* ---------- 数值与格式 ---------- */
+const REL = 1e-12;                                  /* 判定"相等"的相对容差 */
+function same(a, b) { return a === b || Math.abs(a - b) <= REL * Math.max(Math.abs(a), Math.abs(b)); }
+function rnd(x, dp) { const p = Math.pow(10, dp), v = Math.abs(x) * p; return Math.sign(x) * Math.round(v + v * 1e-13) / p; }
+function fixed(x, dp) {
+  if (!isFinite(x)) return '—';
+  let s = rnd(x, dp).toFixed(dp);
+  if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+  return s.replace('-', '−');
+}
+function fx(x, dp) {                                /* 至多 dp 位小数，去掉末尾的 0 */
+  let s = fixed(x, dp);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s;
+}
+function fxMin(x, minDp, maxDp) {                   /* 至少 minDp 位小数（照笔记写 0.60、0.90） */
+  let s = fx(x, maxDp);
+  const i = s.indexOf('.'), d = i < 0 ? 0 : s.length - i - 1;
+  if (d < minDp) s = (i < 0 ? s + '.' : s) + '0'.repeat(minDp - d);
+  return s;
+}
+function grp(s) { const p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
+function fmtCount(n) {                              /* 2 × 10⁶、10⁸、275,000 */
+  if (!isFinite(n)) return '—';
+  const r = Math.round(n);
+  if (Math.abs(n - r) <= 1e-9 * Math.max(1, Math.abs(n))) {
+    if (r >= 1e6) {
+      const k = Math.floor(Math.log10(r) + 1e-12), a = rnd(r / Math.pow(10, k), 3);
+      if (Math.abs(a * Math.pow(10, k) - r) < 0.5) return (a === 1 ? '' : fx(a, 3) + ' × ') + '10<sup>' + k + '</sup>';
+    }
+    return grp(String(r));
+  }
+  return grp(fx(n, 2));
+}
+function fmtHz(f) { return f >= 1e9 * (1 - 1e-12) ? fx(f / 1e9, 4) + ' × 10<sup>9</sup>' : fx(f / 1e6, 4) + ' × 10<sup>6</sup>'; }
+function fmtFreq(f) { return f >= 1e9 * (1 - 1e-12) ? fx(f / 1e9, 4) + ' GHz' : fx(f / 1e6, 4) + ' MHz'; }
+const TU = [['s', 1], ['ms', 1e-3], ['μs', 1e-6], ['ns', 1e-9], ['ps', 1e-12]];
+const EXP = { 's': '', 'ms': '−3', 'μs': '−6', 'ns': '−9', 'ps': '−12' };
+function pickUnit(sec, thr) { for (const u of TU) if (rnd(sec / u[1], 4) >= thr) return u; return TU[TU.length - 1]; }
+function fmtTime(sec) { const u = pickUnit(sec, 0.1); return fx(sec / u[1], 4) + ' ' + u[0]; }
+function fmtTimeIn(sec, u) { return fx(sec / u[1], 4) + ' ' + u[0]; }
+function fmtTau(sec) { const u = pickUnit(sec, 1); return fx(sec / u[1], 4) + ' ' + u[0]; }
+function secSci(sec) { const u = pickUnit(sec, 0.1); return fx(sec / u[1], 4) + (u[1] === 1 ? '' : ' × 10<sup>' + EXP[u[0]] + '</sup>'); }
+const fmtCPI = x => fx(x, 4), fmtMIPS = x => fx(x, 2), fmtRatio = x => fx(x, 3), fmtS = x => fx(x, 2);
+const fmtMean = x => fixed(x, 3), fmtV = x => fx(x, 4);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function cleanName(s, dflt) { const t = s == null ? '' : String(s).trim(); return t ? esc(t) : dflt; }
+function num(v) { if (v === '' || v == null) return NaN; return typeof v === 'number' ? v : Number(String(v).trim()); }
+function numOr(v, d) { return (v === '' || v == null) ? d : num(v); }
+function sum(a) { let s = 0; for (const x of a) s += x; return s; }
+const LETTERS = 'ABCDEFGH';
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+
+/* ---------- HTML 片段 ---------- */
+const M = s => '<span class="m">' + s + '</span>';
+const SB = s => '<sub>' + s + '</sub>';
+const FR = (a, b) => '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
+const B = s => '<b>' + s + '</b>';
+const REF = s => '<span class="ref">（' + s + '）</span>';
+const IC = M('I' + SB('c'));
+const tSym = (r, ctx) => M('T' + (ctx.compare ? SB(r.name) : '') + (r.dCPI !== 0 ? '′' : ''));
+const cpiSym = (r, ctx, prime) => M('CPI' + (ctx.compare ? SB(r.name) : '') + (prime ? '′' : ''));
+
+/* ---------- 输入解析：指令条数 ---------- */
+function parseCount(raw) {
+  let s = (raw == null ? '' : String(raw)).replace(/[\s,，_]/g, '');
+  if (s === '') return { ok: true, empty: true, value: null };
+  s = s.replace(/[x×X*]/g, '×');
+  let v = NaN;
+  const m = s.match(/^(?:(\d+(?:\.\d+)?)×)?10\^\+?(\d+)$/);
+  if (m) v = (m[1] ? parseFloat(m[1]) : 1) * Math.pow(10, +m[2]);
+  else if (/^\d+(?:\.\d+)?(?:e\+?\d+)?$/i.test(s)) v = Number(s);
+  if (!(v > 0) || !isFinite(v)) return { ok: false, empty: false, value: null };
+  return { ok: true, empty: false, value: v };
+}
+
+/* ---------- 一台机器 ---------- */
+const CLOCK = { MHz: { kind: 'f', mul: 1e6 }, GHz: { kind: 'f', mul: 1e9 }, ns: { kind: 'tau', mul: 1e-9 }, ps: { kind: 'tau', mul: 1e-12 } };
+function machineCalc(m, Ic, dflt) {
+  const name = cleanName(m.name, dflt || 'A');
+  const errors = [];
+  const unit = CLOCK[m.clock && m.clock.unit] ? m.clock.unit : 'MHz', cu = CLOCK[unit];
+  const cv = num(m.clock && m.clock.value);
+  let f = NaN, tau = NaN;
+  if (!(cv > 0) || !isFinite(cv)) errors.push('机器 ' + name + '：时钟须为正数');
+  else if (cu.kind === 'f') { f = cv * cu.mul; tau = 1 / f; }
+  else { tau = cv * cu.mul; f = 1 / tau; }
+  const mode = m.cpiMode === 'direct' ? 'direct' : 'mix';
+  let cpiBase = NaN, terms = null, wSum = null;
+  if (mode === 'direct') {
+    cpiBase = num(m.cpiDirect);
+    if (!(cpiBase > 0) || !isFinite(cpiBase)) errors.push('机器 ' + name + '：CPI 须为正数');
+  } else {
+    const rows = Array.isArray(m.mix) ? m.mix : [];
+    if (!rows.length) errors.push('机器 ' + name + '：至少要有一类指令');
+    terms = rows.map((r, i) => { const w = num(r.w), c = num(r.cpi); return { name: cleanName(r.name, '第 ' + (i + 1) + ' 类'), w: w, cpi: c, frac: w / 100, prod: c * w / 100 }; });
+    if (terms.some(t => !(t.w >= 0) || !isFinite(t.w) || !(t.cpi > 0) || !isFinite(t.cpi))) {
+      errors.push('机器 ' + name + '：占比须为非负数，CPI' + SB('i') + ' 须为正数');
+    } else if (rows.length) {
+      wSum = sum(terms.map(t => t.w));
+      if (Math.abs(wSum - 100) > 1e-6) errors.push('机器 ' + name + '：占比合计 ' + fx(wSum, 4) + '%，须为 100%');
+      cpiBase = sum(terms.map(t => t.prod));
+    }
+  }
+  const d = numOr(m.dCPI, 0);
+  if (!isFinite(d) || d <= -100) errors.push('机器 ' + name + '：CPI 变化须大于 −100%');
+  const cores = numOr(m.cores, 1);
+  if (!(Number.isInteger(cores) && cores >= 1)) errors.push('机器 ' + name + '：核数须为正整数');
+  const extra = numOr(m.extra, 0);
+  if (!(extra >= 0) || !isFinite(extra)) errors.push('机器 ' + name + '：额外指令须为非负数');
+  const r = { name: name, errors: errors, ok: errors.length === 0, clockValue: cv, clockUnit: unit, clockKind: cu.kind,
+    f: f, tau: tau, mode: mode, terms: terms, wSum: wSum, cpiBase: cpiBase, dCPI: d, cpi: cpiBase * (1 + d / 100), cores: cores, extra: extra };
+  if (!r.ok) return r;
+  r.mipsCore = f / (r.cpi * 1e6);                   /* 式 (6) 右半边：一个核 */
+  r.mipsTotal = cores * r.mipsCore;                 /* 整机：N 个核同时执行 */
+  if (Ic != null) {
+    r.Itask = Ic / cores + extra;                   /* 每个核实际要跑的指令 */
+    r.T = cu.kind === 'f' ? r.Itask * r.cpi / f : r.Itask * r.cpi * tau;   /* 式 (4) */
+    r.executed = cores * r.Itask;
+  } else {
+    r.needIc = extra > 0;
+    if (!r.needIc) r.coef = r.cpi * tau / cores;    /* 每单位 I_c 的耗时（秒），T = coef × I_c */
+  }
+  return r;
+}
+
+/* ---------- 两台机器：比的是时间之比 ---------- */
+function compareCalc(a, b, IcGiven) {
+  const ta = IcGiven ? a.T : a.coef, tb = IcGiven ? b.T : b.coef;
+  const tie = same(ta, tb);
+  const fast = tie ? -1 : (ta < tb ? 0 : 1);
+  const ratio = Math.max(ta, tb) / Math.min(ta, tb);
+  let speedup = null;
+  if (a.cores === 1 && b.cores > 1) speedup = { s: ta / tb, single: 0, par: 1 };
+  else if (b.cores === 1 && a.cores > 1) speedup = { s: tb / ta, single: 1, par: 0 };
+  let trap = null;
+  const plain = x => x.cores === 1 && x.extra === 0;
+  if (!tie && plain(a) && plain(b)) {
+    const F = fast === 0 ? a : b, S = fast === 0 ? b : a;
+    if (S.cpi < F.cpi && !same(S.cpi, F.cpi)) trap = { kind: 'cpi', slow: fast === 0 ? 1 : 0 };
+    else if (S.f > F.f && !same(S.f, F.f)) trap = { kind: 'clock', slow: fast === 0 ? 1 : 0 };
+  }
+  return { ta: ta, tb: tb, tie: tie, fast: fast, ratio: ratio, speedup: speedup, trap: trap, symbolic: !IcGiven };
+}
+
+/* ---------- 总入口：指令混合比 ---------- */
+function perfCalc(state) {
+  const icp = parseCount(state.Ic);
+  const errors = [];
+  if (!icp.ok) errors.push('指令条数 ' + IC + ' 的格式无法识别（可写 2e6、2×10^6、2000000）');
+  const Ic = icp.ok && !icp.empty ? icp.value : null;
+  const n = state.compare ? 2 : 1;
+  const ms = state.machines.slice(0, n).map((m, i) => machineCalc(m, Ic, LETTERS[i]));
+  ms.forEach(r => { errors.push.apply(errors, r.errors); if (r.ok && r.needIc) errors.push('机器 ' + r.name + '：有每个任务的额外指令时，需要给出 ' + IC); });
+  const ok = errors.length === 0;
+  const res = { ok: ok, errors: errors, Ic: Ic, IcGiven: Ic != null, compare: n === 2, machines: ms, cmp: null };
+  if (ok && n === 2) res.cmp = compareCalc(ms[0], ms[1], Ic != null);
+  res.steps = ok ? mixSteps(res) : [];
+  return res;
+}
+
+/* ---------- 逐步算式：指令混合比 ---------- */
+function clockLine(r) {
+  if (r.clockKind === 'f') return '时钟：' + M('f') + ' = ' + fx(r.clockValue, 4) + ' ' + r.clockUnit + ' = ' + fmtHz(r.f) + ' Hz，' + M('τ') + ' = 1/' + M('f') + ' = ' + fmtTau(r.tau) + '' + REF('式 (1)');
+  return '时钟：' + M('τ') + ' = ' + fx(r.clockValue, 4) + ' ' + r.clockUnit + '，' + M('f') + ' = 1/' + M('τ') + ' = ' + fmtHz(r.f) + ' Hz' + REF('式 (1)');
+}
+function cpiLines(r, ctx) {
+  const out = [];
+  const prime = r.dCPI !== 0;
+  if (r.mode === 'mix') {
+    const lhs = r.terms.map(t => fmtCPI(t.cpi) + '(' + fxMin(t.frac, 2, 4) + ')').join(' + ');
+    const mid = r.terms.length > 1 ? ' = ' + r.terms.map(t => fxMin(t.prod, 2, 4)).join(' + ') : '';
+    out.push('平均 CPI，按占比加权' + REF('式 (3)') + '：<br>' + cpiSym(r, ctx, false) + ' = ' + lhs + mid + ' = ' + B(fmtCPI(r.cpiBase)));
+  } else {
+    out.push('CPI 由题目直接给出：' + cpiSym(r, ctx, false) + ' = ' + B(fmtCPI(r.cpiBase)));
+  }
+  if (prime) {
+    const k = 1 + r.dCPI / 100;
+    out.push('负载变化，CPI ' + (r.dCPI < 0 ? '下降 ' : '上升 ') + fx(Math.abs(r.dCPI), 4) + '%：<br>' + cpiSym(r, ctx, true) + ' = ' + fmtCPI(r.cpiBase) + ' × (1 ' + (r.dCPI < 0 ? '−' : '+') + ' ' + fx(Math.abs(r.dCPI) / 100, 6) + ') = ' + fmtCPI(r.cpiBase) + ' × ' + fx(k, 6) + ' = ' + B(fmtCPI(r.cpi)));
+  }
+  return out;
+}
+function tExpr(r) {                                  /* I_任务 × CPI ÷ f 或 × τ 的数值式 */
+  const ic = fmtCount(r.Itask);
+  return r.clockKind === 'f' ? FR(ic + ' × ' + fmtCPI(r.cpi), fmtHz(r.f)) : ic + ' × ' + fmtCPI(r.cpi) + ' × ' + fx(r.clockValue, 4) + ' ' + r.clockUnit;
+}
+function machineSteps(r, res) {
+  const ctx = { compare: res.compare };
+  const items = [];
+  const cpiS = cpiSym(r, ctx, r.dCPI !== 0), T = tSym(r, ctx);
+  const tForm = r.clockKind === 'f' ? IC + ' × ' + M('CPI') + ' / ' + M('f') : IC + ' × ' + M('CPI') + ' × ' + M('τ');
+  if (r.cores === 1) {
+    items.push.apply(items, cpiLines(r, ctx));
+    items.push(clockLine(r));
+    items.push('MIPS' + REF('式 (6) 右半边') + '：<br>' + M('MIPS') + ' = ' + FR(M('f'), cpiS + ' × 10<sup>6</sup>') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + B(fmtMIPS(r.mipsCore)));
+    if (res.IcGiven) {
+      const pre = r.extra > 0 ? '（含额外指令 ' + fmtCount(r.extra) + ' 条，共 ' + fmtCount(r.Itask) + ' 条）' : '';
+      items.push('执行时间' + REF('式 (4)') + pre + '：<br>' + T + ' = ' + tForm + ' = ' + tExpr(r) + ' = ' + B(fmtTime(r.T)) +
+        '<div class="aside">验算' + REF('式 (6) 左半边') + '：' + FR(IC, T + ' × 10<sup>6</sup>') + ' = ' + FR(fmtCount(r.Itask), secSci(r.T) + ' × 10<sup>6</sup>') + ' = ' + fmtMIPS(r.Itask / (r.T * 1e6)) + '，与上一步一致。</div>');
+    } else if (!res.compare) {
+      items.push('执行时间要用到指令条数 ' + IC + '；题目没给时只能写成符号式' + REF('式 (4)') + '：<br>' + T + ' = ' + IC + ' × ' + fmtCPI(r.cpi) + ' × ' + fmtTau(r.tau) + ' = ' + B(fx(r.coef / pickUnit(r.coef, 1)[1], 4) + ' ' + IC + ' ' + pickUnit(r.coef, 1)[0]));
+    }
+  } else {
+    if (res.IcGiven) {
+      items.push('先数清每个核要跑多少条指令：' + fmtCount(res.Ic) + ' 条分给 ' + r.cores + ' 个任务' + (r.extra > 0 ? '，每个任务再加上同步开销 ' + fmtCount(r.extra) + ' 条' : '') + '：<br>' +
+        M('I' + SB('任务')) + ' = ' + FR(IC, M('N')) + (r.extra > 0 ? ' + 额外' : '') + ' = ' + FR(fmtCount(res.Ic), String(r.cores)) + (r.extra > 0 ? ' + ' + fmtCount(r.extra) + ' = ' + fmtCount(res.Ic / r.cores) + ' + ' + fmtCount(r.extra) : '') + ' = ' + B(fmtCount(r.Itask)));
+    }
+    items.push.apply(items, cpiLines(r, ctx));
+    items.push(clockLine(r));
+    if (res.IcGiven) {
+      items.push('并行执行时间' + REF('式 (4)') + '：' + r.cores + ' 个核同时跑，整机耗时就等于一个核的耗时：<br>' + T + ' = ' + (r.clockKind === 'f' ? M('I' + SB('任务')) + ' × ' + M('CPI') + ' / ' + M('f') : M('I' + SB('任务')) + ' × ' + M('CPI') + ' × ' + M('τ')) + ' = ' + tExpr(r) + ' = ' + B(fmtTime(r.T)));
+      items.push('MIPS 按整机算：' + r.cores + ' 个核在同一段 ' + T + ' 里一共执行 ' + r.cores + ' × ' + fmtCount(r.Itask) + ' = ' + fmtCount(r.executed) + ' 条指令' + REF('式 (6) 左半边') + '：<br>' +
+        M('MIPS' + SB('整机')) + ' = ' + FR(r.cores + ' × ' + fmtCount(r.Itask), secSci(r.T) + ' × 10<sup>6</sup>') + ' = ' + B(fmtMIPS(r.mipsTotal)) +
+        '<div class="trap">单核 ' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + fmtMIPS(r.mipsCore) + '，只是一个核的速率；乘核数才是整机值：' + fx(r.mipsCore, 3) + ' × ' + r.cores + ' = ' + fmtMIPS(r.mipsTotal) + '。</div>' +
+        '<div class="aside">题干只写 MIPS、没说整机还是单核时，笔记 §7.2 的口径是两个数都写出并点明各是什么，以整机值作答。</div>');
+    } else {
+      items.push('MIPS：单核 ' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + fmtMIPS(r.mipsCore) + '；' + r.cores + ' 个核同时执行，整机 ' + M('MIPS' + SB('整机')) + ' = ' + r.cores + ' × ' + fx(r.mipsCore, 3) + ' = ' + B(fmtMIPS(r.mipsTotal)));
+      if (!res.compare) items.push('执行时间要用到 ' + IC + '；不给时写成 ' + T + ' = ' + FR(IC, String(r.cores)) + ' × ' + fmtCPI(r.cpi) + ' × ' + fmtTau(r.tau) + ' = ' + B(fx(r.coef / pickUnit(r.coef, 1)[1], 4) + ' ' + IC + ' ' + pickUnit(r.coef, 1)[0]));
+    }
+  }
+  return items;
+}
+function compareSteps(res) {
+  const a = res.machines[0], b = res.machines[1], c = res.cmp, ctx = { compare: true };
+  const items = [];
+  const plain = x => x.cores === 1 && x.extra === 0;
+  if (plain(a) && plain(b)) items.push('两台机器跑同一个程序、同一套指令集，执行的指令条数相同' + (res.IcGiven ? '（' + IC + ' = ' + fmtCount(res.Ic) + '）。' : '，记为 ' + IC + '，相除时约掉。'));
+  else items.push('同一个程序（' + IC + (res.IcGiven ? ' = ' + fmtCount(res.Ic) : '') + '）：' + [a, b].map(r => '机器 ' + r.name + (r.cores > 1 ? ' 拆成 ' + r.cores + ' 个任务、在 ' + r.cores + ' 个核上并行' : ' 是单处理器')).join('；') + '。');
+  let unit, fmtT;
+  if (c.symbolic) {
+    unit = pickUnit(Math.min(a.coef, b.coef), 1);
+    fmtT = r => fx(r.coef / unit[1], 4) + ' ' + IC + ' ' + unit[0];
+    const line = r => tSym(r, ctx) + ' = ' + (r.cores > 1 ? FR(IC, String(r.cores)) : IC) + ' × ' + fmtCPI(r.cpi) +
+      (r.clockKind === 'tau' ? ' × ' + fx(r.clockValue, 4) + ' ' + r.clockUnit : ' / (' + fmtHz(r.f) + ' Hz)') + ' = ' + B(fmtT(r));
+    items.push('执行时间' + REF('式 (4)') + '：<br>' + line(a) + '<br>' + line(b));
+  } else {
+    unit = pickUnit(Math.min(a.T, b.T), 0.1);
+    fmtT = r => fmtTimeIn(r.T, unit);
+    items.push('执行时间（上面两台各自已算出）：' + tSym(a, ctx) + ' = ' + fmtT(a) + '，' + tSym(b, ctx) + ' = ' + fmtT(b) + '。');
+  }
+  if (c.tie) items.push('两台用时相同，' + B('一样快') + (c.speedup ? '，加速比为 1。' : '，性能之比为 1。'));
+  else {
+    const F = c.fast === 0 ? a : b, S = c.fast === 0 ? b : a;
+    items.push(fmtT(F) + ' &lt; ' + fmtT(S) + '，机器 ' + F.name + ' 用时更短，所以 ' + B(F.name + ' 更快') + '。' + (c.speedup ? '' : '<br>' +
+      '性能之比是时间之比的倒数' + REF('式 (8)') + '：' + M(FR('性能' + SB(F.name), '性能' + SB(S.name))) + ' = ' + M(FR(tSym(S, ctx), tSym(F, ctx))) + ' = ' + FR(fmtT(S), fmtT(F)) + ' = ' + B(fmtRatio(c.ratio)) +
+      '，即 ' + F.name + ' 的速度是 ' + S.name + ' 的 ' + fmtRatio(c.ratio) + ' 倍。'));
+  }
+  if (c.speedup) {
+    const Sg = c.speedup.single === 0 ? a : b, Pp = c.speedup.single === 0 ? b : a;
+    let gap = '';
+    if (res.IcGiven && c.speedup.s < Pp.cores && !same(c.speedup.s, Pp.cores)) {
+      const why = [];
+      if (Pp.extra > 0) why.push('每个核多跑 ' + fx(Pp.extra / (res.Ic / Pp.cores) * 100, 2) + '% 的指令（' + fmtCount(Pp.Itask) + ' 对 ' + fmtCount(res.Ic / Pp.cores) + '）');
+      if (Pp.cpi > Sg.cpi && !same(Pp.cpi, Sg.cpi)) why.push('CPI 从 ' + fmtCPI(Sg.cpi) + ' 升到 ' + fmtCPI(Pp.cpi));
+      if (!same(Pp.f, Sg.f)) why.push('两边时钟不同（' + fmtFreq(Sg.f) + ' 对 ' + fmtFreq(Pp.f) + '）');
+      gap = '<div class="aside">离理想的 ' + Pp.cores + ' 倍差 ' + fx(Pp.cores - c.speedup.s, 2) + (why.length ? '：' + why.join('，') + '。' : '。') + '</div>';
+    }
+    items.push('加速比按定义是单处理器用时除以并行用时：<br>' + M('S') + ' = ' + M(FR(tSym(Sg, ctx), tSym(Pp, ctx))) + ' = ' + FR(fmtT(Sg), fmtT(Pp)) + ' = ' + B(fmtS(c.speedup.s)) + (c.speedup.s < 1 && !same(c.speedup.s, 1) ? '，小于 1，并行反而更慢。' : '') + gap);
+  }
+  if (c.trap) {
+    const S = res.machines[c.trap.slow], F = res.machines[1 - c.trap.slow];
+    if (c.trap.kind === 'cpi') items.push('<span class="trap">' + S.name + ' 的 CPI 更低（' + fmtCPI(S.cpi) + ' 对 ' + fmtCPI(F.cpi) + '），却更慢：它的时钟周期更长（' + fmtTau(S.tau) + ' 对 ' + fmtTau(F.tau) + '）。CPI 更低不等于更快，乘上周期时间才见分晓。</span>');
+    else items.push('<span class="trap">' + S.name + ' 的主频更高（' + (S.clockKind === 'tau' && F.clockKind === 'tau' ? '周期 ' + fmtTau(S.tau) + ' 对 ' + fmtTau(F.tau) : fmtFreq(S.f) + ' 对 ' + fmtFreq(F.f)) + '），却更慢：它的 CPI 更高（' + fmtCPI(S.cpi) + ' 对 ' + fmtCPI(F.cpi) + '）。主频更高不等于更快。</span>');
+  }
+  return items;
+}
+function mixSteps(res) {
+  if (!res.compare) return [{ title: '', items: machineSteps(res.machines[0], res) }];
+  return [
+    { title: '机器 ' + res.machines[0].name, items: machineSteps(res.machines[0], res) },
+    { title: '机器 ' + res.machines[1].name, items: machineSteps(res.machines[1], res) },
+    { title: '比较', items: compareSteps(res) }
+  ];
+}
+
+/* ---------- 基准程序：一个参考机下的三种均值 ---------- */
+function groupOrder(vals) {                          /* 由小到大分组，相等的并列 */
+  const idx = vals.map((v, i) => i).sort((i, j) => (vals[i] - vals[j]) || (i - j));
+  const groups = [];
+  for (const i of idx) {
+    const g = groups[groups.length - 1];
+    if (g && same(vals[g[0]], vals[i])) g.push(i); else groups.push([i]);
+  }
+  groups.forEach(g => g.sort((a, b) => a - b));     /* 并列组内按机器顺序，免得浮点尾差把同一组排成不同次序 */
+  return groups;
+}
+function gmOf(row) {                                 /* 式 (10)：连乘开 n 次方；连乘溢出时改用指数—对数写法 */
+  let p = 1; for (const x of row) p *= x;
+  return (p > 1e-300 && p < 1e300) ? Math.pow(p, 1 / row.length) : Math.exp(sum(row.map(Math.log)) / row.length);
+}
+function ranksOf(groups, m) { const r = new Array(m); let k = 1; for (const g of groups) { for (const i of g) r[i] = k; k += g.length; } return r; }
+function benchCalc(machines, ref) {
+  const errors = [];
+  const m = machines.length, n = m ? machines[0].times.length : 0;
+  if (m < 1) errors.push('至少要有一台机器');
+  if (n < 1) errors.push('至少要有一个基准程序');
+  const names = machines.map((x, i) => cleanName(x.name, LETTERS[i] || ('M' + (i + 1))));
+  const times = machines.map(x => x.times.map(num));
+  if (times.some(row => row.length !== n || row.some(t => !(t > 0) || !isFinite(t)))) errors.push('执行时间须为正数');
+  if (ref != null && !(Number.isInteger(ref) && ref >= 0 && ref < m)) errors.push('参考机不存在');
+  if (errors.length) return { ok: false, errors: errors, names: names };
+  const totals = times.map(sum);
+  const vals = ref == null ? times : times.map(row => row.map((t, j) => t / times[ref][j]));
+  const am = vals.map(row => sum(row) / n);
+  const gm = vals.map(gmOf);
+  const hm = vals.map(row => n / sum(row.map(x => 1 / x)));
+  const order = { am: groupOrder(am), gm: groupOrder(gm), hm: groupOrder(hm), total: groupOrder(totals) };
+  const rank = { am: ranksOf(order.am, m), gm: ranksOf(order.gm, m), hm: ranksOf(order.hm, m), total: ranksOf(order.total, m) };
+  return { ok: true, errors: errors, m: m, n: n, names: names, times: times, totals: totals, ref: ref, vals: vals, am: am, gm: gm, hm: hm, order: order, rank: rank };
+}
+/* ---------- 换遍每一台参考机 ---------- */
+function orderKey(groups) { return groups.map(g => g.join(',')).join('<'); }
+function benchSweep(machines) {
+  const raw = benchCalc(machines, null);
+  if (!raw.ok) return { ok: false, errors: raw.errors };
+  const per = machines.map((_, r) => benchCalc(machines, r));
+  const flips = {};
+  ['am', 'gm', 'hm'].forEach(k => { flips[k] = new Set(per.map(p => orderKey(p.order[k]))).size > 1; });
+  let maxN = 1;
+  per.forEach(p => ['am', 'gm', 'hm'].forEach(k => p[k].forEach(v => { if (v > maxN) maxN = v; })));
+  return { ok: true, raw: raw, per: per, flips: flips, names: raw.names, totals: raw.totals,
+    gmTotalAgree: orderKey(per[0].order.gm) === orderKey(raw.order.total), maxNorm: maxN };
+}
+function switchCalc(machines, from, to) {
+  const times = machines.map(x => x.times.map(num));
+  const factors = times[from].map((t, j) => t / times[to][j]);
+  return { factors: factors, gmFactor: gmOf(factors) };
+}
+
+/* ---------- 逐步算式与结论：基准程序 ---------- */
+function rootExpr(inner, n) { return n === 1 ? inner : n === 2 ? '√(' + inner + ')' : n === 3 ? '∛(' + inner + ')' : n === 4 ? '∜(' + inner + ')' : '(' + inner + ')<sup>1/' + n + '</sup>'; }
+function namesOf(g, names) { return g.map(i => names[i]).join('、') + (g.length > 1 ? '（并列）' : ''); }
+function orderStr(groups, vals, names, fmt) { return groups.map(g => g.map(i => names[i]).join(' = ') + ' ' + fmt(vals[g[0]])).join(' &lt; '); }
+function benchSteps(res, prev) {
+  const nm = res.names, n = res.n, ref = res.ref, items = [];
+  const unitV = ref == null ? ' s' : '';
+  items.push('总时间（不依赖参考机）：<br>' + nm.map((x, i) => x + '：' + res.times[i].map(fmtV).join(' + ') + ' = ' + B(fmtV(res.totals[i]) + ' s')).join('；'));
+  if (ref == null) items.push('不归一化：下面直接对原始时间（秒）取平均。');
+  else items.push('归一化：每个数除以参考机 ' + nm[ref] + ' 在同一个基准上的时间。<br>' +
+    nm.map((x, i) => x + '：' + res.times[i].map((t, j) => fmtV(t) + '/' + fmtV(res.times[ref][j]) + ' = ' + fmtV(res.vals[i][j])).join('，')).join('<br>'));
+  items.push('算术平均' + REF('式 (9)') + '：<br>' + nm.map((x, i) => x + '：' + (n > 1 ? '(' + res.vals[i].map(fmtV).join(' + ') + ')/' + n : fmtV(res.vals[i][0])) + ' = ' + B(fmtMean(res.am[i]) + unitV)).join('；'));
+  items.push('几何平均' + REF('式 (10)') + '：<br>' + nm.map((x, i) => x + '：' + rootExpr(res.vals[i].map(fmtV).join(' × '), n) + ' = ' + B(fmtMean(res.gm[i]) + unitV)).join('；'));
+  items.push('调和平均' + REF('式 (11)') + '：<br>' + nm.map((x, i) => x + '：' + n + '/(' + res.vals[i].map(v => '1/' + fmtV(v)).join(' + ') + ') = ' + n + '/' + fmtV(sum(res.vals[i].map(v => 1 / v))) + ' = ' + B(fmtMean(res.hm[i]) + unitV)).join('；'));
+  const fm = v => fmtMean(v) + unitV;
+  items.push('排名（数值小者快）：<br>算术平均：' + orderStr(res.order.am, res.am, nm, fm) + '<br>几何平均：' + orderStr(res.order.gm, res.gm, nm, fm) + '<br>调和平均：' + orderStr(res.order.hm, res.hm, nm, fm) +
+    (res.m >= 2 ? '<br>最慢：算术平均是 ' + namesOf(res.order.am[res.order.am.length - 1], nm) + (res.order.gm.length === 1 ? '；几何平均' + (res.m === 2 ? '两台' : res.m === 3 ? '三台' : '全部') + '并列，分不出最慢' : '；几何平均是 ' + namesOf(res.order.gm[res.order.gm.length - 1], nm)) + '。' : ''));
+  if (ref != null && res.m >= 2) {
+    const from = (prev != null && prev !== ref && prev >= 0 && prev < res.m) ? prev : (ref === 0 ? 1 : 0);
+    const factors = res.times[from].map((t, j) => t / res.times[ref][j]);
+    const gF = gmOf(factors);
+    items.push('换参考机：从 ' + nm[from] + ' 换到 ' + nm[ref] + '，每台机器在第 ' + M('i') + ' 个基准上的比值都乘上 ' + M('t' + SB(nm[from] + ',i') + ' / t' + SB(nm[ref] + ',i')) + '：' +
+      res.times[from].map((t, j) => fmtV(t) + '/' + fmtV(res.times[ref][j]) + ' = ' + fmtV(factors[j])).join('，') + '。这个因子只跟基准有关、跟机器无关，所以每台机器的几何平均都乘上同一个数 ' +
+      rootExpr(factors.map(fmtV).join(' × '), n) + ' = ' + B(fmtMean(gF)) + '' + REF('式 (15)') + '，排名不变；算术平均没有这条性质。');
+  }
+  return items;
+}
+function benchVerdicts(sw) {
+  const nm = sw.names, per = sw.per, out = [];
+  const m = nm.length;
+  if (m >= 2) {
+    if (sw.flips.am) out.push({ k: 'am', html: B('算术平均：排名随参考机改变') + '。最慢的机器：' + per.map((p, r) => '以 ' + nm[r] + ' 为参考是 ' + namesOf(p.order.am[p.order.am.length - 1], nm)).join('，') + '。同一组原始数据，结论取决于选谁当参考，这种做法是' + B('误导性的（misleading）') + '。' });
+    else out.push({ k: 'am', html: '算术平均：这组数据里排名没有随参考机改变。这是数据本身的情形（例如某台机器在每个基准上都最快），不是算术平均的性质，换一组数据就可能翻转。' });
+    if (!sw.flips.gm) out.push({ k: 'gm', html: B('几何平均：排名不随参考机改变') + '。换参考机只是给每台机器的几何平均乘上同一个因子，这种做法是' + B('现实的（realistic）') + '。' + (per[0].order.gm.length === 1 ? '这组数据里各机器的几何平均全部相等（以 ' + nm[0] + ' 为参考时都是 ' + fmtMean(per[0].gm[0]) + '），几何平均判它们一样快。' : '') });
+    else out.push({ k: 'gm', html: '几何平均：排名随参考机改变（只可能出现在并列的边界上，属于舍入误差）。' });
+    if (sw.flips.hm) out.push({ k: 'hm', html: '调和平均：排名也随参考机改变，方向与算术平均相反：参考机的值恰为 1，别的机器的 HM 不大于自己的 GM' + REF('式 (12)') + '，参考机容易显得最慢。' });
+    else out.push({ k: 'hm', html: '调和平均：这组数据里排名没有随参考机改变。' });
+  }
+  const tot = sw.raw.order.total;
+  out.push({ k: 'tot', html: '总时间（不依赖参考机）：' + nm.map((x, i) => x + ' ' + fmtV(sw.totals[i]) + ' s').join('、') + (m >= 2 ? (tot.length === 1 ? '，全部相同' : '，最慢的是 ' + namesOf(tot[tot.length - 1], nm)) : '') + '。' +
+    (m >= 2 && !sw.gmTotalAgree ? '<span class="trap">几何平均的排名与总时间的排名不一致：几何平均回答的是相对表现的平均，回答不了谁总共跑得久。</span>' : '') });
+  return out;
+}
+
+/* ---------- 预设：题干与笔记答案 ---------- */
+const MIX1 = (name, clock, mix, extra) => Object.assign({ name: name, clock: clock, cpiMode: 'mix', mix: mix, cpiDirect: '1', dCPI: '0', cores: '1', extra: '0' }, extra || {});
+const DIR1 = (name, clock, cpi, extra) => Object.assign({ name: name, clock: clock, cpiMode: 'direct', mix: [{ name: '全部指令', w: '100', cpi: String(cpi) }], cpiDirect: String(cpi), dCPI: '0', cores: '1', extra: '0' }, extra || {});
+const EX1_MIX = [{ name: '算术与逻辑', w: '60', cpi: '1' }, { name: '装载/存储且 Cache 命中', w: '18', cpi: '2' }, { name: '分支', w: '12', cpi: '4' }, { name: '访存且 Cache 未命中', w: '10', cpi: '8' }];
+const Y22_MIX = cpiMiss => [{ name: '整数算术', w: '45', cpi: '2' }, { name: '装载/存储且 Cache 命中', w: '26', cpi: '3' }, { name: '分支', w: '14', cpi: '6' }, { name: '访存且 Cache 未命中', w: '15', cpi: String(cpiMiss) }];
+const ST12_MIX = [{ name: '算术', w: '50', cpi: '1' }, { name: '访存', w: '30', cpi: '4' }, { name: '分支', w: '20', cpi: '2' }];
+const MHZ = v => ({ value: String(v), unit: 'MHz' }), PS = v => ({ value: String(v), unit: 'ps' });
+
+const MIX_PRESETS = [
+  { id: 'ex1', label: '课件 Example-1', src: '课件第 23 页（2026-27 版）· 笔记 §4.2',
+    q: '一个程序在 400 MHz 的处理器上执行了 200 万条指令。程序由四类指令组成，各类的占比与 CPI 由跟踪实验得到（见下面机器卡片里的表）。求 (a) 平均 CPI；(b) 对应的 MIPS。笔记另加一问：求总执行时间。',
+    state: { Ic: '2×10^6', compare: false, machines: [MIX1('A', MHZ(400), EX1_MIX), MIX1('B', MHZ(400), EX1_MIX)] },
+    check: [{ key: 'cpi', m: 0, v: 2.24, tol: 0.005, text: 'CPI 2.24' }, { key: 'mips', m: 0, v: 178.57, tol: 0.005, text: 'MIPS 178.57（课件截断为 178）' }, { key: 'T', m: 0, v: 11.2e-3, tol: 0.05e-3, text: 'T 11.2 ms' }] },
+  { id: 'fo12', label: 'Face-Off (1)(2)', src: '课件第 24–26 页（2026-27 版；旧版 Example-2）· 笔记 §5',
+    q: '同一套指令集的两种实现。机器 A 的时钟周期是 250 ps，跑某程序的 CPI 是 2.0；机器 B 的时钟周期是 500 ps，跑同一程序的 CPI 是 1.2。哪台更快，快多少？',
+    state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2)] },
+    check: [{ key: 'coef', m: 0, v: 500e-12, tol: 0.5e-12, text: 'T<sub>A</sub> = 500 I<sub>c</sub> ps' }, { key: 'coef', m: 1, v: 600e-12, tol: 0.5e-12, text: 'T<sub>B</sub> = 600 I<sub>c</sub> ps' }, { key: 'fast', v: 0, tol: 0, text: 'A 更快' }, { key: 'ratio', v: 1.2, tol: 0.0005, text: '1.2 倍' }] },
+  { id: 'fo3', label: 'Face-Off (3) 追问', src: '课件第 24–26 页（2026-27 版新增的第三问）· 笔记 §5',
+    q: '条件同 Face-Off (1)(2)。工作负载变了，B 的 CPI 下降 30%，结论会不会变？',
+    state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2, { dCPI: '-30' })] },
+    check: [{ key: 'cpi', m: 1, v: 0.84, tol: 0.005, text: 'CPI<sub>B</sub>′ = 0.84' }, { key: 'coef', m: 1, v: 420e-12, tol: 0.5e-12, text: 'T<sub>B</sub>′ = 420 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，B 更快' }, { key: 'ratio', v: 1.19, tol: 0.005, text: '≈ 1.19 倍' }] },
+  { id: 'y22c', label: '2022 卷 Q1(c)', src: '2022-2023 主卷 Q1(c)［3 分］· 笔记 §7.1',
+    q: '一个程序在 400 MHz 处理器上执行 200 万条指令，指令混合比与 CPI 见下面机器卡片里的表。求平均 CPI 与对应的 MIPS。',
+    state: { Ic: '2×10^6', compare: false, machines: [MIX1('A', MHZ(400), Y22_MIX(9)), MIX1('B', MHZ(400), Y22_MIX(9))] },
+    check: [{ key: 'cpi', m: 0, v: 3.87, tol: 0.005, text: 'CPI 3.87' }, { key: 'mips', m: 0, v: 103.4, tol: 0.05, text: 'MIPS 103.4' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }] },
+  { id: 'y22d', label: '2022 卷 Q1(d)', src: '2022-2023 主卷 Q1(d)［3 + 5 分］· 笔记 §7.2',
+    q: '把 (c) 的程序拆成 8 个并行任务，每个任务的指令条数大致相同，在 8 核系统上执行，每个核的性能与原来那颗单处理器相同。协调与同步给每个任务额外增加 25,000 条指令。指令混合比与 (c) 相同，但由于访存竞争，「访存且 Cache 未命中」的 CPI 升到 12。(i) 求平均 CPI 与对应的 MIPS；(ii) 求加速比。',
+    state: { Ic: '2×10^6', compare: true, machines: [MIX1('单', MHZ(400), Y22_MIX(9)), MIX1('并', MHZ(400), Y22_MIX(12), { cores: '8', extra: '25000' })] },
+    check: [{ key: 'Itask', m: 1, v: 275000, tol: 0.5, text: 'I<sub>任务</sub> 275,000' }, { key: 'cpi', m: 1, v: 4.32, tol: 0.005, text: 'CPI′ 4.32' }, { key: 'T', m: 1, v: 2.97e-3, tol: 0.005e-3, text: 'T<sub>并</sub> 2.97 ms' },
+      { key: 'mipsTotal', m: 1, v: 740.7, tol: 0.05, text: 'MIPS 整机 740.7' }, { key: 'mips', m: 1, v: 92.59, tol: 0.005, text: '单核 92.59' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }, { key: 'speedup', v: 6.52, tol: 0.005, text: '加速比 6.52' }] },
+  { id: 'st12', label: '自测 12', src: '公式卡自测第 12 题',
+    q: '某程序在 500 MHz 处理器上跑，指令混合比为：算术 50%（CPI 1）、访存 30%（CPI 4）、分支 20%（CPI 2）。求平均 CPI、MIPS，以及执行 10<sup>8</sup> 条指令要多久。',
+    state: { Ic: '10^8', compare: false, machines: [MIX1('A', MHZ(500), ST12_MIX), MIX1('B', MHZ(500), ST12_MIX)] },
+    check: [{ key: 'cpi', m: 0, v: 2.1, tol: 0.005, text: 'CPI 2.1' }, { key: 'mips', m: 0, v: 238.1, tol: 0.05, text: 'MIPS 238.1' }, { key: 'T', m: 0, v: 0.42, tol: 0.005, text: 'T 0.42 s' }] },
+  { id: 'st13', label: '自测 13', src: '公式卡自测第 13 题',
+    q: '机器 X 的时钟周期 400 ps、CPI 1.5；机器 Y 的时钟周期 250 ps、CPI 2.5。跑同一个程序，哪台快、快多少倍？',
+    state: { Ic: '', compare: true, machines: [DIR1('X', PS(400), 1.5), DIR1('Y', PS(250), 2.5)] },
+    check: [{ key: 'coef', m: 0, v: 600e-12, tol: 0.5e-12, text: 'T<sub>X</sub> = 600 I<sub>c</sub> ps' }, { key: 'coef', m: 1, v: 625e-12, tol: 0.5e-12, text: 'T<sub>Y</sub> = 625 I<sub>c</sub> ps' }, { key: 'fast', v: 0, tol: 0, text: 'X 更快' }, { key: 'ratio', v: 1.042, tol: 0.0005, text: '1.042 倍' }] },
+  { id: 'st13b', label: '自测 13 追问', src: '公式卡自测第 13 题追问（原型是 Face-Off (3)）',
+    q: '条件同自测 13。若换一个负载使 Y 的 CPI 下降 30%，结论会不会变？',
+    state: { Ic: '', compare: true, machines: [DIR1('X', PS(400), 1.5), DIR1('Y', PS(250), 2.5, { dCPI: '-30' })] },
+    check: [{ key: 'cpi', m: 1, v: 1.75, tol: 0.005, text: 'CPI<sub>Y</sub>′ = 1.75' }, { key: 'coef', m: 1, v: 437.5e-12, tol: 0.05e-12, text: 'T<sub>Y</sub>′ = 437.5 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，Y 更快' }, { key: 'ratio', v: 1.37, tol: 0.005, text: '≈ 1.37 倍' }] }
+];
+const BENCH_PRESETS = [
+  { id: 'y23', label: '2023 卷 Q1(c)', src: '2023-2024 主卷 Q1(c)［4 + 4 + 4 分］· 笔记 §6.5',
+    q: '下表是两个基准程序在 A、B、C 三台机器上的执行时间（秒）。',
+    parts: ['建议一个能用来比较这三台机器性能的指标，并说明理由；［4 分］', '分别以 A、B 为参考机算算术平均，哪台最慢？这种做法是现实的还是误导性的？［2+1+1 分］', '改算几何平均，同样两问。［2+1+1 分］'],
+    machines: [{ name: 'A', times: ['20', '40'] }, { name: 'B', times: ['10', '80'] }, { name: 'C', times: ['40', '20'] }], ref: 0,
+    check: [{ key: 'total', m: 0, v: 60, tol: 0, text: '总时间 A 60' }, { key: 'total', m: 1, v: 90, tol: 0, text: 'B 90' }, { key: 'total', m: 2, v: 60, tol: 0, text: 'C 60' },
+      { key: 'am', ref: 0, m: 0, v: 1, tol: 1e-9, text: '以 A 为参考 AM：A 1' }, { key: 'am', ref: 0, m: 1, v: 1.25, tol: 1e-9, text: 'B 1.25' }, { key: 'am', ref: 0, m: 2, v: 1.25, tol: 1e-9, text: 'C 1.25' },
+      { key: 'am', ref: 1, m: 1, v: 1, tol: 1e-9, text: '以 B 为参考 AM：B 1' }, { key: 'am', ref: 1, m: 0, v: 1.25, tol: 1e-9, text: 'A 1.25' }, { key: 'am', ref: 1, m: 2, v: 2.125, tol: 1e-9, text: 'C 2.125' },
+      { key: 'slowest', ref: 0, mean: 'am', v: [1, 2], text: '以 A 为参考最慢 B、C 并列' }, { key: 'slowest', ref: 1, mean: 'am', v: [2], text: '以 B 为参考最慢 C' },
+      { key: 'gmall', refs: [0, 1], v: 1, tol: 0.0005, text: 'GM 两次全为 1.000' }, { key: 'flip', mean: 'am', v: true, text: 'AM 翻转' }, { key: 'flip', mean: 'gm', v: false, text: 'GM 不变' }] },
+  { id: 'st14', label: '自测 14', src: '公式卡自测第 14 题',
+    q: '两个基准程序在机器 P 上耗时 30 s 和 60 s，在机器 Q 上耗时 60 s 和 30 s。分别以 P、Q 为参考机算归一化后的算术平均与几何平均，指出哪种做法会给出自相矛盾的结论。',
+    machines: [{ name: 'P', times: ['30', '60'] }, { name: 'Q', times: ['60', '30'] }], ref: 0,
+    check: [{ key: 'am', ref: 0, m: 0, v: 1, tol: 1e-9, text: '以 P 为参考 AM：P 1' }, { key: 'am', ref: 0, m: 1, v: 1.25, tol: 1e-9, text: 'Q 1.25' }, { key: 'am', ref: 1, m: 1, v: 1, tol: 1e-9, text: '以 Q 为参考 AM：Q 1' }, { key: 'am', ref: 1, m: 0, v: 1.25, tol: 1e-9, text: 'P 1.25' },
+      { key: 'gmall', refs: [0, 1], v: 1, tol: 0.0005, text: 'GM 两次都是 1.000' }, { key: 'flip', mean: 'am', v: true, text: 'AM 自相矛盾' }, { key: 'total', m: 0, v: 90, tol: 0, text: '总时间都是 90 s' }, { key: 'total', m: 1, v: 90, tol: 0, text: '' }] },
+  { id: 'n64', label: '笔记 §6.4 性质三', src: '笔记 §6.4「用在时间上时，GM 与 AM 可能给出相反的排序」',
+    q: '两组执行时间：甲 = (1 s, 100 s)，乙 = (20 s, 20 s)。分别取算术平均与几何平均（不归一化），并与总时间对照。',
+    machines: [{ name: '甲', times: ['1', '100'] }, { name: '乙', times: ['20', '20'] }], ref: null,
+    check: [{ key: 'am', ref: null, m: 0, v: 50.5, tol: 1e-9, text: '甲 AM 50.5' }, { key: 'gm', ref: null, m: 0, v: 10, tol: 1e-9, text: 'GM 10' }, { key: 'am', ref: null, m: 1, v: 20, tol: 1e-9, text: '乙 AM 20' }, { key: 'gm', ref: null, m: 1, v: 20, tol: 1e-9, text: 'GM 20' },
+      { key: 'total', m: 0, v: 101, tol: 0, text: '总时间 甲 101 s' }, { key: 'total', m: 1, v: 40, tol: 0, text: '乙 40 s' }] }
+];
+function getMixValue(res, it) {
+  const r = it.m != null ? res.machines[it.m] : null;
+  switch (it.key) {
+    case 'cpi': return r.cpi; case 'mips': return r.mipsCore; case 'mipsTotal': return r.mipsTotal;
+    case 'T': return r.T; case 'coef': return r.coef; case 'Itask': return r.Itask;
+    case 'ratio': return res.cmp.ratio; case 'fast': return res.cmp.fast; case 'speedup': return res.cmp.speedup ? res.cmp.speedup.s : NaN;
+  }
+  return NaN;
+}
+function checkMix(preset, res) {
+  return preset.check.map(it => { let pass = false; try { pass = res.ok && Math.abs(getMixValue(res, it) - it.v) <= it.tol; } catch (e) { pass = false; } return { text: it.text, pass: pass }; });
+}
+function checkBench(preset, sw) {
+  return preset.check.map(it => {
+    let pass = false;
+    try {
+      const pick = ref => ref == null ? sw.raw : sw.per[ref];
+      if (it.key === 'total') pass = Math.abs(sw.totals[it.m] - it.v) <= it.tol;
+      else if (it.key === 'am' || it.key === 'gm' || it.key === 'hm') pass = Math.abs(pick(it.ref)[it.key][it.m] - it.v) <= it.tol;
+      else if (it.key === 'slowest') { const o = pick(it.ref).order[it.mean]; pass = o[o.length - 1].join(',') === it.v.join(','); }
+      else if (it.key === 'gmall') pass = it.refs.every(r => sw.per[r].gm.every(g => Math.abs(g - it.v) <= it.tol));
+      else if (it.key === 'flip') pass = sw.flips[it.mean] === it.v;
+    } catch (e) { pass = false; }
+    return { text: it.text, pass: pass };
+  });
+}
+
+const api = { parseCount: parseCount, machineCalc: machineCalc, compareCalc: compareCalc, perfCalc: perfCalc, mixSteps: mixSteps,
+  benchCalc: benchCalc, benchSweep: benchSweep, switchCalc: switchCalc, benchSteps: benchSteps, benchVerdicts: benchVerdicts,
+  checkMix: checkMix, checkBench: checkBench, MIX_PRESETS: MIX_PRESETS, BENCH_PRESETS: BENCH_PRESETS, LETTERS: LETTERS, CIRC: CIRC,
+  fmt: { fx: fx, fixed: fixed, fxMin: fxMin, fmtCount: fmtCount, fmtHz: fmtHz, fmtFreq: fmtFreq, fmtTime: fmtTime, fmtTimeIn: fmtTimeIn, fmtTau: fmtTau,
+    pickUnit: pickUnit, fmtCPI: fmtCPI, fmtMIPS: fmtMIPS, fmtRatio: fmtRatio, fmtS: fmtS, fmtMean: fmtMean, fmtV: fmtV, esc: esc, M: M, SB: SB, FR: FR } };
+root.L03 = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+/* 核对行里的出处：取「·」后最后一段，去掉末尾的括注与引号段；以拉丁字符结尾时补一个空格再接「的」 */
+function srcTail(src) {
+  const t = src.split('·').pop().trim().replace(/（[^（）]*(（[^（）]*）[^（）]*)*）$/, '').replace(/「.*$/, '').trim();
+  return /[\x21-\x7E]$/.test(t) ? t + ' ' : t;
+}
+/* ===================== 界面：一 · 指令混合比 ===================== */
+(function () {
+  const C = window.L03, F = C.fmt;
+  const root = document.getElementById('mix');
+  const $ = id => document.getElementById(id);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let S = null, P = null, dirty = false;
+
+  /* 预设按钮 */
+  $('mixPresets').insertAdjacentHTML('beforeend', C.MIX_PRESETS.map(p => '<button class="btn" data-act="preset" data-id="' + p.id + '">' + p.label + '</button>').join(''));
+
+  function load(id) { P = C.MIX_PRESETS.find(p => p.id === id); S = clone(P.state); dirty = false; renderAll(); }
+
+  function qbox() {
+    $('mixQ').innerHTML = '<div class="qh">' + P.label + '<span class="qs">' + P.src + '</span>' + (dirty ? '<span class="qd">输入已改动，结果对应改动后的数据</span>' : '') + '</div>' + P.q;
+    root.querySelectorAll('[data-act=preset]').forEach(b => b.classList.toggle('on', b.dataset.id === P.id));
+  }
+  function opt(v, label, cur) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + label + '</option>'; }
+  function attr(v) { return F.esc(v == null ? '' : String(v)); }
+  function cardHTML(m, i) {
+    const mixRows = m.mix.map((r, j) =>
+      '<div class="mixrow">' +
+      '<input type="text" class="tname" data-k="tname" data-i="' + i + '" data-r="' + j + '" value="' + attr(r.name) + '" aria-label="指令类型">' +
+      '<span class="ml lw">占比 %</span><input type="number" class="iw" data-k="w" data-i="' + i + '" data-r="' + j + '" value="' + attr(r.w) + '" min="0" max="100" step="any" aria-label="占比（%）">' +
+      '<span class="ml lc">CPI<sub>i</sub></span><input type="number" class="ic" data-k="cpi" data-i="' + i + '" data-r="' + j + '" value="' + attr(r.cpi) + '" min="0" step="any" aria-label="CPI">' +
+      '<button class="btn x" data-act="delrow" data-i="' + i + '" data-r="' + j + '" title="删去这一类"' + (m.mix.length < 2 ? ' disabled' : '') + '>×</button></div>').join('');
+    const d = m.dCPI === '' || m.dCPI == null ? '0' : m.dCPI;
+    return '<div class="mcard">' +
+      '<div class="mtitle"><span class="mlab">' + (S.compare ? (i === 0 ? '第一台' : '第二台') : '机器') + '</span><input type="text" data-k="name" data-i="' + i + '" value="' + attr(m.name) + '" maxlength="8" aria-label="机器名称"></div>' +
+      '<div class="frow"><span class="fl">时钟</span><input type="number" data-k="clk" data-i="' + i + '" value="' + attr(m.clock.value) + '" min="0" step="any" style="width:6.5rem" aria-label="时钟数值">' +
+      '<select data-k="clku" data-i="' + i + '" aria-label="时钟单位">' + opt('MHz', '主频 MHz', m.clock.unit) + opt('GHz', '主频 GHz', m.clock.unit) + opt('ns', '周期 ns', m.clock.unit) + opt('ps', '周期 ps', m.clock.unit) + '</select></div>' +
+      '<div class="frow"><span class="fl">CPI</span><div class="seg"><button data-act="mode" data-i="' + i + '" data-mode="mix"' + (m.cpiMode !== 'direct' ? ' class="on"' : '') + '>按指令混合比</button><button data-act="mode" data-i="' + i + '" data-mode="direct"' + (m.cpiMode === 'direct' ? ' class="on"' : '') + '>直接给定</button></div>' +
+      (m.cpiMode === 'direct' ? '<input type="number" data-k="cpiDirect" data-i="' + i + '" value="' + attr(m.cpiDirect) + '" min="0" step="any" style="width:5.5rem" aria-label="CPI">' : '') + '</div>' +
+      (m.cpiMode === 'direct' ? '' :
+        '<div class="mixhead"><span>指令类型</span><span>占比 %</span><span>CPI<sub>i</sub></span><span></span></div>' + mixRows +
+        '<div class="mixfoot"><button class="btn" data-act="addrow" data-i="' + i + '"' + (m.mix.length >= 8 ? ' disabled' : '') + '>+ 加一类</button><span class="wsum" id="wsum' + i + '"></span></div>') +
+      '<div class="frow"><span class="fl">CPI 变化</span><input type="range" data-k="dCPIr" data-i="' + i + '" min="-60" max="60" step="1" value="' + attr(Math.max(-60, Math.min(60, Number(d) || 0))) + '" aria-label="CPI 变化（拖动）">' +
+      '<span class="pair"><input type="number" data-k="dCPI" data-i="' + i + '" value="' + attr(d) + '" step="any" style="width:4.4rem" aria-label="CPI 变化（%）"><span class="unit">%</span></span></div>' +
+      '<div class="frow"><span class="fl">并行</span><span class="pair"><span class="unit">核数 <span class="m">N</span></span><input type="number" data-k="cores" data-i="' + i + '" value="' + attr(m.cores) + '" min="1" step="1" style="width:4.2rem" aria-label="核数"></span>' +
+      '<span class="pair"><span class="unit">每个任务另加指令</span><input type="number" data-k="extra" data-i="' + i + '" value="' + attr(m.extra) + '" min="0" step="1" style="width:6.6rem" aria-label="每个任务的额外指令"></span></div>' +
+      '</div>';
+  }
+  function renderCards() { $('mixCards').innerHTML = S.machines.slice(0, S.compare ? 2 : 1).map(cardHTML).join(''); }
+  function renderAll() { $('mixIc').value = S.Ic; $('mixCmp').checked = !!S.compare; renderCards(); recompute(); }
+
+  function tile(lab, val, note) { return '<div><div class="lab">' + lab + '</div><div class="val">' + val + '</div>' + (note ? '<div class="note">' + note + '</div>' : '') + '</div>'; }
+  function barsHTML(res) {
+    const c = res.cmp, ms = res.machines;
+    const tv = c.symbolic ? [ms[0].coef, ms[1].coef] : [ms[0].T, ms[1].T];
+    const max = Math.max(tv[0], tv[1]);
+    const unit = c.symbolic ? F.pickUnit(Math.min(tv[0], tv[1]), 1) : F.pickUnit(Math.min(tv[0], tv[1]), 0.1);
+    const lab = v => c.symbolic ? F.fx(v / unit[1], 4) + ' ' + F.M('I' + F.SB('c')) + ' ' + unit[0] : F.fmtTimeIn(v, unit);
+    return '<div class="bars tbars">' + ms.map((r, i) => {
+      const w = (tv[i] / max * 100).toFixed(2);
+      const dim = !c.tie && c.fast !== i;
+      return '<div class="brow" title="机器 ' + r.name + '：' + lab(tv[i]).replace(/<[^>]+>/g, '') + '"><span class="bn">' + r.name + '</span><span class="btrack"><span class="bfill' + (dim ? ' dim' : '') + '" style="width:' + w + '%"></span><span class="bval" style="left:' + w + '%">' + lab(tv[i]) + '</span></span></div>';
+    }).join('') + '<div class="bcap">执行时间' + (c.symbolic ? '（' + F.M('I' + F.SB('c')) + ' 相同，按每单位 ' + F.M('I' + F.SB('c')) + ' 比较）' : '') + '，条越短越快' + (c.tie ? '' : '；灰色是较慢的一台') + '。</div></div>';
+  }
+  function outHTML(res) {
+    if (!res.ok) return '<div class="errs">' + res.errors.map(e => '<div>' + e + '</div>').join('') + '</div>';
+    const ms = res.machines, IC = F.M('I' + F.SB('c'));
+    const tStr = r => r.T != null ? F.fmtTime(r.T) : (r.coef != null ? F.fx(r.coef / F.pickUnit(r.coef, 1)[1], 4) + ' ' + IC + ' ' + F.pickUnit(r.coef, 1)[0] : '—');
+    if (!res.compare) {
+      const r = ms[0];
+      return '<div class="three">' +
+        tile('平均 CPI', F.fmtCPI(r.cpi), r.dCPI !== 0 ? '变化前 ' + F.fmtCPI(r.cpiBase) : '') +
+        tile(r.cores > 1 ? 'MIPS（整机）' : 'MIPS', F.fmtMIPS(r.cores > 1 ? r.mipsTotal : r.mipsCore), r.cores > 1 ? '单核 ' + F.fmtMIPS(r.mipsCore) : '') +
+        tile('执行时间 <span class="m">T</span>', tStr(r), res.IcGiven ? '' : '填入 ' + IC + ' 可得数值') + '</div>';
+    }
+    const row = (lab, f) => '<tr><td>' + lab + '</td>' + ms.map(r => '<td class="num">' + f(r) + '</td>').join('') + '</tr>';
+    const anyPar = ms.some(r => r.cores > 1);
+    let h = '<div class="tw"><table class="res compact cmpt" style="max-width:100%"><thead><tr><th></th>' + ms.map(r => '<th>机器 ' + r.name + '</th>').join('') + '</tr></thead><tbody>' +
+      row('时钟', r => F.fx(r.clockValue, 4) + ' ' + r.clockUnit + '<span class="rk">' + (r.clockKind === 'f' ? '<span class="m">τ</span> = ' + F.fmtTau(r.tau) : '<span class="m">f</span> = ' + F.fmtFreq(r.f)) + '</span>') +
+      row('平均 CPI', r => F.fmtCPI(r.cpi) + (r.dCPI !== 0 ? '<span class="rk">变化前 ' + F.fmtCPI(r.cpiBase) + '</span>' : '')) +
+      (anyPar ? row('核数 <span class="m">N</span>', r => String(r.cores)) + (res.IcGiven ? row('每核指令数', r => F.fmtCount(r.Itask)) : '') : '') +
+      row(anyPar ? 'MIPS（整机）' : 'MIPS', r => F.fmtMIPS(r.mipsTotal) + (r.cores > 1 ? '<span class="rk">单核 ' + F.fmtMIPS(r.mipsCore) + '</span>' : '')) +
+      row('执行时间 <span class="m">T</span>', tStr) + '</tbody></table></div>';
+    h += barsHTML(res);
+    const c = res.cmp;
+    let v = '';
+    const Tn = r => 'T' + F.SB(r.name) + (r.dCPI !== 0 ? '′' : '');
+    if (c.speedup) {
+      const Sg = ms[c.speedup.single], Pp = ms[c.speedup.par];
+      v = '<div><b>' + (c.tie ? '两台用时相同' : '机器 ' + ms[c.fast].name + ' 更快') + '</b>：加速比 ' + F.M('S') + ' = ' + F.M(F.FR(Tn(Sg), Tn(Pp))) + ' = <b>' + F.fmtS(c.speedup.s) + '</b>（' + Pp.cores + ' 个核' + (c.speedup.s < 1 && !c.tie ? '，并行反而更慢' : '') + '）。</div>';
+    } else if (c.tie) v = '<div><b>两台用时相同，一样快。</b></div>';
+    else {
+      const Fm = ms[c.fast], Sm = ms[1 - c.fast];
+      v = '<div><b>机器 ' + Fm.name + ' 更快</b>：' + F.M(F.FR('性能' + F.SB(Fm.name), '性能' + F.SB(Sm.name))) + ' = ' + F.M(F.FR(Tn(Sm), Tn(Fm))) + ' = <b>' + F.fmtRatio(c.ratio) + '</b>，' + Fm.name + ' 的速度是 ' + Sm.name + ' 的 ' + F.fmtRatio(c.ratio) + ' 倍。</div>';
+    }
+    if (c.trap) {
+      const Sx = ms[c.trap.slow], Fx = ms[1 - c.trap.slow];
+      v += '<div class="trap">' + (c.trap.kind === 'cpi' ? Sx.name + ' 的 CPI 更低，却更慢：它的时钟周期更长。CPI 更低不等于更快。' : Sx.name + ' 的主频更高，却更慢：它的 CPI 更高。主频更高不等于更快。') + '</div>';
+    }
+    return h + '<div class="verdict">' + v + '</div>';
+  }
+  function stepsHTML(sections) {
+    return sections.map(sec => (sec.title ? '<div class="sh">' + sec.title + '</div>' : '') + sec.items.map((it, k) => '<div><span class="k">' + (k + 1) + '</span>' + it + '</div>').join('')).join('');
+  }
+  function recompute() {
+    const res = C.perfCalc(S);
+    $('mixOut').innerHTML = outHTML(res);
+    $('mixSteps').innerHTML = res.ok ? stepsHTML(res.steps) : '<div class="errs">先改正上面的输入。</div>';
+    S.machines.slice(0, S.compare ? 2 : 1).forEach((m, i) => {
+      const el = $('wsum' + i); if (!el) return;
+      const ws = m.mix.reduce((s, r) => s + (Number(r.w) || 0), 0);
+      const okw = Math.abs(ws - 100) < 1e-6;
+      el.className = 'wsum' + (okw ? '' : ' bad');
+      el.textContent = '占比合计 ' + F.fx(ws, 4) + '%' + (okw ? '' : '，须为 100%');
+    });
+    qbox();
+    if (!dirty) {
+      const ck = C.checkMix(P, res);
+      $('mixCheck').innerHTML = '与' + srcTail(P.src) + '的答案核对：' + ck.map(c => '<span class="' + (c.pass ? 'ok' : 'no') + '">' + c.text + (c.pass ? ' ✓' : ' ✗') + '</span>').join('　');
+    } else $('mixCheck').innerHTML = '';
+  }
+
+  function onField(e) {
+    const t = e.target, k = t.dataset && t.dataset.k;
+    if (!k) return;
+    const i = +t.dataset.i, r = +t.dataset.r, m = S.machines[i];
+    switch (k) {
+      case 'Ic': S.Ic = t.value; break;
+      case 'cmp': S.compare = t.checked; renderCards(); break;
+      case 'name': m.name = t.value; break;
+      case 'clk': m.clock.value = t.value; break;
+      case 'clku': m.clock.unit = t.value; break;
+      case 'tname': m.mix[r].name = t.value; break;
+      case 'w': m.mix[r].w = t.value; break;
+      case 'cpi': m.mix[r].cpi = t.value; break;
+      case 'cpiDirect': m.cpiDirect = t.value; break;
+      case 'dCPI': { m.dCPI = t.value; const rg = root.querySelector('[data-k=dCPIr][data-i="' + i + '"]'); if (rg && t.value !== '' && isFinite(+t.value)) rg.value = Math.max(-60, Math.min(60, +t.value)); break; }
+      case 'dCPIr': { m.dCPI = t.value; const nb = root.querySelector('[data-k=dCPI][data-i="' + i + '"]'); if (nb) nb.value = t.value; break; }
+      case 'cores': m.cores = t.value; break;
+      case 'extra': m.extra = t.value; break;
+      default: return;
+    }
+    dirty = true; recompute();
+  }
+  root.addEventListener('input', onField);
+  root.addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onField(e); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !root.contains(b) || b.disabled) return;
+    const a = b.dataset.act, i = +b.dataset.i;
+    if (a === 'preset') { load(b.dataset.id); return; }
+    if (a === 'mode') { S.machines[i].cpiMode = b.dataset.mode; }
+    else if (a === 'addrow') { S.machines[i].mix.push({ name: '', w: '0', cpi: '1' }); }
+    else if (a === 'delrow') { S.machines[i].mix.splice(+b.dataset.r, 1); }
+    else return;
+    dirty = true; renderCards(); recompute();
+  });
+  load('ex1');
+})();
+
+/* ===================== 界面：二 · 基准程序的三种均值 ===================== */
+(function () {
+  const C = window.L03, F = C.fmt;
+  const root = document.getElementById('bench');
+  const $ = id => document.getElementById(id);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let S = null, P = null, dirty = false, prevRef = null;
+
+  $('benchPresets').insertAdjacentHTML('beforeend', C.BENCH_PRESETS.map(p => '<button class="btn" data-act="preset" data-id="' + p.id + '">' + p.label + '</button>').join(''));
+
+  function load(id) { P = C.BENCH_PRESETS.find(p => p.id === id); S = { machines: clone(P.machines), ref: P.ref }; prevRef = null; dirty = false; renderAll(); }
+  function attr(v) { return F.esc(v == null ? '' : String(v)); }
+  function nameOf(i) { const t = String(S.machines[i].name || '').trim(); return t ? F.esc(t) : (C.LETTERS[i] || 'M' + (i + 1)); }
+
+  function qbox() {
+    $('benchQ').innerHTML = '<div class="qh">' + P.label + '<span class="qs">' + P.src + '</span>' + (dirty ? '<span class="qd">输入已改动，结果对应改动后的数据</span>' : '') + '</div>' + P.q +
+      (P.parts ? '<ol type="i">' + P.parts.map(x => '<li>' + x + '</li>').join('') + '</ol>' : '');
+    root.querySelectorAll('[data-act=preset]').forEach(b => b.classList.toggle('on', b.dataset.id === P.id));
+  }
+  function renderMatrix() {
+    const n = S.machines[0].times.length, m = S.machines.length;
+    let h = '<thead><tr><th>机器</th>';
+    for (let j = 0; j < n; j++) h += '<th>基准 ' + (j + 1) + (n > 1 ? ' <button class="btn x" data-act="delb" data-j="' + j + '" title="删去基准 ' + (j + 1) + '">×</button>' : '') + '</th>';
+    h += '<th>总时间</th><th></th></tr></thead><tbody>';
+    S.machines.forEach((x, i) => {
+      h += '<tr><td><input type="text" data-k="bname" data-m="' + i + '" value="' + attr(x.name) + '" maxlength="6" aria-label="机器名称"></td>';
+      x.times.forEach((t, j) => { h += '<td><input type="number" data-k="t" data-m="' + i + '" data-j="' + j + '" value="' + attr(t) + '" min="0" step="any" aria-label="机器 ' + attr(x.name) + ' 基准 ' + (j + 1) + ' 的时间（秒）"></td>'; });
+      h += '<td class="tot" id="tot' + i + '"></td><td>' + (m > 1 ? '<button class="btn x" data-act="delm" data-m="' + i + '" title="删去这台机器">×</button>' : '') + '</td></tr>';
+    });
+    $('benchMat').innerHTML = h + '</tbody>';
+    root.querySelector('[data-act=addb]').disabled = n >= 8;
+    root.querySelector('[data-act=addm]').disabled = m >= 6;
+  }
+  function renderRefSeg() {
+    $('refSeg').innerHTML = S.machines.map((x, i) => '<button data-act="ref" data-ref="' + i + '"' + (S.ref === i ? ' class="on"' : '') + ' aria-pressed="' + (S.ref === i) + '">' + nameOf(i) + '</button>').join('') +
+      '<button data-act="ref" data-ref="raw"' + (S.ref == null ? ' class="on"' : '') + ' aria-pressed="' + (S.ref == null) + '">不归一化</button>';
+  }
+  function renderAll() { renderMatrix(); renderRefSeg(); recompute(); }
+
+  function panel(title, key, res, max, refLine) {
+    const unit = res.ref == null ? ' s' : '';
+    return '<div class="mp"><h5>' + title + '</h5>' + res.names.map((nm, i) => {
+      const v = res[key][i], w = Math.min(100, v / max * 100).toFixed(2);
+      return '<div class="brow" title="' + nm.replace(/<[^>]+>/g, '') + ' · ' + title + ' ' + F.fmtMean(v) + unit + ' · 第 ' + res.rank[key][i] + '"><span class="bn">' + nm + '</span><span class="btrack">' +
+        (refLine != null ? '<span class="rline" style="left:' + refLine + '%"></span>' : '') +
+        '<span class="bfill' + (res.ref === i ? ' dim' : '') + '" style="width:' + w + '%"></span><span class="bval" style="left:' + w + '%">' + F.fmtMean(v) + '</span></span></div>';
+    }).join('') + '</div>';
+  }
+  function circ(k) { return k <= 20 ? C.CIRC[k - 1] : '#' + k; }
+  function outHTML(res, sw) {
+    const nm = res.names, n = res.n, raw = res.ref == null;
+    const unit = raw ? '（秒）' : '';
+    const last = g => g[g.length - 1];
+    const cls = (key, i) => {
+      const o = res.order[key]; if (o.length < 2) return '';
+      if (o[0].includes(i)) return ' fast';
+      if (last(o).includes(i)) return ' slow';
+      return '';
+    };
+    const refTag = i => res.ref === i ? '<span class="rk">参考</span>' : '';
+    let h = '<div class="restabs"><div><div class="tcap">' + (raw ? '原始时间（秒）' : '归一化比值：除以 ' + nm[res.ref] + ' 在同一基准上的时间') + '</div><div class="tw"><table class="res"><thead><tr><th>机器</th>';
+    for (let j = 0; j < n; j++) h += '<th>基准 ' + (j + 1) + '</th>';
+    h += '</tr></thead><tbody>';
+    nm.forEach((x, i) => { h += '<tr' + (res.ref === i ? ' class="isref"' : '') + '><td>' + x + refTag(i) + '</td>' + res.vals[i].map(v => '<td class="num">' + F.fmtV(v) + '</td>').join('') + '</tr>'; });
+    h += '</tbody></table></div></div><div><div class="tcap">三种均值' + unit + '与名次</div><div class="tw"><table class="res"><thead><tr><th>机器</th><th>算术平均</th><th>几何平均</th><th>调和平均</th></tr></thead><tbody>';
+    nm.forEach((x, i) => {
+      h += '<tr' + (res.ref === i ? ' class="isref"' : '') + '><td>' + x + refTag(i) + '</td>' +
+        ['am', 'gm', 'hm'].map(k => '<td class="num' + cls(k, i) + '">' + F.fmtMean(res[k][i]) + '<span class="rk">' + circ(res.rank[k][i]) + '</span></td>').join('') + '</tr>';
+    });
+    h += '</tbody></table></div></div></div><div class="legend"><span class="sw" style="background:var(--ok-bg);border:1px solid var(--ok)"></span>该列最快<span class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></span>该列最慢　圈码是名次，数值小者快' + (raw ? '' : '；参考机自己的比值全是 1') + '</div>';
+    /* 条形：归一化时用全部参考机下的最大值定刻度，切换参考机时刻度不动 */
+    let max, refLine = null;
+    if (raw) { max = Math.max.apply(null, ['am', 'gm', 'hm'].map(k => Math.max.apply(null, res[k]))); }
+    else { max = sw.maxNorm; refLine = (1 / max * 100).toFixed(2); }
+    h += '<div class="mpanels">' + panel('算术平均 AM', 'am', res, max, refLine) + panel('几何平均 GM', 'gm', res, max, refLine) + panel('调和平均 HM', 'hm', res, max, refLine) + '</div>' +
+      '<div class="bcap">' + (raw ? '原始时间的三种均值（秒），条越短越快。' : '虚线是 1，即参考机自己的值；条越短越快，灰色是参考机。刻度取所有参考机下的最大值，切换参考机时不变。') + '</div>';
+    /* 换参考机对照 */
+    if (sw.per.length >= 2) {
+      const fm = (p, k) => (v => F.fmtMean(v) + (p.ref == null ? ' s' : ''));
+      const os = (p, k) => p.order[k].map(g => g.map(i => p.names[i]).join(' = ') + ' ' + fm(p, k)(p[k][g[0]])).join(' &lt; ');
+      h += '<h5 style="margin:1.1rem 0 .3rem;font-size:14px">换参考机对照（各行：数值小者快）</h5><div class="tw"><table class="xref" style="max-width:100%"><thead><tr><th>参考机</th><th>算术平均</th><th>几何平均</th><th>调和平均</th></tr></thead><tbody>' +
+        sw.per.map((p, r) => '<tr' + (res.ref === r ? ' class="cur"' : '') + '><td>' + p.names[r] + '</td><td data-l="算术平均">' + os(p, 'am') + '</td><td data-l="几何平均">' + os(p, 'gm') + '</td><td data-l="调和平均">' + os(p, 'hm') + '</td></tr>').join('') +
+        '<tr' + (raw ? ' class="cur"' : '') + '><td>不归一化</td><td data-l="算术平均">' + os(sw.raw, 'am') + '</td><td data-l="几何平均">' + os(sw.raw, 'gm') + '</td><td data-l="调和平均">' + os(sw.raw, 'hm') + '</td></tr>' +
+        '</tbody></table></div>';
+    }
+    h += '<div class="verdict">' + C.benchVerdicts(sw).map(v => '<div>' + v.html + '</div>').join('') + '</div>';
+    return h;
+  }
+  function recompute() {
+    const sw = C.benchSweep(S.machines);
+    S.machines.forEach((x, i) => { const el = $('tot' + i); if (!el) return; const ts = x.times.map(Number); el.textContent = ts.every(t => t > 0) ? F.fmtV(ts.reduce((a, b) => a + b, 0)) + ' s' : '—'; });
+    qbox();
+    if (!sw.ok) { $('benchOut').innerHTML = '<div class="errs">' + sw.errors.join('；') + '</div>'; $('benchSteps').innerHTML = '<div class="errs">先改正上面的输入。</div>'; $('benchCheck').innerHTML = ''; return; }
+    const res = S.ref == null ? sw.raw : sw.per[S.ref];
+    $('benchOut').innerHTML = outHTML(res, sw);
+    $('benchSteps').innerHTML = C.benchSteps(res, prevRef).map((it, k) => '<div><span class="k">' + (k + 1) + '</span>' + it + '</div>').join('');
+    if (!dirty) {
+      const ck = C.checkBench(P, sw).filter(c => c.text);
+      $('benchCheck').innerHTML = '与' + srcTail(P.src) + '的答案核对：' + ck.map(c => '<span class="' + (c.pass ? 'ok' : 'no') + '">' + c.text + (c.pass ? ' ✓' : ' ✗') + '</span>').join('　');
+    } else $('benchCheck').innerHTML = '';
+  }
+
+  root.addEventListener('input', e => {
+    const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
+    const i = +t.dataset.m;
+    if (k === 't') S.machines[i].times[+t.dataset.j] = t.value;
+    else if (k === 'bname') { S.machines[i].name = t.value; renderRefSeg(); }
+    else return;
+    dirty = true; recompute();
+  });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !root.contains(b) || b.disabled) return;
+    const a = b.dataset.act;
+    if (a === 'preset') { load(b.dataset.id); return; }
+    if (a === 'ref') {
+      const nr = b.dataset.ref === 'raw' ? null : +b.dataset.ref;
+      if (nr !== S.ref) { if (S.ref != null) prevRef = S.ref; S.ref = nr; }
+      renderRefSeg(); recompute(); return;
+    }
+    if (a === 'addb') S.machines.forEach(x => x.times.push(String(x.times[x.times.length - 1] || '10')));
+    else if (a === 'delb') { const j = +b.dataset.j; S.machines.forEach(x => x.times.splice(j, 1)); }
+    else if (a === 'addm') { const used = S.machines.map(x => String(x.name).trim()); const nmx = C.LETTERS.split('').find(l => !used.includes(l)) || ('M' + (S.machines.length + 1)); S.machines.push({ name: nmx, times: S.machines[0].times.map(() => '10') }); }
+    else if (a === 'delm') {
+      const i = +b.dataset.m; S.machines.splice(i, 1);
+      if (S.ref != null) { if (S.ref === i) S.ref = 0; else if (S.ref > i) S.ref--; }
+      prevRef = null;
+    } else return;
+    dirty = true; renderAll();
+  });
+  load('y23');
+})();
+
+/* ---------- 目录高亮 ---------- */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{const a=map.get(e.target.id); if(!a)return;
+    if(e.isIntersecting){links.forEach(x=>x.classList.remove('on')); a.classList.add('on');}});},
+    {rootMargin:'0px 0px -75% 0px'});
+  map.forEach((a,id)=>{const el=document.getElementById(id); if(el) io.observe(el);});
+})();
+</script>
+<script>/* print-details-fix */(function(){var opened=[];window.addEventListener('beforeprint',function(){opened=[].slice.call(document.querySelectorAll('details:not([open])'));opened.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){opened.forEach(function(d){d.open=false;});opened=[];});})();</script>
+</body>
+</html>
