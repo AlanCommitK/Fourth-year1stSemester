@@ -307,7 +307,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <div class="eq"><span class="m">MIPS = <span class="frac"><span>I<sub>c</sub></span><span>T × 10<sup>6</sup></span></span> = <span class="frac"><span>f</span><span>CPI × 10<sup>6</sup></span></span></span><span class="lbl">(6)</span></div>
   <p>两台机器跑同一个程序时，性能与时间互为倒数，所以性能之比是时间之比反过来写：</p>
   <div class="eq"><span class="m"><span class="frac"><span>性能<sub>A</sub></span><span>性能<sub>B</sub></span></span> = <span class="frac"><span>T<sub>B</sub></span><span>T<sub>A</sub></span></span></span><span class="lbl">(8)</span></div>
-  <p style="margin-bottom:0">式号与笔记一致。<span class="m">f</span> 是时钟频率，<span class="m">w<sub>i</sub></span> 是指令占比，两个都是小写字母，作答时下标写清楚。</p>
+  <p style="margin-bottom:0"><span class="m">f</span> 是时钟频率，<span class="m">w<sub>i</sub></span> 是指令占比，两个都是小写字母，作答时下标写清楚。</p>
 </div>
 
 <h3 id="s1-2"><span class="n">1.2</span>计算器</h3>
@@ -391,7 +391,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </ul></div>
 
 <footer>
-<p>页内的式号与笔记一致；逐步算式按笔记与公式卡「性能度量」条目的写法排列，顺序与考场作答一致。</p>
+<p>逐步算式按笔记与公式卡「性能度量」条目的写法排列，顺序与考场作答一致。</p>
 <p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L03 性能.md</code> 的交互附件，只收这一讲的两类计算；概念、推导与文字题的完整作答在笔记里。检索与双链请在 Obsidian 里用。</p>
 </footer>
 </main>
@@ -788,23 +788,23 @@ const Y25_NOTE = s => '<br><span style="font-size:14px;color:var(--muted)">' + s
 const MHZ = v => ({ value: String(v), unit: 'MHz' }), PS = v => ({ value: String(v), unit: 'ps' }), GHZ = v => ({ value: String(v), unit: 'GHz' });
 
 const MIX_PRESETS = [
-  { id: 'ex1', label: '例题：指令混合比', src: '笔记 §4.2',
+  { id: 'ex1', label: '例题：指令混合比', src: '笔记 4.1 节末尾的同型练习',
     q: '一个程序在 400 MHz 的处理器上执行了 200 万条指令。程序由四类指令组成，各类的占比与 CPI 由跟踪实验得到（见下面机器卡片里的表）。求 (a) 平均 CPI；(b) 对应的 MIPS；(c) 总执行时间。',
     state: { Ic: '2×10^6', compare: false, machines: [MIX1('A', MHZ(400), EX1_MIX), MIX1('B', MHZ(400), EX1_MIX)] },
     check: [{ key: 'cpi', m: 0, v: 2.24, tol: 0.005, text: 'CPI 2.24' }, { key: 'mips', m: 0, v: 178.57, tol: 0.005, text: 'MIPS 178.57' }, { key: 'T', m: 0, v: 11.2e-3, tol: 0.05e-3, text: 'T 11.2 ms' }] },
-  { id: 'fo12', label: '例题：谁更快', src: '笔记 §5',
+  { id: 'fo12', label: '例题：谁更快', src: '笔记 2.1 节',
     q: '同一套指令集的两种实现。机器 A 的时钟周期是 250 ps，跑某程序的 CPI 是 2.0；机器 B 的时钟周期是 500 ps，跑同一程序的 CPI 是 1.2。哪台更快，快多少？',
     state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2)] },
     check: [{ key: 'coef', m: 0, v: 500e-12, tol: 0.5e-12, text: 'T<sub>A</sub> = 500 I<sub>c</sub> ps' }, { key: 'coef', m: 1, v: 600e-12, tol: 0.5e-12, text: 'T<sub>B</sub> = 600 I<sub>c</sub> ps' }, { key: 'fast', v: 0, tol: 0, text: 'A 更快' }, { key: 'ratio', v: 1.2, tol: 0.0005, text: '1.2 倍' }] },
-  { id: 'fo3', label: '追问：负载变了', src: '笔记 §5',
+  { id: 'fo3', label: '追问：负载变了', src: '笔记 2.3 节',
     q: '条件同「谁更快」那道。工作负载变了，B 的 CPI 下降 30%，结论会不会变？',
     state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2, { dCPI: '-30' })] },
     check: [{ key: 'cpi', m: 1, v: 0.84, tol: 0.005, text: 'CPI<sub>B</sub>′ = 0.84' }, { key: 'coef', m: 1, v: 420e-12, tol: 0.5e-12, text: 'T<sub>B</sub>′ = 420 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，B 更快' }, { key: 'ratio', v: 1.19, tol: 0.005, text: '≈ 1.19 倍' }] },
-  { id: 'y22c', label: '2022 卷 Q1(c)', src: '2022-2023 主卷 Q1(c)［3 分］· 笔记 §7.1',
+  { id: 'y22c', label: '2022 卷 Q1(c)', src: '2022-2023 主卷 Q1(c)［3 分］· 笔记 4.1 节',
     q: '一个程序在 400 MHz 处理器上执行 200 万条指令，指令混合比与 CPI 见下面机器卡片里的表。求平均 CPI 与对应的 MIPS。',
     state: { Ic: '2×10^6', compare: false, machines: [MIX1('A', MHZ(400), Y22_MIX(9)), MIX1('B', MHZ(400), Y22_MIX(9))] },
     check: [{ key: 'cpi', m: 0, v: 3.87, tol: 0.005, text: 'CPI 3.87' }, { key: 'mips', m: 0, v: 103.4, tol: 0.05, text: 'MIPS 103.4' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }] },
-  { id: 'y22d', label: '2022 卷 Q1(d)', src: '2022-2023 主卷 Q1(d)［3 + 5 分］· 笔记 §7.2',
+  { id: 'y22d', label: '2022 卷 Q1(d)', src: '2022-2023 主卷 Q1(d)［3 + 5 分］· 笔记 4.2 节',
     q: '把 (c) 的程序拆成 8 个并行任务，每个任务的指令条数大致相同，在 8 核系统上执行，每个核的性能与原来那颗单处理器相同。协调与同步给每个任务额外增加 25,000 条指令。指令混合比与 (c) 相同，但由于访存竞争，「访存且 Cache 未命中」的 CPI 升到 12。(i) 求平均 CPI 与对应的 MIPS；(ii) 求加速比。',
     state: { Ic: '2×10^6', compare: true, machines: [MIX1('单', MHZ(400), Y22_MIX(9)), MIX1('并', MHZ(400), Y22_MIX(12), { cores: '8', extra: '25000' })] },
     check: [{ key: 'Itask', m: 1, v: 275000, tol: 0.5, text: 'I<sub>任务</sub> 275,000' }, { key: 'cpi', m: 1, v: 4.32, tol: 0.005, text: 'CPI′ 4.32' }, { key: 'T', m: 1, v: 2.97e-3, tol: 0.005e-3, text: 'T<sub>并</sub> 2.97 ms' },
@@ -834,7 +834,7 @@ const MIX_PRESETS = [
     check: [{ key: 'cpi', m: 1, v: 1.75, tol: 0.005, text: 'CPI<sub>Y</sub>′ = 1.75' }, { key: 'coef', m: 1, v: 437.5e-12, tol: 0.05e-12, text: 'T<sub>Y</sub>′ = 437.5 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，Y 更快' }, { key: 'ratio', v: 1.37, tol: 0.005, text: '≈ 1.37 倍' }] }
 ];
 const BENCH_PRESETS = [
-  { id: 'y23', label: '2023 卷 Q1(c)', src: '2023-2024 主卷 Q1(c)［4 + 4 + 4 分］· 笔记 §6.5',
+  { id: 'y23', label: '2023 卷 Q1(c)', src: '2023-2024 主卷 Q1(c)［4 + 4 + 4 分］· 笔记第 8 节',
     q: '下表是两个基准程序在 A、B、C 三台机器上的执行时间（秒）。',
     parts: ['建议一个能用来比较这三台机器性能的指标，并说明理由；［4 分］', '分别以 A、B 为参考机算算术平均，哪台最慢？这种做法是现实的还是误导性的？［2+1+1 分］', '改算几何平均，同样两问。［2+1+1 分］'],
     machines: [{ name: 'A', times: ['20', '40'] }, { name: 'B', times: ['10', '80'] }, { name: 'C', times: ['40', '20'] }], ref: 0,
@@ -848,7 +848,7 @@ const BENCH_PRESETS = [
     machines: [{ name: 'P', times: ['30', '60'] }, { name: 'Q', times: ['60', '30'] }], ref: 0,
     check: [{ key: 'am', ref: 0, m: 0, v: 1, tol: 1e-9, text: '以 P 为参考 AM：P 1' }, { key: 'am', ref: 0, m: 1, v: 1.25, tol: 1e-9, text: 'Q 1.25' }, { key: 'am', ref: 1, m: 1, v: 1, tol: 1e-9, text: '以 Q 为参考 AM：Q 1' }, { key: 'am', ref: 1, m: 0, v: 1.25, tol: 1e-9, text: 'P 1.25' },
       { key: 'gmall', refs: [0, 1], v: 1, tol: 0.0005, text: 'GM 两次都是 1.000' }, { key: 'flip', mean: 'am', v: true, text: 'AM 自相矛盾' }, { key: 'total', m: 0, v: 90, tol: 0, text: '总时间都是 90 s' }, { key: 'total', m: 1, v: 90, tol: 0, text: '' }] },
-  { id: 'n64', label: '笔记 §6.4 性质三', src: '笔记 §6.4「用在时间上时，GM 与 AM 可能给出相反的排序」',
+  { id: 'n64', label: 'GM 与总时间相反', src: '笔记 7.3 节「几何平均的代价是不反映总时间」',
     q: '两组执行时间：甲 = (1 s, 100 s)，乙 = (20 s, 20 s)。分别取算术平均与几何平均（不归一化），并与总时间对照。',
     machines: [{ name: '甲', times: ['1', '100'] }, { name: '乙', times: ['20', '20'] }], ref: null,
     check: [{ key: 'am', ref: null, m: 0, v: 50.5, tol: 1e-9, text: '甲 AM 50.5' }, { key: 'gm', ref: null, m: 0, v: 10, tol: 1e-9, text: 'GM 10' }, { key: 'am', ref: null, m: 1, v: 20, tol: 1e-9, text: '乙 AM 20' }, { key: 'gm', ref: null, m: 1, v: 20, tol: 1e-9, text: 'GM 20' },

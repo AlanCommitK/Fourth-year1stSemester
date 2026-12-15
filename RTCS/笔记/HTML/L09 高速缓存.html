@@ -250,7 +250,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 <div class="box exam">
   <div class="h"><span class="tag">考情</span>2023 卷 Q2(c) 原题［6 分］</div>
   <p>「A two-way set-associative cache has lines of 16 bytes and a total size of 8 kB. The 64-MB main memory is byte addressable. Calculate and show the configuration of designed main memory addresses.」</p>
-  <p>四份主卷里 Cache 地址划分考过两道：这一道，以及与它几乎同题的 2025-26 卷 Q2(c)［6 + 2 分］，后者是二路组相联、容量 16 KB、块 32 字节、主存 16 MB，另问组数。四步可解、答案唯一。<a href="#s3">§3</a> 的计算器点「2023 卷 Q2(c)」或「2025-26 卷 Q2(c)」即载入原题，每栏展开「逐步算式」就是卷面上该写的四步与两道自查。2024-25 卷 Q2(b) 考的是 Cache 的概念、两级 Cache 的平均访存时间与 5 亿次访存的总时间［4 + 6 + 6 分］，这一页不算平均访存时间，式子与算法见笔记 §9.1 与公式卡「两级 Cache 的平均访存时间」。</p>
+  <p>四份主卷里 Cache 地址划分考过两道：这一道，以及与它几乎同题的 2025-26 卷 Q2(c)［6 + 2 分］，后者是二路组相联、容量 16 KB、块 32 字节、主存 16 MB，另问组数。四步可解、答案唯一。<a href="#s3">§3</a> 的计算器点「2023 卷 Q2(c)」或「2025-26 卷 Q2(c)」即载入原题，每栏展开「逐步算式」就是卷面上该写的四步与两道自查。2024-25 卷 Q2(b) 考的是 Cache 的概念、两级 Cache 的平均访存时间与 5 亿次访存的总时间［4 + 6 + 6 分］，这一页不算平均访存时间，式子与算法见笔记第 4 节与公式卡「两级 Cache 的平均访存时间」。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>为什么要映射</h2>
@@ -261,7 +261,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 </div>
 <p>映射函数决定了 CPU 发出的地址怎么切。一个地址指向一个<span class="term">可寻址单位</span><span class="en">（addressable unit）</span>：按字节编址时是一个字节，按字编址时是一个字（<a href="#s4">§4</a> 细讲）。设地址共 <span class="m">s + w</span> 位：</p>
 <ul>
-  <li><strong>低 <span class="m">w</span> 位是字内偏移</strong>（Word）：一块里有 <span class="m">2<sup>w</sup></span> 个可寻址单位，这 <span class="m">w</span> 位指出要的是块里的哪一个；</li>
+  <li><strong>低 <span class="m">w</span> 位是块内偏移</strong>（Word）：一块里有 <span class="m">2<sup>w</sup></span> 个可寻址单位，这 <span class="m">w</span> 位指出要的是块里的哪一个；</li>
   <li><strong>高 <span class="m">s</span> 位是块号</strong>：主存一共 <span class="m">2<sup>s</sup></span> 块，这 <span class="m">s</span> 位指出是哪一块。</li>
 </ul>
 <p>三种映射的区别，全在块号这 <span class="m">s</span> 位怎么用：</p>
@@ -274,7 +274,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 
 <h2 id="s2"><span class="n">2</span>三种映射与位宽公式</h2>
 <p>三种映射是在"查得快"和"放得灵活"之间各选一个点。全相联最灵活，但要同时比对每一行的标记，每一行都得配一套比较电路；直接映射查得最快，用行号定位后只比一行，但一个块只能去一个地方，两个映射到同一行的块轮流被用时会反复把对方挤出去，哪怕 Cache 里还有大量空行；组相联在两者之间。</p>
-<p>三种映射的参数汇总如下。符号：<span class="m">s + w</span> 是地址总位数，<span class="m">w</span> 是字内偏移位数，<span class="m">r</span> 是直接映射的行号位数，<span class="m">d</span> 是组相联的组号位数，<span class="m">k</span> 是每组行数，<span class="m">m</span> 是 Cache 行数，<span class="m">v</span> 是组数。</p>
+<p>三种映射的参数汇总如下。符号：<span class="m">s + w</span> 是地址总位数，<span class="m">w</span> 是块内偏移位数，<span class="m">r</span> 是直接映射的行号位数，<span class="m">d</span> 是组相联的组号位数，<span class="m">k</span> 是每组行数，<span class="m">m</span> 是 Cache 行数，<span class="m">v</span> 是组数。</p>
 <div class="tw"><table class="sumtab">
 <thead><tr><th></th><th>直接映射</th><th>全相联</th><th>组相联</th></tr></thead>
 <tbody>
@@ -349,7 +349,7 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
   </div>
   <div class="err" id="addrErr" hidden></div>
   <div class="err" id="calcErr" hidden></div>
-  <div class="legend"><span class="cT"><b class="t">Tag</b> 标记</span><span class="cI"><b class="i">Line</b> 行号 / <b class="i">Set</b> 组号</span><span class="cW"><b class="w">Word</b> 字内偏移</span></div>
+  <div class="legend"><span class="cT"><b class="t">Tag</b> 标记</span><span class="cI"><b class="i">Line</b> 行号 / <b class="i">Set</b> 组号</span><span class="cW"><b class="w">Word</b> 块内偏移</span></div>
   <div id="maps"></div>
 </div>
 
@@ -387,19 +387,19 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 </div>
 
 <h2 id="s5"><span class="n">5</span>命中、未命中与替换</h2>
-<p>一次读操作用三句话说完：处理器产生要读的那个字的读地址 RA；若这个字在 Cache 里，直接交给处理器；否则把<strong>包含这个字的整个块</strong>装入 Cache，再把字交给处理器。装进去的是整块而不是单独那个字，所以紧接着访问同一块里的其他字都会命中。</p>
+<p>一次读操作用三句话说完：处理器产生要读的那个字的读地址 RA；若这个字在 Cache 里，直接交给处理器；否则去主存取回<strong>包含这个字的整个块</strong>，装进 Cache 的<strong>同时</strong>把要的字交给处理器。装进去的是整块而不是单独那个字，所以紧接着访问同一块里的其他字都会命中。</p>
 <p>装入新块时，如果它能去的行都已被占用（直接映射是那唯一一行，组相联是那一组的 <span class="m">k</span> 行，全相联是全部行），就必须换出一个已有的块。换谁由<span class="term">替换算法</span><span class="en">（replacement algorithm）</span>决定。直接映射的块只有唯一一行可去，没有选择余地，<strong>不需要替换算法</strong>；全相联与组相联才需要。为了足够快，替换算法必须用硬件实现。常见的有四种：</p>
 <div class="tw"><table class="algtab">
 <thead><tr><th>算法</th><th>规则与特点</th></tr></thead>
 <tbody>
-<tr><td><strong>LRU</strong> 最近最少使用<br><span class="en">least recently used</span></td><td><strong>最有效</strong>。替换掉组里在 Cache 中<strong>待得最久、且期间没有被引用过</strong>的块。因为实现简单，LRU 是最常用的替换算法。</td></tr>
+<tr><td><strong>LRU</strong> 最近最少使用<br><span class="en">least recently used</span></td><td><strong>最有效</strong>。替换掉组里<strong>最久没有被引用过</strong>的块：从最后一次被用到的时刻算起，隔得最久的出局。因为实现简单，LRU 是最常用的替换算法。</td></tr>
 <tr><td><strong>FIFO</strong> 先进先出<br><span class="en">first in first out</span></td><td>替换掉组里在 Cache 中<strong>待得最久</strong>的块。容易用轮转或环形缓冲技术实现。</td></tr>
 <tr><td><strong>LFU</strong> 最不经常使用<br><span class="en">least frequently used</span></td><td>替换掉组里<strong>被引用次数最少</strong>的块。可以给每一行配一个计数器来实现。</td></tr>
 <tr><td>随机<br><span class="en">random</span></td><td>随机挑一个块换出。</td></tr>
 </tbody></table></div>
 <div class="box warn">
   <div class="h"><span class="tag">易错</span>LRU 和 FIFO 的定义只差半句话</div>
-  <p>FIFO：待得最久的出局，只看<strong>进来的时间</strong>。LRU：待得最久<strong>而且期间没被引用过</strong>的出局，看的是<strong>最后一次被用的时间</strong>。</p>
+  <p>FIFO：待得最久的出局，只看<strong>进来的时间</strong>。LRU：<strong>最久没被引用过</strong>的出局，看的是<strong>最后一次被用的时间</strong>。</p>
   <p>一个块如果一直在被用，FIFO 照样会把它换出去，LRU 不会。下面模拟器里的「LRU 与 FIFO 的差别」就是这句话的一个具体序列。</p>
 </div>
 
@@ -429,13 +429,13 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 
 <h2 id="recap">本页速记</h2>
 <div class="recap"><ul>
-<li>Cache 的行数比主存的块数少，所以需要<strong>映射函数</strong>把块映射到行上。地址 = 块号（高 <span class="m">s</span> 位）+ 字内偏移（低 <span class="m">w</span> 位），三种映射的区别全在块号怎么用。</li>
+<li>Cache 的行数比主存的块数少，所以需要<strong>映射函数</strong>把块映射到行上。地址 = 块号（高 <span class="m">s</span> 位）+ 块内偏移（低 <span class="m">w</span> 位），三种映射的区别全在块号怎么用。</li>
 <li><strong>直接映射</strong>：每块只能进唯一一行，地址 Tag ｜ Line ｜ Word，只比对一行。<strong>全相联</strong>：每块可进任何一行，地址只有 Tag ｜ Word，必须同时比对每一行。<strong>组相联</strong>：块先定组、组内任选，地址 Tag ｜ Set ｜ Word。</li>
 <li><span class="m">k = 1</span> 即直接映射，<span class="m">v = 1</span> 即全相联；<span class="m">k</span> 路 = <span class="m">k</span> 个直接映射 Cache 并排，每一个叫一条<strong>路</strong>。容量不变时，<strong>关联度越高，组号/行号越短、标记越长</strong>。</li>
 <li>位宽公式：块大小 = 行大小 = <span class="m">2<sup>w</sup></span>，主存块数 <span class="m">2<sup>s</sup></span>。直接：<span class="m">m = 2<sup>r</sup></span>，标记 <span class="m">s − r</span>。全相联：行数不定，标记 <span class="m">s</span>。组相联：<span class="m">v = 2<sup>d</sup></span>，<span class="m">m = k · 2<sup>d</sup></span>，Cache 大小 <span class="m">k · 2<sup>d+w</sup></span>，标记 <span class="m">s − d</span>。</li>
 <li><strong>四步</strong>：① 行大小 → <span class="m">w</span>；② 容量 ÷ 行大小 = 行数，行数 ÷ <span class="m">k</span> = 组数 → <span class="m">d</span>；③ 主存容量 → <span class="m">s + w</span>，减去 <span class="m">w</span> 得 <span class="m">s</span>；④ 标记 = <span class="m">s − d</span>。<strong>验算</strong>：三段相加 = 地址总位数；<span class="m">k · 2<sup>d+w</sup></span> 反算容量。2023 卷 Q2(c) 答案：<strong class="nw">Tag 14 ｜ Set 8 ｜ Word 4</strong>，共 26 位。</li>
 <li><strong>三个翻车点</strong>：把行数当组数；没看清按字节还是按字编址（<span class="m">2<sup>A</sup> = N</span>，<span class="m">N</span> 数的是可寻址单位）；算完不验算。</li>
-<li><strong>替换</strong>：直接映射没有选择余地，不需要替换算法；全相联与组相联才需要，且必须用硬件实现。<strong>LRU</strong> 换"待得最久且期间没被引用"的，最有效也最常用；<strong>FIFO</strong> 换"待得最久"的；<strong>LFU</strong> 换"引用次数最少"的；还有<strong>随机</strong>。LRU 与 FIFO 的区别就在"没被引用过"这半句。</li>
+<li><strong>替换</strong>：直接映射没有选择余地，不需要替换算法；全相联与组相联才需要，且必须用硬件实现。<strong>LRU</strong> 换"最久没被引用"的，最有效也最常用；<strong>FIFO</strong> 换"待得最久"的；<strong>LFU</strong> 换"引用次数最少"的；还有<strong>随机</strong>。LRU 与 FIFO 的区别就在"没被引用过"这半句。</li>
 </ul></div>
 
 <footer>
@@ -528,7 +528,7 @@ function partition(inp){
 }
 
 function fields(R,kind){
-  var T={k:'tag', name:'Tag', zh:'标记', cls:'t'}, W={k:'word', name:'Word', zh:'字内偏移', cls:'w', bits:R.w};
+  var T={k:'tag', name:'Tag', zh:'标记', cls:'t'}, W={k:'word', name:'Word', zh:'块内偏移', cls:'w', bits:R.w};
   if(kind==='direct') return [Object.assign({bits:R.direct.tag},T), {k:'line', name:'Line', zh:'行号', cls:'i', bits:R.mLog}, W];
   if(kind==='set') return [Object.assign({bits:R.set.tag},T), {k:'set', name:'Set', zh:'组号', cls:'i', bits:R.d}, W];
   return [Object.assign({bits:R.s},T), W];
@@ -708,7 +708,7 @@ function demo(R,kind){
   if(kind==='conflict'){
     if(R.mLog===R.s) return {ok:false, note:'直接映射的标记占 0 位：Cache 行数等于主存块数，每块独占一行，构造不出冲突。'};
     var A=0n, B=1n<<BigInt(R.mLog+R.w), seq=[A,B,A,B,A,B];
-    var note='A = '+hx(A)+'，B = '+hx(B)+'：两者相差 '+M(pw(R.mLog+R.w))+' 个可寻址单位，正好是整个 Cache 的容量，所以行号、组号、字内偏移全都相同，只有标记不同。直接映射里两块抢同一行，轮流访问时每次都把对方挤出去';
+    var note='A = '+hx(A)+'，B = '+hx(B)+'：两者相差 '+M(pw(R.mLog+R.w))+' 个可寻址单位，正好是整个 Cache 的容量，所以行号、组号、块内偏移全都相同，只有标记不同。直接映射里两块抢同一行，轮流访问时每次都把对方挤出去';
     if(R.mLog===0) note+='；这个配置的 Cache 只有 1 行，三种映射都只能放一块';
     else if(R.kLog===0) note+='；当前 k = 1，组相联一栏与直接映射相同；全相联里两块可以同时留下';
     else note+='；组相联里两块落进同一组，但组内有 '+R.k+' 行，可以同时留下，全相联同样';
