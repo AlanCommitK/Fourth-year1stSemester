@@ -411,7 +411,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <p>阶码的下界是 <span class="m">−126</span> 而不是 <span class="m">−127</span>，是因为 <span class="m">E</span> 的两个端点编码被留作特殊用途、没有分给普通的规格化数：<span class="m">E=0</span> 用来编码 <span class="m">±0</span> 与次正规数<span class="en">（subnormal，比最小规格化数还小的那一小段）</span>，<span class="m">E=255</span> 用来编码 <span class="m">±∞</span> 与 <strong>NaN</strong><span class="en">（not a number，装 0/0、∞−∞ 这类没有数值答案的结果）</span>。</p>
 <details class="box">
   <summary>阶码为什么用偏置而不用补码</summary>
-  <p style="margin-bottom:0">用偏置存阶码，可以让<strong>两个同号浮点数的位串直接当无符号整数比大小，结果与数值大小一致</strong>。若阶码用补码，负阶的最高位是 1，位串比较的顺序就会和数值顺序反过来，比较指令得先拆字段。偏置把这件事变成了一次整数比较。</p>
+  <p style="margin-bottom:0">用偏置存阶码，可以让<strong>两个正浮点数的位串直接当无符号整数比大小，结果与数值大小一致</strong>（两个负数比出来正好相反）。若阶码用补码，负阶的最高位是 1，位串比较的顺序就会和数值顺序对不上，比较时得先拆字段。偏置把两个正数比大小变成了一次整数比较。</p>
 </details>
 
 <h3 id="s4-4"><span class="n">4.4</span>转换五步法</h3>
@@ -441,7 +441,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <div class="h">五步是哪五步</div>
   <ol style="margin-bottom:0">
     <li><strong>定符号位</strong>——正数 0，负数 1。</li>
-    <li><strong>整数与小数分别转二进制</strong>——整数用除 2 取余，小数用<strong>乘 2 取整</strong>：每次乘 2，取走整数位，余下的继续乘。</li>
+    <li><strong>整数与小数分别转二进制</strong>——整数用<strong>除 2 取余</strong>，余数倒着读；小数用<strong>乘 2 取整</strong>，每次乘 2，取走整数位，余下的继续乘，取出的整数位正着读。</li>
     <li><strong>规格化</strong>成 <span class="m">1.f × 2<sup>e</sup></span>，记下小数点移动的位数 <span class="m">e</span>。</li>
     <li><strong>算阶码</strong> <span class="m">E = e + 127</strong>，写成 8 位二进制。</li>
     <li><strong>拼尾数</strong>——取 <span class="m">f</span>，右边补零补满 23 位，然后按 S / E / F 顺序拼接。</li>
@@ -458,9 +458,9 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p style="margin-bottom:0">2025-2026 Q1(c)：The onboard sensors generate data over a large numerical range. The onboard processor converts the sensor data into the IEEE-754 single-precision floating-point standard before processing. One of the values received from a sensor is <strong>−45.5625<sub>10</sub></strong>. Represent this number in IEEE-754 single-precision floating-point format.「Show all steps clearly to receive full marks.」［6 分］<br>三年措辞不同，要求一致：<strong>五步都要写在卷面上，只给最终位串拿不到满分。</strong></p>
 </div>
 <details class="box">
-  <summary>课件的另一条路：−88 直接对读，以及拿它当验算手段</summary>
-  <p>课件 p34、p35 演示 −88 时没走乘 2 取整，而是直接认出 <span class="m">88 = 1.375 × 2<sup>6</sup></span>，再把十进制小数 0.375 对读成二进制 <code>.011</code>，于是 <span class="m">−88 = −1.011<sub>2</sub> × 2<sup>6</sup></span>。</p>
-  <p style="margin-bottom:0">这条路只在小数部分恰好是 0.5、0.25、0.125 这类"二进制友好"的值时才好用，但它更适合<strong>反过来当验算</strong>：把算出的 <span class="m">1.f</span> 读成十进制、乘上 <span class="m">2<sup>e</sup></span>，看是否回到原数。上例 <span class="m">1.011<sub>2</sub> = 1.375</span>，<span class="m">1.375 × 64 = 88</span>，对得上。转换器最后一行做的就是这件事。</p>
+  <summary>课件第 35 页的 −88，以及从位串倒着验算</summary>
+  <p>课件第 35 页的走法与五步法同向：<span class="m">−88 = −1011000<sub>2</sub> = −1.011<sub>2</sub> × 2<sup>6</sup></span>，阶码写 <span class="m">6 + 127 = 133</span>，尾数写 <code>011</code> 后补 0。</p>
+  <p style="margin-bottom:0"><strong>验算从位串倒着读</strong>：符号位 1，负数；<span class="m">E = 133</span>，<span class="m">e = 133 − 127 = 6</span>；尾数补回左边的 1，<span class="m">1.011<sub>2</sub> = 1 + 0.25 + 0.125 = 1.375</span>；<span class="m">−1.375 × 2<sup>6</sup> = −88</span>，回到原数。转换器最后一行做的就是这件事。</p>
 </details>
 
 <h3 id="s4-5"><span class="n">4.5</span>双精度</h3>
@@ -485,7 +485,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </tbody></table></div>
 <div class="box def">
   <div class="h">这条取舍对本课程特别重要</div>
-  <p style="margin-bottom:0">实时系统看重的是<strong>最坏情况下的时间有界</strong>，而浮点运算的耗时既长又不易预测。所以许多嵌入式实时系统宁可用定点算法，也不引入浮点单元——这与 L01 讲的<strong>可预测性优先于平均性能</strong>是同一条取向。</p>
+  <p style="margin-bottom:0">没有浮点单元（FPU）的处理器只能用软件做浮点，更慢，耗时还随数据而变；实时系统看重的是<strong>最坏情况下的时间有界</strong>，这是一些嵌入式实时系统选定点算法的理由之一，与 L01 讲的<strong>可预测性优先于平均性能</strong>是同一条取向。课件第 39 页只说浮点的硬件实现复杂、慢，这一条是补充。</p>
 </div>
 
 <h2 id="s5"><span class="n">5</span>字符与其它编码</h2>
@@ -562,8 +562,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <li><strong>位宽陷阱</strong>：先做符号扩展补到目标位宽，再取反加一；正数补前导 0，负数补前导 1。</li>
 <li>硬件一律按补码运算，<strong>解释成有符号还是无符号是程序员的责任</strong>。</li>
 <li>IEEE-754 单精度 = 1 + 8 + 23，阶码<strong>偏置 127</strong>，尾数只存小数部分、整数位的 1 隐含。解码式 <span class="m">(−1)<sup>S</sup> × 1.f × 2<sup>E−127</sup></span>。双精度 = 1 + 11 + 52，<strong>偏置 1023</strong>。</li>
-<li>转换五步：定符号 → 整数与小数分别转二进制（小数用乘 2 取整）→ 规格化 → 阶码加偏置 → 拼尾数补零。真题要求写出全部步骤才给满分。验算手段：把 <span class="m">1.f</span> 读成十进制乘 <span class="m">2<sup>e</sup></span>，看是否回到原数。</li>
-<li>浮点动态范围大但硬件慢，定点快但范围与分辨率受限；实时系统常因可预测性而选定点。</li>
+<li>转换五步：定符号 → 整数与小数分别转二进制（小数用乘 2 取整）→ 规格化 → 阶码加偏置 → 拼尾数补零。真题要求写出全部步骤才给满分。验算手段：从位串倒着读，<span class="m">e = E − 127</span>，<span class="m">1.f</span> 读成十进制乘 <span class="m">2<sup>e</sup></span>，看是否回到原数。</li>
+<li>浮点动态范围大但硬件慢，定点快但范围与分辨率受限；没有浮点单元时耗时还随数据而变，这是一些实时系统选定点的理由。</li>
 <li>ASCII 锚点：<code>'0'</code>=0x30，<code>'A'</code>=0x41，<code>'a'</code>=0x61，大小写差 0x20；C 字符串以 <code>'\0'</code> 结尾，<code>Cope</code> 占 5 字节。</li>
 <li>键盘发的是<strong>扫描码</strong>（标识物理按键），字符由驱动按布局映射得到。</li>
 <li><strong>格雷码</strong> <span class="m">g = b ⊕ (b &gt;&gt; 1)</span>，相邻值只差一位，用来消除多位同时翻转时的中间假值。</li>
