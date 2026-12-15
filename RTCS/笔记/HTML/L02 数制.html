@@ -250,12 +250,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <div class="h"><span class="tag">易错</span>补零的方向不能反</div>
   <p style="margin-bottom:0">整数部分向<strong>左</strong>补零、小数部分向<strong>右</strong>补零——分组必须以基数点为基准对齐。若把上例整数部分写成 <code>11 1010 0101 0110</code> 再按左起四位一组分，结果就错了。这条只在"基数是 2 的整数次幂"的关系下成立，十进制与二进制之间<strong>没有</strong>这种捷径。</p>
 </div>
-<div class="box warn">
-  <div class="h"><span class="tag">勘误</span>课件那句"7 位只能变成 2 位十进制"只对一个例子成立</div>
-  <p style="margin-bottom:0">课件 p7、p8 在 <span class="m">1011010<sub>2</sub> = 90</span> 旁写着「7 bits binary number could turn into ONLY a 2 digit decimal number」。这对 90 成立，但作为一般命题不成立——<span class="m">1111111<sub>2</sub> = 127</span> 就是三位十进制数。<span class="m">n</span> 位二进制能表示到 <span class="m">2<sup>n</sup>−1</span>，位数换算比例是 <span class="m">n·log<sub>10</sub>2 ≈ 0.30n</span>，不成整数比，<strong>不能拿位数直接比较不同进制数的大小</strong>。</p>
-</div>
 <details class="box">
-  <summary>课件例 1：一串 32 位二进制转成十六进制与十进制</summary>
+  <summary>例 1：一串 32 位二进制转成十六进制与十进制</summary>
   <p><code>00000000000000000000000000110111</code> 表示的十六进制数与十进制数是多少？</p>
   <p style="margin-bottom:0">四位一组：<code>0011 0111</code> → 十六进制 <strong>37</strong>（前面 24 个 0 不写）。十进制：<span class="m">2<sup>5</sup>+2<sup>4</sup>+2<sup>2</sup>+2<sup>1</sup>+2<sup>0</sup> = 32+16+4+2+1 = <strong>55</strong></span>。</p>
 </details>
@@ -309,7 +305,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </div>
 
 <details class="box">
-  <summary>课件例 2、例 3：±512 的 16 位补码</summary>
+  <summary>例 2、例 3：±512 的 16 位补码</summary>
   <p><strong>例 2</strong>　<span class="m">512 = 2<sup>9</sup></span>，即第 9 位为 1：<code>0000 0010 0000 0000</code>。正数的补码就是它本身。</p>
   <p style="margin-bottom:0"><strong>例 3</strong>　对例 2 的结果取反得 <code>1111 1101 1111 1111</code>，加一得 <code>1111 1110 0000 0000</code>。</p>
 </details>
@@ -321,7 +317,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p class="sub">8 位位串，只改 0 和 1。</p>
   <div class="row">
     <label>位串</label><input type="text" id="bp" value="10100111" size="12" class="mono" oninput="readThree()">
-    <button class="btn" onclick="document.getElementById('bp').value='10100111';readThree()">课件那串</button>
+    <button class="btn" onclick="document.getElementById('bp').value='10100111';readThree()">10100111</button>
     <button class="btn" onclick="document.getElementById('bp').value='10000000';readThree()">10000000</button>
   </div>
   <div class="three">
@@ -332,9 +328,9 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </div>
 
 <div class="box warn">
-  <div class="h"><span class="tag">易错</span>课件两页的读法不一：p15 按原码，p16 起按补码</div>
-  <p>课件 p15 给 <code>10100111</code> 标的有符号值是 <strong>−39</strong>，那是上面的<strong>原码</strong>读法；但紧接着 p16 定义 "Signed number (Two's complement)"，按<strong>补码</strong>同一串位是 <strong>−89</strong>。两个数都不是笔误，只是切换了解释规则而课件没有点破。</p>
-  <p>两种读法都有出处。补码一侧：p16 的定义；C 语言的 <code>int</code>、硬件的加法器，以及四份主卷里涉及有符号整数的题（算术移位、符号扩展）用的都是补码；ARM 也按补码解释有符号的字节、半字和字（L12 课件第 6 页）。原码一侧：p15 这个例子，以及 Tutorial 1 Q22(b) 的官方答案，它把 ARM 寄存器 R0 里的 <span class="m">C5700000<sub>16</sub></span> 按原码读成 −1,164,967,936。</p>
+  <div class="h"><span class="tag">易错</span>有符号数有两种读法，题目没写明时怎么答</div>
+  <p>同一串 <code>10100111</code>，按<strong>原码</strong>读是 <strong>−39</strong>，按<strong>补码</strong>读是 <strong>−89</strong>。两个数都没算错，只是解释规则不同。</p>
+  <p>两种读法都有出处。补码一侧：C 语言的 <code>int</code>、硬件的加法器，以及四份主卷里涉及有符号整数的题（算术移位、符号扩展）用的都是补码；ARM 也按补码解释有符号的字节、半字和字。原码一侧：Tutorial 1 Q22(b) 的官方答案，它把 ARM 寄存器 R0 里的 <span class="m">C5700000<sub>16</sub></span> 按原码读成 −1,164,967,936。</p>
   <p style="margin-bottom:0">所以题目只说 signed、没写读法时，<strong>主答补码，括号里注明原码读法的值</strong>，两边的出处都照顾到：T1 Q22(b) 的作答写补码 −982,515,712，括注原码读法 −1,164,967,936（核对见「Tutorial 1-4 对照精讲」的 T1 Q22 一节）。题目写明 sign-and-magnitude 时按原码。</p>
 </div>
 
@@ -367,7 +363,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <h2 id="s4"><span class="n">4</span>浮点数</h2>
 <h3><span class="n">4.1</span>定长位串装不下所有实数</h3>
 <p>先补一个到这里为止一直没定义的词：<span class="term">定点数</span><span class="en">（fixed-point number）</span>指<strong>小数点的位置由格式写死、不随数值变化</strong>的表示法。<a href="#s3">§3</a> 讲的整数就是定点数的特例——小数点钉死在最右端。</p>
-<p>计算机内存有限，总得在某处截断。于是真正的问题变成三个：<strong>①</strong>需要多少精度？<strong>②</strong>精度需要在哪里？<strong>③</strong>整数位和小数位各分几位？课件用三个人的需求把它们具体化：</p>
+<p>计算机内存有限，总得在某处截断。于是真正的问题变成三个：<strong>①</strong>需要多少精度？<strong>②</strong>精度需要在哪里？<strong>③</strong>整数位和小数位各分几位？看三个人的需求就具体了：</p>
 <div class="tw"><table>
 <thead><tr><th style="width:9rem">谁</th><th>需求</th></tr></thead>
 <tbody>
@@ -422,9 +418,9 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p class="sub">输入十进制，实时给出五步过程、32 位位串、十六进制，以及回代验算。</p>
   <div class="row">
     <label>十进制</label><input type="text" id="fv" value="17.375" style="width:10rem" oninput="ieeeGo()">
-    <button class="btn" onclick="setF('17.375')">17.375 课件例5</button>
-    <button class="btn" onclick="setF('105')">105 课件例4</button>
-    <button class="btn" onclick="setF('-88')">−88 课件</button>
+    <button class="btn" onclick="setF('17.375')">17.375 例 5</button>
+    <button class="btn" onclick="setF('105')">105 例 4</button>
+    <button class="btn" onclick="setF('-88')">−88</button>
     <button class="btn" onclick="setF('33.8125')">33.8125 真题22</button>
     <button class="btn" onclick="setF('-121.3125')">−121.3125 真题23</button>
     <button class="btn" onclick="setF('-45.5625')">−45.5625 真题25</button>
@@ -458,8 +454,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p style="margin-bottom:0">2025-2026 Q1(c)：The onboard sensors generate data over a large numerical range. The onboard processor converts the sensor data into the IEEE-754 single-precision floating-point standard before processing. One of the values received from a sensor is <strong>−45.5625<sub>10</sub></strong>. Represent this number in IEEE-754 single-precision floating-point format.「Show all steps clearly to receive full marks.」［6 分］<br>三年措辞不同，要求一致：<strong>五步都要写在卷面上，只给最终位串拿不到满分。</strong></p>
 </div>
 <details class="box">
-  <summary>课件第 35 页的 −88，以及从位串倒着验算</summary>
-  <p>课件第 35 页的走法与五步法同向：<span class="m">−88 = −1011000<sub>2</sub> = −1.011<sub>2</sub> × 2<sup>6</sup></span>，阶码写 <span class="m">6 + 127 = 133</span>，尾数写 <code>011</code> 后补 0。</p>
+  <summary>再看一个 −88，以及从位串倒着验算</summary>
+  <p>按五步法：<span class="m">−88 = −1011000<sub>2</sub> = −1.011<sub>2</sub> × 2<sup>6</sup></span>，阶码写 <span class="m">6 + 127 = 133</span>，尾数写 <code>011</code> 后补 0。</p>
   <p style="margin-bottom:0"><strong>验算从位串倒着读</strong>：符号位 1，负数；<span class="m">E = 133</span>，<span class="m">e = 133 − 127 = 6</span>；尾数补回左边的 1，<span class="m">1.011<sub>2</sub> = 1 + 0.25 + 0.125 = 1.375</span>；<span class="m">−1.375 × 2<sup>6</sup> = −88</span>，回到原数。转换器最后一行做的就是这件事。</p>
 </details>
 
@@ -485,7 +481,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </tbody></table></div>
 <div class="box def">
   <div class="h">这条取舍对本课程特别重要</div>
-  <p style="margin-bottom:0">没有浮点单元（FPU）的处理器只能用软件做浮点，更慢，耗时还随数据而变；实时系统看重的是<strong>最坏情况下的时间有界</strong>，这是一些嵌入式实时系统选定点算法的理由之一，与 L01 讲的<strong>可预测性优先于平均性能</strong>是同一条取向。课件第 39 页只说浮点的硬件实现复杂、慢，这一条是补充。</p>
+  <p style="margin-bottom:0">没有浮点单元（FPU）的处理器只能用软件做浮点，更慢，耗时还随数据而变；实时系统看重的是<strong>最坏情况下的时间有界</strong>，这是一些嵌入式实时系统选定点算法的理由之一，与 L01 讲的<strong>可预测性优先于平均性能</strong>是同一条取向。</p>
 </div>
 
 <h2 id="s5"><span class="n">5</span>字符与其它编码</h2>
@@ -514,7 +510,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 <h3><span class="n">5.2</span>C 语言里的字符与字符串</h3>
 <p>字符串是<strong>变长</strong>的。变长带来一个问题：怎么知道它到哪结束？C 的答案是<strong>用值为 0 的字节（ASCII 的 NUL，写作 <code>'\0'</code>）作为结束标记</strong>。所以 <code>Cope</code> 实际占 <strong>5 个字节</strong>。</p>
-<p>C 里的字符串就是一个 <code>char</code> 数组，课件给的 <code>strcpy</code> 正是靠这个结束符控制循环：</p>
+<p>C 里的字符串就是一个 <code>char</code> 数组，下面的 <code>strcpy</code> 正是靠这个结束符控制循环：</p>
 <pre><code>void strcpy (char x[], char y[]) {
   int i = 0;
   while ((x[i] = y[i]) != '\0')   /* 先复制，再用复制的值判断是不是结束符 */
@@ -539,7 +535,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <p>键盘送给主机的<strong>不是 ASCII 码</strong>，而是<span class="term">扫描码</span><span class="en">（scancode）</span>——它标识的是<strong>哪个物理按键</strong>，而不是哪个字符。按下和松开同一个键会发出不同的码，主机端的驱动再根据当前的键盘布局和 Shift、Ctrl 等修饰键的状态，把扫描码映射成字符。</p>
 <div class="box def">
   <div class="h">这层间接换来了什么</div>
-  <p style="margin-bottom:0"><strong>换一套键盘布局（比如美式换成德式）只要改软件设置、不用换硬件</strong>——同一个物理键发出的扫描码没变，变的只是驱动那张映射表。课件展示的是典型的 PC 101 键盘扫描码表，不需要记具体数值，记住这层映射关系即可。</p>
+  <p style="margin-bottom:0"><strong>换一套键盘布局（比如美式换成德式）只要改软件设置、不用换硬件</strong>——同一个物理键发出的扫描码没变，变的只是驱动那张映射表。扫描码表的具体数值不需要记，记住这层映射关系即可。</p>
 </div>
 
 <h3><span class="n">5.4</span>格雷码</h3>
@@ -549,7 +545,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <thead><tr><th style="width:6rem">十进制</th><th style="width:11rem">普通二进制</th><th>格雷码</th></tr></thead><tbody></tbody></table></div>
 <div class="eq"><span class="m">g = b ⊕ (b &gt;&gt; 1)</span><span class="lbl">(8)</span></div>
 <p>它的价值来自"只差一位"这条性质。普通二进制里 <span class="m">3 → 4</span> 是 <code>011 → 100</code>，三位同时翻转；在真实电路里三位不可能严格同时改变，中间会短暂出现 <code>111</code>、<code>001</code> 之类的假值。若这时正好去采样（比如读一个旋转编码器的角度），读到的就是一个完全错误的位置。换成格雷码，<span class="m">3 → 4</span> 是 <code>010 → 110</code>，只有最高位翻转，中间态不存在，假值也就无从产生。</p>
-<p>课件另外列了平衡格雷码、<span class="m">N</span> 元格雷码、二维格雷码、顺序格雷码四种变体。本课程只用上表这种二进制反射格雷码，其余知道存在即可，不展开。</p>
+<p>格雷码还有几种变体：平衡格雷码、<span class="m">N</span> 元格雷码、二维格雷码、顺序格雷码。本课程只用上表这种二进制反射格雷码，其余知道存在即可，不展开。</p>
 
 <h2 id="recap">本讲速记</h2>
 <div class="recap"><ul>

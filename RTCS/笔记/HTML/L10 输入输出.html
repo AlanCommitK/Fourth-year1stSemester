@@ -207,9 +207,9 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </div>
 
 <h2 id="s1"><span class="n">1</span>处理器要出面几次</h2>
-<p>处理器比外设快得多，三种 I/O 技术是对付这道速度差的三种办法。下表左两列是课件的定义，右列是把一个数据块读进内存时处理器出面的次数（笔记 §5.2 对照课件的三张流程图得出）：</p>
+<p>处理器比外设快得多，三种 I/O 技术是对付这道速度差的三种办法。下表中间一列是定义，右列是把一个数据块读进内存时处理器出面的次数：</p>
 <div class="tw"><table>
-<thead><tr><th style="width:9.5rem">技术</th><th>课件的定义</th><th style="width:13rem">读一块数据，处理器出面</th></tr></thead>
+<thead><tr><th style="width:9.5rem">技术</th><th>定义</th><th style="width:13rem">读一块数据，处理器出面</th></tr></thead>
 <tbody>
 <tr><td><span class="term">程序控制 I/O</span><br><span class="en">programmed I/O</span></td><td>处理器执行一段程序直接控制 I/O 操作，发出命令后<strong>必须一直等到操作完成</strong></td><td><strong>全程</strong>：反复读状态位直到数据就绪，整块搬完前一步都离不开</td></tr>
 <tr><td><span class="term">中断驱动 I/O</span><br><span class="en">interrupt-driven I/O</span></td><td>处理器发出 I/O 命令后继续执行别的指令，I/O 模块干完活再<strong>中断</strong>处理器</td><td><strong>每个字一次</strong>；设备带缓冲区时，每满一个缓冲区一次</td></tr>
@@ -327,7 +327,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <li><strong>DMA</strong>：处理器只在每块的头尾出面。开头把四样信息（读还是写、设备地址、内存起始位置、字数）交给 DMA 模块，结尾响应一次传完的中断；块内逐字节的搬运由 DMA 模块完成。于是只剩每块的处理器开销 <span class="v"><span class="m">t</span><sub>块</sub></span>：</li>
 </ul>
 <div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每块的字节数</span></span>，</span>　<span class="v"><span class="m">f = n × t</span><sub>块</sub></span><span class="lbl">(6)</span></div>
-<p>课件没有给 DMA 的数值。四份主卷里 2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 给了 DMA 的数值，问的是传一块数据要多久，没有给每块的处理器开销，所以式 (6) 的占用率仍没有真题数值。式 (6) 是按笔记 §5.2"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的固定开销，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断（这层与中断的对比是笔记 §8.2 补的，课件给的是断点位置不同、偷走一个总线周期）；课件没有给它的数值，这里不计入。</p>
+<p>四份主卷里 2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 给了 DMA 的数值，问的是传一块数据要多久，没有给每块的处理器开销，所以式 (6) 的占用率没有真题数值。式 (6) 是按笔记 §5.2"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的固定开销，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断，这里不计入。</p>
 
 <div class="tool" id="tCmp">
   <h4>同一台设备，三种技术各占多少处理器时间</h4>
@@ -340,7 +340,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <details class="box"><summary>逐步算式</summary><div class="steps" id="cSteps"></div></details>
 </div>
 
-<p>以 2022 卷那台 8000 B/s 的设备为例：DMA 去掉的只是每字节那一项，每块的固定开销还在。块仍是 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> 仍是 100 μs 时，DMA 是 500 × 100 × 10<sup>−6</sup> = 0.05，即 5%，比 (iii) 的 6.6% 低得不多；每块加到 512 字节，每秒只剩 8000 / 512 = 15.625 块，占用率降到 15.625 × 100 × 10<sup>−6</sup> ≈ 0.156%。这与课件"数据量大时用 DMA"的说法一致：块越大，每块那份固定开销摊得越薄。</p>
+<p>以 2022 卷那台 8000 B/s 的设备为例：DMA 去掉的只是每字节那一项，每块的固定开销还在。块仍是 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> 仍是 100 μs 时，DMA 是 500 × 100 × 10<sup>−6</sup> = 0.05，即 5%，比 (iii) 的 6.6% 低得不多；每块加到 512 字节，每秒只剩 8000 / 512 = 15.625 块，占用率降到 15.625 × 100 × 10<sup>−6</sup> ≈ 0.156%。所以数据量大时适合用 DMA：块越大，每块那份固定开销摊得越薄。</p>
 
 <h2 id="recap">本页速记</h2>
 <div class="recap"><ul>
@@ -636,7 +636,7 @@ var IO = (function(){
     q23d: {sum: '(ii) 的答案要点（笔记 §6.5）',
       html: '<p><strong>答：不是最优。</strong>量化依据：<span class="m">η</span> = 60 / 288,000 = 1/4800，每 4800 次扫描里只有 1 次真的查到命令，其余 99.98% 的扫描完全是空转，白白耗费处理器时间和功耗。</p>' +
             '<p><strong>更好的做法：改成中断驱动 I/O。</strong>键盘有按键时主动向处理器发中断，处理器平时完全不用管它：288,000 次扫描 → 60 次中断服务。</p>' +
-            '<p>笔记补了一层权衡（课件没有讨论）：轮询的时延是确定的，最坏 100 ms，而且不需要中断控制器、代码更简单，对硬实时系统，可预测性有时比平均效率更重要；但人按键是稀疏的随机事件（60 次 / 8 小时），确定性在这里没有价值，浪费却是 4800 倍，所以中断明显更合适。</p>'},
+            '<p>还有一层权衡：轮询的时延是确定的，最坏 100 ms，而且不需要中断控制器、代码更简单，对硬实时系统，可预测性有时比平均效率更重要；但人按键是稀疏的随机事件（60 次 / 8 小时），确定性在这里没有价值，浪费却是 4800 倍，所以中断明显更合适。</p>'},
     z19: {sum: '该不该改（公式卡答案）',
       html: '<p><strong>该改。</strong>平均每 8640 次扫描才碰上一次真数据，99.99% 的扫描是空转；改成中断后一天只需 200 次中断服务。</p>' +
             '<p>成立的前提：传感器有中断输出，或能挂到外部中断引脚上，而且系统要的是事件捕获，不是定周期采样。若要的是固定速率采样，或必须保证最坏时延可预测（轮询最坏就是一个 50 ms 周期），保留轮询反而更合适。</p>'}

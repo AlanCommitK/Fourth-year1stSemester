@@ -254,19 +254,19 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <header class="top">
   <div class="kicker">Lecture 17 — Multicore Computers</div>
   <h1>Amdahl 定律：多核能快多少</h1>
-  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。课件的两个例子、三道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
+  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。两道例题、三道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
 </header>
 
 <div class="box exam">
   <div class="h"><span class="tag">考情</span>四份主卷里三份各考一道 Amdahl 定律的计算</div>
-  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器），2024-25 卷 Q4(c)(ii) 考过 2 分（串行部分 15%、六个处理器），2025-26 卷没有考。课件第 8–9 页的集群例子与 2022 卷 Q4(b) 几乎同题；2024-25 卷 Q4(c)(ii) 与 2023 卷 Q4(c)(i) 几乎同题，与课件第 7 页的例子问法相同、只差数字。课件末尾 Sample Question 第一问是举例解释 Amdahl 定律。</p>
+  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器），2024-25 卷 Q4(c)(ii) 考过 2 分（串行部分 15%、六个处理器），2025-26 卷没有考。例题里 5 台集群那道与 2022 卷 Q4(b) 几乎同题；2024-25 卷 Q4(c)(ii) 与 2023 卷 Q4(c)(i) 几乎同题，和例题里 8 个处理器那道问法相同、只差数字。Sample Question 第一问是举例解释 Amdahl 定律。</p>
   <p>2022 卷 Q1(d) 的八核并行也问加速比，但那道题从 CPI 算出两边的时间再相除，不用这条定律，解法在 L03 的八核并行一节。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>定律</h2>
 
 <h3 id="s1-1"><span class="n">1.1</span>加速比与 Amdahl 定律</h3>
-<p>课件第 6 页先定义<span class="term">加速比</span><span class="en">（speedup）</span>：同一个程序在单个处理器上的执行时间，除以它在 <span class="m">N</span> 个并行处理器上的执行时间。</p>
+<p>先定义<span class="term">加速比</span><span class="en">（speedup）</span>：同一个程序在单个处理器上的执行时间，除以它在 <span class="m">N</span> 个并行处理器上的执行时间。</p>
 <div class="eq"><span class="mx"><i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(1)</span></div>
 <p><span class="m">T</span><sub>1</sub> 是单处理器上的执行时间，<span class="m">T<sub>N</sub></span> 是 <span class="m">N</span> 个处理器上的执行时间。加速比是 3，就是 <span class="m">N</span> 个处理器用的时间只有单个处理器的三分之一。</p>
 
@@ -275,29 +275,29 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <p>设 <span class="m">f</span> 是程序中<strong>能并行</strong>的部分占单处理器执行时间的比例，<span class="mx">1 − <i>f</i></span> 是仍然<strong>只能串行</strong>的比例，那么用 <span class="m">N</span> 个处理器能得到的最大加速比是</p>
   <div class="eq" style="margin:.8rem 0 .2rem"><span class="mx"><i>S</i> = <span class="frac"><span>1</span><span>(1 − <i>f</i>) + <i>f</i>/<i>N</i></span></span></span><span class="lbl">(2)</span></div>
 </div>
-<p>式 (2) 的来历（课件只给了结论，推导是我补的）：把单处理器上的执行时间记作 1，其中 <span class="mx">1 − <i>f</i></span> 只能串行，<span class="m">f</span> 能分给 <span class="m">N</span> 个处理器。串行那一段用多少个处理器都还是 <span class="mx">1 − <i>f</i></span>；能并行的那一段被 <span class="m">N</span> 个处理器均分，缩成 <span class="mx"><i>f</i>/<i>N</i></span>。新的执行时间是 <span class="mx">(1 − <i>f</i>) + <i>f</i>/<i>N</i></span>，用 1 除以它就是式 (2)。"最大"的意思是：假设并行那一段能被完美均分，而且没有任何额外开销。<a href="#s3-1">§3.1 的时间条</a>把这两段按比例画了出来。</p>
+<p>式 (2) 的来历：把单处理器上的执行时间记作 1，其中 <span class="mx">1 − <i>f</i></span> 只能串行，<span class="m">f</span> 能分给 <span class="m">N</span> 个处理器。串行那一段用多少个处理器都还是 <span class="mx">1 − <i>f</i></span>；能并行的那一段被 <span class="m">N</span> 个处理器均分，缩成 <span class="mx"><i>f</i>/<i>N</i></span>。新的执行时间是 <span class="mx">(1 − <i>f</i>) + <i>f</i>/<i>N</i></span>，用 1 除以它就是式 (2)。"最大"的意思是：假设并行那一段能被完美均分，而且没有任何额外开销。<a href="#s3-1">§3.1 的时间条</a>把这两段按比例画了出来。</p>
 
 <h3 id="s1-2"><span class="n">1.2</span>上限与效率</h3>
 <p><span class="m">N</span> 越大，<span class="mx"><i>f</i>/<i>N</i></span> 越小，但分母永远不会小于 <span class="mx">1 − <i>f</i></span>，所以加速比有一个上限，加多少处理器都超不过它：</p>
 <div class="eq"><span class="mx"><i>S</i><sub>max</sub> = <span class="frac"><span>1</span><span>1 − <i>f</i></span></span></span><span class="lbl">(3)</span></div>
 <p>上限只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时上限是 10，<span class="mx"><i>f</i> = 0.6</span> 时只有 2.5。目标加速比不低于上限时，加多少台都达不到，<a href="#s4">§4 的反解</a>会碰到这种情况。</p>
-<p><span class="term">效率</span><span class="en">（efficiency）</span><span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 是加速比除以处理器数，表示平均每个处理器发挥出单机的几成。课件没有讲效率，这是并行计算里的通用定义（我补的）。它把"台数越多、每台越闲"变成一个数：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span> 时 <span class="mx"><i>S</i> ≈ 4.71</span>，<span class="mx"><i>E</i> ≈ 58.8%</span>；<span class="mx"><i>N</i> = 64</span> 时 <span class="mx"><i>S</i> ≈ 8.77</span>，<span class="mx"><i>E</i></span> 只剩约 13.7%。</p>
+<p><span class="term">效率</span><span class="en">（efficiency）</span><span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 是加速比除以处理器数，表示平均每个处理器发挥出单机的几成。它把"台数越多、每台越闲"变成一个数：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span> 时 <span class="mx"><i>S</i> ≈ 4.71</span>，<span class="mx"><i>E</i> ≈ 58.8%</span>；<span class="mx"><i>N</i> = 64</span> 时 <span class="mx"><i>S</i> ≈ 8.77</span>，<span class="mx"><i>E</i></span> 只剩约 13.7%。</p>
 
 <h3 id="s1-3"><span class="n">1.3</span>集群上的时间先换回单机</h3>
-<p>式 (2) 里的 <span class="m">f</span> 是按<strong>单机</strong>执行时间算的比例。课件第 8–9 页的例子和 2022 卷 Q4(b) 给的却是<strong>集群上</strong>的时间分配。<span class="term">集群</span><span class="en">（cluster）</span>是一组互连起来、作为一个计算资源一起工作的完整计算机。题目的说法是：在 <span class="mx"><i>N</i><sub>0</sub></span> 台的集群上测得总时间 <span class="m">T</span>，其中比例 <span class="m">p</span> 的时间是 <span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑，其余 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 只有 1 台在跑。</p>
+<p>式 (2) 里的 <span class="m">f</span> 是按<strong>单机</strong>执行时间算的比例。5 台集群那道例题和 2022 卷 Q4(b) 给的却是<strong>集群上</strong>的时间分配。<span class="term">集群</span><span class="en">（cluster）</span>是一组互连起来、作为一个计算资源一起工作的完整计算机。题目的说法是：在 <span class="mx"><i>N</i><sub>0</sub></span> 台的集群上测得总时间 <span class="m">T</span>，其中比例 <span class="m">p</span> 的时间是 <span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑，其余 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 只有 1 台在跑。</p>
 <p>换回单机的办法，是把这些活全挪到一台计算机上，看它要跑多久：<span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑的那 <span class="mx"><i>pT</i></span> 里，每台各干了 <span class="mx"><i>pT</i></span> 的活，一台单机全干要 <span class="mx"><i>N</i><sub>0</sub><i>pT</i></span>；只有 1 台在跑的 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 不变。于是</p>
 <div class="eq" style="font-size:1.08rem"><span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i>，&nbsp; <i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i></span></span> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>，&nbsp; <i>f</i> = <span class="frac"><span><i>N</i><sub>0</sub><i>p</i></span><span><i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span></span></span><span class="lbl">(4)</span></div>
-<p>课件只按具体数字算，没有写这组通式，式 (4) 是我推的；公式卡里把台数也记作 <span class="m">N</span>，这里记作 <span class="mx"><i>N</i><sub>0</sub></span>，是为了和之后改用的台数分开。之后若并行部分改用 <span class="m">N</span> 台（2022 卷 (ii) 的 17 台），<span class="m">f</span> 不变，照式 (2) 算。</p>
+<p>公式卡里把台数也记作 <span class="m">N</span>，这里记作 <span class="mx"><i>N</i><sub>0</sub></span>，是为了和之后改用的台数分开。之后若并行部分改用 <span class="m">N</span> 台（2022 卷 (ii) 的 17 台），<span class="m">f</span> 不变，照式 (2) 算。</p>
 
 <div class="box warn">
   <div class="h"><span class="tag">易错</span>p 不是 f，也不是串行比例</div>
   <p><span class="m">p</span> 是<strong>集群上</strong>那段并行时间占集群总时间 <span class="m">T</span> 的比例；<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例。2022 卷 Q4(b) 里 <span class="mx"><i>p</i> = 25%</span>，直接拿 <span class="mx"><i>f</i> = 0.25</span> 去算，得到 <span class="mx">1/(0.75 + 0.25/9) ≈ 1.29</span>，是错的；正确的 <span class="m">f</span> 是 0.75。</p>
-  <p>把 25% 当成串行比例（<span class="mx">1 − <i>f</i> = 0.25</span>），这道题碰巧也能算出 3 和 3.4，因为 9 台时单机上的串行比例恰好也是 0.25。换一组数就对不上了：课件那道 5 台、40% 的例子，把 40% 当成串行比例，算得 <span class="mx">1/(0.4 + 0.6/5) ≈ 1.92</span>，课件的答案是 2.6（这一段是我补的）。</p>
-  <p>恰好相等的条件：单机上的串行比例 <span class="mx">(1 − <i>p</i>)/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span> 等于 <span class="m">p</span>，整理得 <span class="mx">(1 − <i>p</i>)<sup>2</sup> = <i>N</i><sub>0</sub><i>p</i><sup>2</sup></span>，即 <span class="mx"><i>p</i> = 1/(1 + √<i>N</i><sub>0</sub>)</span>；<span class="mx"><i>N</i><sub>0</sub> = 9</span> 时正好是 <span class="mx">1/(1 + 3) = 0.25</span>（这个条件是我推的）。</p>
+  <p>把 25% 当成串行比例（<span class="mx">1 − <i>f</i> = 0.25</span>），这道题碰巧也能算出 3 和 3.4，因为 9 台时单机上的串行比例恰好也是 0.25。换一组数就对不上了：5 台、40% 那道例题，把 40% 当成串行比例，算得 <span class="mx">1/(0.4 + 0.6/5) ≈ 1.92</span>，正确答案是 2.6。</p>
+  <p>恰好相等的条件：单机上的串行比例 <span class="mx">(1 − <i>p</i>)/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span> 等于 <span class="m">p</span>，整理得 <span class="mx">(1 − <i>p</i>)<sup>2</sup> = <i>N</i><sub>0</sub><i>p</i><sup>2</sup></span>，即 <span class="mx"><i>p</i> = 1/(1 + √<i>N</i><sub>0</sub>)</span>；<span class="mx"><i>N</i><sub>0</sub> = 9</span> 时正好是 <span class="mx">1/(1 + 3) = 0.25</span>。</p>
 </div>
 
 <h2 id="s2"><span class="n">2</span>例题与真题</h2>
-<p>七道题依次是课件的两个例子、三道真题（按年份）和公式卡自测第 27、28 题。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
+<p>七道题依次是两道例题、三道真题（按年份）和公式卡自测第 27、28 题。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
 
 <div class="tool" id="ex">
   <h4>一键载入</h4>
@@ -385,11 +385,11 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <div class="box exam">
   <div class="h"><span class="tag">两种读法</span>2023 卷 Q4(c)(ii)</div>
   <p>题目问加几台才能让 speedup 比 6 台时提高 50%。按整体加速比读，目标是 <span class="mx">2 × 1.5 = 3</span>，高过上限 <span class="mx">1/0.4 = 2.5</span>，加多少处理器都做不到。把 speedup 读成<strong>并行那一段</strong>的提速：6 台时这一段快了 6 倍，提高 50% 是 9 倍，也就是用 9 台、再加 3 台；这样算整体加速比是 <span class="mx">1/(0.4 + 0.6/9) = 15/7 ≈ 2.14</span>，只比现在高约 7%。</p>
-  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
+  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
 </div>
 
 <h2 id="s5"><span class="n">5</span>加速比曲线</h2>
-<p>课件第 10 页画的是串行部分占 0%、2%、5%、10% 时加速比随处理器个数的变化：0% 是一条斜率为 1 的直线，8 个处理器时正好是 8；串行部分越大，曲线越早弯下来，10% 那条在 8 个处理器时约为 4.7。下图画的是 §3 当前那个 <span class="m">f</span> 的曲线，并标出 §3 的 <span class="m">N</span> 与 §4 的目标。</p>
+<p>串行部分占 0%、2%、5%、10% 时，加速比随处理器个数的变化各不相同：0% 是一条斜率为 1 的直线，8 个处理器时正好是 8；串行部分越大，曲线越早弯下来，10% 那条在 8 个处理器时约为 4.7。下图画的是 §3 当前那个 <span class="m">f</span> 的曲线，并标出 §3 的 <span class="m">N</span> 与 §4 的目标。</p>
 <figure>
   <div class="row" style="margin-bottom:.5rem">
     <label for="xr">横轴到</label>
@@ -406,8 +406,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 </figure>
 
 <h2 id="s6"><span class="n">6</span>开销与最优台数</h2>
-<p>课件第 11 页：软件通常还会有<span class="term">开销</span><span class="en">（overhead）</span>，来自在多个处理器之间通信和分配工作，以及维护<span class="term">缓存一致性</span><span class="en">（cache coherence，几个处理器各自缓存同一块数据时，保证它们看到的值一致）</span>。这些开销让性能曲线先升到一个峰值，然后因为使用多个处理器的开销（例如协调与操作系统管理）越来越重而开始下降。这一页的图里四条曲线标着 5%、10%、15%、20%（课件没有说明这几个百分比指什么），都在 5 个处理器左右到顶。式 (2) 里没有开销这一项，所以它给出的是不计开销时的上限。</p>
-<p>课件没有给开销的式子。下面用一个最简单的模型演示先升后降（模型是我补的，不是课件或真卷的式子）：每多用一个处理器，执行时间多出单机时间的 <span class="m">c</span> 倍，单机时间仍记作 1，</p>
+<p>软件通常还会有<span class="term">开销</span><span class="en">（overhead）</span>，来自在多个处理器之间通信和分配工作，以及维护<span class="term">缓存一致性</span><span class="en">（cache coherence，几个处理器各自缓存同一块数据时，保证它们看到的值一致）</span>。这些开销让性能曲线先升到一个峰值，然后因为使用多个处理器的开销（例如协调与操作系统管理）越来越重而开始下降。典型的曲线在 5 个处理器左右就到顶。式 (2) 里没有开销这一项，所以它给出的是不计开销时的上限。</p>
+<p>下面用一个最简单的模型演示先升后降（只帮助理解，四份真卷都没有用到它）：每多用一个处理器，执行时间多出单机时间的 <span class="m">c</span> 倍，单机时间仍记作 1，</p>
 <div class="eq"><span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <span class="frac"><span><i>f</i></span><span><i>N</i></span></span> + <i>c</i>(<i>N</i> − 1)，&nbsp; <i>S</i> = <span class="frac"><span>1</span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(6)</span></div>
 <p><span class="mx"><i>f</i>/<i>N</i></span> 随 <span class="m">N</span> 增大而减小，<span class="mx"><i>c</i>(<i>N</i> − 1)</span> 随 <span class="m">N</span> 增大而增大，两者此消彼长，执行时间在中间某处最短，加速比在那里到顶。令 <span class="mx"><i>T</i><sub><i>N</i></sub></span> 对 <span class="m">N</span> 的导数为零：<span class="mx">−<i>f</i>/<i>N</i><sup>2</sup> + <i>c</i> = 0</span>，得 <span class="mx"><i>N</i> = √(<i>f</i>/<i>c</i>)</span>；台数只能取整数，比较它两侧的两个整数，执行时间短的那个就是最优台数。<span class="mx"><i>c</i> = 0</span> 时式 (6) 退回式 (2)。</p>
 
@@ -432,12 +432,12 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <h2 id="recap">本讲速记</h2>
 <div class="recap"><ul>
 <li><strong>加速比</strong> <span class="mx"><i>S</i> = <i>T</i><sub>1</sub>/<i>T</i><sub><i>N</i></sub></span>；<strong>Amdahl 定律</strong> <span class="mx"><i>S</i> = 1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>)</span>，<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例；算出的是并行段完美均分、没有开销时的最大值。</li>
-<li><strong>上限</strong> <span class="mx">1/(1 − <i>f</i>)</span>，只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时 10，<span class="mx"><i>f</i> = 0.6</span> 时 2.5。效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 随台数增加一路下降（效率是补充的）。</li>
+<li><strong>上限</strong> <span class="mx">1/(1 − <i>f</i>)</span>，只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时 10，<span class="mx"><i>f</i> = 0.6</span> 时 2.5。效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 随台数增加一路下降。</li>
 <li><strong>集群上的时间先换回单机</strong>：<span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i></span>，<span class="mx"><i>S</i> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span>，<span class="mx"><i>f</i> = <i>N</i><sub>0</sub><i>p</i>/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span>。<span class="m">p</span> 不是 <span class="m">f</span>，也不是串行比例；2022 卷把 25% 当串行比例碰巧算对，是因为 <span class="mx"><i>p</i> = 1/(1 + √9)</span>。</li>
 <li><strong>反解台数</strong>：<span class="mx"><i>f</i>/<i>N</i> = 1/<i>S</i><sub class="zh">目标</sub> − (1 − <i>f</i>)</span>，右边不是正数就做不到（目标不低于上限），解出非整数就向上取整。<strong>反解 f</strong>：<span class="mx"><i>f</i> = (1 − 1/<i>S</i><sub class="zh">目标</sub>)/(1 − 1/<i>N</i>)</span>。</li>
-<li><strong>课件例子</strong>：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span>，约 4.71（课件写 4.70）；5 台、40%：单机 <span class="mx">2.6<i>T</i></span>，加速比 2.6，并行化比例 <span class="mx">2/2.6 ≈ 76.9%</span>。</li>
+<li><strong>两道例题</strong>：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span>，约 4.71；5 台、40%：单机 <span class="mx">2.6<i>T</i></span>，加速比 2.6，并行化比例 <span class="mx">2/2.6 ≈ 76.9%</span>。</li>
 <li><strong>2022 卷 Q4(b)</strong>：单机 <span class="mx">9 × 0.25<i>T</i> + 0.75<i>T</i> = 3<i>T</i></span>，加速比 3，<span class="mx"><i>f</i> = 75%</span>；改用 17 台 3.4。<strong>2023 卷 Q4(c)</strong>：(i) 2；(ii) 按整体加速比读，目标 3 高过上限 2.5，做不到；按并行段提速读，再加 3 台。</li>
-<li><strong>开销</strong>（通信、分配工作、缓存一致性）让曲线先升后降；按补的模型 <span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <i>f</i>/<i>N</i> + <i>c</i>(<i>N</i> − 1)</span>，最优台数在 <span class="mx">√(<i>f</i>/<i>c</i>)</span> 两侧的整数里。</li>
+<li><strong>开销</strong>（通信、分配工作、缓存一致性）让曲线先升后降；按最简单的模型 <span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <i>f</i>/<i>N</i> + <i>c</i>(<i>N</i> − 1)</span>，最优台数在 <span class="mx">√(<i>f</i>/<i>c</i>)</span> 两侧的整数里。</li>
 </ul></div>
 
 <footer>
@@ -795,7 +795,7 @@ function contrast(p, n0, N, o) {
     const rt = Number.isInteger(r) ? String(r) : fx(r, 4);
     out.cond = '相等是碰巧：单机上的串行比例 ' + mx('(1 ' + MINUS + ' ' + fP + ')/(' + N0 + fP + ' + 1 ' + MINUS + ' ' + fP + ')') +
       ' 恰好等于 ' + mx(fP) + '，条件是 ' + mx('(1 ' + MINUS + ' ' + fP + ')<sup>2</sup> = ' + N0 + fP + '<sup>2</sup>') + '，即 ' +
-      mx(fP + ' = 1/(1 + √' + N0 + ')') + '；' + mx(N0 + ' = ' + n0) + ' 时 ' + mx('1/(1 + √' + n0 + ') = 1/(1 + ' + rt + ')' + eqv(p)) + '（这个条件是我推的）。';
+      mx(fP + ' = 1/(1 + √' + N0 + ')') + '；' + mx(N0 + ' = ' + n0) + ' 时 ' + mx('1/(1 + √' + n0 + ') = 1/(1 + ' + rt + ')' + eqv(p)) + '。';
   }
   out.c = c;
   return out;
@@ -922,26 +922,26 @@ function stepsOverhead(f, c) {
 /* ---------- 预设：按原题数字现算，逐问组装 ---------- */
 function P(s) { return parseNum(s).v; }
 const PRESETS = [
-  { id: 'kj7', btn: '课件第 7 页', title: '课件第 7 页：8 个处理器',
-    q: '<p>如果代码里只有 10% 是固有串行的，在 8 个处理器的多核系统上运行，性能能提升多少？</p><p class="src">课件第 7 页，取笔记里的译文。</p>',
+  { id: 'kj7', btn: '8 个处理器', title: '例题：8 个处理器，10% 只能串行',
+    q: '<p>如果代码里只有 10% 是固有串行的，在 8 个处理器的多核系统上运行，性能能提升多少？</p>',
     state: { mode: 'serial', val: '0.1', N: '8' },
     solve() {
       const f = P('0.9'), fw = stepsForward(f, 8, 'serial'), r = fw.r;
       const ex = rep(r.S, { maxDen: 100 });
-      return { parts: [{ h: '解', steps: fw.steps.concat([shareStep(r).replace(/。$/, '') + '，将近一半，所以 8 个处理器只快了不到 5 倍（这个比例是我算的）。']),
+      return { parts: [{ h: '解', steps: fw.steps.concat([shareStep(r).replace(/。$/, '') + '，将近一半，所以 8 个处理器只快了不到 5 倍。']),
           ans: '加速比 ' + ap(finalS(r.S)) + '；上限 ' + ap(finalS(r.Smax)) + '。',
-          notes: ['课件写作 4.70。精确值是 ' + mx(ex.t + ' ≈ ' + fx(r.S.x, 4)) + '，保留两位小数应为 4.71；4.70 像是截断所致（这是推断）。'] }],
+          notes: ['精确值是 ' + mx(ex.t + ' ≈ ' + fx(r.S.x, 4)) + '，保留两位小数是 4.71。'] }],
         vals: { S: r.S.x, Sfrac: ex.t, Smax: r.Smax.x, share: r.share.x } };
     } },
-  { id: 'kj89', btn: '课件第 8–9 页', title: '课件第 8–9 页：5 台集群、40%',
-    q: '<p><b>Problem:</b> An application program is executed on a 5-computer cluster. A benchmark program took time T on this cluster. Further, it was found that 40% of T was the time in which the application was running simultaneously on all five computers. For the remaining time, the application had to run on a single computer.</p><p class="qi">Calculate the effective speedup under the afore-mentioned condition as compared to executing the program on a single computer.（第 8 页）</p><p class="qi">Calculate the percentage of code that has been parallelized（第 9 页）</p>',
+  { id: 'kj89', btn: '5 台集群', title: '例题：5 台集群、40%',
+    q: '<p><b>Problem:</b> An application program is executed on a 5-computer cluster. A benchmark program took time T on this cluster. Further, it was found that 40% of T was the time in which the application was running simultaneously on all five computers. For the remaining time, the application had to run on a single computer.</p><p class="qi">Calculate the effective speedup under the afore-mentioned condition as compared to executing the program on a single computer.</p><p class="qi">Calculate the percentage of code that has been parallelized.</p>',
     state: { mode: 'cluster', p: '0.4', N0: '5', N: '5' },
     solve() {
       const p = P('0.4'), cs = stepsCluster(p, 5, 5), c = cs.c, k = contrast(p, 5, 5, { byPct: true });
       return { parts: [
-          { h: '第 8 页：有效加速比', steps: cs.g.convert, ans: '有效加速比 ' + ap(finalS(c.S)) + '。' },
-          { h: '第 9 页：并行化代码的比例', steps: cs.g.fraction.concat(cs.g.check), ans: '并行化比例 ' + rep(c.f).t + ' ≈ ' + pct(c.f).t + '。' },
-          { h: '对照：把 40% 当成串行比例', warn: true, plain: true, steps: [k.asSer.html + '，课件的答案是 ' + ap(finalS(c.S)) + '，对不上（这一段是我补的）。'] }],
+          { h: '有效加速比', steps: cs.g.convert, ans: '有效加速比 ' + ap(finalS(c.S)) + '。' },
+          { h: '并行化代码的比例', steps: cs.g.fraction.concat(cs.g.check), ans: '并行化比例 ' + rep(c.f).t + ' ≈ ' + pct(c.f).t + '。' },
+          { h: '对照：把 40% 当成串行比例', warn: true, plain: true, steps: [k.asSer.html + '，正确答案是 ' + ap(finalS(c.S)) + '，对不上。'] }],
         vals: { T1: c.T1.x, S: c.S.x, f: c.f.x, ffrac: rep(c.f).t, check: forward(c.f, 5).S.x, wrongSerial: k.asSer.S.x } };
     } },
   { id: 'y22', btn: '2022 卷 Q4(b)', title: '2022 卷 Q4(b)：九机集群', marks: '8 分',
@@ -957,7 +957,7 @@ const PRESETS = [
               k.asF.html + verdictTxt(k.asF.S, c.S) + '。',
               k.asSer.html + '；改用 17 台：' + k.asSerN.html + '。这道题碰巧也能算出 ' + ap(finalS(k.asSer.S)) + ' 和 ' + ap(finalS(k.asSerN.S)) + '，因为 9 台时单机上的串行比例恰好也是 0.25。',
               k.cond,
-              '换一组数就对不上了：课件那道 5 台、40% 的例子，' + kj.asSer.html + '，课件的答案是 ' + ap(finalS(kj.c.S)) + '（这一段是我补的）。'] }],
+              '换一组数就对不上了：5 台、40% 那道例题，' + kj.asSer.html + '，正确答案是 ' + ap(finalS(kj.c.S)) + '。'] }],
         vals: { T1: c.T1.x, S: c.S.x, f: c.f.x, S17: S17.x, S17frac: S17.q.n + '/' + S17.q.d, Smax: forward(c.f, 17).Smax.x,
           wrongF: k.asF.S.x, wrongSer9: k.asSer.S.x, wrongSer17: k.asSerN.S.x, sameSer: k.asSer.same && k.asSerN.same, kjWrongSer: kj.asSer.S.x, kjS: kj.c.S.x } };
     } },
@@ -971,7 +971,7 @@ const PRESETS = [
           { h: '(i)', mk: '2 分', steps: ['这道题的 60% 是按"原来的执行时间"给的，就是 ' + mx(fF) + '：' + mx(fF + ' = 0.6') + '，' + mx('1 ' + MINUS + ' ' + fF + ' = 0.4') + '。', '代入 Amdahl 定律：' + sChain(f, 6).html + '。'], ans: ap(finalS(r.S)) + '。' },
           { h: '(ii) 按整体加速比读', mk: '2 分', steps: A.steps, ans: '做不到：上限 ' + ap(finalS(A.o.Smax)) + ' 低于目标 ' + ap(finalS(tgt)) + '，加多少台都达不到。' },
           { h: '(ii) 另一种读法：speedup 指并行那一段的提速', steps: B.steps, ans: '再加 ' + B.b.more + ' 台（共 ' + B.b.Nb + ' 台）。' }],
-        notes: ['(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了（这一段是我补的）。'],
+        notes: ['(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了。'],
         vals: { S: r.S.x, tgt: tgt.x, Nreal: A.o.Nreal.x, R: rep(A.o.R).t, status: A.o.status, Smax: A.o.Smax.x,
           maxGain: sub(div(A.o.Smax, r.S), ONE).x, NbB: B.b.Nb, moreB: B.b.more, SB: B.b.S.x, SBfrac: B.b.S.q.n + '/' + B.b.S.q.d, gainB: B.b.gain.x } };
     } },
@@ -983,7 +983,7 @@ const PRESETS = [
       const ex = rep(r.S, { maxDen: 100 });
       return { parts: [{ h: '(ii)', mk: '2 分', steps: fw.steps.concat([shareStep(r)]),
           ans: '加速比 ' + ap(finalS(r.S)) + '；上限 ' + ap(finalS(r.Smax)) + '。' }],
-        notes: ['(i) 是画图比较两种多核组织的题，不在这一页。(ii) 与 2023 卷 Q4(c)(i) 几乎同题，与课件第 7 页的例子问法相同、只差数字。'],
+        notes: ['(i) 是画图比较两种多核组织的题，不在这一页。(ii) 与 2023 卷 Q4(c)(i) 几乎同题，和 8 个处理器那道例题问法相同、只差数字。'],
         vals: { S: r.S.x, Sfrac: ex.t, Smax: r.Smax.x, share: r.share.x } };
     } },
   { id: 't27', btn: '自测第 27 题', title: '公式卡自测第 27 题：4 台集群、40%',

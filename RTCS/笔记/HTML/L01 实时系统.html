@@ -180,7 +180,7 @@ footer a{color:var(--accent)}
 
 <div class="box def">
   <div class="h"><span class="tag">主线</span>这一讲怎么走</div>
-  <p style="margin-bottom:0">先把「系统」这个词定住 → 找出实时约束挂在哪个量上 → 给出实时系统的定义并按后果分档 → 引入衡量余量的量 → 补上两个影响可预测性的概念。对应课件 <code>L01H_Real-Time-Systems_2026-2027</code>，43 页。</p>
+  <p style="margin-bottom:0">先把「系统」这个词定住 → 找出实时约束挂在哪个量上 → 给出实时系统的定义并按后果分档 → 引入衡量余量的量 → 补上两个影响可预测性的概念。</p>
 </div>
 
 <h2 id="s1"><span class="n">1</span>软件的两层</h2>
@@ -254,7 +254,7 @@ footer a{color:var(--accent)}
 
 <figure>
 <svg id="daq" viewBox="0 0 950 250" role="img" aria-label="数据采集信号链：物理系统、传感器、信号调理、模数转换器、计算机"></svg>
-<figcaption>换能器把物理量变成<strong>带噪声</strong>的电信号；信号调理把噪声压掉、幅度抬到 ADC 能用的范围；ADC 按分辨率与采样率把连续波形离散化。课件给的例子是 8 位分辨率、每周期 16 个采样点——这两个数字分别控制"幅度上分多细"和"时间上分多密"，是下一讲讲数制、以及一切"精度够不够"讨论的物理起点。</figcaption>
+<figcaption>换能器把物理量变成<strong>带噪声</strong>的电信号；信号调理把噪声压掉、幅度抬到 ADC 能用的范围；ADC 按分辨率与采样率把连续波形离散化。例如 8 位分辨率、每周期 16 个采样点——这两个数字分别控制"幅度上分多细"和"时间上分多密"，是下一讲讲数制、以及一切"精度够不够"讨论的物理起点。</figcaption>
 </figure>
 
 <h3 id="s2-2"><span class="n">2.2</span>一个典型的嵌入式控制回路</h3>
@@ -317,7 +317,7 @@ footer a{color:var(--accent)}
 <p><span class="term">实时计算</span><span class="en">（real-time computing，RTC；也叫反应式计算 reactive computing）</span>研究的是那些受<strong>实时约束</strong>支配的软硬件系统，所谓实时约束就是"从事件发生到系统响应"的操作性截止期限<span class="en">（deadline）</span>。反过来，<strong>非实时系统是压根没有截止期限的系统</strong>——即使人们希望它快、希望它性能好，那只是偏好，不是约束。</p>
 <p>这条对照给出了判据的关键：<strong>区分实时与非实时的不是速度，是有没有一条硬性的时间线。</strong></p>
 
-<p>课件对<span class="term">实时系统</span><span class="en">（real-time system）</span>给了三句表述，它们是同一件事的三个侧面：</p>
+<p><span class="term">实时系统</span><span class="en">（real-time system）</span>有三句表述，它们是同一件事的三个侧面：</p>
 <ol>
   <li>必须满足<strong>有界响应时间约束</strong>、否则将面临包括失效在内的严重后果的计算机或嵌入式系统；</li>
   <li>系统<strong>必须满足截止期限约束才算正确</strong>；</li>
@@ -345,7 +345,7 @@ footer a{color:var(--accent)}
 <tr><td>处理核电站的超温故障</td><td><strong>是</strong></td><td>必须在堆芯受损之前完成停堆动作，这个"之前"就是截止期限，且错过的后果是灾难性的。</td></tr>
 <tr><td>旅客到值机柜台取登机牌，航班五分钟后起飞</td><td><strong>是</strong></td><td>反直觉的一个。截止期限是起飞时刻，错过的后果明确——赶不上飞机。它的时间尺度是分钟级，但这不影响判定。</td></tr>
 </tbody></table></div>
-<p>第三个例子正是课件用来打掉"实时等于毫秒级"这个印象的：<strong>时间尺度不构成判据，有没有截止期限才是。</strong></p>
+<p>第三个例子打掉的正是"实时等于毫秒级"这个印象：<strong>时间尺度不构成判据，有没有截止期限才是。</strong></p>
 
 <h2 id="s5"><span class="n">5</span>硬实时、固实时、软实时</h2>
 <p>分档的依据只有一条：<strong>错过截止期限的后果有多严重。</strong></p>
@@ -361,7 +361,7 @@ footer a{color:var(--accent)}
 <div class="box exam">
   <div class="h"><span class="tag">考点</span>硬实时 vs 软实时：这道 4 分题的采分点</div>
   <p>2022-2023 卷 Q1(a)(ii)：「Define the difference between hard real-time systems and soft real-time and give an example of each type.」［4 分］</p>
-  <p>课件给的标准答案里，硬实时有四条要点：</p>
+  <p>标准答案里，硬实时有四条要点：</p>
   <ul>
     <li>其中一些截止期限是<strong>硬的</strong>；</li>
     <li>迟到的结果可能造成致命缺陷或灾难性后果；</li>
@@ -393,7 +393,7 @@ footer a{color:var(--accent)}
 <p>这个定义的分量在于它的推论：既然失效是"违反规格"，那么<strong>规格里必须把时间约束严格写进去</strong>，否则"迟到"就无法被判定为失效——没写进规格的东西，违反了也不算违反。所以对实时系统而言，严格地写明包含时间约束在内的运行准则，不是文档工作，是定义正确性的前提。</p>
 
 <h2 id="s7"><span class="n">7</span>嵌入式系统</h2>
-<p>课件给了四条定义，它们从不同角度描述同一件事。<span class="term">嵌入式系统</span><span class="en">（embedded system）</span>是：</p>
+<p>下面四条定义从不同角度描述同一件事。<span class="term">嵌入式系统</span><span class="en">（embedded system）</span>是：</p>
 <ul>
   <li>为执行<strong>一项或少数几项专用功能</strong>而设计的计算机系统，通常带实时计算约束；</li>
   <li>含有一个或多个处理器、且处理器在系统功能中起核心作用，但这个系统<strong>不会被明确称为"计算机"</strong>；</li>
@@ -412,7 +412,7 @@ footer a{color:var(--accent)}
   <li>这些指令通常运行在<strong>受限的硬件资源</strong>上：内存很小，键盘和屏幕很小甚至没有。</li>
   <li>嵌入式处理器可以是<strong>微处理器</strong>，也可以是<strong>微控制器</strong>（构成见 <a href="#s2-2">§2.2</a>）。</li>
 </ul>
-<p>还有一个数字值得记：<strong>生产出来的所有处理器里，估计有 99% 进入了嵌入式系统。</strong>我们平时接触的 PC 和手机 SoC 只是处理器世界里很小的一角。嵌入式产品遍布工业、汽车、航空航天、医疗、移动设备、通信、网络、家用电器、广播媒体、相机——课件的原话是「in other words, everywhere」。</p>
+<p>还有一个数字值得记：<strong>生产出来的所有处理器里，估计有 99% 进入了嵌入式系统。</strong>我们平时接触的 PC 和手机 SoC 只是处理器世界里很小的一角。嵌入式产品遍布工业、汽车、航空航天、医疗、移动设备、通信、网络、家用电器、广播媒体、相机，可以说无处不在（everywhere）。</p>
 
 <h3><span class="n">7.2</span>实时嵌入式与普通嵌入式的区别</h3>
 <div class="box exam">
@@ -488,7 +488,7 @@ footer a{color:var(--accent)}
 </tbody></table></div>
 <div class="box warn">
   <div class="h"><span class="tag">易错</span>时钟驱动的事件必须按异步处理</div>
-  <p>课件原话：工程师永远不能指望一个时钟严格按标称速率滴答。晶振有频率偏差、有温漂、有抖动，所以"每 10 ms 来一次"实际上是"大约每 10 ms 来一次"。既然到达时刻不精确，就不能把它当成控制流里可预测的点。</p>
+  <p>工程师永远不能指望一个时钟严格按标称速率滴答。晶振有频率偏差、有温漂、有抖动，所以"每 10 ms 来一次"实际上是"大约每 10 ms 来一次"。既然到达时刻不精确，就不能把它当成控制流里可预测的点。</p>
   <p style="margin-bottom:0">这条容易搞反：直觉上"定时器中断是我自己设的，当然可预测"，但<strong>可预测的是期望时刻，不是实际时刻</strong>。</p>
 </div>
 

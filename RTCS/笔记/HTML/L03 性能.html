@@ -327,12 +327,6 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
   <div class="check" id="mixCheck"></div>
 </div>
 
-<div class="box warn">
-  <div class="h"><span class="tag">勘误</span>课件 Example-1 的解答有一处笔误</div>
-  <p>课件第 23 页（2026-27 版；旧版在第 20 页）的解答把最后一项写成 <span class="m">(12 × 0.1)</span>，同一页表里「访存且 Cache 未命中」的 CPI 是 8。按 12 算得 2.64，课件自己给的答案 2.24 是按 8 算的，所以错的是算式里的 12。</p>
-  <p style="margin-bottom:0">第 19–20 页 CPU Detective 活动的表与 Example-1 长得几乎一样，数值却不是同一组：那里 Store 的 CPI 是 4、Branch 的 CPI 是 12。两张表混用同样会算出 2.64。</p>
-</div>
-
 <h2 id="s2"><span class="n">2</span>多个基准程序的三种均值</h2>
 <p>一个程序测不出全貌，实际做法是跑一整套<span class="term">基准程序</span><span class="en">（benchmark）</span>，即一组有代表性的测试程序，再把得到的一堆运行时间合成一个数。合成的办法有三种均值，选哪一种取决于被平均的量是什么。</p>
 
@@ -353,8 +347,8 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <thead><tr><th style="width:11rem">被平均的量</th><th style="width:5rem">用哪个</th><th>理由</th></tr></thead>
 <tbody>
 <tr><td>执行<strong>时间</strong></td><td>AM</td><td>时间加起来就是总时间，AM 与总时间成正比</td></tr>
-<tr><td>执行<strong>速率</strong>（MIPS、MFLOPS）</td><td>HM</td><td>平均速率应与总时间成<strong>反比</strong>；HM 的分母恰好是总时间，AM 做不到</td></tr>
-<tr><td>归一化后的<strong>比值</strong></td><td>GM</td><td>比值的 GM 等于 GM 的比值，换参考机结论不变</td></tr>
+<tr><td>执行<strong>速率</strong>（MIPS、MFLOPS）</td><td>HM</td><td>平均速率就是总的活 ÷ 总的时间，写出来正是 HM；AM 给快的、慢的同样分量，对不上总时间</td></tr>
+<tr><td>归一化后的<strong>比值</strong></td><td>GM</td><td>谁比谁快几倍不该随参考机变，只有 GM 做得到：比值的 GM 等于 GM 的比值，换参考机结论不变</td></tr>
 </tbody></table></div>
 
 
@@ -390,7 +384,7 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 <li><strong><span class="m">CPI = ∑ CPI<sub>i</sub> × w<sub>i</sub></span></strong>，<span class="m">w<sub>i</sub></span> 是占比；给占比就能算 CPI，不需要 <span class="m">I<sub>c</sub></span>。</li>
 <li><strong><span class="m">T = I<sub>c</sub> × CPI × τ</span></strong>，<strong><span class="m">MIPS = f / (CPI × 10<sup>6</sup>)</span></strong>。作答顺序 CPI → MIPS → <span class="m">T</span>；求 <span class="m">T</span> 才用得上 <span class="m">I<sub>c</sub></span>。</li>
 <li>比两台机器：先各自算 <span class="m">T</span>，再相除。<strong>性能之比是时间之比的倒数</strong>，问「快多少倍」用大时间除以小时间。CPI 更低、主频更高，都不等于更快；负载一换，结论可能翻转。</li>
-<li>并行题：先数清每个核实际跑多少条指令（含同步开销），再算新 CPI 与并行时间，最后 <span class="m">S = T<sub>单</sub> / T<sub>并</sub></span>。MIPS 写清是单核还是整机，整机值是单核值乘核数。</li>
+<li>并行题：先算新 CPI，MIPS 先写每核的 <span class="m">f</span> ÷ CPI，再补整机值（乘核数），两个数都标明；再数清每个核实际跑多少条指令（含同步开销），算并行时间，最后 <span class="m">S = T<sub>单</sub> / T<sub>并</sub></span>。</li>
 <li>时间用 AM（与总时间成正比），速率用 HM（与总时间成反比），归一化比值用 GM（比值的 GM 等于 GM 的比值）；恒有 AM ≥ GM ≥ HM。</li>
 <li>归一化后取 AM，参考机的 AM 恰为 1，别的机器由均值不等式只会被抬高，所以<strong>结论随参考机翻转，是误导性的</strong>；GM 换参考机只是全体乘同一个因子，<strong>排名不变，是现实的</strong>。</li>
 <li>GM 一致不等于全面：谁总共跑得久，看总时间（2023 卷：A、C 各 60 s，B 90 s）。</li>
@@ -619,12 +613,10 @@ function machineSteps(r, res) {
     items.push(clockLine(r));
     if (res.IcGiven) {
       items.push('并行执行时间' + REF('式 (4)') + '：' + r.cores + ' 个核同时跑，整机耗时就等于一个核的耗时：<br>' + T + ' = ' + (r.clockKind === 'f' ? M('I' + SB('任务')) + ' × ' + M('CPI') + ' / ' + M('f') : M('I' + SB('任务')) + ' × ' + M('CPI') + ' × ' + M('τ')) + ' = ' + tExpr(r) + ' = ' + B(fmtTime(r.T)));
-      items.push('MIPS 按整机算：' + r.cores + ' 个核在同一段 ' + T + ' 里一共执行 ' + r.cores + ' × ' + fmtCount(r.Itask) + ' = ' + fmtCount(r.executed) + ' 条指令' + REF('式 (6) 左半边') + '：<br>' +
-        M('MIPS' + SB('整机')) + ' = ' + FR(r.cores + ' × ' + fmtCount(r.Itask), secSci(r.T) + ' × 10<sup>6</sup>') + ' = ' + B(fmtMIPS(r.mipsTotal)) +
-        '<div class="trap">单核 ' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + fmtMIPS(r.mipsCore) + '，只是一个核的速率；乘核数才是整机值：' + fx(r.mipsCore, 3) + ' × ' + r.cores + ' = ' + fmtMIPS(r.mipsTotal) + '。</div>' +
-        '<div class="aside">题干只写 MIPS、没说整机还是单核时，笔记 §7.2 的口径是两个数都写出并点明各是什么，以整机值作答。</div>');
+      items.push('MIPS 先写每个核的' + REF('式 (6) 右半边') + '：<br>' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + B(fmtMIPS(r.mipsCore)) +
+        '<div class="aside">' + r.cores + ' 个核同时执行，整机是 ' + r.cores + ' × ' + fx(r.mipsCore, 3) + ' = ' + fmtMIPS(r.mipsTotal) + '。题干只写 MIPS、没说每核还是整机时，先答每核，再补整机，两个数都标明。</div>');
     } else {
-      items.push('MIPS：单核 ' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + fmtMIPS(r.mipsCore) + '；' + r.cores + ' 个核同时执行，整机 ' + M('MIPS' + SB('整机')) + ' = ' + r.cores + ' × ' + fx(r.mipsCore, 3) + ' = ' + B(fmtMIPS(r.mipsTotal)));
+      items.push('MIPS：每核 ' + M('MIPS') + ' = ' + FR(fmtHz(r.f), fmtCPI(r.cpi) + ' × 10<sup>6</sup>') + ' = ' + B(fmtMIPS(r.mipsCore)) + '；' + r.cores + ' 个核同时执行，整机 ' + M('MIPS' + SB('整机')) + ' = ' + r.cores + ' × ' + fx(r.mipsCore, 3) + ' = ' + fmtMIPS(r.mipsTotal));
       if (!res.compare) items.push('执行时间要用到 ' + IC + '；不给时写成 ' + T + ' = ' + FR(IC, String(r.cores)) + ' × ' + fmtCPI(r.cpi) + ' × ' + fmtTau(r.tau) + ' = ' + B(fx(r.coef / pickUnit(r.coef, 1)[1], 4) + ' ' + IC + ' ' + pickUnit(r.coef, 1)[0]));
     }
   }
@@ -796,16 +788,16 @@ const Y25_NOTE = s => '<br><span style="font-size:14px;color:var(--muted)">' + s
 const MHZ = v => ({ value: String(v), unit: 'MHz' }), PS = v => ({ value: String(v), unit: 'ps' }), GHZ = v => ({ value: String(v), unit: 'GHz' });
 
 const MIX_PRESETS = [
-  { id: 'ex1', label: '课件 Example-1', src: '课件第 23 页（2026-27 版）· 笔记 §4.2',
-    q: '一个程序在 400 MHz 的处理器上执行了 200 万条指令。程序由四类指令组成，各类的占比与 CPI 由跟踪实验得到（见下面机器卡片里的表）。求 (a) 平均 CPI；(b) 对应的 MIPS。笔记另加一问：求总执行时间。',
+  { id: 'ex1', label: '例题：指令混合比', src: '笔记 §4.2',
+    q: '一个程序在 400 MHz 的处理器上执行了 200 万条指令。程序由四类指令组成，各类的占比与 CPI 由跟踪实验得到（见下面机器卡片里的表）。求 (a) 平均 CPI；(b) 对应的 MIPS；(c) 总执行时间。',
     state: { Ic: '2×10^6', compare: false, machines: [MIX1('A', MHZ(400), EX1_MIX), MIX1('B', MHZ(400), EX1_MIX)] },
-    check: [{ key: 'cpi', m: 0, v: 2.24, tol: 0.005, text: 'CPI 2.24' }, { key: 'mips', m: 0, v: 178.57, tol: 0.005, text: 'MIPS 178.57（课件截断为 178）' }, { key: 'T', m: 0, v: 11.2e-3, tol: 0.05e-3, text: 'T 11.2 ms' }] },
-  { id: 'fo12', label: 'Face-Off (1)(2)', src: '课件第 24–26 页（2026-27 版；旧版 Example-2）· 笔记 §5',
+    check: [{ key: 'cpi', m: 0, v: 2.24, tol: 0.005, text: 'CPI 2.24' }, { key: 'mips', m: 0, v: 178.57, tol: 0.005, text: 'MIPS 178.57' }, { key: 'T', m: 0, v: 11.2e-3, tol: 0.05e-3, text: 'T 11.2 ms' }] },
+  { id: 'fo12', label: '例题：谁更快', src: '笔记 §5',
     q: '同一套指令集的两种实现。机器 A 的时钟周期是 250 ps，跑某程序的 CPI 是 2.0；机器 B 的时钟周期是 500 ps，跑同一程序的 CPI 是 1.2。哪台更快，快多少？',
     state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2)] },
     check: [{ key: 'coef', m: 0, v: 500e-12, tol: 0.5e-12, text: 'T<sub>A</sub> = 500 I<sub>c</sub> ps' }, { key: 'coef', m: 1, v: 600e-12, tol: 0.5e-12, text: 'T<sub>B</sub> = 600 I<sub>c</sub> ps' }, { key: 'fast', v: 0, tol: 0, text: 'A 更快' }, { key: 'ratio', v: 1.2, tol: 0.0005, text: '1.2 倍' }] },
-  { id: 'fo3', label: 'Face-Off (3) 追问', src: '课件第 24–26 页（2026-27 版新增的第三问）· 笔记 §5',
-    q: '条件同 Face-Off (1)(2)。工作负载变了，B 的 CPI 下降 30%，结论会不会变？',
+  { id: 'fo3', label: '追问：负载变了', src: '笔记 §5',
+    q: '条件同「谁更快」那道。工作负载变了，B 的 CPI 下降 30%，结论会不会变？',
     state: { Ic: '', compare: true, machines: [DIR1('A', PS(250), 2.0), DIR1('B', PS(500), 1.2, { dCPI: '-30' })] },
     check: [{ key: 'cpi', m: 1, v: 0.84, tol: 0.005, text: 'CPI<sub>B</sub>′ = 0.84' }, { key: 'coef', m: 1, v: 420e-12, tol: 0.5e-12, text: 'T<sub>B</sub>′ = 420 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，B 更快' }, { key: 'ratio', v: 1.19, tol: 0.005, text: '≈ 1.19 倍' }] },
   { id: 'y22c', label: '2022 卷 Q1(c)', src: '2022-2023 主卷 Q1(c)［3 分］· 笔记 §7.1',
@@ -816,7 +808,7 @@ const MIX_PRESETS = [
     q: '把 (c) 的程序拆成 8 个并行任务，每个任务的指令条数大致相同，在 8 核系统上执行，每个核的性能与原来那颗单处理器相同。协调与同步给每个任务额外增加 25,000 条指令。指令混合比与 (c) 相同，但由于访存竞争，「访存且 Cache 未命中」的 CPI 升到 12。(i) 求平均 CPI 与对应的 MIPS；(ii) 求加速比。',
     state: { Ic: '2×10^6', compare: true, machines: [MIX1('单', MHZ(400), Y22_MIX(9)), MIX1('并', MHZ(400), Y22_MIX(12), { cores: '8', extra: '25000' })] },
     check: [{ key: 'Itask', m: 1, v: 275000, tol: 0.5, text: 'I<sub>任务</sub> 275,000' }, { key: 'cpi', m: 1, v: 4.32, tol: 0.005, text: 'CPI′ 4.32' }, { key: 'T', m: 1, v: 2.97e-3, tol: 0.005e-3, text: 'T<sub>并</sub> 2.97 ms' },
-      { key: 'mipsTotal', m: 1, v: 740.7, tol: 0.05, text: 'MIPS 整机 740.7' }, { key: 'mips', m: 1, v: 92.59, tol: 0.005, text: '单核 92.59' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }, { key: 'speedup', v: 6.52, tol: 0.005, text: '加速比 6.52' }] },
+      { key: 'mips', m: 1, v: 92.59, tol: 0.005, text: 'MIPS 每核 92.59' }, { key: 'mipsTotal', m: 1, v: 740.7, tol: 0.05, text: '整机 740.7' }, { key: 'T', m: 0, v: 19.35e-3, tol: 0.005e-3, text: 'T<sub>单</sub> 19.35 ms' }, { key: 'speedup', v: 6.52, tol: 0.005, text: '加速比 6.52' }] },
   { id: 'y25d', label: '2025-26 卷 Q1(d)(i)(ii)', src: '2025-2026 主卷 Q1(d)(i)(ii)［3 + 4 分］· 主考卷全解 Q1(d)',
     q: 'A set of instruction classes from the onboard 2.5 GHz processor is listed in Table Q1. A benchmark workload runs on this processor with the following instruction classes:' + Y25_TAB +
       '(i) Compute the average CPI. [3]<br>(ii) Calculate the MIPS rate and the execution time. [4]' +
@@ -836,7 +828,7 @@ const MIX_PRESETS = [
     q: '机器 X 的时钟周期 400 ps、CPI 1.5；机器 Y 的时钟周期 250 ps、CPI 2.5。跑同一个程序，哪台快、快多少倍？',
     state: { Ic: '', compare: true, machines: [DIR1('X', PS(400), 1.5), DIR1('Y', PS(250), 2.5)] },
     check: [{ key: 'coef', m: 0, v: 600e-12, tol: 0.5e-12, text: 'T<sub>X</sub> = 600 I<sub>c</sub> ps' }, { key: 'coef', m: 1, v: 625e-12, tol: 0.5e-12, text: 'T<sub>Y</sub> = 625 I<sub>c</sub> ps' }, { key: 'fast', v: 0, tol: 0, text: 'X 更快' }, { key: 'ratio', v: 1.042, tol: 0.0005, text: '1.042 倍' }] },
-  { id: 'st13b', label: '自测 13 追问', src: '公式卡自测第 13 题追问（原型是 Face-Off (3)）',
+  { id: 'st13b', label: '自测 13 追问', src: '公式卡自测第 13 题追问',
     q: '条件同自测 13。若换一个负载使 Y 的 CPI 下降 30%，结论会不会变？',
     state: { Ic: '', compare: true, machines: [DIR1('X', PS(400), 1.5), DIR1('Y', PS(250), 2.5, { dCPI: '-30' })] },
     check: [{ key: 'cpi', m: 1, v: 1.75, tol: 0.005, text: 'CPI<sub>Y</sub>′ = 1.75' }, { key: 'coef', m: 1, v: 437.5e-12, tol: 0.05e-12, text: 'T<sub>Y</sub>′ = 437.5 I<sub>c</sub> ps' }, { key: 'fast', v: 1, tol: 0, text: '翻转，Y 更快' }, { key: 'ratio', v: 1.37, tol: 0.005, text: '≈ 1.37 倍' }] }
@@ -971,7 +963,7 @@ function srcTail(src) {
       const r = ms[0];
       return '<div class="three">' +
         tile('平均 CPI', F.fmtCPI(r.cpi), r.dCPI !== 0 ? '变化前 ' + F.fmtCPI(r.cpiBase) : '') +
-        tile(r.cores > 1 ? 'MIPS（整机）' : 'MIPS', F.fmtMIPS(r.cores > 1 ? r.mipsTotal : r.mipsCore), r.cores > 1 ? '单核 ' + F.fmtMIPS(r.mipsCore) : '') +
+        tile(r.cores > 1 ? 'MIPS（每核）' : 'MIPS', F.fmtMIPS(r.mipsCore), r.cores > 1 ? '整机 ' + F.fmtMIPS(r.mipsTotal) : '') +
         tile('执行时间 <span class="m">T</span>', tStr(r), res.IcGiven ? '' : '填入 ' + IC + ' 可得数值') + '</div>';
     }
     const row = (lab, f) => '<tr><td>' + lab + '</td>' + ms.map(r => '<td class="num">' + f(r) + '</td>').join('') + '</tr>';
@@ -980,7 +972,7 @@ function srcTail(src) {
       row('时钟', r => F.fx(r.clockValue, 4) + ' ' + r.clockUnit + '<span class="rk">' + (r.clockKind === 'f' ? '<span class="m">τ</span> = ' + F.fmtTau(r.tau) : '<span class="m">f</span> = ' + F.fmtFreq(r.f)) + '</span>') +
       row('平均 CPI', r => F.fmtCPI(r.cpi) + (r.dCPI !== 0 ? '<span class="rk">变化前 ' + F.fmtCPI(r.cpiBase) + '</span>' : '')) +
       (anyPar ? row('核数 <span class="m">N</span>', r => String(r.cores)) + (res.IcGiven ? row('每核指令数', r => F.fmtCount(r.Itask)) : '') : '') +
-      row(anyPar ? 'MIPS（整机）' : 'MIPS', r => F.fmtMIPS(r.mipsTotal) + (r.cores > 1 ? '<span class="rk">单核 ' + F.fmtMIPS(r.mipsCore) + '</span>' : '')) +
+      row(anyPar ? 'MIPS（每核）' : 'MIPS', r => F.fmtMIPS(r.mipsCore) + (r.cores > 1 ? '<span class="rk">整机 ' + F.fmtMIPS(r.mipsTotal) + '</span>' : '')) +
       row('执行时间 <span class="m">T</span>', tStr) + '</tbody></table></div>';
     h += barsHTML(res);
     const c = res.cmp;
