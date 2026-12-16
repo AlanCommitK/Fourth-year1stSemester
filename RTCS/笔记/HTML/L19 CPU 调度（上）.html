@@ -325,28 +325,28 @@ p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
 <div class="tw"><table class="rules stack">
 <thead><tr><th style="width:8.5rem">情形</th><th>本页的做法</th><th style="width:14rem">出处</th></tr></thead>
 <tbody>
-<tr><td>什么时候比</td><td>每有进程到达或运行完，把就绪进程比一次</td><td>笔记 4.3 节</td></tr>
-<tr><td>新到达的与正在运行的一样</td><td>不抢占，正在运行的接着运行。SRTF 只在新到达进程的执行时间<strong>短于</strong>正在运行进程的剩余时间时抢占；抢占的优先级调度只在新到达进程的优先级数<strong>小于</strong>正在运行进程的时抢占</td><td>SRTF：笔记 4.3 节，剩得一样多时先到的先运行。优先级：笔记 4.5 节，来了优先级更高的才抢占</td></tr>
+<tr><td>什么时候比</td><td>每有进程到达或运行完，把就绪进程比一次</td><td>笔记 3.2 节</td></tr>
+<tr><td>新到达的与正在运行的一样</td><td>不抢占，正在运行的接着运行。SRTF 只在新到达进程的执行时间<strong>短于</strong>正在运行进程的剩余时间时抢占；抢占的优先级调度只在新到达进程的优先级数<strong>小于</strong>正在运行进程的时抢占</td><td>SRTF：笔记 3.2 节，剩得一样多时先到的先运行。优先级：笔记 4.1 节，来了优先级更高的才抢占</td></tr>
 <tr><td>CPU 空出来时有几个一样的</td><td>剩余时间（或优先级数）一样的，按排队的先后挑</td><td><span class="own">本页采用</span> 与 SJF 的做法一致</td></tr>
 </tbody></table></div>
 <div class="tw"><table class="rules stack">
 <thead><tr><th style="width:8.5rem">情形</th><th>本页的做法</th><th style="width:14rem">出处</th></tr></thead>
 <tbody>
-<tr><td>时间片用完</td><td>进程被抢占，排到就绪队列的末尾</td><td>笔记 5.1 节</td></tr>
-<tr><td>不满一个时间片就运行完</td><td>下一个进程在同一时刻上 CPU</td><td>笔记 5.1 节：不到一个时间片就做完，CPU 立刻交给下一个</td></tr>
-<tr><td>队列里只有它自己</td><td>排回队尾后接着运行</td><td>笔记 5.1 节</td></tr>
+<tr><td>时间片用完</td><td>进程被抢占，排到就绪队列的末尾</td><td>笔记 第 5 节</td></tr>
+<tr><td>不满一个时间片就运行完</td><td>下一个进程在同一时刻上 CPU</td><td>笔记 第 5 节：不到一个时间片就做完，CPU 立刻交给下一个</td></tr>
+<tr><td>队列里只有它自己</td><td>排回队尾后接着运行</td><td>笔记 第 5 节</td></tr>
 <tr><td>运行中途到达</td><td>按到达的时刻排到队尾，排在这次被换下的进程前面</td><td><span class="own">本页采用</span></td></tr>
 <tr><td>时间片到期的同一时刻有进程到达</td><td>新到达的先入队，被换下的排在它后面</td><td><span class="own">本页采用</span></td></tr>
 </tbody></table></div>
 <div class="tw"><table class="rules stack">
 <thead><tr><th style="width:8.5rem">情形</th><th>本页的做法</th><th style="width:14rem">出处</th></tr></thead>
 <tbody>
-<tr><td>队列之间</td><td>队列 1（多级反馈队列里叫 Q1）优先级最高；更高优先级的队列来了进程，立刻打断低优先级队列里正在运行的进程</td><td>笔记 5.2 节的例子；多级反馈队列同多级队列（笔记 5.4 节）</td></tr>
-<tr><td>多级队列的队列内部</td><td>各用各的算法：轮转（时间片可调）或先来先服务</td><td>笔记 5.2 节</td></tr>
+<tr><td>队列之间</td><td>队列 1（多级反馈队列里叫 Q1）优先级最高；更高优先级的队列来了进程，立刻打断低优先级队列里正在运行的进程</td><td>笔记 6.1 节的例子；多级反馈队列同多级队列（笔记 第 7 节）</td></tr>
+<tr><td>多级队列的队列内部</td><td>各用各的算法：轮转（时间片可调）或先来先服务</td><td>笔记 6.1 节</td></tr>
 <tr><td>被打断的进程</td><td>留在本队列的队首；再轮到它时，接着用这个时间片剩下的部分。先来先服务的队列没有时间片，直接接着运行</td><td><span class="own">本页采用</span></td></tr>
-<tr><td>多级反馈队列的三级</td><td>Q1 轮转，时间片 8；Q2 轮转，时间片 16；Q3 先来先服务。两个时间片可调</td><td>笔记 5.3 节</td></tr>
-<tr><td>进程在哪一级</td><td>新进程进 Q1；在某一级用完时间片还没运行完，降到下一级的队尾</td><td>笔记 5.3 节</td></tr>
-<tr><td>升级</td><td>不升级</td><td><span class="own">本页采用</span> 笔记 5.3 节的例子只有降级，也提到可以用老化把等得太久的进程升一级</td></tr>
+<tr><td>多级反馈队列的三级</td><td>Q1 轮转，时间片 8；Q2 轮转，时间片 16；Q3 先来先服务。两个时间片可调</td><td>笔记 6.2 节</td></tr>
+<tr><td>进程在哪一级</td><td>新进程进 Q1；在某一级用完时间片还没运行完，降到下一级的队尾</td><td>笔记 6.2 节</td></tr>
+<tr><td>升级</td><td>不升级</td><td><span class="own">本页采用</span> 笔记 6.2 节的例子只有降级，也提到可以用老化把等得太久的进程升一级</td></tr>
 </tbody></table></div>
 </details>
 
@@ -1006,7 +1006,7 @@ const SchedCore = (() => {
   const Q4D = [['P1', 0, 6], ['P2', 1, 4], ['P3', 2, 8], ['P4', 3, 3]];
   const PRESETS = [
     {
-      id: 'q4d', group: '真题', btn: '2023 卷 Q4(d)', alg: 'sjf', procs: Q4D, src: '笔记 3.2 节',
+      id: 'q4d', group: '真题', btn: '2023 卷 Q4(d)', alg: 'sjf', procs: Q4D, src: '笔记 3.1 节',
       ask: '<b>2023 卷 Q4(d)</b>［8 + 2 + 2 分］Consider a set of processes arriving at a computer system with the following burst time requirements. Assume that Non-Preemptive Shortest-Job-First (SJF) scheduling is used. (i) Calculate the completion order of these processes by providing a Gantt chart to illustrate the execution sequence. [8] (ii) Calculate the average turnaround time for all processes. [2] (iii) Calculate the average waiting time for all processes. [2]',
       note: {
         gantt: 'P1（0–6）→ P4（6–9）→ P2（9–13）→ P3（13–21）', order: 'P1 → P4 → P2 → P3',
@@ -1016,8 +1016,8 @@ const SchedCore = (() => {
       }
     },
     {
-      id: 'q4d-srtf', group: '真题', btn: '同一组数据换 SRTF', alg: 'srtf', procs: Q4D, src: '笔记 4.3 节',
-      ask: '<b>2023 卷 Q4(d) 的同一组数据换成 SRTF</b>：原题考的是非抢占式 SJF，这一组是笔记 4.3 节做的对照，看抢占带来的不同。',
+      id: 'q4d-srtf', group: '真题', btn: '同一组数据换 SRTF', alg: 'srtf', procs: Q4D, src: '笔记 3.2 节',
+      ask: '<b>2023 卷 Q4(d) 的同一组数据换成 SRTF</b>：原题考的是非抢占式 SJF，这一组是笔记 3.2 节做的对照，看抢占带来的不同。',
       note: {
         gantt: 'P1（0–1）→ P2（1–5）→ P4（5–8）→ P1（8–13）→ P3（13–21）',
         C: { P1: 13, P2: 5, P3: 21, P4: 8 }, T: { P1: 13, P2: 4, P3: 19, P4: 5 }, W: { P1: 7, P2: 0, P3: 11, P4: 2 },
@@ -1062,7 +1062,7 @@ const SchedCore = (() => {
       note: { gantt: 'P4（0–3）→ P1（3–9）→ P3（9–16）→ P2（16–24）', W: { P1: 3, P2: 16, P3: 9, P4: 0 }, avgW: ['(3 + 16 + 9 + 0)/4 = 7', 7] }
     },
     {
-      id: 's16', group: '例题', btn: 'SRTF', alg: 'srtf', procs: [['P1', 0, 8], ['P2', 1, 4], ['P3', 2, 9], ['P4', 3, 5]], src: '笔记 4.3 节',
+      id: 's16', group: '例题', btn: 'SRTF', alg: 'srtf', procs: [['P1', 0, 8], ['P2', 1, 4], ['P3', 2, 9], ['P4', 3, 5]], src: '笔记 3.2 节',
       ask: '<b>SRTF</b>：到达时间各不相同，最短剩余时间优先（也叫抢占式 SJF，Preemptive SJF）。',
       note: {
         gantt: 'P1（0–1）→ P2（1–5）→ P4（5–10）→ P1（10–17）→ P3（17–26）',
@@ -1071,7 +1071,7 @@ const SchedCore = (() => {
     },
     {
       id: 's18', group: '例题', btn: '优先级', alg: 'pnp',
-      procs: [['P1', 0, 10, 3], ['P2', 0, 1, 1], ['P3', 0, 2, 4], ['P4', 0, 1, 5], ['P5', 0, 5, 2]], src: '笔记 4.4 节',
+      procs: [['P1', 0, 10, 3], ['P2', 0, 1, 1], ['P3', 0, 2, 4], ['P4', 0, 1, 5], ['P5', 0, 5, 2]], src: '笔记 4.1 节',
       ask: '<b>优先级</b>：五个进程都在时刻 0 到达，优先级数越小优先级越高。都在时刻 0 到达，抢占式与非抢占式排出来一样，这里载入的是非抢占式。',
       note: {
         gantt: 'P2（0–1）→ P5（1–6）→ P1（6–16）→ P3（16–18）→ P4（18–19）',
@@ -1079,7 +1079,7 @@ const SchedCore = (() => {
       }
     },
     {
-      id: 's20', group: '例题', btn: '轮转', alg: 'rr', q: 4, procs: [['P1', 0, 24], ['P2', 0, 3], ['P3', 0, 3]], src: '笔记 5.1 节',
+      id: 's20', group: '例题', btn: '轮转', alg: 'rr', q: 4, procs: [['P1', 0, 24], ['P2', 0, 3], ['P3', 0, 3]], src: '笔记 第 5 节',
       ask: '<b>轮转</b>：q = 4，执行时间 P1 24、P2 3、P3 3，与 FCFS 那道是同一组数，都在时刻 0 到达、按 P1、P2、P3 排队。',
       note: {
         gantt: 'P1（0–4）→ P2（4–7）→ P3（7–10）→ P1（10–14）→ P1（14–18）→ P1（18–22）→ P1（22–26）→ P1（26–30）',
@@ -1088,7 +1088,7 @@ const SchedCore = (() => {
         S: { P1: 0, P2: 4, P3: 7 }, avgR: ['11/3 ≈ 3.67（笔记按第一次拿到 CPU 的时刻算，三个进程的 A 都是 0）', 3.67, true]
       },
       extra: [{
-        alg: 'sjf', label: '同一组数据换成 SJF', src: '笔记 5.1 节',
+        alg: 'sjf', label: '同一组数据换成 SJF', src: '笔记 第 5 节',
         note: {
           gantt: 'P2（0–3）→ P3（3–6）→ P1（6–30）', avgT: ['(3 + 6 + 30)/3 = 13', 13],
           S: { P1: 6, P2: 0, P3: 3 }, avgR: ['3（第一次拿到 CPU 的平均时刻）', 3]
@@ -1098,7 +1098,7 @@ const SchedCore = (() => {
     {
       id: 's22', group: '例题', btn: '多级队列', alg: 'mlq',
       mlq: [{ type: 'rr', q: 2 }, { type: 'fcfs', q: 2 }, { type: 'fcfs', q: 2 }],
-      procs: [['P1', 0, 4, null, 1], ['P2', 0, 3, null, 1], ['P3', 0, 8, null, 2], ['P4', 10, 5, null, 1]], src: '笔记 5.2 节',
+      procs: [['P1', 0, 4, null, 1], ['P2', 0, 3, null, 1], ['P3', 0, 8, null, 2], ['P4', 10, 5, null, 1]], src: '笔记 6.1 节',
       ask: '<b>多级队列</b>：队列 1 的优先级高于队列 2；队列 1 用轮转，时间片为 2；队列 2 用先来先服务。',
       note: {
         gantt: 'P1（0–2）→ P2（2–4）→ P1（4–6）→ P2（6–7）→ P3（7–10）→ P4（10–15）→ P3（15–20）',
