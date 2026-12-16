@@ -6,343 +6,260 @@ status: 已完成
 # L20 CPU 调度（下）
 
 > [!info] 这一讲讲什么
-> 有些任务必须在规定的时间之前做完，迟了就可能出事故。这一讲拿自动驾驶汽车上的三个任务做例子，讲怎样排先后，又怎样在运行之前就确定每一次都来得及。
-> - **2022 卷 Q4(c)**，11 分：四个定期运行的任务，比较两种排法 3 分，算 CPU 利用率 3 分，画时间线 5 分，见 [[#8 真题现场：2022 卷 Q4(c) 四个周期任务|第 8 节]]。
-> - **2024-25 卷 Q1(c)–(f)**，17 分：汽车那三个任务，算 CPU 利用率 5 分，算一条判断用的上界 3 分，看其中一个来不来得及 4 分，改设计 5 分，见 [[#9 真题现场：2024-25 卷 Q1(c)–(f) 三个周期任务|第 9 节]]。
-> - **2025-26 卷 Q4(f)**，4 分：第二种排法比第一种好在哪里，见 [[#6.3 优点与缺点|6.3]]。2023 卷的调度题在[[L19 CPU 调度（上）|上一讲]]。
-> - **Sample Questions 与 Tutorial**：Sample Q1 见 [[#1.2 调度器与分派程序|1.2]]，Q2 见 [[#7.2 Sample Question 第二问：两条利用率不等式|7.2]]，第三问叫人去做往年的调度题；Tutorial 1 Q10 见 [[#2.2 周期任务、偶发任务、非周期任务|2.2]]，Tutorial 4 Q2 见 [[#10.2 死锁，以及互斥量与信号量|10.2]]，Tutorial 4 Q3 见 [[#6.2 两个任务的例子|6.2]]。课程总览见 [[00 RTCS 课程信息与考情]]。
+> 上一讲的七种排法，求的是平均等得少。可是有些任务不能看平均：每一次都必须在规定的时间之前做完，迟一次就可能出事故。
+> 这一讲回答两个问题：这样的任务怎样排先后，怎样在运行之前就知道每一次都来得及。
+> 四份卷合计 32 分：3.1 到 3.4 共 17 分，3.5 的画时间线 8 分，4.2 和 4.3 的比较题 7 分。
+> 标着"没有考过"的折叠块可以跳过，不影响后面；Sample Question 和 Tutorial 的英文答案也折着。
 
-## 1 实时系统的调度
+## 1 每一次都要按时
 
-### 1.1 每一次都要按时
+### 1.1 一辆车上的三个任务
 
-一辆自动驾驶汽车上有三个任务，共用一个 CPU（2024-25 卷 Q1 的题目）：
+自动驾驶汽车上有三个任务（task，就是上一讲的进程），共用一个 CPU。这是 2024-25 卷 Q1 的题目：
+> You are tasked with designing a real-time system for an autonomous vehicle, where the **object detection** task must be completed within a strict deadline of **20 milliseconds** to avoid collision. The system uses **Rate Monotonic Scheduling (RMS)** to manage **three periodic tasks**, one of which is object detection.
+> - Task A: Period = 10 ms, Execution time = 3 ms
+> - Task B: Period = 20 ms, Execution time = 5 ms
+> - Task C: Period = 30 ms, Execution time = 8 ms
 
-| 任务 | 隔多久来一次 | 每次要运行多久 |
-| --- | --- | --- |
-| A | 10 毫秒 | 3 毫秒 |
-| B（目标检测） | 20 毫秒 | 5 毫秒 |
-| C | 30 毫秒 | 8 毫秒 |
+B 就是目标检测（object detection）：B 每 20 毫秒来一次，正好是题目给的期限。
+B 有一次没有在 20 毫秒之内做完，车就可能撞上去。
+	这样的系统叫**硬实时系统**（hard real-time system），错过一次期限就算系统失效。
+	看视频时卡一下，只是效果变差，那是**软实时系统**（soft real-time system）。
 
-每个任务都要赶在自己下一次到来之前做完。
-	B 晚一次，车就可能撞上去。
+上一讲比的是平均等多久。这里平均再快也没有用，所以要回答两个问题：
+1. 三个任务怎样排先后（第 2 节）；
+2. 怎样在车上路之前，就知道每个任务每一次都来得及（第 3 节）。
 
-上一讲的算法只求平均等得少、CPU 用得满。
-这里平均再快也没有用，有一次没赶上就可能出事故。
-**实时调度**（real-time scheduling）要做到两件事：每个任务每一次都按时做完；并且在运行之前，就能证明做得到。
-	汽车控制、航空航天、工业自动化、医疗设备都要这样调度。
+后面每一步都拿这三个任务来试，考题也是这样一步一步问的。
 
-后面每讲一步，都拿这三个任务来试。
+### 1.2 周期、执行时间、截止期限
 
-### 1.2 调度器与分派程序
+以目标检测 B 为例：
+- **周期**（period）：任务隔多久来一次。B 是 20 毫秒。
+- **执行时间**（execution time）：任务每来一次，要运行多久。B 是 5 毫秒。
+	这里取**最坏情况执行时间**（worst-case execution time, WCET），也就是最慢的那一次要运行多久，因为要保证的是每一次都按时。
+- **截止期限**（deadline）：任务最晚什么时候要做完。题目没有另外给，就当作下一次来之前，所以 B 每次都要在来了以后的 20 毫秒之内做完。
 
-> Q1: What is the primary goal of both Scheduler and Dispatcher in real-time scheduling systems.
-
-做事的还是上一讲的两个程序：调度器从就绪的任务里挑出下一个，分派程序做上下文切换，把 CPU 交给它。
-Sample Q1 问它们各自的主要目标：
-- **调度器**（scheduler）：让 CPU 利用率最大，让系统性能最好，对互相竞争的任务公平。
-- **分派程序**（dispatcher）：把调度器的决定落实，真正把 CPU 从一个任务的上下文换到另一个任务的上下文。
-
-调度器这三条对哪种系统都适用；在实时系统里，前面还压着一条：每个任务每一次都要按时。
-
-**考场答案**（Sample Q1）：
-- **Scheduler**: selects which ready task or process runs next, and so decides the order and timing of execution. Its primary goals are to maximise CPU utilisation, optimise system performance and ensure fairness among competing tasks; in a real-time system every deadline must also be met.
-- **Dispatcher**: carries out the decision by performing the context switch: it saves the state of the current task (registers, program counter, etc.) and loads the saved state of the new task. Its primary goal is to actually switch the CPU from one task's context to another's.
-
-## 2 任务与时间要求
-
-### 2.1 周期、执行时间、截止期限
-
-给 1.1 那张表里的量起名字，以目标检测 B 为例：
-- **周期**（period）：隔多久来一次。B 是 20 毫秒。
-- **执行时间**（execution time）：每来一次要运行多久。B 是 5 毫秒。
-	这里取**最坏情况执行时间**（worst-case execution time, WCET），不取平均值，因为要保证的是每一次都按时。
-- **截止期限**（deadline）：最晚什么时候要做完。B 是来了以后的 20 毫秒之内。
-
-把 B 画在时间线上，还要分清几个词：
-
+把 B 画在时间线上：
 ![[L20 一个周期任务的时间线.png]]
-- 任务来一次，叫一次**释放**（release），也叫到达，图上是向上的箭头。
-	B 在 0、20、40……各释放一次。
-- 一次释放要做的那一份活，叫一个**作业**（job）。
-	B 的第一个作业在 0 释放，等别的任务先运行了 3 毫秒，从 3 运行到 8。
-- 第一个作业要在 20 之前做完，第二个要在 40 之前做完。20、40 这样的时刻叫**绝对截止期限**（absolute deadline），图上是向下的箭头。从释放时量起的那段长度，这里是 20，叫**相对截止期限**（relative deadline）。
-	题目没有另外给，就当它等于周期，也就是赶在下一次释放之前做完。
+- 黑色向上的箭头是**释放**（release），也叫到达：任务又来了一次，从这一刻起可以运行。B 在 0、20、40 各释放一次。
+- 任务来一次要做的那一份活，叫一个**作业**（job）。B 的作业 1 在 0 释放，先等 A 运行 3 毫秒，再从 3 运行到 8。
+	上一讲"最短作业优先"里的作业，指的是整个进程，和这里的作业不是一个意思。
+- 红色向下的箭头是截止期限：作业 1 要在 20 之前做完，作业 2 要在 40 之前做完。
+	20、40 这样写成时刻的，叫**绝对截止期限**（absolute deadline）。
 
-### 2.2 周期任务、偶发任务、非周期任务
+### 1.3 任务与应用的分类
 
-#### 单个任务分三类
+> [!note]- 没有考过：任务分三类，周期、偶发、非周期
+> A、B、C 隔固定的时间来一次，叫周期任务。别的任务不一定这样，比如司机什么时候急刹车，谁也不知道。
+> 按"下一次什么时候来，事先能知道多少"，任务分三类：
+>
+> | | 周期任务（periodic） | 偶发任务（sporadic） | 非周期任务（aperiodic） |
+> | --- | --- | --- | --- |
+> | 什么时候来 | 隔固定的时间来一次 | 时间不固定，但两次之间至少隔多久是知道的 | 时间不固定，隔多久也不知道 |
+> | 例子 | 每秒读一次传感器 | 汽车紧急刹车 | 用户按键盘，网络上来了数据 |
+> | 截止期限 | 通常是硬的，不能错过 | 硬的 | 可能没有；有也常是软的 |
+> | 怎么排 | 按周期排 | 当作每隔最短的间隔就来一次，按周期任务排 | 来了先检查有没有余力接（admission control），或者用别的任务剩下的时间来做（slack stealing） |
 
-A、B、C 都按固定的间隔来，叫周期任务。
-别的任务不一定这样，比如司机什么时候急刹车，谁也不知道。
-按"下一次什么时候来"事先能知道多少，任务分三类：
+> [!example]- 英文答案（Tutorial 1 Q10：What are the categories of real time applications? Briefly explain their characteristics. Give examples）
+> 这题是给整个应用分类，看应用里面周期任务占多少，从全部都是到几乎没有：
+> - **Purely cyclic**（纯周期）: **every task executes periodically**, and the demand for resources hardly changes from period to period. Example: digital controllers, real-time monitors.
+> - **Mostly cyclic**（大部分周期）: **most tasks execute periodically**, but the system must also respond to some **external events**, such as fault recovery or external commands. Example: modern avionics, process control systems.
+> - **Asynchronous, mostly predictable**（不按周期来，但大体可预测）: **most tasks are not periodic**; the time between executions varies a lot, but within **known bounds or statistics**. Example: audio and video streaming over a network.
+> - **Asynchronous, unpredictable**（不按周期来，也不可预测）: the tasks react to **asynchronous events** and have **high run-time complexity**. Example: intelligent real-time control systems.
 
-| | 周期任务（periodic） | 偶发任务（sporadic） | 非周期任务（aperiodic） |
-| --- | --- | --- | --- |
-| 什么时候来 | 固定间隔 | 不规则，但两次之间有已知的最小间隔 | 由事件引发，何时来、运行多久都不知道 |
-| 可预测性 | 高 | 有一些，靠的是最小间隔 | 没有 |
-| 截止期限 | 通常是硬的，不能错过 | 硬的 | 可能没有，有也常是软的，可以放宽 |
-| 怎么排 | 按周期排 | 当作每隔最小间隔就来一次 | 来了先检查接不接得下（admission control），或者用别的任务富余的时间做（slack stealing） |
-| 例子 | 每秒读一次传感器 | 汽车紧急刹车 | 用户输入、网络中断 |
+## 2 怎样排先后：RMS 与 EDF
 
-这是给单个任务分类。
+### 2.1 先后不同，结果就不同
 
-#### 整个实时应用分四类
-
-Tutorial 1 Q10 问的是给整个实时应用（real-time applications）分类，看里面周期任务占多少，分四类：
-
-| 类别 | 特点 | 例子 |
-| --- | --- | --- |
-| **纯周期**（purely cyclic） | 每个任务都周期执行，每次要的资源差不多 | 多数数字控制器、实时监视器 |
-| **大部分周期**（mostly cyclic） | 多数任务周期执行，也要响应外部事件，比如故障恢复、外部命令 | 现代航空电子、过程控制系统 |
-| **异步但大体可预测**（asynchronous, mostly predictable） | 多数任务不是周期的，间隔和资源变化大，但有范围，或者有统计规律 | 网络上的音视频流 |
-| **异步且不可预测**（asynchronous, unpredictable） | 响应随时发生的事件，任务本身也复杂 | 智能实时控制系统 |
-
-从上到下，越来越难在运行之前证明都能按时。
-	英文答案见 [[Tutorial 1-4 对照精讲#T1 Q10 实时应用的四类|Tutorial 1 Q10]]。
-
-后面的两种排法，都先按周期任务来讲。
-
-### 2.3 硬实时与软实时
-
-错过一次截止期限会怎样，决定了系统属于哪一类（[[L01 实时系统#4 晚了会怎样：硬实时、固实时、软实时|L01]] 讲过，2022 卷 Q1(a)(ii)、2024-25 卷 Q1(b) 考过）：
-
-| | 硬实时（hard real-time） | 软实时（soft real-time） |
-| --- | --- | --- |
-| 时间约束 | 严格，没有商量 | 宽松一些，不要求每个任务都按时 |
-| 错过截止期限 | 算系统失效，后果可能是灾难性的 | 系统继续工作，性能下降 |
-| 例子 | 航空航天控制、汽车安全气囊 | 多媒体流、在线游戏、视频会议 |
-
-B 晚一次就可能撞车，所以这辆车是硬实时系统。
-
-## 3 先后不同，结果就不同
-
-三个任务在时刻 0 同时释放，先运行谁？下图试了两种次序，红箭头是 A 第一个作业的截止期限 10：
-
+三个任务在时刻 0 同时释放，先运行谁？下图试了两种次序，红箭头是 A 的第一个截止期限 10：
 ![[L20 三个任务的两种先后次序.png]]
-- (a) 先 C，再 B，最后 A：A 到 16 才做完，迟了。
-- (b) 先 A，再 B，最后 C：A 在 3 做完，B 在 8 做完。时刻 10，A 第二次释放，打断正在运行的 C，运行到 13；C 接着运行到 19。三个任务都按时。
+- 图 (a) 先 C，再 B，最后 A：A 到 16 才做完，过了截止期限 10。
+- 图 (b) 先 A，再 B，最后 C：A 在 3 做完，B 在 8 做完。时刻 10，A 第二次释放，从 C 手里收回 CPU，运行到 13；C 接着运行到 19。三个任务都按时。
 
-所以先后要有规矩：给每个任务定一个优先级，任何时刻都运行就绪任务里优先级最高的那个，来了更高的就抢占。
-	这就是[[L19 CPU 调度（上）#4.1 优先级调度（PB）|上一讲的优先级调度]]（priority-based scheduling），实时系统多半这样做。
-剩下两个问题：定好以后，怎么知道每一次都来得及（第 4 节）；优先级按什么定（第 5、6 节各给一种办法）。
+所以要给任务定优先级，用上一讲的抢占式优先级调度：任何时刻都运行优先级最高的任务，来了优先级更高的任务就收回 CPU。
+优先级按什么定，有两种办法：
 
-## 4 怎样提前知道来得及
-
-### 4.1 可调度性分析
-
-在系统运行之前，判断所有任务能不能都按时做完，叫**可调度性分析**（schedulability analysis）。
-能排到全部按时的一组任务，叫可调度的（schedulable）。
-	[[L01 实时系统#4 晚了会怎样：硬实时、固实时、软实时|硬实时系统]]必须有办法验证时限总能满足，用的就是它。
-
-最直接的办法，是把时间线一直画下去。
-画到什么时候为止？三个周期 10、20、30 的最小公倍数是 60。
-到了 60，前面的作业都已做完，三个任务又同时释放，情形和时刻 0 一样，往后只是重复。
-这一段叫**超周期**（hyperperiod）。
-照图 (b) 的次序画满 60，每个作业都赶在下一次释放之前做完（逐段的表见 [[2024-25 主考卷全解#Q1(e) 目标检测任务能否按时完成|2024-25 卷 Q1(e)]]），往后也就永远按时。
-
-### 4.2 最坏情况响应时间
-
-另一个办法是逐个任务算：从释放到做完，最长要多久。
-这叫**最坏情况响应时间**（worst-case response time, WCRT），排队等 CPU、被打断的时间都算在内。
-它不超过截止期限，这个任务就一定按时。
-
-拿 B 来算。能耽误 B 的只有优先级更高的 A；C 优先级最低，B 一释放就会打断它。
-B 等得最久，是 A 和它同时释放的时候：
-	A 早来一点，B 释放时它已经做掉一部分；
-	晚来一点，最多也是把 B 打断 3 毫秒。
-这时 A 先运行 3 毫秒，B 再运行 5 毫秒，在 8 做完，A 还没有第二次释放（要到 10）。
-所以 B 的最坏情况响应时间是 8 毫秒，不超过 20 毫秒，每一次都来得及。
-
-> 不要把它和最坏情况执行时间（WCET）弄混。
-> B 的 WCET 是 5，只算占用 CPU 的时间；WCRT 是 8，还加上等待的 3。
-> 	这里的响应时间一直算到做完，和上一讲的周转时间是同一个量。
-
-## 5 速率单调调度（RMS）
-
-### 5.1 规则
-
-第 3 节里行得通的次序是 A、B、C，周期正好从短到长。
-把它定成规则，就是**速率单调调度**（rate monotonic scheduling, RMS）：**周期越短，优先级越高**。
-	这样定有道理：周期短的任务，截止期限也近，最等不起。
-
-> 速率（rate）指单位时间里释放几次，周期短就是速率高，名字由此而来。
-
-- 优先级在设计时按周期定好，运行中不再变，这叫**固定优先级**（fixed priority）。
-- 它是抢占式的：高优先级的任务一释放，就打断正在运行的低优先级任务。
-- 它适合周期固定不变的周期任务。截止期限等于周期时，它在固定优先级的办法里是**最优**的（optimal）：只要有一种固定的定法能让这组任务都按时，RMS 就也能。
-
-### 5.2 两个任务的例子
-
-再试一组，T1 的周期短，优先级高：
-
-| 任务 | 执行时间 | 周期 |
+| | 优先级按什么定 | 优先级什么时候定 |
 | --- | --- | --- |
-| T1 | 2 | 5 |
-| T2 | 3 | 10 |
+| **RMS** 速率单调调度 | 任务的**周期**：周期越短，优先级越高 | 运行之前就定好，以后不变 |
+| **EDF** 最早截止期限优先 | 作业的**绝对截止期限**：截止期限越近，优先级越高 | 每当有作业释放或做完，就重新比一次 |
 
-超周期是 10。时刻 0 两个都释放，先运行 T1，再运行 T2；时刻 5，T1 第二次释放。
-甘特图是 T1（0–2）→ T2（2–5）→ T1（5–7）→ 空闲（7–10），都按时。
+> [!example]- 英文答案（Sample Q1：What is the primary goal of both Scheduler and Dispatcher in real-time scheduling systems）
+> 挑下一个任务的是调度器，把 CPU 交过去的是分派程序，和上一讲一样。
+> - **Scheduler**: it selects which ready task runs next. Its primary goals are to **maximise CPU utilisation**, **optimise system performance** and **ensure fairness** among competing tasks. In a real-time system, **every deadline must also be met**.
+> - **Dispatcher**: it performs the **context switch**: it saves the state of the current task (registers, program counter) and loads the saved state of the new task. Its primary goal is to **actually switch the CPU** from one task's context to another's.
 
-### 5.3 速率单调分析：利用率的上界
+### 2.2 速率单调调度（RMS）
 
-画时间线、算响应时间，都要逐个任务去看，任务一多就费事。
-**速率单调分析**（rate-monotonic analysis, RMA）只算一个数：总利用率 $U$，也就是每个任务的执行时间除以周期，再加起来（[[L01 实时系统#6 CPU 利用率：忙不忙得过来|L01 讲过]]）。
-然后拿它和一个上界比：
+**速率单调调度**（rate monotonic scheduling, RMS）的规则是：**周期越短，优先级越高**。
+	速率（rate）是单位时间里来几次，周期越短，速率越高；单调（monotonic）是说速率越高，优先级就越高，没有例外。
+图 (b) 用的就是 RMS：A、B、C 的周期是 10、20、30，所以优先级是 A 最高，B 其次，C 最低。
+	这样定有道理：周期短的任务，下一次来得快，截止期限也近，等不起。
 
+优先级在运行之前就定好，以后不变，这叫**固定优先级**（fixed priority），也叫静态优先级（static priority）。
+	在固定优先级的办法里，RMS 是最优的（optimal）：只要有一种固定的定法能让一组周期任务都按时，RMS 也能。
+
+### 2.3 最早截止期限优先（EDF）
+
+RMS 只看周期，不看谁更急。
+看两个任务：T1 每 5 毫秒来一次，每次运行 2 毫秒；T2 每 7 毫秒来一次，每次运行 4 毫秒。
+![[L20 同一组任务的 RMS 与 EDF.png]]
+时刻 5，T1 第二次释放，这时 T2 还差 1 毫秒没做完：
+- 图的上面一行用 RMS：T1 的周期短，T1 收回 CPU，运行到 7。可是 T2 的截止期限就是 7，T2 没做完，误期了。
+- 图的下面一行换一种排法：T1 的第二个作业，截止期限是 10；T2 的截止期限是 7，T2 更急。让 T2 先做完，两个任务就都来得及。
+
+下面一行用的排法，就是**最早截止期限优先**（earliest deadline first, EDF），规则是：**哪个作业的绝对截止期限最近，就先运行哪个作业**。
+- 每当有作业释放或做完，就重新比一次。新释放的作业截止期限更近，就从正在运行的作业手里收回 CPU。
+	截止期限一样近时，先运行哪个都行。
+- 同一个任务，每个作业的绝对截止期限都不同，所以任务之间谁先谁后会变，这叫**动态优先级**（dynamic priority）。
+- EDF 在动态优先级的办法里是最优的：一组任务只要有任何一种办法排得下，EDF 就排得下。
+
+> EDF 也叫 earliest due date（EDD），又叫 Jackson's algorithm。
+
+> [!example]- 练两道：各画一条 RMS、EDF 的时间线
+> **RMS**：T1 执行时间 2、周期 5，T2 执行时间 3、周期 10，画 0–10。
+> T1 周期短，优先级高。T1（0–2）→ T2（2–5）→ 时刻 5，T1 第二次释放，T1（5–7）→ 空闲（7–10）。
+>
+> **EDF**：T1 执行时间 1、周期 4，T2 执行时间 3、周期 6，画 0–12。
+> 1. 时刻 0：T1 的截止期限是 4，T2 的截止期限是 6，先运行 T1（0–1），再运行 T2（1–4）。
+> 2. 时刻 4：T1 第二次释放，运行 4–5。5–6 没有作业，CPU 空闲。
+> 3. 时刻 6：T2 第二次释放，截止期限是 12，开始运行。
+> 4. 时刻 8：T1 第三次释放，截止期限也是 12，和 T2 一样近，先运行哪个都行。这里让 T2 运行到 9，T1 再运行 9–10。最后空闲 10–12。
+
+## 3 怎样提前知道来得及
+
+在运行之前，判断所有任务是不是每一次都能按时做完，叫**可调度性分析**（schedulability analysis）。
+每一次都能按时，就说这组任务**排得下**，英文是 schedulable（可调度的）。
+办法有三种，从省事到费事：
+1. 算 CPU 利用率，和一个上界比（3.1、3.2）；
+2. 算每个任务最久要多久才做完（3.3）；
+3. 把时间线画出来（3.5）。
+
+先用第 1 种办法；第 1 种办法说不准，再用第 2 种或第 3 种。
+
+### 3.1 算 CPU 利用率
+
+一个任务占用 CPU 的比例，是执行时间除以周期。A 每 10 毫秒运行 3 毫秒，占 $3/10$。
+所有任务的比例加起来，就是 CPU 的总**利用率**（utilization）：
 $$
-U = \sum_{i=1}^{n} \frac{C_i}{T_i} \le n\left(2^{1/n} - 1\right)
+U = \sum_{i=1}^{n} \frac{C_i}{T_i}
 $$
+$C_i$ 是任务 $i$ 的执行时间，$T_i$ 是任务 $i$ 的周期，$n$ 是任务个数。
+	上一讲的 $C$ 是完成时间，这里的 $C$ 是执行时间。
 
-$C_i$ 是任务 $i$ 的执行时间，$T_i$ 是它的周期（不要和任务名 T1、T2 混起来），$n$ 是任务个数。
-不等式成立，用 RMS 就一定能让所有任务按时。
-右边的上界只和任务个数有关：
+#### 真题现场：2024-25 卷 Q1(c)
 
-| n | 1 | 2 | 3 | 4 | 5 | 趋于无穷 |
+> c) Calculate the **total CPU utilization** when running these three tasks. [5]
+
+**考场答案**：
+- $U = \sum C_i/T_i$, where $C_i$ is the **execution time** and $T_i$ is the **period** of task $i$.
+- $U = \dfrac{3}{10} + \dfrac{5}{20} + \dfrac{8}{30} = 0.300 + 0.250 + 0.267 =$ **0.817 (81.7%)**.
+- Since $U < 1$, the CPU is **not overloaded**.
+
+### 3.2 把利用率和上界比
+
+$U > 1$，要做的活比时间还多，怎么排都排不下。
+$U \le 1$ 就一定排得下吗？两种排法不一样：
+- **EDF**：只要 $U \le 1$，就一定排得下。
+- **RMS**：$U$ 不超过 $n(2^{1/n} - 1)$，才能保证排得下。$n$ 是任务个数。
+
+3 个任务时，RMS 的上界是 0.780，结论分成几段（横轴是利用率 $U$）：
+![[L20 利用率落在哪一段.png]]
+RMS 中间那一段"说不准"：$U$ 超过了 0.780，RMS 可能排得下，也可能排不下，要再查，也就是算每个任务最久要多久才做完，或者把时间线画出来。
+	2.3 节那两个任务，$U = 2/5 + 4/7 \approx 0.971$，还不到 1，用 RMS 就误期了。
+	汽车的三个任务，$U \approx 0.817$，后面会算出 RMS 排得下。
+
+这两条检验的性质也不一样：
+- RMS 的检验只是**充分条件**（sufficient condition）：满足了，一定排得下；不满足，下不了结论。
+- EDF 的检验既充分又必要（necessary and sufficient）：满足了，一定排得下；不满足，一定排不下。
+
+RMS 的上界只和任务个数有关，任务越多，上界越低：
+
+| 任务个数 | 1 | 2 | 3 | 4 | 5 | 趋于无穷 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 上界 | 1 | 0.828 | 0.780 | 0.757 | 0.743 | $\ln 2 \approx 0.693$ |
 
-> [[L01 实时系统#6.2 利用率取多少合适|L01 的 70%]] 就是任务很多时的这个上界。
+> 用这个上界来判断，叫**速率单调分析**（rate-monotonic analysis, RMA）。
+> 两条检验都有前提：任务都是周期任务，互相不等待，截止期限等于周期，可以抢占，切换花的时间不计。
 
-这条检验有前提：任务都是周期任务，互相独立，截止期限等于周期，可以抢占，切换花的时间不计。
+#### 真题现场：2024-25 卷 Q1(d)
 
-上界为什么不是 1？RMS 只看周期，不看谁更急。
-周期短的任务一释放就抢占，哪怕它离截止期限还远；被打断的任务却可能马上到期。
-要保证后者也按时，CPU 就得留出一部分空闲，任务越多，要留的越多。
-
-拿汽车的三个任务来试：$U = 3/10 + 5/20 + 8/30 \approx 0.817$，超过了 3 个任务的上界 0.780。
-但第 4 节已经查过，它们每一次都来得及。
-
-> [!warning] 超过上界不等于排不下
-> 误：$U$ 超过了上界，所以 RMS 排不下。
-> 正：这条检验是**充分条件**（sufficient condition），不是必要条件。满足，一定排得下；不满足，只是它下不了结论，要回到第 4 节，画一个超周期，或者算最坏情况响应时间。
-> 周期互成倍数时，RMS 甚至能把 CPU 用到 1。例如 T1（执行 2、周期 4）与 T2（执行 4、周期 8），$U = 1$，排成 T1（0–2）→ T2（2–4）→ T1（4–6）→ T2（6–8），全部按时。
-
-### 5.4 速率单调分析的例子
-
-再看一组满足上界的：
-
-| 进程 | 执行时间 | 周期 |
-| --- | --- | --- |
-| P1 | 1 | 8 |
-| P2 | 2 | 5 |
-| P3 | 2 | 10 |
-
-1. 算总利用率：$U = \dfrac{1}{8} + \dfrac{2}{5} + \dfrac{2}{10} = 0.725$。
-2. 算 3 个任务的上界：$U_L = 3\left(2^{1/3} - 1\right) = 0.77976$（计算器先按出 $2^{1/3} \approx 1.25992$）。
-3. 比：$0.725 < 0.77976$，充分条件满足，系统一定可调度。
-
-## 6 最早截止期限优先（EDF）
-
-### 6.1 规则与可调度性检验
-
-#### 规则：截止期限最近的先运行
-
-RMS 的上界到不了 1，是因为它只看周期、不看谁更急。
-那就直接看谁更急：**哪个作业的绝对截止期限最近，就先运行哪个**。
-这叫**最早截止期限优先**（earliest deadline first, EDF），也叫 earliest due date（EDD）或 Jackson's algorithm。
-
-- 每当有作业释放或做完，就重新比一次。新来的截止期限更近，就抢占正在运行的，所以它也是抢占式的。
-	截止期限相同时，先运行哪个都行。
-- 同一个任务，每个作业的绝对截止期限都不同，它和别的任务谁先谁后会随时间变，这叫**动态优先级**（dynamic priority）。RMS 的先后定好就不再变，这是两者最根本的区别。
-- 它在动态优先级的办法里是最优的：一组任务只要有任何一种办法排得下，EDF 就排得下。
-
-#### 检验：EDF 只要利用率不超过 1
-
-它的检验更简单，不管有几个任务，界都是 1：
-
-$$
-U = \sum_{i=1}^{n} \frac{C_i}{T_i} \le 1
-$$
-
-$U > 1$ 时要做的活比时间还多，谁也排不下。
-反过来，前提与 [[#5.3 速率单调分析：利用率的上界|RMS 那条检验]]相同时，只要 $U \le 1$，EDF 就能让所有任务按时。
-所以这条检验既充分又必要（necessary and sufficient）。
-	汽车的三个任务 $U \approx 0.817$，用 EDF 一定排得下。
-
-### 6.2 两个任务的例子
-
-| 任务 | 执行时间 | 周期 |
-| --- | --- | --- |
-| T1 | 1 | 4 |
-| T2 | 3 | 6 |
-
-超周期是 12，逐个时刻看谁的截止期限近：
-1. 时刻 0：T1 的截止期限是 4，T2 的是 6，先运行 T1（0–1），再运行 T2（1–4）。
-2. 时刻 4：T1 第二次释放，截止期限 8，运行 4–5。5–6 没有作业，空闲。
-3. 时刻 6：T2 第二次释放，截止期限 12，开始运行。
-4. 时刻 8：T1 第三次释放，截止期限也是 12，和正在运行的 T2 一样近，谁先都行。这里让 T2 运行到 9，T1 再运行 9–10。
-
-甘特图是 T1（0–1）→ T2（1–4）→ T1（4–5）→ 空闲（5–6）→ T2（6–9）→ T1（9–10）→ 空闲（10–12）。
-$U = 1/4 + 3/6 = 0.75 \le 1$，都按时。
-
-#### Tutorial 4 Q3：换成四个任务
-
-**Tutorial 4 Q3** 给了四个任务，执行时间和周期是 T1 (25, 150)、T2 (7, 40)、T3 (10, 60)、T4 (10, 30)，截止期限等于周期。
-
-- (a) 按 EDF 排先后：时刻 0 四个一起释放，截止期限从近到远是 T4、T2、T3、T1。
-	以后每个新作业都有新的截止期限，先后会变。
-- (b) 用 EDF 能不能排下：$U = 25/150 + 7/40 + 10/60 + 10/30 \approx 0.842 \le 1$，能。
-
-> 英文答案见 [[Tutorial 1-4 对照精讲#T4 Q3 四个周期任务用 EDF 调度|Tutorial 4 Q3]]。
-
-### 6.3 优点与缺点
-
-#### 优点：比 RMS 好在哪里
-
-2025-26 卷 Q4(f)（4 分）问 EDF 比 RMS 好在哪里，答四条：
-- **CPU 能用得更满**（higher utilisation）：$U \le 1$ 就保证没有任务误期；RMS 只保证到 $n(2^{1/n} - 1)$，任务多时约 69%。
-- **最优的范围更大**（optimality）：任何办法排得下的任务组，EDF 都排得下；RMS 只在固定优先级里最优。
-- **检验更干脆**（simple, exact test）：$U \le 1$ 既充分又必要，算一次就有结论；RMS 的上界只是充分条件，超过了还要另外分析。
-- **更灵活**（flexibility）：它只看截止期限，没有固定周期的偶发任务、非周期任务，只要定了截止期限，来了也能排进去，适合时间敏感的应用；RMS 要靠固定的周期来定优先级。
-
-> 英文答案见 [[2025-26 主考卷全解#Q4(f) EDF 相对 RMS 的优点（4 分）|2025-26 卷 Q4(f)]]。
-
-#### 缺点：开销大，过载时不可预测
-
-缺点有两条：
-- **运行时开销大**（run-time overhead）：每个作业释放、做完，都要重新比截止期限；先后一变就可能抢占，多出来的切换也影响性能。
-- **过载时不可预测**（unpredictable under overload）：**过载**（overload）就是 $U > 1$，活多到做不完。
-	这时已经迟了的作业截止期限最早，仍然排在最前，占着 CPU，把后面本来来得及的也拖迟，一个推倒一个，这叫**多米诺效应**（domino effect）。
-
-## 7 RMS 与 EDF 的比较
-
-### 7.1 比较表
-
-| | RMS（固定优先级） | EDF（动态优先级） |
-| --- | --- | --- |
-| **优先级分配** | 静态，设计时定好 | 动态，运行时改变 |
-| **优先级的依据** | 任务的周期，越短越高 | 作业的绝对截止期限，越近越高 |
-| **最优性** | 在固定优先级里最优 | 任何办法排得下的，它都排得下 |
-| **可调度性检验** | $U \le n(2^{1/n} - 1)$ | $U \le 1$ |
-| **运行时开销** | 低，优先级只算一次 | 较高，每个作业释放或做完都要重算 |
-| **过载时的表现** | 可预测：先误期的是低优先级任务，高优先级的照样按时 | 不可预测：谁误期说不准，可能一个接一个地误期 |
-| **抢占** | 抢占式，优先级高的打断低的 | 抢占式，截止期限近的打断远的 |
-| **主要用途** | 商用的实时操作系统（real-time operating system, RTOS）普遍使用，因为简单、行为确定 | 更高级或学术性的系统，以用满 CPU 为首要目标 |
-
-总的来说，RMS 为了简单和可预测，放弃一部分 CPU 利用率；EDF 能把 CPU 用到 100%，代价是开销大、过载时不可预测。
-
-### 7.2 Sample Question 第二问：两条利用率不等式
-
-> Q2: Compare Rate-Monotonic vs Earliest Deadline First schedulability regarding utilization inequality formula.
-
-比三样：界有多高；满足以后能下什么结论；$U$ 落在两条界之间时怎么办。
+> d) Calculate the **schedulability bound** when using Rate Monotonic Scheduling (RMS) to manage these three periodic tasks? [3]
 
 **考场答案**：
-- **RMS**: $U = \sum C_i/T_i \le n(2^{1/n} - 1)$. The bound falls from 1 ($n = 1$) towards $\ln 2 \approx 0.693$ as the number of tasks grows. It is a sufficient condition only: if $U$ is above the bound, the test gives no answer and the schedule has to be checked in another way.
-- **EDF**: $U = \sum C_i/T_i \le 1$, whatever the number of tasks. With deadlines equal to periods it is both necessary and sufficient, so the CPU can be used up to 100%.
-- **Comparison**: a task set with $n(2^{1/n} - 1) < U \le 1$ is guaranteed schedulable by EDF but not guaranteed by RMS. The price of EDF is higher run-time overhead and unpredictable behaviour under overload.
+- For $n$ periodic tasks, the RMS bound is $U_L = n(2^{1/n} - 1)$.
+- With $n = 3$: $U_L = 3 \times (2^{1/3} - 1) = 3 \times 0.2599 =$ **0.780 (78.0%)**.
+- If $U \le U_L$, RMS is **guaranteed** to meet all deadlines. This is a **sufficient condition**, not a necessary one.
 
-下图画的是这两条界，横轴是任务个数，菱形是三组任务的利用率：
+> [!example]- 练一道：利用率没有超过上界
+> P1 执行时间 1、周期 8，P2 执行时间 2、周期 5，P3 执行时间 2、周期 10。
+> $U = \dfrac{1}{8} + \dfrac{2}{5} + \dfrac{2}{10} = 0.725$，3 个任务的上界是 0.780。
+> $0.725 \le 0.780$，用 RMS 一定排得下，不用再查。
 
-![[L20 RMS 与 EDF 的利用率界.png]]
+### 3.3 说不准时，算最坏情况响应时间
 
-5.4 的例子在 RMS 的上界以下，两条检验都通过。
-汽车和第 8 节的 2022 卷那组落在两条界之间：EDF 保证排得下，RMS 要另外检查。
+汽车的 $U \approx 0.817$，超过了 RMS 的上界 0.780，要一个任务一个任务地查。
+查的是：一个任务从释放到做完，最久要多久。这叫**最坏情况响应时间**（worst-case response time, WCRT）。
+WCRT 不超过截止期限，这个任务就每一次都按时。
+	上一讲的响应时间只量到第一次拿到 CPU；这里量到做完，排队等的时间也算在内。
 
-## 8 真题现场：2022 卷 Q4(c) 四个周期任务
+拿目标检测 B 来算：
+1. **谁会耽误 B**：只有优先级更高的 A。C 的优先级比 B 低，B 一释放，就能从 C 手里收回 CPU。
+2. **B 什么时候等得最久**：A 和 B 同时释放的时候。
+	A 早一点释放，B 来的时候 A 已经做掉一部分；A 晚一点释放，最多也只是打断 B 3 毫秒。
+3. **这时 B 什么时候做完**：A 先运行 0–3，B 再运行 3–8，在 8 做完。A 第二次释放要到 10，已经耽误不到 B。
+![[L20 三个任务按 RMS 排.png]]
+所以 B 的最坏情况响应时间是 $3 + 5 = 8$ 毫秒，不超过 20 毫秒，每一次都来得及。
+	从同一张图上读出，A 的最坏情况响应时间是 3 毫秒，C 是 19 毫秒，也都按时。
 
-> (c) Consider the problem of scheduling the following sets of tasks (assume that all tasks arrive at time 0).
+> WCRT 和前面的 WCET（最坏情况执行时间）只差一个字母：B 的 WCET 是 5，只算占用 CPU 的时间；B 的 WCRT 是 8，还加上等 A 的 3。
+
+#### 真题现场：2024-25 卷 Q1(e)
+
+> e) Can the **object detection** task in the given system be completed **without missing its deadline**? If yes, justify your answer with a clear explanation. If not, give reason. [4]
+
+**考场答案**：
+- **Yes.** Object detection is **Task B**, because its period of 20 ms equals the required deadline.
+- $U = 0.817 > 0.780$, so the RMS utilization test gives **no guarantee**. However, the test is only a **sufficient condition**: exceeding the bound **does not mean that a deadline will be missed**.
+- Under RMS, **only the higher-priority Task A can delay Task B**. In the **worst case**, A and B are released together: A runs 0–3 ms, then B runs 3–8 ms. So the **worst-case response time of B is 8 ms ≤ 20 ms**, and B always meets its deadline.
+
+> [!warning] 最容易错的一步：看到超过上界，就答 No
+> 超过上界，只说明利用率检验下不了结论，不说明任务会误期。
+
+### 3.4 改设计，让检验也通过
+
+现在的设计其实已经都按时（3.3 节查过），只是 $U$ 超过了上界，检验给不出保证。
+检验比的是 $U = \sum C_i/T_i$ 和上界，所以有四种改法，前三种让 $U$ 变小，最后一种让上界变高：
+
+| 改什么 | 怎么改 | 改完以后 |
+| --- | --- | --- |
+| C 的执行时间 | 优化 C 的程序，从 8 毫秒减到 6 毫秒 | $U = 0.3 + 0.25 + 0.2 = 0.75 \le 0.780$ |
+| C 的周期 | 如果应用允许，从 30 毫秒拉长到 40 毫秒 | $U = 0.3 + 0.25 + 0.2 = 0.75 \le 0.780$ |
+| 处理器 | 换一个快到 1.05 倍的处理器，三个执行时间一起变短 | $U = 0.817 / 1.05 \approx 0.778 \le 0.780$ |
+| 排法 | 不用 RMS，改用 EDF，上界变成 1 | $U = 0.817 \le 1$ |
+
+#### 真题现场：2024-25 卷 Q1(f)
+
+> f) **Redesign or optimize** the system so that **all tasks meet their deadlines**. [5]
+
+**考场答案**：
+- The worst-case response times under RMS are A 3 ms, B 8 ms and C 19 ms, so the tasks already meet their deadlines. But $U = 0.817$ exceeds the RMS bound 0.780, so the test gives **no guarantee**. Any one of these changes gives a **guaranteed** design:
+- **Reduce the execution time**: optimise Task C from 8 ms to 6 ms, so $U = 0.75 \le 0.780$.
+- **Lengthen the period**: if the application allows, change the period of Task C from 30 ms to 40 ms, so $U = 0.75 \le 0.780$.
+- **Use a faster processor**: a processor 1.05 times as fast gives $U \approx 0.778 \le 0.780$.
+- **Switch to EDF**: the bound becomes 1, and $0.817 \le 1$.
+
+### 3.5 画时间线
+
+第 3 种办法，是把时间线一直画下去，看每个作业是不是都按时。
+画到什么时候为止？画到所有周期的**最小公倍数**。
+	到了那一刻，前面的作业都做完了，所有任务又同时释放，情形和时刻 0 一样，后面只是重复。
+这一段时间叫**超周期**（hyperperiod）。例如汽车的三个周期是 10、20、30，超周期是 60。
+
+#### 真题现场：2022 卷 Q4(c)(ii)(iii) 四个周期任务
+
+> (c) Consider the problem of scheduling the following sets of tasks (assume that **all tasks arrive at time 0**).
 >
 > Table Q4(c)
 >
@@ -353,154 +270,161 @@ $U = 1/4 + 3/6 = 0.75 \le 1$，都按时。
 > | C | 40 | 10 |
 > | D | 30 | 5 |
 >
-> (i) From an implementation perspective, what are the advantages/disadvantages of an RMS vs an EDF scheduler? [3]
-> (ii) What is the utilization of a single processor running the tasks? [3]
-> (iii) Find an RMS schedule for the tasks. [5]
+> (ii) What is the **utilization** of a single processor running the tasks? [3]
+> (iii) Find an **RMS schedule** for the tasks. [5]
 
-### 8.1 (i) 从实现角度比较 RMS 与 EDF
+**(ii)** 每个任务用执行时间除以周期，再加起来，得 $5/6 \approx 0.833$。
+	4 个任务的上界是 0.757，$0.833 > 0.757$，检验说不准，所以 (iii) 要画出来看。
 
-从实现角度（from an implementation perspective）看，比的是调度器好不好写、运行时费不费、过载时好不好预料。
-RMS 这三样都占优，输在能保证的利用率低；EDF 正好反过来。
-	要点都在[[#7.1 比较表|比较表]]里。
-
-**考场答案**：RMS fixes each priority once at design time (shorter period = higher priority), so it is simple to implement, has low run-time overhead and stays predictable under overload; its drawback is a lower guaranteed utilisation, $U \le n(2^{1/n} - 1)$, about 69% for many tasks. EDF can use the CPU up to 100% ($U \le 1$), but it must track absolute deadlines and recompute priorities whenever a job arrives or completes, so its overhead is higher, and its behaviour under overload is unpredictable.
-
-### 8.2 (ii) 利用率
-
-每个任务用执行时间除以周期，再加起来：
-
-$$
-U = \frac{5}{20} + \frac{10}{60} + \frac{10}{40} + \frac{5}{30} = \frac{1}{4} + \frac{1}{6} + \frac{1}{4} + \frac{1}{6} = \frac{5}{6} \approx 0.833
-$$
-
-即 83.3%。
-拿它对两条检验：
-- EDF：$0.833 \le 1$，一定排得下；
-- RMS：4 个任务的上界是 $4(2^{1/4} - 1) \approx 0.757$，$0.833 > 0.757$，检验下不了结论，要靠 (iii) 画出来看。
-
-### 8.3 (iii) RMS 调度
-
-题目只给了周期和执行时间，就当截止期限等于周期。分三步：
+**(iii)** 分三步：
 1. **定优先级**：周期越短越高，A（20）> D（30）> C（40）> B（60）。
-2. **定画多长**：画一个超周期。20、30、40、60 的最小公倍数是 120，画 0–120。
-3. **逐段排**：每个时刻，运行已经释放、还没做完的作业里优先级最高的；优先级更高的任务一释放，就抢占。
-	例如 20–40 这一段：20 时 A 释放，先运行 A（20–25），再运行 B（25–30）；30 时 D 释放，优先级比 B 高，抢占 B，运行到 35；B 接着运行，到 40 才做完。
+2. **定画多长**：20、30、40、60 的最小公倍数是 120，画 0–120。
+3. **一段一段排**：每个时刻，运行还没做完的作业里优先级最高的；优先级更高的任务一释放，就收回 CPU。
+	例如时刻 20，A 释放，运行 20–25；25 轮到 B；时刻 30，D 释放，D 的优先级比 B 高，收回 CPU，运行到 35；B 再运行剩下的 5，到 40 做完。
 
-整条时间线是下图最下面一行，考场上画这一行；
-上面四行各是一个任务，向上的箭头是它的释放：
-
+下图上面四行各是一个任务，向上的箭头是这个任务的释放；最下面一行把四行合起来，就是要画的时间线：
 ![[L20 2022 卷 Q4(c) 的 RMS 调度.png]]
 
-> [!warning] 两个常见的错
-> 误：B 在 25 开始后一直运行到 35。
-> 正：RMS 是抢占式的，D 在 30 释放，优先级比 B 高，B 要让出 CPU，35 才接着运行。
-> 误：C 在 85 开始后一直运行到 95。
-> 正：D 在 90 释放，同样抢占 C，C 的后一半在 95–100 运行。
+**考场答案**：
+- (ii) $U = \dfrac{5}{20} + \dfrac{10}{60} + \dfrac{10}{40} + \dfrac{5}{30} = \dfrac{5}{6} \approx$ **0.833 (83.3%)**.
+- (iii) **Priorities** (shorter period = higher priority): **A > D > C > B**. The **hyperperiod** is the least common multiple of 20, 30, 40 and 60, i.e. **120**.
+  Schedule: A 0–5, D 5–10, C 10–20, A 20–25, B 25–30, **D 30–35 (pre-empts B)**, B 35–40, A 40–45, C 45–55, idle 55–60, A 60–65, D 65–70, B 70–80, A 80–85, C 85–90, **D 90–95 (pre-empts C)**, C 95–100, A 100–105, idle 105–120.
+  **All jobs meet their deadlines.**
 
-**检查**：四个任务在时刻 0 一起释放，这一次等得最久，所以先查各自的第一个作业：完成时刻是 A 5、D 10、C 20、B 40，都不超过周期 20、30、40、60。
-后面的作业在图上也都赶在下一次释放之前完成。
-	空闲一共 20，和 $120 \times (1 - 5/6)$ 对得上。
+> [!warning] 两个常见的错
+> - 错：B 从 25 一直运行到 35。
+>   对：D 在 30 释放，D 的优先级比 B 高，B 要让出 CPU，35 才接着运行。
+> - 错：C 从 85 一直运行到 95。
+>   对：D 在 90 释放，C 要让出 CPU，剩下的 5 在 95–100 运行。
+
+> 题目要是改成画 EDF，就不用定优先级，第 3 步换成：每个时刻，运行绝对截止期限最近的作业。
+
+> [!note]- 没有考过：不画图，用式子算出 B 的最坏情况响应时间
+> 3.3 节里，耽误 B 的只有一个 A，心算就行。这里 A、D、C 都会耽误 B，而且会来好几次，就用一个式子算：
+>
+> $$
+> R_i = C_i + \sum_{j} \left\lceil \frac{R_i}{T_j} \right\rceil C_j
+> $$
+>
+> $R_i$ 是任务 $i$ 的最坏情况响应时间，$j$ 取遍所有优先级比任务 $i$ 高的任务；$\lceil R_i/T_j \rceil$ 是在这一段时间里，任务 $j$ 释放了几次。
+> 式子两边都有 $R_i$，所以先猜一个数代进右边，算出新的数，再代进去，直到不变。
+> 先猜四个任务各运行一次，$R = 10 + 5 + 5 + 10 = 30$：
+> - 30 之内，A 释放 2 次，D 释放 1 次，C 释放 1 次：$R = 10 + 10 + 5 + 10 = 35$；
+> - 35 之内，A 释放 2 次，D 释放 2 次，C 释放 1 次：$R = 10 + 10 + 10 + 10 = 40$；
+> - 40 之内，A 释放 2 次，D 释放 2 次，C 释放 1 次：$R = 40$，不再变化。
+>
+> B 的最坏情况响应时间是 40，不超过周期 60，和图上 B 的第一个作业在 40 做完一致。
+
+## 4 RMS 与 EDF 比较
+
+### 4.1 比较表
+
+| 比什么 | RMS | EDF |
+| --- | --- | --- |
+| 优先级按什么定 | 任务的周期，越短越高 | 作业的绝对截止期限，越近越高 |
+| 优先级什么时候定 | 运行之前定好，以后不变（固定优先级） | 每个作业释放或做完时重新算（动态优先级） |
+| 怎样检验排不排得下 | $U \le n(2^{1/n} - 1)$，任务多时约 69%；只是充分条件 | $U \le 1$；既充分又必要 |
+| 在什么范围里最优 | 固定优先级的办法里最优 | 任何办法排得下的，EDF 都排得下 |
+| 运行时的开销 | 小，优先级只算一次 | 大，优先级要一直重算 |
+| 过载（$U > 1$）时怎样 | 可预测：先误期的是优先级低的任务 | 不可预测：谁误期说不准，可能一个接一个误期 |
+| 主要用在哪里 | 商用的实时操作系统，因为简单、行为确定 | 更高级或学术性的系统，为了把 CPU 用满 |
+
+> EDF 过载时为什么会一个接一个误期：已经迟了的作业截止期限最早，仍然排在最前面，占着 CPU，把后面本来来得及的作业也拖迟。一个推倒一个，所以叫**多米诺效应**（domino effect）。
+
+### 4.2 真题现场：2025-26 卷 Q4(f) EDF 比 RMS 好在哪里
+
+> (f) Earliest deadline first scheduling algorithm is used in real time operating system implementation, what are its **advantages over rate monotonic scheduling algorithm**. [4]
 
 **考场答案**：
-- Priorities (shorter period = higher priority): A > D > C > B. The hyperperiod is the least common multiple of 20, 30, 40 and 60, i.e. 120.
-- Schedule: A 0–5, D 5–10, C 10–20, A 20–25, B 25–30, D 30–35 (pre-empts B), B 35–40, A 40–45, C 45–55, idle 55–60, A 60–65, D 65–70, B 70–80, A 80–85, C 85–90, D 90–95 (pre-empts C), C 95–100, A 100–105, idle 105–120. All jobs meet their deadlines.
+- **Higher CPU utilization**: EDF meets all deadlines as long as $U \le 1$, so the CPU can be used **up to 100%**. RMS only guarantees $U \le n(2^{1/n} - 1)$, about **69%** for many tasks.
+- **Optimality**: if a task set can be scheduled by **any** algorithm, it can be scheduled by EDF. RMS is optimal **only among fixed-priority** algorithms.
+- **Simple and exact test**: for EDF, $U \le 1$ is both **necessary and sufficient**. The RMS bound is only sufficient; when it is exceeded, further analysis is needed.
+- **Flexibility**: EDF can handle **periodic, aperiodic and sporadic tasks**, because it only looks at deadlines. RMS needs fixed periods.
 
-> [!example]- 不画图，直接算出 B 最晚什么时候完成
-> [[#4.2 最坏情况响应时间|4.2]] 里汽车的 B 上面只有一个 A，心算就行；上面的任务多了，就用一个式子算，叫响应时间分析（response time analysis）。所有任务同时释放的那一刻叫临界时刻（critical instant）。截止期限不超过周期、任务互相独立时，这一刻释放的作业被耽误得最久，所以只算它就行。任务 $i$ 的最坏情况响应时间 $R_i$ 满足：
+> aperiodic、sporadic 是不按固定周期来的任务，例如用户按键盘、汽车紧急刹车。
+
+### 4.3 真题现场：2022 卷 Q4(c)(i) 从实现角度比较
+
+> (i) From an **implementation perspective**, what are the **advantages/disadvantages** of an RMS vs an EDF scheduler? [3]
+
+从实现角度看，比的是三样：调度器好不好写，运行时费不费，过载时好不好预料。
+RMS 这三样都好，代价是能保证的利用率低；EDF 正好反过来。
+
+**考场答案**：
+- **RMS, advantages**: priorities are **fixed at design time**, so it is **simple to implement**, has **low run-time overhead**, and is **predictable under overload** (low-priority tasks miss their deadlines first).
+- **RMS, disadvantage**: **lower guaranteed CPU utilization**, $U \le n(2^{1/n} - 1)$, about 69% for many tasks.
+- **EDF** is the opposite: it can use the CPU **up to 100%**, but it must **recompute priorities** whenever a job arrives or completes, so the **overhead is higher**, and it is **unpredictable under overload**.
+
+### 4.4 Sample Question 第二问：两条利用率不等式
+
+> [!example]- 英文答案（Sample Q2：Compare Rate-Monotonic vs Earliest Deadline First schedulability regarding utilization inequality formula）
+> - **RMS**: $U = \sum C_i/T_i \le n(2^{1/n} - 1)$. The bound **falls from 1 towards $\ln 2 \approx 0.693$** as the number of tasks grows. It is **only a sufficient condition**: if $U$ is above the bound, the test gives no answer, and the schedule has to be checked in another way.
+> - **EDF**: $U = \sum C_i/T_i \le 1$, **whatever the number of tasks**. It is **both necessary and sufficient**, so the CPU can be used up to 100%.
+> - **Comparison**: a task set with $n(2^{1/n} - 1) < U \le 1$ is **guaranteed schedulable by EDF, but not guaranteed by RMS**.
 >
-> $$
-> R_i = C_i + \sum_{j \in hp(i)} \left\lceil \frac{R_i}{T_j} \right\rceil C_j
-> $$
+> 下图横轴是任务个数，蓝线是 RMS 的上界，橙线是 EDF 的上界；菱形是三组任务的利用率，"练习"是 3.2 节折叠块里的那组：
+> ![[L20 RMS 与 EDF 的利用率界.png]]
+
+> [!example]- 英文答案（Tutorial 4 Q3：a) Arrange these tasks using Earliest Deadline First (EDF). b) Determine whether the tasks can be scheduled using EDF）
+> 四个任务的执行时间和周期是 T1（25，150）、T2（7，40）、T3（10，60）、T4（10，30），截止期限等于周期。
+> - (a) EDF runs the task with the **earliest absolute deadline** first. At time 0 all tasks are released together, so the order is **T4 (30), T2 (40), T3 (60), T1 (150)**. The order changes later, because every new job has a new deadline.
+> - (b) $U = \dfrac{25}{150} + \dfrac{7}{40} + \dfrac{10}{60} + \dfrac{10}{30} \approx$ **0.842 ≤ 1**, so the tasks **can be scheduled** using EDF.
+
+## 5 资源、死锁与中断
+
+前面的检验都假设任务互相不等待，切换不花时间。
+真实的系统里，任务会争资源，也会被中断打断，都会推迟做完的时刻。
+
+### 5.1 资源分配与资源预留
+
+> [!note]- 没有考过：任务争资源怎么办
+> 实时任务会争三样东西：CPU 时间、内存、I/O 设备。争不到就要等，等久了就误期。
+> 所以资源要事先分配好，这叫**资源分配**（resource allocation）。
+> 一种办法是**资源预留**（resource reservation）：给最要紧的任务留出一份 CPU 时间，别的任务再多也不能占。例如每 20 毫秒里，总给目标检测留出 5 毫秒。
+
+### 5.2 死锁，以及互斥量与信号量
+
+> [!example]- 没有考过：死锁是什么，和饥饿有什么区别（Tutorial 4 Q2：Briefly explain the terms deadlock and starvation. What is/are their difference(s)?）
+> 进程 1 已经占着打印机，还要扫描仪；进程 2 已经占着扫描仪，还要打印机。两个进程都不放手，就永远等下去，这叫**死锁**（deadlock）。
+> 下图的资源 1 是打印机，资源 2 是扫描仪，四个箭头连成一圈：
+> ![[L20 死锁的圈.png]]
+> 饥饿（starvation，上一讲讲过）不一样：资源一次次空出来，只是每次都给了别的进程，总轮不到饿着的那个进程。
+> - **Deadlock**: a set of processes are all **blocked**, because **each holds a resource and waits for a resource held by another** process. None of them can proceed or release its resource.
+> - **Starvation**: a process is **never given the resource it needs** (including CPU time), although the resource repeatedly becomes available, because it is **always allocated to other processes** (e.g. higher-priority ones).
+> - **Difference**: in deadlock **no process makes progress**, because the resources are never released. In starvation **the system as a whole makes progress**, but one process keeps missing out.
+
+> [!note]- 没有考过：互斥量与信号量
+> 几个进程共用一份资源，要规定谁先用、谁等着，这叫同步。操作系统提供两种工具：
+> - **互斥量**（mutex）像试衣间的锁：进去锁上，出来打开，一次只进一个人，谁锁的谁打开。
+> - **信号量**（semaphore）像停车场门口的数字牌：写着还剩几个车位，进一辆减一，出一辆加一，减到 0 就在门口等。
 >
-> $hp(i)$ 是比任务 $i$ 优先级高的那些任务；$\lceil R_i/T_j \rceil$ 是在长为 $R_i$ 的这一段里，任务 $j$ 释放了几次。两边都有 $R_i$，所以先代一个初值，算出新的 $R$，再代回去，直到不变。B 上面有 A、D、C，初值取四个任务各运行一次，$R = 10 + 5 + 5 + 10 = 30$：
->
-> - $R = 10 + \lceil 30/20 \rceil \times 5 + \lceil 30/30 \rceil \times 5 + \lceil 30/40 \rceil \times 10 = 10 + 10 + 5 + 10 = 35$；
-> - $R = 10 + \lceil 35/20 \rceil \times 5 + \lceil 35/30 \rceil \times 5 + \lceil 35/40 \rceil \times 10 = 10 + 10 + 10 + 10 = 40$；
-> - $R = 10 + \lceil 40/20 \rceil \times 5 + \lceil 40/30 \rceil \times 5 + \lceil 40/40 \rceil \times 10 = 40$，不再变化。
->
-> $R_B = 40 \le 60$，与图上 B 的第一个作业在 40 完成一致。同样算得 $R_A = 5$、$R_D = 10$、$R_C = 20$。
+> | | 互斥量（mutex） | 信号量（semaphore） |
+> | --- | --- | --- |
+> | 管几份资源 | 一份，例如一块共用的内存 | 一组，例如六个缓冲区 |
+> | 记着什么 | 锁着、没锁着两种状态 | 一个计数器：还剩几份资源 |
+> | 谁能放开 | 加锁的那个线程 | 任何线程都可以把计数器加一 |
 
-## 9 真题现场：2024-25 卷 Q1(c)–(f) 三个周期任务
+### 5.3 抢占与中断处理
 
-题目就是那辆车，用 RMS 调度，目标检测（object detection）必须在 20 毫秒内做完。
-	(c)(d)(e) 前面都算过，这里按答题的次序收在一起；英文题干和答案从 [[2024-25 主考卷全解#Q1(c) 总的 CPU 利用率|2024-25 卷 Q1(c)]] 看起。
-
-- **(c) 总利用率 [5]**：$U = 3/10 + 5/20 + 8/30 = 0.300 + 0.250 + 0.267 = 0.817$。
-- **(d) RMS 的上界 [3]**：$U_L = 3(2^{1/3} - 1) \approx 0.780$。
-- **(e) 目标检测能不能按时 [4]**：能，分三步写。目标检测是 B，因为它的周期 20 毫秒正好是题目给的期限；$0.817 > 0.780$，检验下不了结论，不能就此答 No；再单独看 B，只有 A 能耽误它，最坏情况响应时间是 $3 + 5 = 8$ 毫秒，不超过 20 毫秒（见 [[#4.2 最坏情况响应时间|4.2]]）。
-- **(f) 改设计，让全部任务按时 [5]**：先说明现在的设计已经都按时（最坏情况响应时间是 A 3、B 8、C 19 毫秒），只是 $U$ 超过了上界，检验给不出保证。要让检验也通过，就从 $U = \sum C_i/T_i$ 和两条界下手，有四种改法：
-  - 缩短执行时间：把 C 的 8 毫秒优化到 6 毫秒，$U = 0.75 \le 0.780$；
-  - 拉长周期：应用允许的话，把 C 的 30 毫秒改成 40 毫秒，$U$ 也是 0.75；
-  - 换更快的处理器：三个执行时间一起变短，速度提高到 1.05 倍就够；
-  - 改用 EDF：界变成 1，$0.817 \le 1$。
-
-## 10 资源、抢占与中断
-
-前面两条检验都假设任务互相独立、切换不花时间。
-真实系统里，任务要争资源，会互相等，还会被中断打断，每一样都会推迟做完的时刻，所以也要管住。
-
-### 10.1 资源分配与资源预留
-
-实时任务会争三样东西：CPU 时间、存储、I/O 设备。
-争不到就要等，等久了就误期，所以**资源分配**（resource allocation）要事先安排好。
-
-**资源预留**（resource reservation）是一种安排：给关键任务留出一定量的 CPU 时间，别的任务再多也不能占，关键任务就总能拿到它需要的那一份。
-
-### 10.2 死锁，以及互斥量与信号量
-
-#### 两种同步工具：互斥量与信号量
-
-几个任务共用一份资源，就要规定谁先用、谁等着，免得互相干扰，这叫任务同步（task synchronization）。
-操作系统为此提供两种工具，叫**同步原语**（synchronization primitives）：
-
-| | **互斥量**（mutex） | **信号量**（semaphore） |
-| --- | --- | --- |
-| 主要用途 | 一把锁：用之前加锁，用完解锁，一次只许一个线程用 | 一个计数器，记着还剩几份资源：拿走一份减一，还回一份加一，减到 0 就等 |
-| 状态 | 加锁、未加锁两种 | 整数（0、1、2……） |
-| 所有权 | 有：谁加锁，谁解锁 | 没有：任何线程都可以加一 |
-| 资源类型 | 通常是单个资源，例如一块共用的内存 | 一组资源，例如六个缓冲区 |
-
-#### 死锁（deadlock）：互相等对方的资源
-
-等资源可能等成**死锁**（deadlock）：每个进程都占着一个资源，又在等别的进程占着的资源。
-下图里两个进程各占一个，又在等对方的那一个，四个箭头连成一圈，谁都走不下去：
-
-![[L20 死锁的圈.png]]
-
-Tutorial 4 Q2 问死锁与[[L19 CPU 调度（上）#4.2 饥饿与老化|上一讲的饥饿]]（starvation）有什么区别：
-- 死锁：圈里的进程全都停住，占着的资源永远放不出来，谁都没有进展；
-- 饥饿：系统整体照常往前走，资源一次次空出来，只是每次都给了别的进程，总轮不到某一个。
-
-> 英文答案见 [[Tutorial 1-4 对照精讲#T4 Q2 死锁与饥饿|Tutorial 4 Q2]]。
-
-### 10.3 抢占与中断处理
-
-**抢占**（preemption）前面一直在用。
-截止期限严格时离不开它：紧急的任务来了，如果还要等前一个运行完，就可能误期。
-
-**中断**（interrupt）也会打断任务，让处理器先去处理时间紧迫的事件。
-中断到来以后，处理器先要确定是哪一类中断，再做上下文切换，然后才开始运行中断服务程序（interrupt service routine, ISR）。
-从中断到来到 ISR 开始，这一段叫**中断延迟**（interrupt latency）。
-实时系统要求它有上限，不然说不准最晚什么时候能响应。
-
-合起来，实时调度要管这些方面：任务的时间约束（timing constraints）、资源分配、任务同步、抢占、中断处理、可调度性分析、调度算法。
+> [!note]- 没有考过：中断延迟
+> 抢占让紧急的任务不用等，截止期限严格时离不开抢占。
+> **中断**（interrupt）也会打断正在运行的任务，让 CPU 先去处理更急的事。
+> 中断来了，CPU 不能马上开始处理：先要弄清是哪一种中断，再做上下文切换（存下旧任务的寄存器值），然后才运行**中断服务程序**（interrupt service routine, ISR）。
+> 从中断到来，到中断服务程序开始运行，这一段叫**中断延迟**（interrupt latency）。实时系统要求中断延迟有上限，不然说不准最晚什么时候有反应。
 
 ## 本讲速记
 
-- **Sample Q1**：调度器的目标是 CPU 利用率最大、系统性能最好、任务之间公平；分派程序的目标是完成上下文切换，把 CPU 交给下一个任务。
-- **Tutorial 1 Q10**：实时应用分四类：纯周期、大部分周期、异步但大体可预测、异步且不可预测。
-- **RMS**：周期越短优先级越高。画法：定优先级；画一个超周期（各周期的最小公倍数）；高优先级的一释放就抢占；检查每个作业都赶在下一次释放之前做完。
-- **EDF**：绝对截止期限越近越优先，每次释放、做完都重新比。Tutorial 4 Q3：T4、T2、T3、T1，$U \approx 0.842 \le 1$，排得下。
-- **两条检验**（Sample Q2）：$U = \sum C_i/T_i$。RMS 是 $U \le n(2^{1/n} - 1)$，依次为 1、0.828、0.780、0.757，趋于 0.693，只是充分条件，超过了下不了结论；EDF 是 $U \le 1$，既充分又必要。
-- **2022 卷 Q4(c)**：$U = 5/6 \approx 0.833 > 0.757$；优先级 A > D > C > B；0–120 依次是 A D C A B D B A C 空 A D B A C D C A 空，全部按时。
-- **2024-25 卷 Q1(c)–(e)**：A (3, 10)、B (5, 20)、C (8, 30)，括号里先写执行时间。$U \approx 0.817 > 0.780$，下不了结论；B 只会被 A 耽误，最晚 8 毫秒做完，能按时。
-- **2024-25 卷 Q1(f)**：缩短执行时间、拉长周期、换更快的处理器，或者改用 EDF。
-- **RMS 与 EDF**（2022 卷 Q4(c)(i)、2025-26 卷 Q4(f)）：RMS 简单、开销小、过载时可预测，但任务多时只保证到约 69%；EDF 能用到 100%、更灵活，代价是开销大、过载时不可预测。
-- **Tutorial 4 Q2**：死锁是互相等对方占着的资源，谁都走不下去；饥饿是系统照常前进，总轮不到某一个进程。
+- **RMS**：周期越短，优先级越高，运行之前定好。**EDF**：绝对截止期限越近，优先级越高，一直重新比。两种都是抢占式的。
+- **利用率**：$U = \sum C_i/T_i$，执行时间除以周期，再加起来。
+- **RMS 的上界**：$n(2^{1/n} - 1)$，1 到 4 个任务依次是 1、0.828、0.780、0.757，任务很多时是 0.693。$U$ 不超过上界，一定排得下；超过了，说不准，要算最坏情况响应时间，或者画时间线。
+- **EDF 的上界**：1。不超过 1 一定排得下，超过 1 一定排不下。
+- **画 RMS 时间线**：定优先级；画到所有周期的最小公倍数；优先级高的任务一释放，就收回 CPU；看每个作业是不是都在下一次释放之前做完。
+- **2024-25 卷**：$U = 0.817 > 0.780$；B 只会被 A 耽误，最久 8 毫秒做完，能按时。改设计：缩短执行时间、拉长周期、换更快的处理器、改用 EDF。
+- **2022 卷**：$U = 0.833$；优先级 A > D > C > B；画 0–120，全部按时。
+- **RMS 与 EDF**：RMS 简单、开销小、过载时可预测，但利用率低；EDF 能把 CPU 用到 100%，也更灵活，但开销大、过载时不可预测。
 
 ---
 
 这是本课的最后一讲。
-各讲在真题里的落点，见 [[00 RTCS 课程信息与考情#6 考点落在哪一讲|考点落在哪一讲]]。
 
 浏览器版（配 RMS 与 EDF 调度计算器）：[HTML/L20 CPU 调度（下）.html](HTML/L20%20CPU%20调度（下）.html)

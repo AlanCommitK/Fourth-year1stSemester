@@ -821,8 +821,8 @@ var Sched = (function(){
 
 /* ================= 预设：都取自笔记与公式卡 ================= */
 var PRESETS = {
-  q2022:{label:'2022 卷 Q4(c)', src:'2022-2023 卷 Q4(c)；解答在笔记第 8 节「真题现场」', rows:[['A',5,20],['B',10,60],['C',10,40],['D',5,30]],
-    q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见笔记第 8 节。'},
+  q2022:{label:'2022 卷 Q4(c)', src:'2022-2023 卷 Q4(c)；解答在笔记 3.5 节「真题现场」', rows:[['A',5,20],['B',10,60],['C',10,40],['D',5,30]],
+    q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见笔记 3.5 节。'},
   y24:{label:'2024-25 卷 Q1', src:'2024-2025 卷 Q1(c)–(f)；解答在 2024-25 主考卷全解 Q1', rows:[['A',3,10],['B',5,20],['C',8,30]],
     q:'You are tasked with designing a real-time system for an autonomous vehicle, where the object detection task must be completed within a strict deadline of 20 milliseconds to avoid collision. The system uses Rate Monotonic Scheduling (RMS) to manage three periodic tasks, one of which is object detection.<br>• Task A: Period = 10 ms, Execution time = 3 ms<br>• Task B: Period = 20 ms, Execution time = 5 ms<br>• Task C: Period = 30 ms, Execution time = 8 ms<br>c) Calculate the total CPU utilization when running these three tasks. [5]<br>d) Calculate the schedulability bound when using Rate Monotonic Scheduling (RMS) to manage these three periodic tasks? [3]<br>e) Can the object detection task in the given system be completed without missing its deadline? If yes, justify your answer with a clear explanation. If not, give reason. [4]<br>f) Redesign or optimize the system so that all tasks meet their deadlines. [5]<br><span class="src">(a)(b) 是 L01 的定义题，这里只列 (c)–(f)。任务表的时间单位是 ms，截止期限一栏空着，按截止期限等于周期算；题干的 20 ms 是目标检测任务的截止期限，题干没有点名是哪个任务。</span>'},
   t32:{label:'公式卡自测 32', src:'公式与算法卡，自测第 32 题', rows:[['T1',1,4],['T2',2,6],['T3',3,12]],
