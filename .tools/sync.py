@@ -594,10 +594,10 @@ def main():
             if p:
                 print(f"  {rule.name}: {len(p)} 个文件")
         # RTCS 复习期间，笔记里的 ==…== 是作者圈出来的疑问和批注，不发布：
-        # 带圈注的那一篇这次不更新，仓库里保留上一版。只管 RTCS，别的课照常。
+        # 带圈注的那一篇这次不更新，仓库里保留上一版。只管 RTCS 的笔记与复习，别的照常。
         keep = set(plan.keys())
         circled = [d for d, src in plan.items()
-                   if "RTCS" in d.parts and src.suffix.lower() == ".md"
+                   if "RTCS" in d.parts and ({"笔记", "复习"} & set(d.parts)) and src.suffix.lower() == ".md"
                    and CIRCLE_RE.search(strip_code(read_text(src)))]
         for d in circled:
             del plan[d]
