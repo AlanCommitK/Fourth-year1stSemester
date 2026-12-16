@@ -292,18 +292,18 @@ B 的 CPI 更低却更慢，因为它的时钟周期是 A 的两倍。
 ### T1 Q15 两段代码的指令数与 CPI
 
 > **Q 15.** A compiler designer is trying to decide between two code sequences for a particular computer. The hardware designers have supplied the following facts:
->
-> | | CPI for class A | CPI for class B | CPI for class C |
-> | --- | --- | --- | --- |
-> | CPI | 1 | 2 | 3 |
->
+
+| | CPI for class A | CPI for class B | CPI for class C |
+| --- | --- | --- | --- |
+| CPI | 1 | 2 | 3 |
+
 > For a particular high-level language statement, the compiler writer is considering two code sequences that require the following instruction counts:
->
-> | Code sequence | Count of class A | Count of class B | Count of class C |
-> | --- | --- | --- | --- |
-> | 1 | 2 | 1 | 2 |
-> | 2 | 4 | 1 | 1 |
->
+
+| Code sequence | Count of class A | Count of class B | Count of class C |
+| --- | --- | --- | --- |
+| 1 | 2 | 1 | 2 |
+| 2 | 4 | 1 | 1 |
+
 > Which code sequence executes the most instructions? Which will be faster? What is the CPI for each sequence?
 
 **官方答案要点**：Sequence 1 executes 2 + 1 + 2 = 5 instructions, sequence 2 executes 4 + 1 + 1 = 6 (so sequence 2 executes more). CPU clock cycles = Σ(CPIᵢ × Cᵢ): sequence 1 = 2×1 + 1×2 + 2×3 = 10 cycles; sequence 2 = 4×1 + 1×2 + 1×3 = 9 cycles, so sequence 2 is faster even though it executes one more instruction. CPI₁ = 10/5 = 2.0; CPI₂ = 9/6 = 1.5.
@@ -1103,13 +1103,13 @@ ARM 的 N、Z、C、V 四个标志就是条件码。
 > **Q 3.** Our periodic real-time tasks as shown in Table below are to be run on a uniprocessor:
 > a) Arrange these tasks using Earliest Deadline First (EDF).
 > b) Determine whether the tasks can be schedule using EDF.
->
-> | Task | Processing Time (ms) | Period (ms) | Deadline (ms) |
-> | --- | --- | --- | --- |
-> | T1 | 25 | 150 | 150 |
-> | T2 | 7 | 40 | 40 |
-> | T3 | 10 | 60 | 60 |
-> | T4 | 10 | 30 | 30 |
+
+| Task | Processing Time (ms) | Period (ms) | Deadline (ms) |
+| --- | --- | --- | --- |
+| T1 | 25 | 150 | 150 |
+| T2 | 7 | 40 | 40 |
+| T3 | 10 | 60 | 60 |
+| T4 | 10 | 30 | 30 |
 
 （开头的 "Our" 按上下文应是 "Four"。）
 

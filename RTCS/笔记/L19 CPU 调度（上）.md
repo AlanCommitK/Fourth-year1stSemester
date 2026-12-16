@@ -34,6 +34,7 @@ status: 已完成
 > 调度器挑的可以是进程，也可以是线程（thread，一个进程里分出来的一条执行路线），统称**任务**（task）。
 > 例如音乐播放器是一个进程，里面一个线程读文件，另一个线程放声音，两个线程用同一块内存。
 > 同一个进程的几个线程共用内存，交换数据比几个进程之间容易。
+> 
 > 一个任务有三个状态：**就绪**（ready）只差 CPU，**运行**（running）正在用 CPU，**阻塞**（blocked，也叫等待 waiting）在等别的东西，例如 I/O。
 > 下图是什么事会让任务换状态：
 > ![[L19 任务的三个状态.png]]
@@ -82,12 +83,13 @@ status: 已完成
 图 (a) 是 P1 最先到，然后是 P2、P3；图 (b) 是 P2 最先到，然后是 P3、P1：
 ![[L19 先来先服务的两种次序.png]]
 这种图叫**甘特图**（Gantt chart，Gantt 是人名），考试要画的就是它。
-一条横的时间线分成一段一段，每段写上这段时间里运行的是哪个进程，两段交界的地方标上时刻。
+	一条横的时间线分成一段一段，每段写上这段时间里运行的是哪个进程，两段交界的地方标上时刻。
 
 ### 2.2 周转时间与等待时间怎么算
 
 图 (a) 里，P2 只要运行 3，却等到 24 才开始，27 才做完。
-要比较图 (a) 和图 (b) 哪种次序好，得把"等了多久""一共花了多久"算成数。每个进程用到三个数：
+要比较图 (a) 和图 (b) 哪种次序好，得把"等了多久""一共花了多久"算成数。
+每个进程用到三个数：
 - **到达时间**（arrival time）$A$：这个进程什么时候来排队，题目给；
 - **执行时间**（burst time）$B$：这个进程一共要运行多久，题目给；
 - **完成时间**（completion time）$C$：这个进程最后一段结束的时刻，从甘特图上读。
@@ -129,7 +131,9 @@ $$
 > | **响应时间**（response time） | 从提交请求到第一次有反应，多久 | 小 |
 >
 > 手算响应时间时，把第一次拿到 CPU 当作第一次有反应。
-> 讲实时系统时（L01）也有一个响应时间，要量到所有输出都可以用为止。题目问实时系统，用 L01 的定义；题目比较调度算法，用这里的定义。
+> 	和等待时间的区别：CPU 被抢走以后又排队的那一段，算进等待时间，不算进响应时间。
+> 	例如一个进程在 0 到达，马上运行到 1，CPU 被抢走，到 10 才接着运行：响应时间是 0，等待时间是 9。
+> 	讲实时系统时（L01）也有一个响应时间，要量到所有输出都可以用为止。题目问实时系统，用 L01 的定义；题目比较调度算法，用这里的定义。
 
 ## 3 按长短排：SJF 与 SRTF
 
@@ -152,14 +156,14 @@ $$
 #### 真题现场：2023 卷 Q4(d) 非抢占式 SJF
 
 > (d) Consider a set of processes arriving at a computer system with the following burst time requirements. Assume that **Non-Preemptive Shortest-Job-First (SJF)** scheduling is used.
->
-> | Process | Arrival Time | Burst Time |
-> | --- | --- | --- |
-> | P1 | 0 | 6 |
-> | P2 | 1 | 4 |
-> | P3 | 2 | 8 |
-> | P4 | 3 | 3 |
->
+
+| Process | Arrival Time | Burst Time |
+| ------- | ------------ | ---------- |
+| P1      | 0            | 6          |
+| P2      | 1            | 4          |
+| P3      | 2            | 8          |
+| P4      | 3            | 3          |
+
 > (i) Calculate the **completion order** of these processes by providing a **Gantt chart** to illustrate the execution sequence. [8]
 > (ii) Calculate the **average turnaround time** for all processes. [2]
 > (iii) Calculate the **average waiting time** for all processes. [2]
@@ -195,7 +199,8 @@ $$
 ### 3.2 最短剩余时间优先（SRTF）
 
 给 SJF 加上抢占（中途可以收回 CPU），就是**最短剩余时间优先**（shortest-remaining-time-first, SRTF），也叫 preemptive SJF。
-	题目只写 SJF，或者写 non-preemptive SJF，仍按 3.1 节做。
+	如果题目只写 SJF，或者写 non-preemptive SJF，仍按 3.1 节做。
+
 和 SJF 比，两条规则都变了：
 
 | | SJF | SRTF |
@@ -211,14 +216,14 @@ SJF 不收回 CPU，P1 一直运行到 6；SRTF 马上收回 CPU，换成 P2。
 #### 真题现场：2025-26 卷 Q4(e)
 
 > (e) Following table shows four processes with their arrival time and burst time.
->
-> | Process | Arrival Time | Burst Time |
-> | --- | --- | --- |
-> | P1 | 0 | 7 |
-> | P2 | 1 | 4 |
-> | P3 | 2 | 2 |
-> | P4 | 3 | 5 |
->
+
+| Process | Arrival Time | Burst Time |
+| --- | --- | --- |
+| P1 | 0 | 7 |
+| P2 | 1 | 4 |
+| P3 | 2 | 2 |
+| P4 | 3 | 5 |
+
 > Show the scheduling of all four tasks, using **pre-emptive shortest remaining time first** scheduling algorithm, through a scheduling **Gantt Chart**. [4]
 
 每有一个进程到达或做完，就写一行，把每个进程还剩多少列出来比，剩得最短的运行：
@@ -248,8 +253,10 @@ SJF 不收回 CPU，P1 一直运行到 6；SRTF 马上收回 CPU，换成 P2。
 
 ### 4.1 优先级调度（PB）
 
-SJF 和 SRTF 按长短排。换成按重要程度排，就是**优先级调度**（priority-based scheduling, PB）。
-每个进程带一个整数，叫**优先级数**（priority number）。**数越小，优先级越高**，题目没有另说就这样理解。
+SJF 和 SRTF 按长短排。
+换成按重要程度排，就是**优先级调度**（priority-based scheduling, PB）。
+每个进程带一个整数，叫**优先级数**（priority number）。
+	**数越小，优先级越高**，题目没有另说就这样理解。
 CPU 总是给优先级最高的进程，有两种做法：
 - 非抢占式：CPU 空出来的时候，才挑优先级最高的进程来运行；
 - 抢占式：来了优先级更高的进程，就从正在运行的进程手里收回 CPU，交给新来的进程。
@@ -289,6 +296,7 @@ P1 到 P5 的等待时间是 6、0、16、18、1，平均 $41/5 = 8.2$。
 ## 5 轮流：轮转（RR）
 
 前面四种排法都可能让一个进程等很久：先来先服务里，短进程要等长进程；SJF、SRTF、优先级调度里，有的进程会一直轮不到 CPU。
+
 **轮转**（round robin, RR）不管长短，也不管重要不重要，大家轮流用 CPU：
 - 每个进程一次最多运行一个**时间片**（time quantum，也叫 time slice，记作 $q$，通常是 10–100 毫秒）；
 - 时间片用完，进程还没做完，CPU 就被收回，这个进程排到就绪队列的末尾，换队首的进程运行；
@@ -321,27 +329,32 @@ P1、P2、P3 的等待时间是 6、4、7，平均 $17/3 \approx 5.67$。
 ### 6.1 多级队列（MLQ）
 
 同一个系统里，有的进程要马上有反应，有的进程慢慢算就行，用同一种排法照顾不过来。
-**多级队列**（multilevel queue, MLQ）按进程的类型或优先级，把进程分到几个队列里。"多级"是说这几个队列的优先级有高有低。
+
+**多级队列**（multilevel queue, MLQ）按进程的类型或优先级，把进程分到几个队列里。
+"多级"是说这几个队列的优先级有高有低。
 	例如正在和人交互的程序放进优先级高的队列，在后台慢慢算的程序放进优先级低的队列。
+
 规则有两层：
-- **队列之间看优先级**：优先级高的队列里只要有进程，就先运行那里的进程。优先级低的队列里的进程正在运行时，优先级高的队列来了新进程，CPU 就被收回，交给新来的进程。
+- **队列之间看优先级**：优先级高的队列里只要有进程，就先运行那里的进程。
+  比如优先级低的队列里的进程正在运行时，优先级高的队列来了新进程，CPU 就被收回，交给新来的进程。
 - **队列里面用自己的排法**：比如一个队列用轮转，另一个队列用先来先服务，定好以后不变。
 
 #### 真题现场：2024-25 卷 Q4(d)(i)
 
 > (d) CPU scheduling is the basis for multiprogrammed operating systems. Answer the flowing questions:
 > (i) Consider the five processes listed in the table below for **multilevel queue scheduling**. **Queue 1 has a higher priority** than Queue 2. **Round Robin** scheduling (**Time Quantum = 2**) is used in **Queue 1**, while **FCFS** (First Come First Serve) is used in **Queue 2**. Plot a **Gantt chart** to show the sequence and execution times of the processes listed. [6]
->
-> | Process | Arrival Time | CPU Burst Time | Queue Number |
-> | --- | --- | --- | --- |
-> | P1 | 0 | 3 | 1 |
-> | P2 | 0 | 5 | 2 |
-> | P3 | 3 | 4 | 1 |
-> | P4 | 10 | 5 | 2 |
-> | P5 | 10 | 3 | 1 |
+
+| Process | Arrival Time | CPU Burst Time | Queue Number |
+| --- | --- | --- | --- |
+| P1 | 0 | 3 | 1 |
+| P2 | 0 | 5 | 2 |
+| P3 | 3 | 4 | 1 |
+| P4 | 10 | 5 | 2 |
+| P5 | 10 | 3 | 1 |
 
 先按队列把进程分成两行，队列 1 有 P1、P3、P5，队列 2 有 P2、P4，再一步一步排：
-1. 时刻 0：先运行队列 1 的 P1。时刻 2，P1 的时间片用完，排到队列 1 的队尾；队列 1 里只有 P1，所以 P1 接着运行，到 3 做完。
+1. 时刻 0：先运行队列 1 的 P1。
+   时刻 2，P1 的时间片用完，排到队列 1 的队尾；队列 1 里只有 P1，所以 P1 接着运行，到 3 做完。
 2. 时刻 3：P3 到达队列 1，用两个时间片，3–5、5–7，做完。
 3. 时刻 7：队列 1 空了，轮到队列 2 的 P2。
 4. 时刻 10：P5 到达队列 1，P2 才运行了 3，CPU 就被收回。P5 运行到 13 做完。
@@ -390,7 +403,12 @@ P1、P2、P3 的等待时间是 6、4、7，平均 $17/3 \approx 5.67$。
 用这种办法，不用事先知道执行时间，也能让短进程先做完。
 
 > [!note]- 没有考过：造一个多级反馈队列，要先定下五样
-> 有几个队列；每个队列用什么排法；什么时候让进程升一级；什么时候让进程降一级；进程要运行时先进哪个队列。
+> 用上面的例子对着看：
+> - 有几个队列：3 个。
+> - 每个队列用什么排法：Q1、Q2 用轮转，时间片是 8 毫秒、16 毫秒；Q3 用先来先服务。
+> - 什么时候让进程降一级：用完时间片还没做完的时候。
+> - 什么时候让进程升一级：等得太久的时候，也就是老化。
+> - 新进程到来时，先放进哪个队列：Q1。
 
 > [!example]- 英文答案（Tutorial 2 Q27：为什么偏向最近少用 CPU 的程序，就是偏向 I/O-bound 的程序，又不会让 processor-bound 的程序永远得不到 CPU）
 > I/O-bound（I/O 密集）的程序大部分时间在等 I/O，每次只用一小会儿 CPU；processor-bound（处理器密集）的程序一直在算。
@@ -415,7 +433,7 @@ P1、P2、P3 的等待时间是 6、4、7，平均 $17/3 \approx 5.67$。
 题目没有说清的地方，都照这三条做：
 - 已经到达的进程都做完了，下一个进程还没到：CPU 空着，甘特图上这一段留空，写 idle。
 - 几个进程比出来一样（执行时间、剩余时间或优先级数相同）：先到的进程先运行；到达时间也相同，就按表里从上到下的次序。
-- 被收回 CPU 的进程，已经运行过的部分算数，下次轮到这个进程时，只运行剩下的部分。
+- 被收回 CPU 的进程，已经运行过的部分是作数的，所以下次轮到这个进程时，只运行剩下的部分。
 
 ## 本讲速记
 

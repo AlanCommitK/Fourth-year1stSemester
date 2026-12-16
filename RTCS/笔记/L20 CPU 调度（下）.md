@@ -26,7 +26,8 @@ B 有一次没有在 20 毫秒之内做完，车就可能撞上去。
 	这样的系统叫**硬实时系统**（hard real-time system），错过一次期限就算系统失效。
 	看视频的软件错过一次期限，画面卡一下，只是效果变差，这样的系统叫**软实时系统**（soft real-time system）。
 
-上一讲比的是平均等多久。这里平均等得再短也没有用，因为一次都不能超过期限。所以要回答两个问题：
+上一讲比的是平均等多久。
+这里平均等的再短也没有用，因为一次都不能超过期限。所以要回答两个问题：
 1. 三个任务怎样排先后（第 2 节）；
 2. 怎样在车上路之前，就知道每个任务每一次都来得及（第 3 节）。
 
@@ -292,14 +293,14 @@ WCRT 不超过截止期限，这个任务就每一次都按时。
 > (c) Consider the problem of scheduling the following sets of tasks (assume that **all tasks arrive at time 0**).
 >
 > Table Q4(c)
->
-> | Task | Period | Execution Time |
-> | --- | --- | --- |
-> | A | 20 | 5 |
-> | B | 60 | 10 |
-> | C | 40 | 10 |
-> | D | 30 | 5 |
->
+
+| Task | Period | Execution Time |
+| --- | --- | --- |
+| A | 20 | 5 |
+| B | 60 | 10 |
+| C | 40 | 10 |
+| D | 30 | 5 |
+
 > (ii) What is the **utilization** of a single processor running the tasks? [3]
 > (iii) Find an **RMS schedule** for the tasks. [5]
 
