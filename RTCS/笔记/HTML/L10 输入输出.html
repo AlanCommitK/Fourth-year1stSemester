@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L10 输入输出 · RTCS</title>
+<title>CPU 占用率与轮询次数计算器 · RTCS L10</title>
 <style>
 :root{
   --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
@@ -177,186 +177,95 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 /* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
 @media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+
+/* 只有工具的页面：单栏 */
+.wrap{display:block; max-width:980px; margin:0 auto}
+main{padding:2.2rem 1.4rem 4rem}
+header.top{margin-bottom:1.2rem; padding-bottom:1.1rem}
+header.top h1{font-size:1.7rem}
+h2.tl{font-size:1.2rem; margin:2.4rem 0 .3rem}
+h3.tl{font-size:1.02rem; margin:1.6rem 0 .5rem}
+p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
+.tool{max-width:none; margin:.6rem 0 1.2rem}
+.tool .sub, header.top p{max-width:none}
+.tool .box, main>details.box, main .tw table{max-width:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav>
-  <div class="lec">RTCS · Lecture 10</div>
-  <div class="tt">输入输出</div>
-  <div class="toc">
-    <a href="#s1">1 · 处理器出面几次</a>
-    <a href="#s2">2 · 中断驱动的占用率</a>
-    <a href="#s2-1" class="sub">2.1 三连问对照</a>
-    <a href="#s3">3 · 轮询次数与有效率</a>
-    <a href="#s4">4 · 三种方式对比</a>
-    <a href="#recap">本页速记</a>
-  </div>
-</nav>
-
 <main>
 <header class="top">
-  <div class="kicker">Lecture 10 — Input/Output</div>
-  <h1>输入输出</h1>
-  <p>三种 I/O 技术的差别，落到数上是同一个问题：<strong>处理器每秒要为这台设备出面几次、每次花多久</strong>。这一页按这个问题给出三组计算：中断驱动 I/O 的处理器占用率、轮询的次数与有效率、同一台设备换用三种技术时各占多少处理器时间。</p>
+  <div class="kicker">RTCS · L10 输入输出</div>
+  <h1>CPU 占用率与轮询次数计算器</h1>
+  <p>讲解在笔记 L10。</p>
 </header>
 
-<div class="box exam">
-  <div class="h"><span class="tag">考情</span>四份主卷里 I/O 的计算题</div>
-  <p style="margin-bottom:0">2022 卷 Q2(d) 处理器占用率三连问，<span class="nw">4 + 4 + 4 = 12 分</span>，在四份卷的 Q2 里仅次于 2024-25 卷 Q2(b) 两级 Cache 的 16 分；2023 卷 Q2(d) 轮询次数，<span class="nw">2 + 3 = 5 分</span>。这两道都能在下面的计算器里一键载入原题、展开逐步算式。2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 各 5 分，算的是 DMA 传一块数据要多久，即传送时间，不是处理器占用率；这一页的计算器不算传送时间，两道题的算法与 KB、MB 的取法见笔记 4.5 节与公式卡「DMA 传送时间」。同属 I/O 的文字题有 2023 卷 Q2(a)（三种 I/O 技术的定义，6 分）与 Q2(b)（用五个寄存器做 I/O，8 分；题干只给了寄存器的位宽，没有速率和时间）、2024-25 卷 Q2(a)(i)（DMA 是什么、为什么对实时系统重要，4 分）、2025-26 卷 Q2(e)（DMA 带来的效率得失，3 分）。</p>
-</div>
-
-<h2 id="s1"><span class="n">1</span>处理器要出面几次</h2>
-<p>处理器比外设快得多，三种 I/O 技术是对付这道速度差的三种办法。下表中间一列是定义，右列是把一个数据块读进内存时处理器出面的次数：</p>
-<div class="tw"><table>
-<thead><tr><th style="width:9.5rem">技术</th><th>定义</th><th style="width:13rem">读一块数据，处理器出面</th></tr></thead>
-<tbody>
-<tr><td><span class="term">程序控制 I/O</span><br><span class="en">programmed I/O</span></td><td>处理器执行一段程序直接控制 I/O 操作，发出命令后<strong>必须一直等到操作完成</strong></td><td><strong>全程</strong>：反复读状态位直到数据就绪，整块搬完前一步都离不开</td></tr>
-<tr><td><span class="term">中断驱动 I/O</span><br><span class="en">interrupt-driven I/O</span></td><td>处理器发出 I/O 命令后继续执行别的指令，I/O 模块干完活再<strong>中断</strong>处理器</td><td><strong>每个字一次</strong>；设备带缓冲区时，每满一个缓冲区一次</td></tr>
-<tr><td><span class="term">直接内存访问</span><br><span class="en">direct memory access，DMA</span></td><td>I/O 模块与主存直接交换数据，<strong>处理器不参与</strong></td><td><strong>每块一次</strong>：开头发一条"读整块"命令，结尾被中断一次</td></tr>
-</tbody></table></div>
-
-<p>出面的次数乘上每次花的时间，就是这台设备拿走的处理器时间比例，即<span class="term">处理器占用率</span><span class="en">（fraction of processor time consumed）</span>：</p>
-<div class="eq"><span class="m">f = n × t</span><span class="lbl">(1)</span></div>
-<p><span class="m">n</span> 是每秒出面的次数，单位 次/s；<span class="m">t</span> 是每次出面花的时间，单位 s/次。两者相乘单位约掉，<span class="m">f</span> 是一个纯比例：处理器每 1 秒里有 <span class="m">f</span> 秒在为这台设备干活，所以 <span class="m">f</span> 落在 0 与 1 之间；算出超过 1，意味着每秒要花的时间比 1 秒还长，处理器服务不过来。例如每秒中断 8000 次、每次 100 μs，<span class="m">f</span> = 8000 × 100 × 10<sup>−6</sup> = 0.8：处理器八成的时间花在这一台设备上。</p>
-
-<h2 id="s2"><span class="n">2</span>中断驱动 I/O 的处理器占用率</h2>
-<p>中断驱动时，式 (1) 的两个量各由两项决定，写法照公式卡：</p>
-<div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每次中断搬的字节数</span></span></span><span class="lbl">(2)</span></div>
-<div class="eq"><span class="v"><span class="m">t = t</span><sub>固定</sub></span> <span class="v"><span class="m">+ t</span><sub>每字节</sub></span> <span class="m">×</span> <span class="w" style="font-size:.82em">每次中断搬的字节数</span><span class="lbl">(3)</span></div>
-<p><span class="v"><span class="m">t</span><sub>固定</sub></span> 是进、出<span class="term">中断服务程序</span><span class="en">（interrupt service routine，ISR）</span>这一套<strong>与搬几个字节无关</strong>的开销，缓冲区再大，每次中断也要付一次；<span class="v"><span class="m">t</span><sub>每字节</sub></span> 是 ISR 里搬一个字节的时间。两个旋钮各管一头：<strong>加大缓冲区</strong>让 <span class="m">n</span> 变小，把固定开销摊薄；<strong>换用<span class="term">块传送指令</span></strong><span class="en">（block transfer I/O instruction）</span>让 <span class="v"><span class="m">t</span><sub>每字节</sub></span> 变小，压低每字节的单价。</p>
-
-<div class="box exam">
-  <div class="h"><span class="tag">原文</span>2022 卷 Q2(d) 的每个数挂在哪个参数上</div>
-  <div class="tw"><table class="compact">
-  <thead><tr><th>真卷原文</th><th style="width:10.5rem">参数</th></tr></thead>
-  <tbody>
-  <tr><td class="orig">transfers data at an average of <strong>8 KB/s</strong> on a continuous basis</td><td>每秒传的字节数</td></tr>
-  <tr><td class="orig">interrupt processing takes about <strong>100 μs</strong> (i.e., the time to jump to the interrupt service routine (ISR), execute it, and return to the main program)</td><td>一次中断的全部时间，<strong>已含搬 1 个字节</strong></td></tr>
-  <tr><td class="orig">if it interrupts for <strong>every byte</strong></td><td>每次中断搬 1 字节</td></tr>
-  <tr><td class="orig">the device has two <strong>16-byte buffers</strong> and interrupts the processor when <strong>one</strong> of the buffers is full</td><td>每次中断搬 16 字节</td></tr>
-  <tr><td class="orig">the processor takes about <strong>8 μs</strong> for the transfer of <strong>each byte</strong></td><td><span class="v"><span class="m">t</span><sub>每字节</sub></span>，<strong>每个字节</strong></td></tr>
-  <tr><td class="orig">transfer <strong>each byte</strong> of a block in only <strong>2 μs</strong></td><td><span class="v"><span class="m">t</span><sub>每字节</sub></span>，<strong>每个字节</strong></td></tr>
-  </tbody></table></div>
-  <p>(i) 的 100 μs 是跳进、执行、返回的全部时间，搬这 1 个字节也在其中。每字节 8 μs，所以 <span class="v"><span class="m">t</span><sub>固定</sub></span> = 100 − 8 = <strong>92 μs</strong>。三问代同一个式子：92 + 8 × 1 = 100，92 + 8 × 16 = 220，92 + 2 × 16 = 124 μs。</p>
-</div>
+<h2 class="tl">中断占掉多少 CPU 时间</h2>
+<p class="sec">笔记 3.5，2022 卷 Q2(d)。</p>
 
 <div class="tool" id="tInt">
-  <h4>中断驱动 I/O 的处理器占用率</h4>
-  <p class="sub">载入原题，或改任一个数；占用率、时间带与逐步算式随之更新。</p>
-  <div class="presets" id="intPresets"><span class="pl">载入</span></div>
-  <div class="qbox" id="intQ"></div>
-  <div class="fields">
-    <label class="fld"><span class="lab">每秒传的字节数</span><span class="ctl"><input type="number" id="iRate" min="0" step="any" inputmode="decimal"><select id="iUnit"><option value="k1000">KB/s（1 KB = 1000 B）</option><option value="k1024">KB/s（1 KB = 1024 B）</option><option value="bps">B/s</option></select></span></label>
-    <label class="fld"><span class="lab">每次中断搬的字节数</span><span class="ctl"><input type="number" id="iBytes" min="0" step="any" inputmode="decimal"><span class="unit">字节</span></span></label>
-    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>固定</sub></span>：每次中断的固定开销</span><span class="ctl"><input type="number" id="iT0" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
-    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>每字节</sub></span>：ISR 搬一个字节的时间</span><span class="ctl"><input type="number" id="iTb" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
-  </div>
-  <div class="strip" id="iStrip" aria-hidden="true"></div>
-  <p class="stripcap" id="iCap"></p>
-  <div class="readout" id="iOut"></div>
-  <details class="box"><summary>逐步算式</summary><div class="steps" id="iSteps"></div></details>
+
+<p class="sub">载入原题，或改任一个数；占用率、时间带与逐步算式随之更新。</p>
+<div class="presets" id="intPresets"><span class="pl">载入</span></div>
+<div class="qbox" id="intQ"></div>
+<div class="fields">
+<label class="fld"><span class="lab">每秒传的字节数</span><span class="ctl"><input id="iRate" inputmode="decimal" min="0" step="any" type="number"/><select id="iUnit"><option value="k1000">KB/s（1 KB = 1000 B）</option><option value="k1024">KB/s（1 KB = 1024 B）</option><option value="bps">B/s</option></select></span></label>
+<label class="fld"><span class="lab">每次中断搬的字节数</span><span class="ctl"><input id="iBytes" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">字节</span></span></label>
+<label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>固定</sub></span>：每次中断的固定开销</span><span class="ctl"><input id="iT0" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">μs</span></span></label>
+<label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>每字节</sub></span>：ISR 搬一个字节的时间</span><span class="ctl"><input id="iTb" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">μs</span></span></label>
+</div>
+<div aria-hidden="true" class="strip" id="iStrip"></div>
+<p class="stripcap" id="iCap"></p>
+<div class="readout" id="iOut"></div>
+<details class="box"><summary>逐步算式</summary><div class="steps" id="iSteps"></div></details>
 </div>
 
-<h3 id="s2-1"><span class="n">2.1</span>三连问对照</h3>
-<p>8 KB/s 有两种读法。取 8000 B/s，三问是 80% / 11% / 6.2%；取 8192 B/s，是 81.92% / 11.26% / 6.35%，后一套没有算错，差别只在口径。"8000 / 16 = 500 是整数"分不开两种读法（8192 / 16 = 512 同样是整数），倾向 8000 的线索只是三个百分比更整齐。笔记与公式卡的处理是开算前先写一句口径：take 8 KB/s = 8000 B/s。下表随计算器的单位下拉框切换口径：</p>
+<h3 class="tl">三小问放在一起，8 KB/s 的两种取法</h3>
+
 <div class="tw"><table class="compact" id="triTab">
 <thead id="triHead"></thead>
 <tbody id="triBody"></tbody></table></div>
+
 <p class="tabcap" id="triCap"></p>
 
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>这道题的四个坑</div>
-  <ol>
-    <li><strong>(ii) 里那 100 μs 还要加上，不是被替换。</strong>原文 "interrupt processing takes longer because the ISR must transfer 16 bytes"：处理变得更久，是在 100 μs 之上加搬运时间；第 1 个字节已经在 100 μs 里，只再加后 15 个。把 100 μs 全当固定开销、加满 16 个，会得到 11.4% 和 6.6%；答卷上写明 "the 100 μs already includes the first byte"，数从哪来就清楚。</li>
-    <li><strong>"两个 16 字节缓冲区"不会让中断频率翻倍。</strong>满一个才中断一次，仍是每 16 字节一次。第二个缓冲区让设备在 ISR 搬第一个缓冲区时继续接收数据，这叫<span class="term">双缓冲</span><span class="en">（double buffering）</span>，它保证不丢数据，不改变中断频率。</li>
-    <li><strong>两步省的是两件不同的事。</strong>(i)→(ii) 省的是固定开销的摊销（进出 ISR 的 92 μs 从每字节付一次变成每 16 字节付一次），(ii)→(iii) 省的是每字节的单价（8 μs 压到 2 μs）。</li>
-    <li><strong>单位。</strong>100 μs = 10<sup>−4</sup> s；整道题的量纲是 (次/s) × (s/次)，结果必落在 0 与 1 之间。</li>
-  </ol>
-</div>
-
-<h2 id="s3"><span class="n">3</span>轮询次数与有效率</h2>
-<p>2023 卷 Q2(d) 的键盘也是程序控制 I/O：由处理器主动去查设备的状态，这叫<span class="term">轮询</span><span class="en">（polling）</span>。和第 1 节表里那种查到就绪为止的循环不同，这里处理器每隔一个固定的扫描周期才查一次，不论有没有人按键。这类题算两个数，写法照公式卡：</p>
-<div class="eq"><span class="m">N = <span class="frac"><span>T<sub>总时长</sub></span><span>T<sub>扫描周期</sub></span></span></span><span class="lbl">(4)</span></div>
-<div class="eq"><span class="m">η = <span class="frac"><span class="w">真正发生的事件数</span><span>N</span></span></span><span class="lbl">(5)</span></div>
-<p><span class="m">N</span> 是这段时间里扫描的总次数；<span class="m">η</span>（有效率）是其中真正碰上事件的比例，它的倒数 1/<span class="m">η</span> 就是平均扫多少次才碰上一次真事，是评价"这样做好不好"的量化依据。两个量都是计数之比，<span class="v"><span class="m">T</span><sub>总时长</sub></span> 与 <span class="v"><span class="m">T</span><sub>扫描周期</sub></span> 要先化成同一个单位再除。题目若另给了每次扫描的耗时，式 (1) 照样适用：轮询每秒出面 1 / <span class="v"><span class="m">T</span><sub>扫描周期</sub></span> 次。</p>
-
-<div class="box exam">
-  <div class="h"><span class="tag">原文</span>2023 卷 Q2(d) 的每个数挂在哪个参数上</div>
-  <div class="tw"><table class="compact">
-  <thead><tr><th>真卷原文</th><th style="width:10.5rem">参数</th></tr></thead>
-  <tbody>
-  <tr><td class="orig">The average number of commands entered in an <strong>8-hour</strong> interval is <strong>60</strong>.</td><td><span class="v"><span class="m">T</span><sub>总时长</sub></span> = 8 小时<br>真正发生的事件数 = 60</td></tr>
-  <tr><td class="orig">the processor scans the keyboard <strong>every 100 ms</strong></td><td><span class="v"><span class="m">T</span><sub>扫描周期</sub></span> = 100 ms</td></tr>
-  </tbody></table></div>
-  <p>题目没有给每次扫描与每次中断服务的耗时，计算器里这两格留空。</p>
-</div>
+<h2 class="tl">轮询了多少次，几次有用</h2>
+<p class="sec">笔记 2.2，2023 卷 Q2(d)。</p>
 
 <div class="tool" id="tPoll">
-  <h4>轮询次数与有效率</h4>
-  <p class="sub">载入原题，或改任一个数；两格选填的耗时填上后，另算两种做法各花多少处理器时间。</p>
-  <div class="presets" id="pollPresets"><span class="pl">载入</span></div>
-  <div class="qbox" id="pollQ"></div>
-  <div class="fields">
-    <label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>总时长</sub></span></span><span class="ctl"><input type="number" id="pSpan" min="0" step="any" inputmode="decimal"><select id="pSpanU"><option value="h">小时</option><option value="d">天</option><option value="min">分钟</option><option value="s">秒</option></select></span></label>
-    <label class="fld"><span class="lab">真正发生的事件数</span><span class="ctl"><input type="number" id="pEv" min="0" step="any" inputmode="decimal"><span class="unit">次</span></span></label>
-    <label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>扫描周期</sub></span></span><span class="ctl"><input type="number" id="pScan" min="0" step="any" inputmode="decimal"><select id="pScanU"><option value="ms">ms</option><option value="s">s</option><option value="us">μs</option></select></span></label>
-    <label class="fld"><span class="lab">每次扫描的耗时（选填）</span><span class="ctl"><input type="number" id="pTs" min="0" step="any" inputmode="decimal" placeholder="题目未给"><span class="unit">μs</span></span></label>
-    <label class="fld"><span class="lab">每次中断服务的耗时（选填）</span><span class="ctl"><input type="number" id="pTi" min="0" step="any" inputmode="decimal" placeholder="题目未给"><span class="unit">μs</span></span></label>
-  </div>
-  <div class="three">
-    <div><div class="lab">扫描次数 <span class="m">N</span></div><div class="val" id="pN">—</div><div class="lab2" id="pN2"></div></div>
-    <div><div class="lab">有效率 <span class="m">η</span></div><div class="val" id="pEta">—</div><div class="lab2" id="pEta2"></div></div>
-    <div><div class="lab">改成中断驱动后出面</div><div class="val" id="pInt">—</div><div class="lab2" id="pInt2"></div></div>
-  </div>
-  <div class="readout" id="pOut"></div>
-  <details class="box"><summary>逐步算式</summary><div class="steps" id="pSteps"></div></details>
-  <div id="pConcl"></div>
+
+<p class="sub">载入原题，或改任一个数；两格选填的耗时填上后，另算两种做法各花多少 CPU 时间。</p>
+<div class="presets" id="pollPresets"><span class="pl">载入</span></div>
+<div class="qbox" id="pollQ"></div>
+<div class="fields">
+<label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>总时长</sub></span></span><span class="ctl"><input id="pSpan" inputmode="decimal" min="0" step="any" type="number"/><select id="pSpanU"><option value="h">小时</option><option value="d">天</option><option value="min">分钟</option><option value="s">秒</option></select></span></label>
+<label class="fld"><span class="lab">真正发生的事件数</span><span class="ctl"><input id="pEv" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">次</span></span></label>
+<label class="fld"><span class="lab"><span class="v"><span class="m">T</span><sub>扫描周期</sub></span></span><span class="ctl"><input id="pScan" inputmode="decimal" min="0" step="any" type="number"/><select id="pScanU"><option value="ms">ms</option><option value="s">s</option><option value="us">μs</option></select></span></label>
+<label class="fld"><span class="lab">每次扫描的耗时（选填）</span><span class="ctl"><input id="pTs" inputmode="decimal" min="0" placeholder="题目未给" step="any" type="number"/><span class="unit">μs</span></span></label>
+<label class="fld"><span class="lab">每次中断服务的耗时（选填）</span><span class="ctl"><input id="pTi" inputmode="decimal" min="0" placeholder="题目未给" step="any" type="number"/><span class="unit">μs</span></span></label>
+</div>
+<div class="three">
+<div><div class="lab">扫描次数 <span class="m">N</span></div><div class="val" id="pN">—</div><div class="lab2" id="pN2"></div></div>
+<div><div class="lab">有效率 <span class="m">η</span></div><div class="val" id="pEta">—</div><div class="lab2" id="pEta2"></div></div>
+<div><div class="lab">改成中断驱动后出面</div><div class="val" id="pInt">—</div><div class="lab2" id="pInt2"></div></div>
+</div>
+<div class="readout" id="pOut"></div>
+<details class="box"><summary>逐步算式</summary><div class="steps" id="pSteps"></div></details>
+<div id="pConcl"></div>
 </div>
 
-<div class="box def">
-  <div class="h"><span class="tag">同卷</span>2023 卷 Q2(b) 的握手也是轮询，但没有可算的量</div>
-  <p>题干给了五个寄存器：<code>INPR</code>、<code>OUTR</code> 各 8 位，<code>FGI</code>、<code>FGO</code>、<code>IEN</code> 各 1 位。(i) 只用前四个时，处理器反复测试 <code>FGI</code> / <code>FGO</code> 两个标志位，等 I/O 模块把它们置 1 再传送，这就是轮询；(ii) 用上 <code>IEN</code> 改成中断驱动，由 I/O 模块在标志位置 1 时中断处理器。题干没有速率与时间，完整的文字答案在笔记 3.2 节。</p>
-</div>
-
-<h2 id="s4"><span class="n">4</span>三种方式放在一起比</h2>
-<p>同一台持续传输的设备换用三种技术，式 (1) 里的 <span class="m">n</span> 与 <span class="m">t</span> 各不相同：</p>
-<ul>
-  <li><strong>程序控制 I/O</strong>：处理器发出读命令后反复读状态位，数据就绪才读走、写进内存，再为下一个字节重新发命令。这种原地打转读状态位的等待叫<span class="term">忙等</span><span class="en">（busy waiting）</span>。设备持续传输时处理器出不了这个循环，<span class="m">f</span> = 100%。</li>
-  <li><strong>中断驱动 I/O</strong>：按式 (2)(3)，参数就是 §2 计算器里的当前值。</li>
-  <li><strong>DMA</strong>：处理器只在每块的头尾出面。开头把四样信息（读还是写、设备地址、内存起始位置、字数）交给 DMA 模块，结尾响应一次传完的中断；块内逐字节的搬运由 DMA 模块完成。于是只剩每块的处理器开销 <span class="v"><span class="m">t</span><sub>块</sub></span>：</li>
-</ul>
-<div class="eq"><span class="m">n = <span class="frac"><span class="w">每秒传的字节数</span><span class="w">每块的字节数</span></span>，</span>　<span class="v"><span class="m">f = n × t</span><sub>块</sub></span><span class="lbl">(6)</span></div>
-<p>四份主卷里 2024-25 卷 Q2(a)(ii) 与 2025-26 卷 Q2(d) 给了 DMA 的数值，问的是传一块数据要多久，没有给每块的处理器开销，所以式 (6) 的占用率没有真题数值。式 (6) 是按笔记 5.2 节"每块一次"写出的；下面 DMA 的两个初值（每块 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> = 100 μs）取的是 2022 卷那台设备的缓冲区大小与每次中断的时间，是假设值。DMA 搬数据时还有<span class="term">周期窃取</span><span class="en">（cycle stealing）</span>：DMA 模块占用一个总线周期，处理器这一拍暂停使用总线。它不保存上下文、不跳转，单次开销远小于一次中断，这里不计入。</p>
+<h2 class="tl">同一台设备，三种技术各占多少 CPU 时间</h2>
+<p class="sec">笔记第 5 节。</p>
 
 <div class="tool" id="tCmp">
-  <h4>同一台设备，三种技术各占多少处理器时间</h4>
-  <p class="sub" id="cDev"></p>
-  <div class="fields">
-    <label class="fld"><span class="lab">DMA 每块的字节数</span><span class="ctl"><input type="number" id="cBlock" min="0" step="any" inputmode="decimal"><span class="unit">字节</span></span></label>
-    <label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>块</sub></span>：每块的处理器开销</span><span class="ctl"><input type="number" id="cTb" min="0" step="any" inputmode="decimal"><span class="unit">μs</span></span></label>
-  </div>
-  <div class="cmp" id="cRows"></div>
-  <details class="box"><summary>逐步算式</summary><div class="steps" id="cSteps"></div></details>
+
+<p class="sub" id="cDev"></p>
+<div class="fields">
+<label class="fld"><span class="lab">DMA 每块的字节数</span><span class="ctl"><input id="cBlock" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">字节</span></span></label>
+<label class="fld"><span class="lab"><span class="v"><span class="m">t</span><sub>块</sub></span>：每块的 CPU 开销</span><span class="ctl"><input id="cTb" inputmode="decimal" min="0" step="any" type="number"/><span class="unit">μs</span></span></label>
 </div>
-
-<p>以 2022 卷那台 8000 B/s 的设备为例：DMA 去掉的只是每字节那一项，每块的固定开销还在。块仍是 16 字节、<span class="v"><span class="m">t</span><sub>块</sub></span> 仍是 100 μs 时，DMA 是 500 × 100 × 10<sup>−6</sup> = 0.05，即 5%，比 (iii) 的 6.2% 低得不多；每块加到 512 字节，每秒只剩 8000 / 512 = 15.625 块，占用率降到 15.625 × 100 × 10<sup>−6</sup> ≈ 0.156%。所以数据量大时适合用 DMA：块越大，每块那份固定开销摊得越薄。</p>
-
-<h2 id="recap">本页速记</h2>
-<div class="recap"><ul>
-<li>处理器出面几次：<strong>程序控制全程，中断驱动每个字一次（有缓冲区时每满一个一次），DMA 每块一次</strong>。</li>
-<li><span class="m">f = n × t</span>：每秒出面次数 × 每次花的时间；量纲 (次/s) × (s/次)，结果必在 0 与 1 之间。</li>
-<li>中断驱动：<span class="m">n</span> = 每秒传的字节数 / 每次中断搬的字节数，<span class="m">t</span> = <span class="v"><span class="m">t</span><sub>固定</sub></span> + <span class="v"><span class="m">t</span><sub>每字节</sub></span> × 每次中断搬的字节数。<strong>加大缓冲 = 摊薄固定开销</strong>，<strong>块传送指令 = 压低每字节单价</strong>。</li>
-<li>2022 卷 Q2(d)，取 8 KB/s = 8000 B/s：(i) 8000 × 100 μs = <strong>80%</strong>；(ii) 500 × (100 + 15 × 8) μs = <strong>11%</strong>（100 μs 里已含第 1 个字节）；(iii) 500 × (220 − 16 × 6) μs = <strong>6.2%</strong>。按 8192 B/s 是 81.92% / 11.26% / 6.35%。两个缓冲区不改变中断频率。</li>
-<li>轮询：<span class="m">N</span> = <span class="v"><span class="m">T</span><sub>总时长</sub></span> / <span class="v"><span class="m">T</span><sub>扫描周期</sub></span>，<span class="m">η</span> = 真正发生的事件数 / <span class="m">N</span>；1/<span class="m">η</span> 是平均扫多少次才碰上一次。</li>
-<li>2023 卷 Q2(d)：28,800 s / 0.1 s = <strong>288,000 次</strong>；<span class="m">η</span> = 60 / 288,000 = 1/4800，99.98% 的扫描是空转。不是最优，改成中断驱动只需 60 次中断服务；轮询的长处是时延确定（最坏一个扫描周期）、不需要中断控制器。</li>
-<li>DMA 只剩每块的固定开销：<span class="m">f</span> = (每秒传的字节数 / 每块的字节数) × <span class="v"><span class="m">t</span><sub>块</sub></span>，块越大越省；周期窃取不保存上下文，单次开销远小于一次中断。</li>
-</ul></div>
-
-<footer>
-<p>下一讲 <strong>L11 指令集的特征与功能（上）</strong>，离开硬件接口这条线，进入 Q3 区：一条机器指令里到底装了些什么，以及指令集是怎么设计出来的。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L10 输入输出.md</code> 计算题部分（2.2、3.5、5.2 节）的交互附件，题干、记号与答案以笔记和 <code>公式与算法卡.md</code> 为准；第 4 节 DMA 的数值模型是笔记之外补的。检索与双链请在 Obsidian 里用。</p>
-</footer>
+<div class="cmp" id="cRows"></div>
+<details class="box"><summary>逐步算式</summary><div class="steps" id="cSteps"></div></details>
+</div>
 </main>
 </div>
 
@@ -516,7 +425,7 @@ var IO = (function(){
                              : t + ' = ' + T0 + ' + ' + TB + ' × 每次中断搬的字节数 = ' + num(p.tFixed) + ' + ' + num(p.bytes) + ' × ' + num(p.tPerByte) + ' = ' + num(p.tFixed) + ' + ' + num(r.tMove) + ' = <strong>' + num(r.t) + ' μs</strong>');
     st.push(f + ' = ' + n + ' × ' + t + ' = ' + num(r.n) + ' × ' + num(r.t) + E6 + ' ' + eqDec(r.f) + ' ⇒ <strong>' + pct(r.f).s + '%</strong>');
     st.push('验算：每秒耗 ' + num(r.n) + ' × ' + num(r.t) + ' = ' + num(r.busyUs) + ' μs = ' + sig(r.busyUs / 1e6, 6) + ' s' +
-            (r.over ? '，比 1 s 还长：<span class="bad">' + M('f') + ' 超过 1，处理器服务不过来</span>' : '，落在 0 与 1 之间 ✓'));
+            (r.over ? '，比 1 s 还长：<span class="bad">' + M('f') + ' 超过 1，CPU 服务不过来</span>' : '，落在 0 与 1 之间 ✓'));
     if(p.bytes !== 1) st.push('换个角度：每字节平均代价 = ' + M('t') + ' / 每次中断搬的字节数 = ' + num(r.t) + ' / ' + num(p.bytes) + ' = ' + num(r.perByteUs) + ' μs，' + num(r.R) + ' × ' + num(r.perByteUs) + E6 + ' ' + eqDec(r.R * r.perByteUs / 1e6) + ' ✓');
     if(u.kb){
       var au = p.unit === 'k1000' ? 'k1024' : 'k1000';
@@ -530,14 +439,14 @@ var IO = (function(){
     return [
       M('n') + ' = 每秒传的字节数 / 每块的字节数 = ' + num(R) + ' / ' + num(d.block) + ' = <strong>' + num(r.n) + ' 块/s</strong>',
       M('f') + ' = ' + M('n') + ' × ' + TK + ' = ' + num(r.n) + ' × ' + num(d.tBlock) + E6 + ' ' + eqDec(r.f) + ' ⇒ <strong>' + pct(r.f).s + '%</strong>',
-      '每 ' + time(r.periodUs) + ' 来一块，处理器只在这一块的头尾出面，合计 ' + time(d.tBlock) + '；块内逐字节的搬运交给 DMA 模块'
+      '每 ' + time(r.periodUs) + ' 来一块，CPU 只在这一块的头尾出面，合计 ' + time(d.tBlock) + '；块内逐字节的搬运交给 DMA 模块'
     ];
   }
 
   function stepsPio(){
     return [
-      '处理器发出读命令后反复读状态位，数据就绪才读走这个字节、写进内存，再为下一个字节重新发命令',
-      '设备持续传输，处理器一直在这个循环里：' + M('f') + ' = 1 ⇒ <strong>100%</strong>'
+      'CPU 发出读命令后反复读状态位，数据就绪才读走这个字节、写进内存，再为下一个字节重新发命令',
+      '设备持续传输，CPU 一直在这个循环里：' + M('f') + ' = 1 ⇒ <strong>100%</strong>'
     ];
   }
 
@@ -556,7 +465,7 @@ var IO = (function(){
       st.push(r.eta <= 1 ? '平均每 ' + num(r.inv) + ' 次扫描才碰上 1 次事件，其余 ' + pct(r.idle).s + '% 的扫描是空转'
                          : '<span class="bad">' + M('η') + ' 超过 1：事件比扫描还多，两次扫描之间会积压不止一个事件</span>');
     }
-    st.push('改成中断驱动：处理器只在事件发生时出面，共 <strong>' + num(p.events) + ' 次</strong>（' + num(r.N) + ' 次扫描 → ' + num(p.events) + ' 次中断服务）；轮询的长处是时延确定，最坏一个扫描周期 ' + num(p.scan) + ' ' + cu.label);
+    st.push('改成中断驱动：CPU 只在事件发生时出面，共 <strong>' + num(p.events) + ' 次</strong>（' + num(r.N) + ' 次扫描 → ' + num(p.events) + ' 次中断服务）；轮询的长处是时延确定，最坏一个扫描周期 ' + num(p.scan) + ' ' + cu.label);
     if(r.pollF != null) st.push('每次扫描耗 ' + num(p.tScan) + ' μs：轮询每秒出面 ' + num(r.perSec) + ' 次，' + M('f') + ' = ' + num(r.perSec) + ' × ' + num(p.tScan) + E6 + ' ' + eqSmall(r.pollF) + ' ⇒ ' + pct(r.pollF).s + '%；整段共 ' + num(r.N) + ' × ' + num(p.tScan) + ' μs = ' + time(r.pollTotalUs));
     if(r.intF != null) st.push('每次中断服务耗 ' + num(p.tIsr) + ' μs：整段共 ' + num(p.events) + ' × ' + num(p.tIsr) + ' μs = ' + time(r.intTotalUs) + '，' + M('f') + ' = ' + time(r.intTotalUs) + ' / ' + num(r.Ts) + ' s ' + eqSmall(r.intF) + ' ⇒ ' + pct(r.intF).s + '%');
     return st;
@@ -594,7 +503,7 @@ var IO = (function(){
   function stepsHtml(arr){
     return arr.map(function(s, i){ return '<div><span class="k">' + (i + 1) + '</span><span class="tx">' + s.replace(UNIT_GAP, '$1\u00a0') + '</span></div>'; }).join('');
   }
-  function strip(el, periodUs, busyUs, over, cells){      /* 时间带：画 cells 个周期，每格里深色部分 = 这一周期里处理器忙的时间 */
+  function strip(el, periodUs, busyUs, over, cells){      /* 时间带：画 cells 个周期，每格里深色部分 = 这一周期里 CPU 忙的时间 */
     var w = over ? 100 : Math.min(100, busyUs / periodUs * 100), k = cells || 3, h = '';
     var cell = '<div class="cell">' + (busyUs > 0 ? '<div class="busy' + (over ? ' over' : '') + '" style="width:' + w + '%"></div>' : '') + '</div>';
     while(k-- > 0) h += cell;
@@ -612,30 +521,30 @@ var IO = (function(){
   var QT = {
     q22i: {tag: '2022 卷 Q2(d)(i)［4 分］',
       en: [STEM22, '(i) Assume that interrupt processing takes about 100 μs (i.e., the time to jump to the interrupt service routine (ISR), execute it, and return to the main program). Determine what fraction of processor time is consumed by this I/O device if it interrupts for every byte.'],
-      zh: STEM22ZH + '(i) 假设中断处理约需 100 μs（即跳进 ISR、执行它、再返回主程序的时间）。若设备每传一个字节就中断一次，这个 I/O 设备消耗了处理器时间的几分之几？'},
+      zh: STEM22ZH + '(i) 假设中断处理约需 100 μs（即跳进 ISR、执行它、再返回主程序的时间）。若设备每传一个字节就中断一次，这个 I/O 设备消耗了 CPU 时间的几分之几？'},
     q22ii: {tag: '2022 卷 Q2(d)(ii)［4 分］　沿用题干的 8 KB/s 与 (i) 的 100 μs',
       en: [STEM22, '(ii) Now assume that the device has two 16-byte buffers and interrupts the processor when one of the buffers is full. Naturally, interrupt processing takes longer because the ISR must transfer 16 bytes. While executing the ISR, the processor takes about 8 μs for the transfer of each byte. Determine what fraction of processor time is consumed by this I/O device in this case.'],
-      zh: STEM22ZH + '(ii) 现在假设设备有两个 16 字节的缓冲区，每当其中一个满了就中断处理器。中断处理自然更久，因为 ISR 要搬 16 个字节。执行 ISR 时，处理器搬每个字节约需 8 μs。这种情况下占处理器时间的几分之几？'},
+      zh: STEM22ZH + '(ii) 现在假设设备有两个 16 字节的缓冲区，每当其中一个满了就中断 CPU。中断处理自然更久，因为 ISR 要搬 16 个字节。执行 ISR 时，CPU 搬每个字节约需 8 μs。这种情况下占 CPU 时间的几分之几？'},
     q22iii: {tag: '2022 卷 Q2(d)(iii)［4 分］　沿用 (i) 的 100 μs 与 (ii) 的 16 字节缓冲区',
       en: [STEM22, '(iii) Now assume that the processor is equipped with a block transfer I/O instruction such as that found on the Z8000. This permits the associated ISR to transfer each byte of a block in only 2 μs. Determine what fraction of processor time is consumed by this I/O device in this case.'],
-      zh: STEM22ZH + '(iii) 现在假设处理器配有块传送 I/O 指令（如 Z8000 上那种），使得对应的 ISR 搬一个块里的每个字节只需 2 μs。这种情况下占几分之几？'},
+      zh: STEM22ZH + '(iii) 现在假设 CPU 配有块传送 I/O 指令（如 Z8000 上那种），使得对应的 ISR 搬一个块里的每个字节只需 2 μs。这种情况下占几分之几？'},
     z18a: {tag: '公式卡 · 自测第 18 题 (a)',
-      zh: '某设备持续以 4 KB/s 的速率传输数据，一次中断处理的固定开销是 80 μs。(a) 若每传一个字节就中断一次，这个设备占处理器时间的几分之几？（先写明 kB 的口径，两套都给）'},
+      zh: '某设备持续以 4 KB/s 的速率传输数据，一次中断处理的固定开销是 80 μs。(a) 若每传一个字节就中断一次，这个设备占 CPU 时间的几分之几？（先写明 kB 的口径，两套都给）'},
     z18b: {tag: '公式卡 · 自测第 18 题 (b)',
       zh: '某设备持续以 4 KB/s 的速率传输数据，一次中断处理的固定开销是 80 μs。(b) 若改成每 32 字节缓冲满了才中断、ISR 搬每个字节需 5 μs，又是多少？（先写明 kB 的口径，两套都给）'},
     q23d: {tag: '2023 卷 Q2(d)［2 + 3 分］',
       en: ['A particular system is controlled by an operator through commands entered from a keyboard. The average number of commands entered in an 8-hour interval is 60.',
            '(i) In the current design, the processor scans the keyboard every 100 ms. How many times will the keyboard be checked in an 8-hour period?',
            '(ii) As an embedded system engineer, do you think the approach used in part d(i) is the optimum method for this system? If your answer is Yes, justify. If your answer is No, propose a better approach (s).'],
-      zh: '某系统由操作员通过键盘输入命令来控制。在 8 小时内输入的命令平均为 60 条。(i) 在当前设计中，处理器每 100 ms 扫描一次键盘。8 小时内键盘会被检查多少次？［2 分］(ii) 作为一名嵌入式系统工程师，你认为 (i) 里用的办法对这个系统是最优的吗？是就说明理由；否就提出更好的做法。［3 分］'},
+      zh: '某系统由操作员通过键盘输入命令来控制。在 8 小时内输入的命令平均为 60 条。(i) 在当前设计中，CPU 每 100 ms 扫描一次键盘。8 小时内键盘会被检查多少次？［2 分］(ii) 作为一名嵌入式系统工程师，你认为 (i) 里用的办法对这个系统是最优的吗？是就说明理由；否就提出更好的做法。［3 分］'},
     z19: {tag: '公式卡 · 自测第 19 题',
       zh: '某系统每 50 ms 轮询一次传感器，一天之内传感器真正有数据的次数是 200 次。求一天的轮询次数与有效率，并说明该不该改成中断驱动。'}
   };
   /* 定性的那一问：取自笔记 2.2 节与公式卡自测 19 的答案 */
   var CONCL = {
     q23d: {sum: '(ii) 的答案要点（笔记 2.2 节）',
-      html: '<p><strong>答：不是最优。</strong>量化依据：<span class="m">η</span> = 60 / 288,000 = 1/4800，每 4800 次扫描里只有 1 次真的查到命令，其余 99.98% 的扫描完全是空转，白白耗费处理器时间和功耗。</p>' +
-            '<p><strong>更好的做法：改成中断驱动 I/O。</strong>键盘有按键时主动向处理器发中断，处理器平时完全不用管它：288,000 次扫描 → 60 次中断服务。</p>' +
+      html: '<p><strong>答：不是最优。</strong>量化依据：<span class="m">η</span> = 60 / 288,000 = 1/4800，每 4800 次扫描里只有 1 次真的查到命令，其余 99.98% 的扫描完全是空转，白白耗费 CPU 时间和功耗。</p>' +
+            '<p><strong>更好的做法：改成中断驱动 I/O。</strong>键盘有按键时主动向 CPU 发中断，CPU 平时完全不用管它：288,000 次扫描 → 60 次中断服务。</p>' +
             '<p>还有一层权衡：轮询的时延是确定的，最坏 100 ms，而且不需要中断控制器、代码更简单，对硬实时系统，可预测性有时比平均效率更重要；但人按键是稀疏的随机事件（60 次 / 8 小时），确定性在这里没有价值，浪费却是 4800 倍，所以中断明显更合适。</p>'},
     z19: {sum: '该不该改（公式卡答案）',
       html: '<p><strong>该改。</strong>平均每 8640 次扫描才碰上一次真数据，99.99% 的扫描是空转；改成中断后一天只需 200 次中断服务。</p>' +
@@ -679,9 +588,9 @@ var IO = (function(){
       $('iOut').innerHTML = '<span class="bad">' + r.err + '</span>'; $('iSteps').innerHTML = '';
     } else {
       strip($('iStrip'), r.periodUs, r.t, r.over);
-      $('iCap').innerHTML = '一格 = 相邻两次中断的间隔 ' + IO.time(r.periodUs) + '；深色 = 每次中断处理器花掉的 ' + IO.time(r.t) + '。深色占整条的比例就是 <span class="m">f</span>。';
+      $('iCap').innerHTML = '一格 = 相邻两次中断的间隔 ' + IO.time(r.periodUs) + '；深色 = 每次中断 CPU 花掉的 ' + IO.time(r.t) + '。深色占整条的比例就是 <span class="m">f</span>。';
       $('iOut').innerHTML = '占用率 <span class="m">f</span> = <b>' + IO.pct(r.f).s + '%</b>　<span class="rx">每秒有 ' + IO.sig(r.busyUs / 1e6, 6) + ' s 花在这台设备上' +
-        (r.over ? '，<span class="bad">比 1 s 还长，处理器服务不过来</span>' : '') + '</span>';
+        (r.over ? '，<span class="bad">比 1 s 还长，CPU 服务不过来</span>' : '') + '</span>';
       $('iSteps').innerHTML = stepsHtml(IO.stepsInterrupt(p, r, q ? q.sub : ''));
     }
     runTri(); runCmp();
@@ -706,15 +615,15 @@ var IO = (function(){
   function runCmp(){
     var p = intParams(), ri = IO.interrupt(p), d = {block: req('cBlock'), tBlock: req('cTb')};
     if(!ri.ok){
-      $('cDev').innerHTML = '<span class="bad">§2 计算器的参数无效，这里无法比较。</span>';
+      $('cDev').innerHTML = '<span class="bad">最上面计算器的参数无效，这里无法比较。</span>';
       $('cRows').innerHTML = ''; $('cSteps').innerHTML = ''; return;
     }
-    $('cDev').innerHTML = '设备参数沿用 §2 的计算器：每秒 ' + IO.num(ri.R) + ' 字节；中断每次搬 ' + IO.num(p.bytes) + ' 字节，<span class="v"><span class="m">t</span><sub>固定</sub></span> = ' + IO.num(p.tFixed) + ' μs，<span class="v"><span class="m">t</span><sub>每字节</sub></span> = ' + IO.num(p.tPerByte) + ' μs。';
+    $('cDev').innerHTML = '设备参数沿用最上面的计算器：每秒 ' + IO.num(ri.R) + ' 字节；中断每次搬 ' + IO.num(p.bytes) + ' 字节，<span class="v"><span class="m">t</span><sub>固定</sub></span> = ' + IO.num(p.tFixed) + ' μs，<span class="v"><span class="m">t</span><sub>每字节</sub></span> = ' + IO.num(p.tPerByte) + ' μs。';
     var rd = IO.dma(ri.R, d);
-    var html = cmpRow('程序控制 I/O（忙等）', '100%', 1, 1, false, '设备持续传输，处理器一直在读状态位、搬数据，没有空下来的时候', 1) +
+    var html = cmpRow('程序控制 I/O（忙等）', '100%', 1, 1, false, '设备持续传输，CPU 一直在读状态位、搬数据，没有空下来的时候', 1) +
                cmpRow('中断驱动 I/O', IO.pct(ri.f).s + '%', ri.periodUs, ri.t, ri.over, '每 ' + IO.time(ri.periodUs) + ' 中断一次，每次忙 ' + IO.time(ri.t));
     var steps = '<div class="sh">程序控制 I/O（忙等）</div>' + stepsHtml(IO.stepsPio()) +
-                '<div class="sh">中断驱动 I/O（逐步算式见 §2）</div>' + stepsHtml([IO.stepsInterrupt(p, ri, '')[3]]);
+                '<div class="sh">中断驱动 I/O（逐步算式见最上面）</div>' + stepsHtml([IO.stepsInterrupt(p, ri, '')[3]]);
     if(rd.ok){
       html += cmpRow('DMA', IO.pct(rd.f).s + '%', rd.periodUs, d.tBlock, rd.over, '每 ' + IO.time(rd.periodUs) + ' 一块，每块忙 ' + IO.time(d.tBlock));
       steps += '<div class="sh">DMA</div>' + stepsHtml(IO.stepsDma(ri.R, d, rd));

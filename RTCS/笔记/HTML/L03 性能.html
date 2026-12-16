@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L03 性能 · RTCS</title>
+<title>性能计算器 · RTCS L03</title>
 <style>
 :root{
   --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
@@ -261,139 +261,66 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 /* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
 @media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+
+/* 只有工具的页面：单栏 */
+.wrap{display:block; max-width:980px; margin:0 auto}
+main{padding:2.2rem 1.4rem 4rem}
+header.top{margin-bottom:1.2rem; padding-bottom:1.1rem}
+header.top h1{font-size:1.7rem}
+h2.tl{font-size:1.2rem; margin:2.4rem 0 .3rem}
+h3.tl{font-size:1.02rem; margin:1.6rem 0 .5rem}
+p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
+.tool{max-width:none; margin:.6rem 0 1.2rem}
+.tool .sub, header.top p{max-width:none}
+.tool .box, main>details.box, main .tw table{max-width:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav>
-  <div class="lec">RTCS · Lecture 03</div>
-  <div class="tt">性能</div>
-  <div class="toc">
-    <a href="#s1">1 · 由指令混合比算性能</a>
-    <a href="#s1-1" class="sub">1.1 五条式子</a>
-    <a href="#s1-2" class="sub">1.2 计算器</a>
-    <a href="#s2">2 · 三种均值</a>
-    <a href="#s2-1" class="sub">2.1 定义与选用</a>
-    <a href="#s2-2" class="sub">2.2 计算器</a>
-    <a href="#s2-3" class="sub">2.3 换参考机为什么会翻转</a>
-    <a href="#recap">本页速记</a>
-  </div>
-</nav>
-
 <main>
 <header class="top">
-  <div class="kicker">Lecture 03 — Performance</div>
-  <h1>性能</h1>
-  <p>两台机器摆在眼前，凭什么说哪台更快？这一讲的计算题只有两类：给出指令混合比，求 CPI、MIPS 与执行时间，再按时间之比比较两台机器；给出一组基准程序的运行时间，按参考机归一化后取平均，看结论会不会随参考机改变。下面两个计算器各对应一类。</p>
+  <div class="kicker">RTCS · L03 性能</div>
+  <h1>性能计算器</h1>
+  <p>讲解在笔记 L03，这里只算数、对步骤。</p>
 </header>
 
-<div class="box exam">
-  <div class="h"><span class="tag">考情</span>四份主卷里三份在 Q1 考这一讲的计算</div>
-  <p style="margin-bottom:0">2022 卷 Q1(c)(d) 合计 11 分，全是计算：平均 CPI、MIPS 与八核系统的<span class="term">加速比</span><span class="en">（speedup factor，同一件工作单处理器用时除以并行用时）</span>。2023 卷 Q1(c) 合计 12 分，其中 4 分是计算，另外 8 分要说明理由，并评价换参考机的做法是<span class="term">现实的</span><span class="en">（realistic）</span>还是<span class="term">误导性的</span><span class="en">（misleading）</span>。2025-26 卷 Q1(d) 合计 13 分：按各类指令的条数求平均 CPI、MIPS 与执行时间［3 + 4］，编译优化改变两类指令的条数后重算平均 CPI 与执行时间［4］，再评价这次优化值不值得采用［2］。2024-25 卷没有考这一讲。两个计算器都能一键载入原题，结果下方展开逐步算式，写法与笔记、公式卡一致；2025-26 卷给的是条数，载入时换算成占比，算出的平均 CPI 与按条数加权相同。</p>
-</div>
+<h2 class="tl">CPI、MIPS 与执行时间</h2>
+<p class="sec">笔记第 1、3、4 节。</p>
 
-<h2 id="s1"><span class="n">1</span>由指令混合比算性能</h2>
-<p>这一类题的数据是一张<span class="term">指令混合比</span><span class="en">（instruction mix）</span>表：程序里每类指令各占多大比例、每条要几个时钟周期。表来自对程序的一次<span class="term">跟踪实验</span><span class="en">（program trace）</span>，即把程序真跑一遍，统计每类指令各执行了多少条。由它出发，先求平均每条指令占几个周期，再换算成执行速率与执行时间。</p>
-
-<h3 id="s1-1"><span class="n">1.1</span>五条式子</h3>
-<div class="box def">
-  <p><span class="term">时钟频率</span><span class="en">（clock rate）</span> <span class="m">f</span> 是每秒的时钟脉冲数，日常说的主频就是它；<span class="term">周期时间</span><span class="en">（cycle time）</span> <span class="m">τ</span> 是相邻两个脉冲的间隔。两者互为倒数：</p>
-  <div class="eq"><span class="m">τ = <span class="frac"><span>1</span><span>f</span></span></span><span class="lbl">(1)</span></div>
-  <p><span class="term">CPI</span><span class="en">（cycles per instruction）</span>是平均每条指令占几个时钟周期。第 <span class="m">i</span> 类指令每条要 <span class="m">CPI<sub>i</sub></span> 个周期、在程序里的出现占比是 <span class="m">w<sub>i</sub></span>（<span class="m">∑ w<sub>i</sub> = 1</span>）时，按占比加权：</p>
-  <div class="eq"><span class="m">CPI = ∑ CPI<sub>i</sub> × w<sub>i</sub></span><span class="lbl">(3)</span></div>
-  <p><span class="term">指令条数</span><span class="en">（instruction count）</span> <span class="m">I<sub>c</sub></span> 是程序<strong>实际执行</strong>的机器指令条数（循环体跑一百遍就算一百遍）。执行时间是三者之积：</p>
-  <div class="eq"><span class="m">T = I<sub>c</sub> × CPI × τ</span><span class="lbl">(4)</span></div>
-  <p><span class="term">MIPS</span><span class="en">（millions of instructions per second）</span>是每秒执行的百万条指令数。把式 (4) 代进左边、约掉 <span class="m">I<sub>c</sub></span>，就得到只含 <span class="m">f</span> 与 CPI 的右边：</p>
-  <div class="eq"><span class="m">MIPS = <span class="frac"><span>I<sub>c</sub></span><span>T × 10<sup>6</sup></span></span> = <span class="frac"><span>f</span><span>CPI × 10<sup>6</sup></span></span></span><span class="lbl">(6)</span></div>
-  <p>两台机器跑同一个程序时，性能与时间互为倒数，所以性能之比是时间之比反过来写：</p>
-  <div class="eq"><span class="m"><span class="frac"><span>性能<sub>A</sub></span><span>性能<sub>B</sub></span></span> = <span class="frac"><span>T<sub>B</sub></span><span>T<sub>A</sub></span></span></span><span class="lbl">(8)</span></div>
-  <p style="margin-bottom:0"><span class="m">f</span> 是时钟频率，<span class="m">w<sub>i</sub></span> 是指令占比，两个都是小写字母，作答时下标写清楚。</p>
-</div>
-
-<h3 id="s1-2"><span class="n">1.2</span>计算器</h3>
 <div class="tool" id="mix">
-  <h4>指令混合比 → CPI、MIPS、执行时间</h4>
-  <p class="sub">改占比、CPI、时钟或指令条数，结果随之更新。勾选「比较两台机器」后两台并排计算，结论按时间之比给出；拖动「CPI 变化」可以看到结论在哪一点翻转。</p>
-  <div class="presets" id="mixPresets"><span class="plab">预设</span></div>
-  <div class="qbox" id="mixQ"></div>
-  <div class="row">
-    <label for="mixIc">指令条数 <span class="m">I<sub>c</sub></span></label>
-    <input type="text" id="mixIc" data-k="Ic" style="width:11rem" placeholder="不填则保留符号" autocomplete="off">
-    <label style="margin-left:.4rem"><input type="checkbox" id="mixCmp" data-k="cmp"> 比较两台机器</label>
-  </div>
-  <div class="mgrid" id="mixCards"></div>
-  <div id="mixOut"></div>
-  <details class="box" id="mixStepsBox"><summary>逐步算式（按考场作答顺序）</summary><div class="steps" id="mixSteps"></div></details>
-  <div class="check" id="mixCheck"></div>
+
+<p class="sub">改占比、CPI、时钟或指令条数，结果随之更新。勾选「比较两台机器」后两台并排计算，结论按时间之比给出；拖动「CPI 变化」可以看到结论在哪一点翻转。</p>
+<div class="presets" id="mixPresets"><span class="plab">预设</span></div>
+<div class="qbox" id="mixQ"></div>
+<div class="row">
+<label for="mixIc">指令条数 <span class="m">I<sub>c</sub></span></label>
+<input autocomplete="off" data-k="Ic" id="mixIc" placeholder="不填则保留符号" style="width:11rem" type="text"/>
+<label style="margin-left:.4rem"><input data-k="cmp" id="mixCmp" type="checkbox"/> 比较两台机器</label>
+</div>
+<div class="mgrid" id="mixCards"></div>
+<div id="mixOut"></div>
+<details class="box" id="mixStepsBox"><summary>逐步算式（按考场作答顺序）</summary><div class="steps" id="mixSteps"></div></details>
+<div class="check" id="mixCheck"></div>
 </div>
 
-<h2 id="s2"><span class="n">2</span>多个基准程序的三种均值</h2>
-<p>一个程序测不出全貌，实际做法是跑一整套<span class="term">基准程序</span><span class="en">（benchmark）</span>，即一组有代表性的测试程序，再把得到的一堆运行时间合成一个数。合成的办法有三种均值，选哪一种取决于被平均的量是什么。</p>
+<h2 class="tl">三种平均值，换参考机</h2>
+<p class="sec">笔记第 7 节。</p>
 
-<h3 id="s2-1"><span class="n">2.1</span>三个定义与选用</h3>
-<div class="box def">
-  <p>给定 <span class="m">n</span> 个正数 <span class="m">x<sub>1</sub>, …, x<sub>n</sub></span>：</p>
-  <div class="eq"><span class="m">AM = <span class="frac"><span>x<sub>1</sub> + ⋯ + x<sub>n</sub></span><span>n</span></span></span><span class="lbl">(9)</span></div>
-  <div class="eq"><span class="m">GM = (x<sub>1</sub> × ⋯ × x<sub>n</sub>)<sup>1/n</sup></span><span class="lbl">(10)</span></div>
-  <div class="eq"><span class="m">HM = <span class="frac"><span>n</span><span>1/x<sub>1</sub> + ⋯ + 1/x<sub>n</sub></span></span></span><span class="lbl">(11)</span></div>
-  <p><span class="term">算术平均</span><span class="en">（arithmetic mean, AM）</span>是日常说的平均数；<span class="term">几何平均</span><span class="en">（geometric mean, GM）</span>是连乘之后开 <span class="m">n</span> 次方；<span class="term">调和平均</span><span class="en">（harmonic mean, HM）</span>是先取倒数、平均、再取倒数。拿 <span class="m">x</span> = (1, 4) 过一遍：AM = 2.5，GM = 2，HM = 1.6。三者恒有</p>
-  <div class="eq"><span class="m">AM ≥ GM ≥ HM</span><span class="lbl">(12)</span></div>
-  <p style="margin-bottom:0">数越不齐，三个值拉得越开；全部相等时三者重合成同一个数。式 (12) 左半边叫<span class="term">均值不等式</span><span class="en">（AM–GM inequality）</span>，取等当且仅当所有数相等。</p>
-</div>
-
-<p>基准测试的结果通常以某台<span class="term">参考机</span><span class="en">（reference machine）</span>为基准做<span class="term">归一化</span><span class="en">（normalization）</span>：每台机器在每个基准程序上的时间，除以参考机在<strong>同一个</strong>基准程序上的时间，得到一组比值。比值小于 1，表示在这个基准上比参考机快；比较的是比值，所以平均之后也是<strong>数值小者快</strong>。</p>
-<p>被平均的量不同，该用的均值也不同：</p>
-<div class="tw"><table>
-<thead><tr><th style="width:11rem">被平均的量</th><th style="width:5rem">用哪个</th><th>理由</th></tr></thead>
-<tbody>
-<tr><td>执行<strong>时间</strong></td><td>AM</td><td>时间加起来就是总时间，AM 与总时间成正比</td></tr>
-<tr><td>执行<strong>速率</strong>（MIPS、MFLOPS）</td><td>HM</td><td>平均速率就是总的活 ÷ 总的时间，写出来正是 HM；AM 给快的、慢的同样分量，对不上总时间</td></tr>
-<tr><td>归一化后的<strong>比值</strong></td><td>GM</td><td>谁比谁快几倍不该随参考机变，只有 GM 做得到：比值的 GM 等于 GM 的比值，换参考机结论不变</td></tr>
-</tbody></table></div>
-
-
-<h3 id="s2-2"><span class="n">2.2</span>计算器</h3>
 <div class="tool" id="bench">
-  <h4>基准程序 → 归一化后的三种均值</h4>
-  <p class="sub">表里填各机器在各基准程序上的执行时间（秒）。点「参考机」切换归一化的基准，看三种均值与排名怎么变；「换参考机对照」一次列出所有参考机下的排名。</p>
-  <div class="presets" id="benchPresets"><span class="plab">预设</span></div>
-  <div class="qbox" id="benchQ"></div>
-  <div class="tw"><table class="mat" id="benchMat"></table></div>
-  <div class="row" style="margin-bottom:.4rem">
-    <button class="btn" data-act="addb">+ 加一个基准程序</button>
-    <button class="btn" data-act="addm">+ 加一台机器</button>
-  </div>
-  <div class="refbar"><span class="fl">参考机</span><div class="seg" id="refSeg" role="group" aria-label="参考机"></div></div>
-  <div id="benchOut"></div>
-  <details class="box" id="benchStepsBox"><summary>逐步算式（当前参考机）</summary><div class="steps" id="benchSteps"></div></details>
-  <div class="check" id="benchCheck"></div>
+
+<p class="sub">表里填各机器在各基准程序上的执行时间（秒）。点「参考机」切换归一化的基准，看三种均值与排名怎么变；「换参考机对照」一次列出所有参考机下的排名。</p>
+<div class="presets" id="benchPresets"><span class="plab">预设</span></div>
+<div class="qbox" id="benchQ"></div>
+<div class="tw"><table class="mat" id="benchMat"></table></div>
+<div class="row" style="margin-bottom:.4rem">
+<button class="btn" data-act="addb">+ 加一个基准程序</button>
+<button class="btn" data-act="addm">+ 加一台机器</button>
 </div>
-
-<h3 id="s2-3"><span class="n">2.3</span>换参考机为什么会翻转</h3>
-<p>参考机自己的比值全是 1，所以它的 AM、GM、HM 都恰好等于 1。别的机器只要各个基准上的比值不全相等，由式 (12)，它的 AM 严格大于自己的 GM。归一化后的算术平均因此<strong>系统性地偏袒参考机</strong>：参考机的 AM 恰好等于它的 GM，别的机器的 AM 却被这条不等式抬到自己的 GM 之上。调和平均的方向正好相反：同样的条件下，别的机器的 HM 严格小于自己的 GM，参考机反而吃亏。</p>
-<p>几何平均不受影响。把参考机从 A 换成 B，机器 X 在第 <span class="m">i</span> 个基准上的比值从 <span class="m">t<sub>X,i</sub> / t<sub>A,i</sub></span> 变成 <span class="m">t<sub>X,i</sub> / t<sub>B,i</sub></span>，相当于乘上 <span class="m">t<sub>A,i</sub> / t<sub>B,i</sub></span>。这个因子只跟是第几个基准有关，跟是哪台机器无关。比值的 GM 等于 GM 的比值（笔记 7.3 节），于是每台机器的 GM 都乘上同一个数 <span class="m">(∏ t<sub>A,i</sub> / t<sub>B,i</sub>)<sup>1/n</sup></span>，相互之间的大小关系原样保留。AM 没有这条性质：给每个基准乘上不同的因子，各机器的 AM 被放大的倍数各不相同，次序就可能变。</p>
-
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>两条结论都不能说过头</div>
-  <p>「谁当参考谁最快」靠的是 2023 卷那组数据的巧合：三台机器在两个基准上的时间乘积都是 800（<span class="m">20 × 40 = 10 × 80 = 40 × 20</span>），所以不论拿谁当参考，三台的 GM 都是 1，参考机恰为 1 的 AM 必然最小。若某台机器在<strong>每个</strong>基准上都比参考机快，它的比值全小于 1，AM 也可以小于 1，参考机就不再显得最好。真题要指出的是 AM 的<strong>结论不稳定</strong>，不是参考机一定赢。</p>
-  <p style="margin-bottom:0">GM 全为 1 只说明在这两个基准上，三台机器的相对表现恰好互相抵消。按总时间，A 和 C 都是 60 秒、B 是 90 秒，三台并不等价。GM 的一致性是优点，但一致不等于全面：谁总共跑得久，仍然看总时间。</p>
+<div class="refbar"><span class="fl">参考机</span><div aria-label="参考机" class="seg" id="refSeg" role="group"></div></div>
+<div id="benchOut"></div>
+<details class="box" id="benchStepsBox"><summary>逐步算式（当前参考机）</summary><div class="steps" id="benchSteps"></div></details>
+<div class="check" id="benchCheck"></div>
 </div>
-
-<h2 id="recap">本页速记</h2>
-<div class="recap"><ul>
-<li><strong><span class="m">CPI = ∑ CPI<sub>i</sub> × w<sub>i</sub></span></strong>，<span class="m">w<sub>i</sub></span> 是占比；给占比就能算 CPI，不需要 <span class="m">I<sub>c</sub></span>。</li>
-<li><strong><span class="m">T = I<sub>c</sub> × CPI × τ</span></strong>，<strong><span class="m">MIPS = f / (CPI × 10<sup>6</sup>)</span></strong>。作答顺序 CPI → MIPS → <span class="m">T</span>；求 <span class="m">T</span> 才用得上 <span class="m">I<sub>c</sub></span>。</li>
-<li>比两台机器：先各自算 <span class="m">T</span>，再相除。<strong>性能之比是时间之比的倒数</strong>，问「快多少倍」用大时间除以小时间。CPI 更低、主频更高，都不等于更快；负载一换，结论可能翻转。</li>
-<li>并行题：先算新 CPI，MIPS 先写每核的 <span class="m">f</span> ÷ CPI，再补整机值（乘核数），两个数都标明；再数清每个核实际跑多少条指令（含同步开销），算并行时间，最后 <span class="m">S = T<sub>单</sub> / T<sub>并</sub></span>。</li>
-<li>时间用 AM（与总时间成正比），速率用 HM（与总时间成反比），归一化比值用 GM（比值的 GM 等于 GM 的比值）；恒有 AM ≥ GM ≥ HM。</li>
-<li>归一化后取 AM，参考机的 AM 恰为 1，别的机器由均值不等式只会被抬高，所以<strong>结论随参考机翻转，是误导性的</strong>；GM 换参考机只是全体乘同一个因子，<strong>排名不变，是现实的</strong>。</li>
-<li>GM 一致不等于全面：谁总共跑得久，看总时间（2023 卷：A、C 各 60 s，B 90 s）。</li>
-</ul></div>
-
-<footer>
-<p>逐步算式按笔记与公式卡「性能度量」条目的写法排列，顺序与考场作答一致。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L03 性能.md</code> 的交互附件，只收这一讲的两类计算；概念、推导与文字题的完整作答在笔记里。检索与双链请在 Obsidian 里用。</p>
-</footer>
 </main>
 </div>
 
@@ -460,7 +387,7 @@ const M = s => '<span class="m">' + s + '</span>';
 const SB = s => '<sub>' + s + '</sub>';
 const FR = (a, b) => '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
 const B = s => '<b>' + s + '</b>';
-const REF = s => '<span class="ref">（' + s + '）</span>';
+const REF = () => '';
 const IC = M('I' + SB('c'));
 const tSym = (r, ctx) => M('T' + (ctx.compare ? SB(r.name) : '') + (r.dCPI !== 0 ? '′' : ''));
 const cpiSym = (r, ctx, prime) => M('CPI' + (ctx.compare ? SB(r.name) : '') + (prime ? '′' : ''));

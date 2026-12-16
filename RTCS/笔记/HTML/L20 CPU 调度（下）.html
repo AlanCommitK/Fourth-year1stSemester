@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L20 CPU 调度（下） · RTCS</title>
+<title>RMS 与 EDF 计算器 · RTCS L20</title>
 <style>
 :root{
   --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
@@ -227,207 +227,94 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 /* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
 @media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+
+/* 只有工具的页面：单栏 */
+.wrap{display:block; max-width:1080px; margin:0 auto}
+main{padding:2.2rem 1.4rem 4rem}
+header.top{margin-bottom:1.2rem; padding-bottom:1.1rem}
+header.top h1{font-size:1.7rem}
+h2.tl{font-size:1.2rem; margin:2.4rem 0 .3rem}
+h3.tl{font-size:1.02rem; margin:1.6rem 0 .5rem}
+p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
+.tool{max-width:none; margin:.6rem 0 1.2rem}
+.tool .sub, header.top p{max-width:none}
+.tool .box, main>details.box, main .tw table{max-width:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav>
-  <div class="lec">RTCS · Lecture 20</div>
-  <div class="tt">CPU 调度（下）</div>
-  <div class="toc">
-    <a href="#s1">1 · 周期任务与两种调度</a>
-    <a href="#s2">2 · 两条利用率检验</a>
-    <a href="#s3">3 · 算一算</a>
-    <a href="#s3-1" class="sub">3.1 本页的约定</a>
-    <a href="#s3-2" class="sub">3.2 任务表与利用率</a>
-    <a href="#s3-3" class="sub">3.3 RMS 的调度</a>
-    <a href="#s3-4" class="sub">3.4 EDF 的调度</a>
-    <a href="#s3-5" class="sub">3.5 响应时间分析</a>
-    <a href="#s4">4 · 真题现场</a>
-    <a href="#recap">本讲速记</a>
-  </div>
-</nav>
-
 <main>
 <header class="top">
-  <div class="kicker">Lecture 20 — CPU Scheduling (Part 2)</div>
-  <h1>CPU 调度（下）</h1>
-  <p>周期任务的 RMS 与 EDF 调度。填入各任务的执行时间与周期，页面算出利用率与两条可调度性检验的结论，并在一个超周期上画出两种算法的抢占式调度；每个结果都能展开看逐步算式。</p>
+  <div class="kicker">RTCS · L20 CPU 调度（下）</div>
+  <h1>RMS 与 EDF 计算器</h1>
+  <p>讲解在笔记 L20 第 5 到 9 节。</p>
 </header>
 
-<div class="box exam">
-  <div class="h"><span class="tag">考情</span>四份主卷里三份考到这一页的内容</div>
-  <p style="margin-bottom:0">2022 卷 Q4(c) 11 分：原题给四个周期任务，三问：从实现角度比较 RMS 与 EDF 的优缺点［3］、算单处理器的利用率［3］、画出 RMS 调度［5］，原题与解答见 <a href="#s4">§4</a>。2024-25 卷 Q1(c)–(f) 17 分：三个周期任务的总利用率［5］、RMS 的可调度上界［3］、目标检测任务能否按时完成［4］、改设计让全部任务按时［5］。2025-26 卷 Q4(f) 4 分，问 EDF 相对 RMS 的优点，是文字题，主考卷全解举的例子就是公式卡自测 33 那组任务。<a href="#s3-2">§3.2</a> 的计算器点「2022 卷 Q4(c)」「2024-25 卷 Q1」「公式卡自测 33」即载入这几组任务。Sample Question 的 Q2 比较两条利用率不等式，见 <a href="#s2">§2</a>。</p>
-</div>
+<h2 class="tl" id="s3-2">任务表与利用率</h2>
 
-<h2 id="s1"><span class="n">1</span>周期任务与两种调度</h2>
-<p>实时任务有三个时间要素：周期、执行时间、截止期限。本页的记号与笔记相同：</p>
-<div class="tw"><table>
-<thead><tr><th style="width:3.6rem">记号</th><th style="width:10rem">名称</th><th>含义</th></tr></thead>
-<tbody>
-<tr><td><span class="m">C</span></td><td><span class="term">执行时间</span><br><span class="en">execution time</span></td><td>任务每次要在 CPU 上运行多久，取最坏情况执行时间<span class="en">（worst-case execution time, WCET）</span>，因为要保证的是每一次都按时。</td></tr>
-<tr><td><span class="m">T</span></td><td><span class="term">周期</span><br><span class="en">period</span></td><td>任务每隔多久释放一次。有的题目表里记作 P。</td></tr>
-<tr><td><span class="m">D</span></td><td><span class="term">相对截止期限</span><br><span class="en">relative deadline</span></td><td>从释放时刻量起，要在多长时间之内做完。本讲的例题与 2022 卷都是 <span class="m">D = T</span>。</td></tr>
-</tbody></table></div>
-<ul>
-  <li><span class="term">释放</span><span class="en">（release）</span>：任务的一次执行请求出现，从这一刻起可以运行。</li>
-  <li><span class="term">作业</span><span class="en">（job）</span>：任务的一次释放对应的那一次执行。周期任务每个周期释放一个作业；本页把任务 A 的第 k 个作业记作 A<sub>k</sub>，A<sub>2</sub> 就是 A 的第 2 个作业。</li>
-  <li><span class="term">绝对截止期限</span><span class="en">（absolute deadline）</span>：释放时刻加上 <span class="m">D</span>，是这个作业必须完成的时刻。</li>
-  <li><span class="term">超周期</span><span class="en">（hyperperiod）</span>：各任务周期的最小公倍数，记作 <span class="m">H</span>。所有任务在 0 同时释放时，到 <span class="m">H</span> 又同时释放；0 到 <span class="m">H</span> 之间释放的作业若都按时做完，<span class="m">H</span> 时没有遗留，之后的调度就是这一段的重复，所以画到 <span class="m">H</span> 就够了。</li>
-  <li><span class="term">响应时间</span><span class="en">（response time）</span>：作业从释放到完成所用的时间。一个任务各个作业里最长的那个，是这个任务的<span class="term">最坏情况响应时间</span><span class="en">（worst-case response time, WCRT）</span>；任务可调度，就是它的 WCRT 不超过截止期限。</li>
-</ul>
-<p>两种调度都按优先级挑作业：每个时刻运行已释放、还没做完的作业里优先级最高的那个。两种都是<span class="term">抢占式</span><span class="en">（preemptive）</span>的：更高优先级的作业一释放，正在运行的低优先级作业就让出 CPU。差别在优先级怎么定：</p>
-<div class="tw"><table>
-<thead><tr><th style="width:12.5rem">算法</th><th>优先级的依据</th><th style="width:6.5rem">类型</th></tr></thead>
-<tbody>
-<tr><td><span class="term">速率单调调度</span><br><span class="en">rate monotonic scheduling, RMS</span></td><td>周期越短，优先级越高。优先级在设计时按周期定一次，运行时不变。</td><td>固定优先级<br><span class="en">fixed priority</span></td></tr>
-<tr><td><span class="term">最早截止期限优先</span><br><span class="en">earliest deadline first, EDF</span></td><td>绝对截止期限越近，优先级越高。同一任务的各个作业截止期限不同，任务之间谁先谁后随时间变。</td><td>动态优先级<br><span class="en">dynamic priority</span></td></tr>
-</tbody></table></div>
-
-<h2 id="s2"><span class="n">2</span>两条利用率检验</h2>
-<p>判断一组任务能不能都按时完成，叫<span class="term">可调度性分析</span><span class="en">（schedulability analysis）</span>。两种算法各有一条只看利用率的检验，不必画出调度：</p>
-<div class="eq"><span class="m">U = ∑ <span class="frac"><span>C<sub>i</sub></span><span>T<sub>i</sub></span></span></span><span class="lbl">(1)</span></div>
-<div class="eq">RMS：<span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span>　　EDF：<span class="m">U ≤ 1</span><span class="lbl">(2)</span></div>
-<p><span class="m">U</span> 是 <span class="m">n</span> 个任务的 CPU 利用率<span class="en">（utilization）</span>，定义见 L01；<span class="m">C<sub>i</sub></span>、<span class="m">T<sub>i</sub></span> 是任务 <span class="m">i</span> 的执行时间与周期。RMS 那条叫<span class="term">速率单调分析</span><span class="en">（rate-monotonic analysis, RMA）</span>，EDF 那条是利用率检验。两条的前提相同：周期任务、相互独立、截止期限等于周期、可抢占、不计切换开销；RMS 的界由 Liu 与 Layland 在 1973 年给出。</p>
-<div class="tw"><table class="compact">
-<thead><tr><th><span class="m">n</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>趋于无穷</th></tr></thead>
-<tbody><tr><td><span class="m">n(2<sup>1/n</sup> − 1)</span></td><td>1</td><td>0.828</td><td>0.780</td><td>0.757</td><td>0.743</td><td>0.735</td><td>ln 2 ≈ 0.693</td></tr></tbody>
-</table></div>
-<ul>
-  <li><strong>RMS 的界是充分条件</strong>：<span class="m">U</span> 不超过它，用 RMS 所有任务总能满足截止期限；超过了不能下结论，要画出一个超周期的调度另做检查。界随 <span class="m">n</span> 增大而下降，从 1 降向 ln 2 ≈ 0.693，L01 的 70% 那条线就是这个极限。</li>
-  <li><strong>EDF 的界是 1</strong>：在与 RMS 那条界相同的前提下（单处理器），<span class="m">U ≤ 1</span> 既是充分条件也是必要条件。<span class="m">U</span> &gt; 1 时要做的活比时间还多，任何算法都排不下，就是 L01 说的时间过载<span class="en">（time-overloaded）</span>；<span class="m">U</span> 正好等于 1 也排得下。</li>
-  <li>有任务的 <span class="m">D</span> 小于 <span class="m">T</span> 时，前提不成立：RMS 的界不能用，EDF 的 <span class="m">U ≤ 1</span> 只剩必要条件，能不能排下要看画出来的调度。</li>
-</ul>
-<div class="box warn">
-  <div class="h"><span class="tag">误区</span>超过上界不等于排不下</div>
-  <p>误：<span class="m">U</span> 超过 <span class="m">n(2<sup>1/n</sup> − 1)</span>，就说明 RMS 排不下。</p>
-  <p>正：这条界是充分条件，不是必要条件，超过了只是不再有保证。例如 T1（执行 2、周期 4）与 T2（执行 4、周期 8）：<span class="m">U = 0.5 + 0.5 = 1</span>，超过 2 个任务的上界 0.828，RMS 排成 T1（0–2）→ T2（2–4）→ T1（4–6）→ T2（6–8），全部按时；周期成倍数关系时，RMS 能把 CPU 用到 1。</p>
-  <p><button class="btn" data-preset="n53">载入这组任务</button></p>
-</div>
-<div class="box exam">
-  <div class="h"><span class="tag">Sample Q2</span>从利用率不等式比较 RMS 与 EDF 的可调度性</div>
-  <p>Compare Rate-Monotonic vs Earliest Deadline First schedulability regarding utilization inequality formula.</p>
-  <p>RMS 的界随任务数 <span class="m">n</span> 下降，从 1 降向 0.693，是充分条件；EDF 的界不管几个任务都是 1，CPU 能用到 100%。<span class="m">n ≥ 2</span> 时 EDF 的界更高：<span class="m">U</span> 落在 RMS 的界与 1 之间的任务组，EDF 的检验能保证排下，RMS 的检验给不出保证。EDF 为此付出的代价是运行时开销更高、过载时不可预测。</p>
-</div>
-
-<h2 id="s3"><span class="n">3</span>算一算</h2>
-<h3 id="s3-1"><span class="n">3.1</span>本页的约定</h3>
-<div class="box def">
-  <div class="h"><span class="tag">约定</span>时间线按下面几条排</div>
-  <ul>
-    <li>所有任务在时刻 0 同时释放第一个作业，之后每隔 <span class="m">T</span> 释放一个（2022 卷原题：assume that all tasks arrive at time 0）。时间都取正整数；<span class="m">D</span> 取 1 到 <span class="m">T</span>，空着即 <span class="m">D = T</span>。</li>
-    <li>抢占式，不计上下文切换<span class="en">（context switch）</span>的开销；每个时刻运行已释放、还没做完的作业里优先级最高的那个。</li>
-    <li><strong>RMS 的平局</strong>：周期相同的任务，任务表里排在上面的优先级高。笔记没有规定这一条，这是本页的规则。</li>
-    <li><strong>EDF 的平局</strong>：截止期限相同时谁先谁后无所谓。本页取：绝对截止期限相同的作业，先释放的先运行；释放时刻也相同，任务表里排在上面的先运行。按这条，正在运行的作业不会被截止期限相同的新作业抢占，与 EDF 例题时刻 8 的排法一致（T2 运行到 9，T1 运行 9–10）。</li>
-    <li><strong>误期</strong>：截止期限到时还没做完的作业不丢弃，继续运行到做完；同一任务有两个作业都没做完时，先释放的先运行。EDF 过载时的<span class="term">多米诺效应</span><span class="en">（domino effect）</span>就是这样来的：已经迟了的作业截止期限最早，优先级仍然最高，继续占着 CPU，把后面本来来得及的作业也拖过截止期限。时间线只画 0 到 <span class="m">H</span>。</li>
-    <li>每条时间线下面另给一行<span class="term">甘特图</span><span class="en">（Gantt chart）</span>的文字写法，与 L19 相同：A（0–5）→ D（5–10）表示 A 运行 0–5、接着 D 运行 5–10，括号里是这一段的起止时刻。</li>
-  </ul>
-</div>
-
-<h3 id="s3-2"><span class="n">3.2</span>任务表与利用率</h3>
 <div class="tool" id="sched">
-  <h4>RMS 与 EDF 调度计算器</h4>
-  <p class="sub">改任务表里的数，利用率、两条检验以及 3.3–3.5 的时间线和算式跟着变。最多 6 个任务，时间取 1 到 1000 的整数。</p>
-  <div class="row" id="presets">
-    <span class="lab">载入</span>
-    <button class="btn" data-preset="q2022">2022 卷 Q4(c)</button>
-    <button class="btn" data-preset="y24">2024-25 卷 Q1</button>
-    <button class="btn" data-preset="t32">公式卡自测 32</button>
-    <button class="btn" data-preset="t33">公式卡自测 33</button>
-    <button class="btn" data-preset="p22">RMS 例题</button>
-    <button class="btn" data-preset="p24">利用率例题</button>
-    <button class="btn" data-preset="p26">EDF 例题</button>
-    <button class="btn" data-preset="n53">笔记 5.3 的反例</button>
-  </div>
-  <div class="qb" id="qbox"></div>
-  <div class="tw"><table class="tasks">
-    <thead><tr><th style="width:6.2rem">任务</th><th>执行时间 <span class="m">C</span></th><th>周期 <span class="m">T</span></th><th>截止期限 <span class="m">D</span></th><th class="u" style="width:4.6rem"><span class="m">C/T</span></th><th style="width:2rem"></th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
-  <button class="btn" id="addRow">+ 加一个任务</button>
-  <div class="err" id="err"></div>
-  <div id="sumout">
-    <div class="three">
-      <div><div class="lab">利用率 <span class="m">U</span></div><div class="val" id="vU">—</div><div class="note" id="vUn"></div></div>
-      <div><div class="lab" id="vBl">RMS 的上界</div><div class="val" id="vB">—</div><div class="note" id="vBn"></div></div>
-      <div><div class="lab">EDF 的界</div><div class="val">1</div><div class="note" id="vEn"></div></div>
-    </div>
-    <div class="meterwrap" aria-hidden="true">
-      <div class="meter"><div class="fill" id="mfill" style="width:0"></div></div>
-      <div class="tick" id="mtick"><b id="mtickl"></b></div>
-      <div class="tick end" style="left:calc(100% - 2px)"><b>1</b></div>
-    </div>
-    <ul class="verdicts" id="verdicts"></ul>
-    <details class="box" id="dU"><summary>逐步算式：利用率与两条检验</summary><div class="steps" id="dUb"></div></details>
-  </div>
+
+<p class="sub">改任务表里的数，利用率、两条检验以及下面的时间线和算式跟着变。最多 6 个任务，时间取 1 到 1000 的整数。</p>
+<div class="row" id="presets">
+<span class="lab">载入</span>
+<button class="btn" data-preset="q2022">2022 卷 Q4(c)</button>
+<button class="btn" data-preset="y24">2024-25 卷 Q1</button>
+<button class="btn" data-preset="t32">公式卡自测 32</button>
+<button class="btn" data-preset="t33">公式卡自测 33</button>
+<button class="btn" data-preset="p22">RMS 例题</button>
+<button class="btn" data-preset="p24">利用率例题</button>
+<button class="btn" data-preset="p26">EDF 例题</button>
+<button class="btn" data-preset="n53">笔记 5.3 的反例</button>
+</div>
+<div class="qb" id="qbox"></div>
+<div class="tw"><table class="tasks">
+<thead><tr><th style="width:6.2rem">任务</th><th>执行时间 <span class="m">C</span></th><th>周期 <span class="m">T</span></th><th>截止期限 <span class="m">D</span></th><th class="u" style="width:4.6rem"><span class="m">C/T</span></th><th style="width:2rem"></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<button class="btn" id="addRow">+ 加一个任务</button>
+<div class="err" id="err"></div>
+<div id="sumout">
+<div class="three">
+<div><div class="lab">利用率 <span class="m">U</span></div><div class="val" id="vU">—</div><div class="note" id="vUn"></div></div>
+<div><div class="lab" id="vBl">RMS 的上界</div><div class="val" id="vB">—</div><div class="note" id="vBn"></div></div>
+<div><div class="lab">EDF 的界</div><div class="val">1</div><div class="note" id="vEn"></div></div>
+</div>
+<div aria-hidden="true" class="meterwrap">
+<div class="meter"><div class="fill" id="mfill" style="width:0"></div></div>
+<div class="tick" id="mtick"><b id="mtickl"></b></div>
+<div class="tick end" style="left:calc(100% - 2px)"><b>1</b></div>
+</div>
+<ul class="verdicts" id="verdicts"></ul>
+<details class="box" id="dU"><summary>逐步算式：利用率与两条检验</summary><div class="steps" id="dUb"></div></details>
+</div>
 </div>
 
-<h3 id="s3-3"><span class="n">3.3</span>RMS 的调度</h3>
+<h2 class="tl">RMS 的时间线</h2>
+
 <div id="rmsout"></div>
 
-<h3 id="s3-4"><span class="n">3.4</span>EDF 的调度</h3>
+<h2 class="tl">EDF 的时间线</h2>
+
 <div id="edfout"></div>
 
-<h3 id="s3-5"><span class="n">3.5</span>响应时间分析</h3>
-<p>画时间线之外，RMS 还能逐个任务直接算出第一个作业什么时候完成。截止期限不超过周期、任务相互独立时，所有任务在同一时刻释放，各任务的第一个作业遇到的干扰（比它优先级高的作业占去的 CPU 时间）最多，这些作业的响应时间就是各任务的最坏情况响应时间；这个同时释放的时刻叫<span class="term">临界时刻</span><span class="en">（critical instant）</span>。用<span class="term">响应时间分析</span><span class="en">（response time analysis）</span>可以直接算：固定优先级下，任务 <span class="m">i</span> 的最坏情况响应时间 <span class="m">R<sub>i</sub></span> 满足</p>
-<div class="eq"><span class="m">R<sub>i</sub> = C<sub>i</sub> + ∑<sub>j ∈ hp(i)</sub> ⌈<span class="frac"><span>R<sub>i</sub></span><span>T<sub>j</sub></span></span>⌉ C<sub>j</sub></span><span class="lbl">(3)</span></div>
-<p><span class="m">hp(i)</span> 是比任务 <span class="m">i</span> 优先级高的任务；<span class="m">⌈R<sub>i</sub>/T<sub>j</sub>⌉</span> 是任务 <span class="m">j</span> 在从 0 开始、长为 <span class="m">R<sub>i</sub></span> 的这一段里释放的次数，每次占去 <span class="m">C<sub>j</sub></span>。式子两边都有 <span class="m">R<sub>i</sub></span>，要迭代求解：先取初值 <span class="m">C<sub>i</sub> + ∑ C<sub>j</sub></span>（每个高优先级任务在 0 至少释放一次），代进右边算出新的 <span class="m">R</span>，再代回去，直到前后两次相同。<span class="m">R</span> 一旦超过 <span class="m">D<sub>i</sub></span>，第一个作业就误期，不必再算。下面按 RMS 的优先级算；EDF 的优先级随作业变化，不用这条式子。</p>
+<h2 class="tl">响应时间分析</h2>
+<p class="sec">逐个算第一个作业什么时候做完，不超过截止期限就来得及。</p>
+
 <div id="rtaout"></div>
 
-<h2 id="s4"><span class="n">4</span>真题现场：2022 卷 Q4(c) 四个周期任务</h2>
-<div class="box exam">
-  <div class="h"><span class="tag">原题</span>2022-2023 卷 Q4(c)［3 + 3 + 5］</div>
-  <p>(c) Consider the problem of scheduling the following sets of tasks (assume that all tasks arrive at time 0).</p>
-  <div class="tw"><table class="compact" style="max-width:26rem; margin:.6rem 0 .8rem">
-    <thead><tr><th>Task</th><th>Period</th><th>Execution Time</th></tr></thead>
-    <tbody><tr><td>A</td><td>20</td><td>5</td></tr><tr><td>B</td><td>60</td><td>10</td></tr><tr><td>C</td><td>40</td><td>10</td></tr><tr><td>D</td><td>30</td><td>5</td></tr></tbody>
-  </table></div>
-  <p>(i) From an implementation perspective, what are the advantages/disadvantages of an RMS vs an EDF scheduler? [3]<br>(ii) What is the utilization of a single processor running the tasks? [3]<br>(iii) Find an RMS schedule for the tasks. [5]</p>
-  <p><button class="btn" data-preset="q2022">载入这道题</button></p>
-</div>
-<p><strong>(ii) 利用率</strong>：<span class="m">U = 5/20 + 10/60 + 10/40 + 5/30 = 1/4 + 1/6 + 1/4 + 1/6 = 5/6 ≈ 0.833</span>，即 83.3%。拿它对两条检验：EDF 的 0.833 ≤ 1，用 EDF 一定排得下；RMS 的 4 个任务上界 <span class="m">4(2<sup>1/4</sup> − 1) ≈ 0.757</span>，0.833 &gt; 0.757，检验下不了结论，要靠 (iii) 把调度画出来。</p>
-<p><strong>(iii) RMS 调度</strong>：题目只给了周期和执行时间，按截止期限等于周期处理，这也是 RMS 最优的前提。① 定优先级，周期越短优先级越高：A（20）&gt; D（30）&gt; C（40）&gt; B（60）。② 定画多长：超周期 120。③ 逐段排，每个时刻运行已释放、还没做完的作业里优先级最高的，有更高优先级的任务释放就抢占：</p>
+<details class="box"><summary>时间线按什么约定排</summary>
+<div class="box def">
+<div class="h"><span class="tag">约定</span>时间线按下面几条排</div>
 <ul>
-  <li>0–20：A（0–5）→ D（5–10）→ C（10–20）。</li>
-  <li>20–40：A 在 20 释放，A（20–25）→ B（25–30）；D 在 30 释放，抢占 B，D（30–35）→ B（35–40），B 的第一个作业在 40 完成。</li>
-  <li>40–60：A、C 在 40 释放，A（40–45）→ C（45–55）；55–60 空闲。</li>
-  <li>60–80：A、D、B 在 60 释放，A（60–65）→ D（65–70）→ B（70–80）。</li>
-  <li>80–100：A、C 在 80 释放，A（80–85）→ C（85–90）；D 在 90 释放，抢占 C，D（90–95）→ C（95–100）。</li>
-  <li>100–120：A 在 100 释放，A（100–105）；105–120 空闲。</li>
+<li>所有任务在时刻 0 同时释放第一个作业，之后每隔 <span class="m">T</span> 释放一个（2022 卷原题：assume that all tasks arrive at time 0）。时间都取正整数；<span class="m">D</span> 取 1 到 <span class="m">T</span>，空着即 <span class="m">D = T</span>。</li>
+<li>抢占式，不计上下文切换<span class="en">（context switch）</span>的开销；每个时刻运行已释放、还没做完的作业里优先级最高的那个。</li>
+<li><strong>RMS 的平局</strong>：周期相同的任务，任务表里排在上面的优先级高。笔记没有规定这一条，这是本页的规则。</li>
+<li><strong>EDF 的平局</strong>：截止期限相同时谁先谁后无所谓。本页取：绝对截止期限相同的作业，先释放的先运行；释放时刻也相同，任务表里排在上面的先运行。按这条，正在运行的作业不会被截止期限相同的新作业抢占，与 EDF 例题时刻 8 的排法一致（T2 运行到 9，T1 运行 9–10）。</li>
+<li><strong>误期</strong>：截止期限到时还没做完的作业不丢弃，继续运行到做完；同一任务有两个作业都没做完时，先释放的先运行。EDF 过载时的<span class="term">多米诺效应</span><span class="en">（domino effect）</span>就是这样来的：已经迟了的作业截止期限最早，优先级仍然最高，继续占着 CPU，把后面本来来得及的作业也拖过截止期限。时间线只画 0 到 <span class="m">H</span>。</li>
+<li>每条时间线下面另给一行<span class="term">甘特图</span><span class="en">（Gantt chart）</span>的文字写法，与 L19 相同：A（0–5）→ D（5–10）表示 A 运行 0–5、接着 D 运行 5–10，括号里是这一段的起止时刻。</li>
 </ul>
-<p>④ 检查：每个作业都在下一次释放，也就是它的截止期限之前完成。第一个作业的完成时刻是 A 5、D 10、C 20、B 40，都不超过各自的周期 20、30、40、60；空闲一共 20 个单位，<span class="m">120 × (1 − 5/6) = 20</span>，对得上。B 的 40 也可以用 <a href="#s3-5">3.5 的响应时间分析</a>直接算出来。</p>
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>两个常见的错</div>
-  <p>误：B 在 25 开始后一直运行到 35。<br>正：RMS 是抢占式的，D 在 30 释放，优先级比 B 高，B 要让出 CPU，35 才接着运行。</p>
-  <p>误：C 在 85 开始后一直运行到 95。<br>正：D 在 90 释放，同样抢占 C，C 的后一半在 95–100 运行。</p>
 </div>
-<p>同一组任务换成 EDF，30 时释放的 D<sub>2</sub> 截止期限是 60，与正在运行的 B<sub>1</sub> 相同，按 <a href="#s3-1">3.1 的平局规则</a> B<sub>1</sub> 接着运行到 35；90 时的 C<sub>3</sub> 与 D<sub>4</sub> 也一样。载入这道题后，两种排法的差别见 3.3 与 3.4 的两条时间线。</p>
-<details class="box">
-  <summary>(i) 从实现角度比较 RMS 与 EDF</summary>
-  <p>实现层面的结论：RMS 的优先级在设计时按周期定好，一个按固定优先级抢占的内核（比如 Lab 3 的 FreeRTOS）就能跑，商用 RTOS 普遍采用；EDF 要内核在运行时跟踪每个作业的绝对截止期限，每次释放、完成都要重排，开销较高，多用于更高级或学术性的系统。两者的优缺点：</p>
-  <div class="tw"><table>
-    <thead><tr><th style="width:4rem">方面</th><th>RMS</th><th>EDF</th></tr></thead>
-    <tbody>
-      <tr><td><strong>优点</strong></td><td>优先级在设计时按周期定一次，运行时不用重算，开销低、实现简单；行为确定、可预测，过载时高优先级任务照样按时，先舍弃低优先级任务；商用 RTOS 普遍采用；特别适合周期明确且不变的周期任务</td><td>能把 CPU 用到 100%（检验是 <span class="m">U ≤ 1</span>）；在动态优先级调度里最优；处理非周期、偶发任务更灵活</td></tr>
-      <tr><td><strong>缺点</strong></td><td>能保证的利用率较低：检验 <span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span> 随任务数降向 69%，超过这条界就要另做分析</td><td>每个作业释放或完成都要重算优先级、监视截止期限，运行时开销较高；动态优先级变化引起的抢占会影响系统整体性能；过载（<span class="m">U</span> &gt; 1）时会随机错过截止期限，可能连锁失效；多用于更高级或学术性的系统，商用 RTOS 少有现成支持</td></tr>
-    </tbody>
-  </table></div>
 </details>
-
-<h2 id="recap">本讲速记</h2>
-<div class="recap"><ul>
-<li><strong>RMS</strong>：周期越短优先级越高，固定优先级、抢占式。<strong>EDF</strong>：绝对截止期限越近优先级越高，动态优先级、抢占式。绝对截止期限 = 释放时刻 + <span class="m">D</span>。</li>
-<li>利用率 <span class="m">U = ∑ C<sub>i</sub>/T<sub>i</sub></span>。RMS 的检验 <span class="m">U ≤ n(2<sup>1/n</sup> − 1)</span>：1、0.828、0.780、0.757、0.743……降向 ln 2 ≈ 0.693，是充分条件，超过了下不了结论。EDF 的检验 <span class="m">U ≤ 1</span>，截止期限等于周期时充分且必要。</li>
-<li><strong>画调度</strong>：① 定优先级；② 画一个超周期，<span class="m">H</span> = 各周期的最小公倍数；③ 每个时刻运行已释放、没做完的作业里优先级最高的，更高优先级的作业一释放就抢占；④ 检查每个作业都在截止期限前完成（截止期限等于周期时，就是下一次释放之前）。</li>
-<li><strong>响应时间分析</strong>：<span class="m">R<sub>i</sub> = C<sub>i</sub> + ∑ ⌈R<sub>i</sub>/T<sub>j</sub>⌉ C<sub>j</sub></span>，从 <span class="m">C<sub>i</sub> + ∑ C<sub>j</sub></span> 迭代到前后两次相同；<span class="m">R<sub>i</sub> ≤ D<sub>i</sub></span> 即按时。</li>
-<li><strong>2022 卷 Q4(c)</strong>：<span class="m">U = 5/6 ≈ 0.833</span> &gt; 0.757，RMS 的检验下不了结论；优先级 A &gt; D &gt; C &gt; B，画 0–120；B 在 30、C 在 90 被 D 抢占；第一个作业完成于 5、10、20、40，全部按时。</li>
-<li><strong>公式卡自测 33</strong>（B 的执行时间改成 20）：<span class="m">U = 1</span>；RMS 下 B 的第一个作业到 60 还差 5，误期；EDF 的检验通过，0–120 全部按时。</li>
-</ul></div>
-
-<footer>
-<p>这是本课的最后一讲。调度器与分派程序、资源与抢占、RMS 与 EDF 的比较表等其余内容在笔记里。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L20 CPU 调度（下）.md</code> 的交互附件，只收周期任务的 RMS 与 EDF 调度；检索与双链在 Obsidian 里。</p>
-</footer>
 </main>
 </div>
 
@@ -705,7 +592,7 @@ var Sched = (function(){
     var ue=(U.dec.exact?'U = ':'U ≈ ')+U.dec.s;
     var e='<div><span class="k">3</span>EDF：';
     if(res.edfTest==='pass') e+=ue+' ≤ 1，EDF 的检验通过。';
-    else if(res.edfTest==='necessary') e+=ue+' ≤ 1，必要条件满足；有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，结论看 3.4 的时间线。';
+    else if(res.edfTest==='necessary') e+=ue+' ≤ 1，必要条件满足；有任务的 <span class="m">D</span> 小于 <span class="m">T</span>，结论看下面 EDF 的时间线。';
     else e+=ue+' &gt; 1，时间过载，任何算法都排不下。';
     out.push(e+'</div>');
     return out.join('');
@@ -780,7 +667,7 @@ var Sched = (function(){
   }
   function sectionHTML(res, alg){
     var tasks=res.tasks, isR=alg==='RMS';
-    if(!res.drawable) return '<p class="outhead">超周期 <span class="m">H</span> = '+res.hyp.H+'，超过 '+MAX_H+'，时间线和逐个时刻的表不画。利用率检验见 3.2'+(isR? '，各任务第一个作业的响应时间见 3.5' : '')+'。</p>';
+    if(!res.drawable) return '<p class="outhead">超周期 <span class="m">H</span> = '+res.hyp.H+'，超过 '+MAX_H+'，时间线和逐个时刻的表不画。利用率检验见上面'+(isR? '，各任务第一个作业的响应时间见下面' : '')+'。</p>';
     var sim=res.sims[alg];
     var head= isR? '优先级（周期越短越高）：'+orderText(res)+'。'+tieNote(res)+'超周期 <span class="m">H</span> = '+res.H+'。'
                  : '优先级：每个时刻比较已释放、没做完的作业的绝对截止期限，越近越先。超周期 <span class="m">H</span> = '+res.H+'。';
@@ -829,8 +716,8 @@ var Sched = (function(){
         else L.push(nm+' 的第一个作业误期。');
       }
       if(sim){
-        if(r.ok) L.push('<span class="mut">与 3.3 的时间线一致：'+nm+'<sub>1</sub> 完成于 '+f1+'。</span>');
-        else L.push('<span class="mut">与 3.3 的时间线一致：'+nm+'<sub>1</sub> '+(f1!==null? '完成于 '+f1+'，晚于截止期限 '+t.D : '到 '+res.H+' 还没做完')+'。</span>');
+        if(r.ok) L.push('<span class="mut">与 RMS 的时间线一致：'+nm+'<sub>1</sub> 完成于 '+f1+'。</span>');
+        else L.push('<span class="mut">与 RMS 的时间线一致：'+nm+'<sub>1</sub> '+(f1!==null? '完成于 '+f1+'，晚于截止期限 '+t.D : '到 '+res.H+' 还没做完')+'。</span>');
       }
       det.push('<div><strong>'+nm+'</strong><div class="ind">'+L.join('<br>')+'</div></div>');
     });
@@ -841,7 +728,7 @@ var Sched = (function(){
   /* ---------- 时间线 SVG ---------- */
   function ticks(H, ppu){
     var lw=String(H).length*6.6+8, cand=[1,2,4,5,10,20,25,50,100,200,250,500,1000], step=cand[cand.length-1];
-    for(var i=0;i<cand.length;i++){ if(cand[i]*ppu>=Math.max(26,lw)){ step=cand[i]; break; } }
+    for(var i=0;i<cand.length;i++){ if(cand[i]===4 && H%5===0) continue; if(cand[i]*ppu>=Math.max(26,lw)){ step=cand[i]; break; } }
     var out=[]; for(var v=0; v<=H; v+=step) out.push({v:v, lab:true});
     if(out[out.length-1].v!==H){
       if((H-out[out.length-1].v)*ppu<lw) out[out.length-1].lab=false;
@@ -935,7 +822,7 @@ var Sched = (function(){
 /* ================= 预设：都取自笔记与公式卡 ================= */
 var PRESETS = {
   q2022:{label:'2022 卷 Q4(c)', src:'2022-2023 卷 Q4(c)；解答在笔记第 8 节「真题现场」', rows:[['A',5,20],['B',10,60],['C',10,40],['D',5,30]],
-    q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见 §4。'},
+    q:'四个任务都在时刻 0 到达；题目只给了周期和执行时间，按截止期限等于周期处理。三问：(i) 从实现角度比较 RMS 与 EDF［3］；(ii) 单处理器的利用率［3］；(iii) 画出 RMS 调度［5］。原题见笔记第 8 节。'},
   y24:{label:'2024-25 卷 Q1', src:'2024-2025 卷 Q1(c)–(f)；解答在 2024-25 主考卷全解 Q1', rows:[['A',3,10],['B',5,20],['C',8,30]],
     q:'You are tasked with designing a real-time system for an autonomous vehicle, where the object detection task must be completed within a strict deadline of 20 milliseconds to avoid collision. The system uses Rate Monotonic Scheduling (RMS) to manage three periodic tasks, one of which is object detection.<br>• Task A: Period = 10 ms, Execution time = 3 ms<br>• Task B: Period = 20 ms, Execution time = 5 ms<br>• Task C: Period = 30 ms, Execution time = 8 ms<br>c) Calculate the total CPU utilization when running these three tasks. [5]<br>d) Calculate the schedulability bound when using Rate Monotonic Scheduling (RMS) to manage these three periodic tasks? [3]<br>e) Can the object detection task in the given system be completed without missing its deadline? If yes, justify your answer with a clear explanation. If not, give reason. [4]<br>f) Redesign or optimize the system so that all tasks meet their deadlines. [5]<br><span class="src">(a)(b) 是 L01 的定义题，这里只列 (c)–(f)。任务表的时间单位是 ms，截止期限一栏空着，按截止期限等于周期算；题干的 20 ms 是目标检测任务的截止期限，题干没有点名是哪个任务。</span>'},
   t32:{label:'公式卡自测 32', src:'公式与算法卡，自测第 32 题', rows:[['T1',1,4],['T2',2,6],['T3',3,12]],

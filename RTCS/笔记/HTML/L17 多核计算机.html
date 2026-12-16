@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L17 多核计算机 · RTCS</title>
+<title>Amdahl 定律计算器 · RTCS L17</title>
 <style>
 :root{
   --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
@@ -228,222 +228,148 @@ footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); co
 
 /* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
 @media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+
+/* 只有工具的页面：单栏 */
+.wrap{display:block; max-width:1000px; margin:0 auto}
+main{padding:2.2rem 1.4rem 4rem}
+header.top{margin-bottom:1.2rem; padding-bottom:1.1rem}
+header.top h1{font-size:1.7rem}
+h2.tl{font-size:1.2rem; margin:2.4rem 0 .3rem}
+h3.tl{font-size:1.02rem; margin:1.6rem 0 .5rem}
+p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
+.tool{max-width:none; margin:.6rem 0 1.2rem}
+.tool .sub, header.top p{max-width:none}
+.tool .box, main>details.box, main .tw table{max-width:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav>
-  <div class="lec">RTCS · Lecture 17</div>
-  <div class="tt">多核计算机</div>
-  <div class="toc">
-    <a href="#s1">1 · 定律</a>
-    <a href="#s1-1" class="sub">1.1 加速比与 Amdahl 定律</a>
-    <a href="#s1-2" class="sub">1.2 上限与效率</a>
-    <a href="#s1-3" class="sub">1.3 集群上的时间先换回单机</a>
-    <a href="#s2">2 · 例题与真题</a>
-    <a href="#s3">3 · 正算</a>
-    <a href="#s3-1" class="sub">3.1 时间条</a>
-    <a href="#s4">4 · 反解</a>
-    <a href="#s5">5 · 加速比曲线</a>
-    <a href="#s6">6 · 开销与最优台数</a>
-    <a href="#recap">本讲速记</a>
-  </div>
-</nav>
-
 <main>
 <header class="top">
-  <div class="kicker">Lecture 17 — Multicore Computers</div>
-  <h1>Amdahl 定律：多核能快多少</h1>
-  <p>这一页对应笔记 L17 第 2 节。给出能并行的比例与处理器数，算加速比、效率和上限；给出目标加速比，反求台数或并行比例；再加一个开销参数，看曲线先升后降、最优台数落在哪。两道例题、三道真题和公式卡自测第 27、28 题都能一键载入，逐问给出算式。</p>
+  <div class="kicker">RTCS · L17 多核计算机</div>
+  <h1>Amdahl 定律计算器</h1>
+  <p>讲解在笔记 L17 第 2 节。</p>
 </header>
 
-<div class="box exam">
-  <div class="h"><span class="tag">考情</span>四份主卷里三份各考一道 Amdahl 定律的计算</div>
-  <p>2022 卷 Q4(b) 考过 8 分（九机集群），2023 卷 Q4(c) 考过 4 分（六台处理器），2024-25 卷 Q4(c)(ii) 考过 2 分（串行部分 15%、六个处理器），2025-26 卷没有考。例题里 5 台集群那道与 2022 卷 Q4(b) 几乎同题；2024-25 卷 Q4(c)(ii) 与 2023 卷 Q4(c)(i) 几乎同题，和例题里 8 个处理器那道问法相同、只差数字。Sample Question 第一问是举例解释 Amdahl 定律。</p>
-  <p>2022 卷 Q1(d) 的八核并行也问加速比，但那道题从 CPI 算出两边的时间再相除，不用这条定律，解法在 L03 的八核并行一节。</p>
-</div>
-
-<h2 id="s1"><span class="n">1</span>定律</h2>
-
-<h3 id="s1-1"><span class="n">1.1</span>加速比与 Amdahl 定律</h3>
-<p>先定义<span class="term">加速比</span><span class="en">（speedup）</span>：同一个程序在单个处理器上的执行时间，除以它在 <span class="m">N</span> 个并行处理器上的执行时间。</p>
-<div class="eq"><span class="mx"><i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(1)</span></div>
-<p><span class="m">T</span><sub>1</sub> 是单处理器上的执行时间，<span class="m">T<sub>N</sub></span> 是 <span class="m">N</span> 个处理器上的执行时间。加速比是 3，就是 <span class="m">N</span> 个处理器用的时间只有单个处理器的三分之一。</p>
-
-<div class="box def">
-  <div class="h"><span class="tag">定律</span>Amdahl 定律 Amdahl's law</div>
-  <p>设 <span class="m">f</span> 是程序中<strong>能并行</strong>的部分占单处理器执行时间的比例，<span class="mx">1 − <i>f</i></span> 是仍然<strong>只能串行</strong>的比例，那么用 <span class="m">N</span> 个处理器能得到的最大加速比是</p>
-  <div class="eq" style="margin:.8rem 0 .2rem"><span class="mx"><i>S</i> = <span class="frac"><span>1</span><span>(1 − <i>f</i>) + <i>f</i>/<i>N</i></span></span></span><span class="lbl">(2)</span></div>
-</div>
-<p>式 (2) 的来历：把单处理器上的执行时间记作 1，其中 <span class="mx">1 − <i>f</i></span> 只能串行，<span class="m">f</span> 能分给 <span class="m">N</span> 个处理器。串行那一段用多少个处理器都还是 <span class="mx">1 − <i>f</i></span>；能并行的那一段被 <span class="m">N</span> 个处理器均分，缩成 <span class="mx"><i>f</i>/<i>N</i></span>。新的执行时间是 <span class="mx">(1 − <i>f</i>) + <i>f</i>/<i>N</i></span>，用 1 除以它就是式 (2)。"最大"的意思是：假设并行那一段能被完美均分，而且没有任何额外开销。<a href="#s3-1">§3.1 的时间条</a>把这两段按比例画了出来。</p>
-
-<h3 id="s1-2"><span class="n">1.2</span>上限与效率</h3>
-<p><span class="m">N</span> 越大，<span class="mx"><i>f</i>/<i>N</i></span> 越小，但分母永远不会小于 <span class="mx">1 − <i>f</i></span>，所以加速比有一个上限，加多少处理器都超不过它：</p>
-<div class="eq"><span class="mx"><i>S</i><sub>max</sub> = <span class="frac"><span>1</span><span>1 − <i>f</i></span></span></span><span class="lbl">(3)</span></div>
-<p>上限只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时上限是 10，<span class="mx"><i>f</i> = 0.6</span> 时只有 2.5。目标加速比不低于上限时，加多少台都达不到，<a href="#s4">§4 的反解</a>会碰到这种情况。</p>
-<p><span class="term">效率</span><span class="en">（efficiency）</span><span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 是加速比除以处理器数，表示平均每个处理器发挥出单机的几成。它把"台数越多、每台越闲"变成一个数：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span> 时 <span class="mx"><i>S</i> ≈ 4.71</span>，<span class="mx"><i>E</i> ≈ 58.8%</span>；<span class="mx"><i>N</i> = 64</span> 时 <span class="mx"><i>S</i> ≈ 8.77</span>，<span class="mx"><i>E</i></span> 只剩约 13.7%。</p>
-
-<h3 id="s1-3"><span class="n">1.3</span>集群上的时间先换回单机</h3>
-<p>式 (2) 里的 <span class="m">f</span> 是按<strong>单机</strong>执行时间算的比例。5 台集群那道例题和 2022 卷 Q4(b) 给的却是<strong>集群上</strong>的时间分配。<span class="term">集群</span><span class="en">（cluster）</span>是一组互连起来、作为一个计算资源一起工作的完整计算机。题目的说法是：在 <span class="mx"><i>N</i><sub>0</sub></span> 台的集群上测得总时间 <span class="m">T</span>，其中比例 <span class="m">p</span> 的时间是 <span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑，其余 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 只有 1 台在跑。</p>
-<p>换回单机的办法，是把这些活全挪到一台计算机上，看它要跑多久：<span class="mx"><i>N</i><sub>0</sub></span> 台同时在跑的那 <span class="mx"><i>pT</i></span> 里，每台各干了 <span class="mx"><i>pT</i></span> 的活，一台单机全干要 <span class="mx"><i>N</i><sub>0</sub><i>pT</i></span>；只有 1 台在跑的 <span class="mx">(1 − <i>p</i>)<i>T</i></span> 不变。于是</p>
-<div class="eq" style="font-size:1.08rem"><span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i>，&nbsp; <i>S</i> = <span class="frac"><span><i>T</i><sub>1</sub></span><span><i>T</i></span></span> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>，&nbsp; <i>f</i> = <span class="frac"><span><i>N</i><sub>0</sub><i>p</i></span><span><i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span></span></span><span class="lbl">(4)</span></div>
-<p>公式卡里把台数也记作 <span class="m">N</span>，这里记作 <span class="mx"><i>N</i><sub>0</sub></span>，是为了和之后改用的台数分开。之后若并行部分改用 <span class="m">N</span> 台（2022 卷 (ii) 的 17 台），<span class="m">f</span> 不变，照式 (2) 算。</p>
-
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>p 不是 f，也不是串行比例</div>
-  <p><span class="m">p</span> 是<strong>集群上</strong>那段并行时间占集群总时间 <span class="m">T</span> 的比例；<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例。2022 卷 Q4(b) 里 <span class="mx"><i>p</i> = 25%</span>，直接拿 <span class="mx"><i>f</i> = 0.25</span> 去算，得到 <span class="mx">1/(0.75 + 0.25/9) ≈ 1.29</span>，是错的；正确的 <span class="m">f</span> 是 0.75。</p>
-  <p>把 25% 当成串行比例（<span class="mx">1 − <i>f</i> = 0.25</span>），这道题碰巧也能算出 3 和 3.4，因为 9 台时单机上的串行比例恰好也是 0.25。换一组数就对不上了：5 台、40% 那道例题，把 40% 当成串行比例，算得 <span class="mx">1/(0.4 + 0.6/5) ≈ 1.92</span>，正确答案是 2.6。</p>
-  <p>恰好相等的条件：单机上的串行比例 <span class="mx">(1 − <i>p</i>)/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span> 等于 <span class="m">p</span>，整理得 <span class="mx">(1 − <i>p</i>)<sup>2</sup> = <i>N</i><sub>0</sub><i>p</i><sup>2</sup></span>，即 <span class="mx"><i>p</i> = 1/(1 + √<i>N</i><sub>0</sub>)</span>；<span class="mx"><i>N</i><sub>0</sub> = 9</span> 时正好是 <span class="mx">1/(1 + 3) = 0.25</span>。</p>
-</div>
-
-<h2 id="s2"><span class="n">2</span>例题与真题</h2>
-<p>七道题依次是两道例题、三道真题（按年份）和公式卡自测第 27、28 题。点一道题，下面给出原题与逐问解答，算式由本页的计算函数按原题数字现算；同时这道题的参数送进 <a href="#s3">§3 正算</a>与 <a href="#s4">§4 反解</a>，那两处的结果随改动的数一起变。</p>
+<h2 class="tl">真题与例题，一键载入</h2>
 
 <div class="tool" id="ex">
-  <h4>一键载入</h4>
-  <div class="row" id="exbtns" role="group" aria-label="选择例题或真题"></div>
-  <div id="exbody" aria-live="polite"></div>
+
+<div aria-label="选择例题或真题" class="row" id="exbtns" role="group"></div>
+<div aria-live="polite" id="exbody"></div>
 </div>
 
-<h2 id="s3"><span class="n">3</span>正算：给 f 与 N，求加速比</h2>
-<p>题目给比例的方式有三种：直接给 <span class="m">f</span>，给串行比例 <span class="mx">1 − <i>f</i></span>，或者给集群上的时间比例 <span class="m">p</span>（这时先按式 (4) 换回单机）。计算器的第一行就是在这三种里选一种。</p>
+<h2 class="tl">给并行比例和台数，求加速比</h2>
+<p class="sec">笔记 2.1。</p>
 
 <div class="tool" id="calc">
-  <h4>加速比计算器 <span class="srctag" id="srctag" hidden></span></h4>
-  <p class="sub">改任一格，四个结果、逐步算式、时间条和 §5 的曲线一起变。比例可以写成 0.9、90% 或 9/10。</p>
-  <div class="row" role="radiogroup" aria-label="题目给的是哪个比例">
-    <span class="lab">题目给的是</span>
-    <label class="opt"><input type="radio" name="mode" value="f"> 能并行的比例 <span class="m">f</span></label>
-    <label class="opt"><input type="radio" name="mode" value="serial"> 只能串行的比例 <span class="mx">1 − <i>f</i></span></label>
-    <label class="opt"><input type="radio" name="mode" value="cluster"> 集群上的时间比例 <span class="m">p</span></label>
-  </div>
-  <div class="row" id="rowF">
-    <span class="grp"><label for="fv" id="fvlab"><span class="m">f</span> =</label><input type="text" id="fv" inputmode="decimal" autocomplete="off"></span>
-    <input type="range" id="fr" min="0" max="100" step="1" aria-label="比例滑块（百分数）">
-    <span class="err" id="fverr"></span>
-  </div>
-  <div class="row" id="rowP" hidden>
-    <span class="grp"><label for="pv"><span class="m">p</span> =</label><input type="text" id="pv" inputmode="decimal" autocomplete="off"></span>
-    <input type="range" id="pr" min="0" max="100" step="1" aria-label="p 的滑块（百分数）">
-    <span class="grp"><label for="n0v">测时间时的台数 <span class="mx"><i>N</i><sub>0</sub></span> =</label><input type="number" id="n0v" min="1" step="1"></span>
-    <span class="err" id="pverr"></span>
-  </div>
-  <div class="row">
-    <span class="grp"><label for="nv">处理器数 <span class="m">N</span> =</label><input type="number" id="nv" min="1" step="1"></span>
-    <input type="range" id="nr" min="1" max="64" step="1" aria-label="处理器数滑块">
-    <span class="err" id="nverr"></span>
-  </div>
-  <div class="three">
-    <div><div class="lab">能并行的比例 <span class="m">f</span></div><div class="val" id="t_f">—</div><div class="sm" id="t_f2"></div></div>
-    <div><div class="lab">加速比 <span class="m">S</span></div><div class="val" id="t_S">—</div><div class="sm" id="t_S2"></div></div>
-    <div><div class="lab">效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span></div><div class="val" id="t_E">—</div><div class="sm" id="t_E2"></div></div>
-    <div><div class="lab">上限（<span class="mx"><i>N</i> → ∞</span>）</div><div class="val" id="t_M">—</div><div class="sm" id="t_M2"></div></div>
-  </div>
-  <details class="box" open><summary>逐步算式</summary><div id="steps"></div></details>
-  <details class="box" id="ctrbox" open hidden><summary>对照：把 p 读错的两种算法</summary><div id="ctr"></div></details>
+<div class="srcline"><span class="srctag" hidden="" id="srctag"></span></div>
+<p class="sub">改任一格，四个结果、逐步算式、时间条和下面的曲线一起变。比例可以写成 0.9、90% 或 9/10。</p>
+<div aria-label="题目给的是哪个比例" class="row" role="radiogroup">
+<span class="lab">题目给的是</span>
+<label class="opt"><input name="mode" type="radio" value="f"/> 能并行的比例 <span class="m">f</span></label>
+<label class="opt"><input name="mode" type="radio" value="serial"/> 只能串行的比例 <span class="mx">1 − <i>f</i></span></label>
+<label class="opt"><input name="mode" type="radio" value="cluster"/> 集群上的时间比例 <span class="m">p</span></label>
+</div>
+<div class="row" id="rowF">
+<span class="grp"><label for="fv" id="fvlab"><span class="m">f</span> =</label><input autocomplete="off" id="fv" inputmode="decimal" type="text"/></span>
+<input aria-label="比例滑块（百分数）" id="fr" max="100" min="0" step="1" type="range"/>
+<span class="err" id="fverr"></span>
+</div>
+<div class="row" hidden="" id="rowP">
+<span class="grp"><label for="pv"><span class="m">p</span> =</label><input autocomplete="off" id="pv" inputmode="decimal" type="text"/></span>
+<input aria-label="p 的滑块（百分数）" id="pr" max="100" min="0" step="1" type="range"/>
+<span class="grp"><label for="n0v">测时间时的台数 <span class="mx"><i>N</i><sub>0</sub></span> =</label><input id="n0v" min="1" step="1" type="number"/></span>
+<span class="err" id="pverr"></span>
+</div>
+<div class="row">
+<span class="grp"><label for="nv">处理器数 <span class="m">N</span> =</label><input id="nv" min="1" step="1" type="number"/></span>
+<input aria-label="处理器数滑块" id="nr" max="64" min="1" step="1" type="range"/>
+<span class="err" id="nverr"></span>
+</div>
+<div class="three">
+<div><div class="lab">能并行的比例 <span class="m">f</span></div><div class="val" id="t_f">—</div><div class="sm" id="t_f2"></div></div>
+<div><div class="lab">加速比 <span class="m">S</span></div><div class="val" id="t_S">—</div><div class="sm" id="t_S2"></div></div>
+<div><div class="lab">效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span></div><div class="val" id="t_E">—</div><div class="sm" id="t_E2"></div></div>
+<div><div class="lab">上限（<span class="mx"><i>N</i> → ∞</span>）</div><div class="val" id="t_M">—</div><div class="sm" id="t_M2"></div></div>
+</div>
+<details class="box" open=""><summary>逐步算式</summary><div id="steps"></div></details>
+<details class="box" hidden="" id="ctrbox" open=""><summary>对照：把 p 读错的两种算法</summary><div id="ctr"></div></details>
 </div>
 
-<h3 id="s3-1"><span class="n">3.1</span>时间条</h3>
-<p>横向长度就是时间，各组用同一把尺。给 <span class="m">f</span> 时，上面一组是单机（执行时间记作 1），下面一组是 <span class="m">N</span> 台；给集群上的 <span class="m">p</span> 时，上面一组是题目测的那个集群（总时间记作 <span class="m">T</span>），中间一组是换回的单机；<span class="m">N</span> 与 <span class="mx"><i>N</i><sub>0</sub></span> 不同时，最下面再画一组改用 <span class="m">N</span> 台后的情形。</p>
 <figure>
-  <div class="legend" aria-hidden="true">
-    <span><i class="sw" style="background:var(--ser)"></i>串行段：只有 1 台在跑</span>
-    <span><i class="sw" style="background:var(--par)"></i>并行段：分给各台同时跑</span>
-    <span><i class="sw" style="background:var(--line)"></i>空闲</span>
-  </div>
-  <div class="tbbox" id="tbbox"></div>
-  <div class="tbsum" id="tbsum"></div>
-  <figcaption>串行段在每一组里都一样长；台数再多，压缩的也只是并行段。单机那一条的并行段画成若干等份，每份是多台同时跑时一台分到的活（给 <span class="m">f</span> 时分成 <span class="m">N</span> 份，集群题分成 <span class="mx"><i>N</i><sub>0</sub></span> 份）。</figcaption>
+<div aria-hidden="true" class="legend">
+<span><i class="sw" style="background:var(--ser)"></i>串行段：只有 1 台在跑</span>
+<span><i class="sw" style="background:var(--par)"></i>并行段：分给各台同时跑</span>
+<span><i class="sw" style="background:var(--line)"></i>空闲</span>
+</div>
+<div class="tbbox" id="tbbox"></div>
+<div class="tbsum" id="tbsum"></div>
+<figcaption>串行段在每一组里都一样长；台数再多，压缩的也只是并行段。单机那一条的并行段画成若干等份，每份是多台同时跑时一台分到的活（给 <span class="m">f</span> 时分成 <span class="m">N</span> 份，集群题分成 <span class="mx"><i>N</i><sub>0</sub></span> 份）。</figcaption>
 </figure>
 
-<h2 id="s4"><span class="n">4</span>反解：给目标加速比</h2>
-<p>两种问法：给 <span class="m">f</span> 和目标，问至少要几台（2023 卷 Q4(c)(ii)、自测第 28 题）；给 <span class="m">N</span> 和目标，问 <span class="m">f</span> 至少要多大（四份主卷都没考过）。把式 (2) 写成等式 <span class="mx">1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>) = <i>S</i><sub class="zh">目标</sub></span>，前一种解 <span class="m">N</span>，后一种解 <span class="m">f</span>：</p>
-<div class="eq" style="font-size:1.08rem"><span class="mx"><span class="frac"><span><i>f</i></span><span><i>N</i></span></span> = <span class="frac"><span>1</span><span><i>S</i><sub class="zh">目标</sub></span></span> − (1 − <i>f</i>)，&nbsp;&nbsp; <i>f</i> = <span class="frac"><span>1 − 1/<i>S</i><sub class="zh">目标</sub></span><span>1 − 1/<i>N</i></span></span></span><span class="lbl">(5)</span></div>
-<p>前一式右边不是正数时没有正数解，等价于目标不低于上限 <span class="mx">1/(1 − <i>f</i>)</span>；有正数解但不是整数时，台数向上取整。</p>
+<h2 class="tl">给目标加速比，反过来求台数或比例</h2>
+<p class="sec">笔记 2.2。</p>
 
 <div class="tool" id="inv">
-  <h4>反解</h4>
-  <p class="sub"><span class="m">f</span> 与 <span class="m">N</span> 取自 §3 的计算器。</p>
-  <div class="row" role="radiogroup" aria-label="求什么">
-    <span class="lab">求</span>
-    <label class="opt"><input type="radio" name="itype" value="N"> 至少要几台（<span class="m">f</span> 用 §3 的值）</label>
-    <label class="opt"><input type="radio" name="itype" value="f"> <span class="m">f</span> 至少要多大（<span class="m">N</span> 用 §3 的值）</label>
-  </div>
-  <div class="row" role="radiogroup" aria-label="目标怎么给">
-    <span class="lab">目标</span>
-    <label class="opt"><input type="radio" name="tmode" value="abs"> 加速比 =</label>
-    <input type="text" id="tv" inputmode="decimal" autocomplete="off" aria-label="目标加速比">
-    <label class="opt"><input type="radio" name="tmode" value="rel"> 比 §3 的 <span class="m">N</span> 台提高</label>
-    <span class="grp"><input type="text" id="iv" inputmode="decimal" autocomplete="off" aria-label="提高的百分数" style="width:4.5rem">%</span>
-    <span class="err" id="tverr"></span>
-  </div>
-  <div class="three" id="itiles"></div>
-  <details class="box" open><summary>逐步算式</summary><div id="isteps"></div></details>
-  <details class="box" id="ibbox" hidden><summary>另一种读法：speedup 指并行那一段的提速</summary><div id="ibsteps"></div></details>
+
+<p class="sub"><span class="m">f</span> 与 <span class="m">N</span> 取自上面的加速比计算器。</p>
+<div aria-label="求什么" class="row" role="radiogroup">
+<span class="lab">求</span>
+<label class="opt"><input name="itype" type="radio" value="N"/> 至少要几台（<span class="m">f</span> 用上面的值）</label>
+<label class="opt"><input name="itype" type="radio" value="f"/> <span class="m">f</span> 至少要多大（<span class="m">N</span> 用上面的值）</label>
+</div>
+<div aria-label="目标怎么给" class="row" role="radiogroup">
+<span class="lab">目标</span>
+<label class="opt"><input name="tmode" type="radio" value="abs"/> 加速比 =</label>
+<input aria-label="目标加速比" autocomplete="off" id="tv" inputmode="decimal" type="text"/>
+<label class="opt"><input name="tmode" type="radio" value="rel"/> 比上面的 <span class="m">N</span> 台提高</label>
+<span class="grp"><input aria-label="提高的百分数" autocomplete="off" id="iv" inputmode="decimal" style="width:4.5rem" type="text"/>%</span>
+<span class="err" id="tverr"></span>
+</div>
+<div class="three" id="itiles"></div>
+<details class="box" open=""><summary>逐步算式</summary><div id="isteps"></div></details>
+<details class="box" hidden="" id="ibbox"><summary>另一种读法：speedup 指并行那一段的提速</summary><div id="ibsteps"></div></details>
 </div>
 
-<div class="box exam">
-  <div class="h"><span class="tag">两种读法</span>2023 卷 Q4(c)(ii)</div>
-  <p>题目问加几台才能让 speedup 比 6 台时提高 50%。按整体加速比读，目标是 <span class="mx">2 × 1.5 = 3</span>，高过上限 <span class="mx">1/0.4 = 2.5</span>，加多少处理器都做不到。把 speedup 读成<strong>并行那一段</strong>的提速：6 台时这一段快了 6 倍，提高 50% 是 9 倍，也就是用 9 台、再加 3 台；这样算整体加速比是 <span class="mx">1/(0.4 + 0.6/9) = 15/7 ≈ 2.14</span>，只比现在高约 7%。</p>
-  <p>(i) 问的是整体加速比，(ii) 用的是同一个词 speedup，按同一个意思读，结论是做不到；手上的四份主卷都没有附答案，出题人想要哪一种读法核实不了。反解工具选"比 §3 的 <span class="m">N</span> 台提高"时，两种读法都会算出来。</p>
-</div>
+<h2 class="tl">加速比曲线</h2>
+<p class="sec">笔记 2.5。</p>
 
-<h2 id="s5"><span class="n">5</span>加速比曲线</h2>
-<p>串行部分占 0%、2%、5%、10% 时，加速比随处理器个数的变化各不相同：0% 是一条斜率为 1 的直线，8 个处理器时正好是 8；串行部分越大，曲线越早弯下来，10% 那条在 8 个处理器时约为 4.7。下图画的是 §3 当前那个 <span class="m">f</span> 的曲线，并标出 §3 的 <span class="m">N</span> 与 §4 的目标。</p>
 <figure>
-  <div class="row" style="margin-bottom:.5rem">
-    <label for="xr">横轴到</label>
-    <select id="xr"><option value="auto">自动</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option><option>1024</option></select>
-    <span class="chhint">鼠标移到图上（或用方向键）看每个 <span class="m">N</span> 的数值，点一下把 §3 的 <span class="m">N</span> 设成那一列。</span>
-  </div>
-  <div class="legend" aria-hidden="true">
-    <span><i class="lk" style="border-color:var(--par)"></i>式 (2) 的加速比</span>
-    <span><i class="lk dash" style="border-color:var(--muted)"></i>参考线：理想直线、上限、目标</span>
-  </div>
-  <div class="chartbox" id="chbox" tabindex="0" role="img" aria-label="加速比随处理器数变化的曲线"></div>
-  <figcaption>实线是式 (2)。虚线分别是理想直线 <span class="mx"><i>S</i> = <i>N</i></span>（没有串行部分时的情形）、上限 <span class="mx">1/(1 − <i>f</i>)</span>、§4 的目标加速比，每条都在末端标了名字。实心点是 §3 的 <span class="m">N</span>；空心点是集群题测时间的那台数，或反解得到的最少台数。</figcaption>
-  <details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="chtab"></table></div></details>
+<div class="row" style="margin-bottom:.5rem">
+<label for="xr">横轴到</label>
+<select id="xr"><option value="auto">自动</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option><option>1024</option></select>
+<span class="chhint">鼠标移到图上（或用方向键）看每个 <span class="m">N</span> 的数值，点一下把加速比计算器的 <span class="m">N</span> 设成那一列。</span>
+</div>
+<div aria-hidden="true" class="legend">
+<span><i class="lk" style="border-color:var(--par)"></i>式 (2) 的加速比</span>
+<span><i class="lk dash" style="border-color:var(--muted)"></i>参考线：理想直线、上限、目标</span>
+</div>
+<div aria-label="加速比随处理器数变化的曲线" class="chartbox" id="chbox" role="img" tabindex="0"></div>
+<figcaption>实线是 Amdahl 定律。虚线分别是理想直线 <span class="mx"><i>S</i> = <i>N</i></span>（没有串行部分时的情形）、上限 <span class="mx">1/(1 − <i>f</i>)</span>、反解里填的目标加速比，每条都在末端标了名字。实心点是加速比计算器的 <span class="m">N</span>；空心点是集群题测时间的那台数，或反解得到的最少台数。</figcaption>
+<details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="chtab"></table></div></details>
 </figure>
 
-<h2 id="s6"><span class="n">6</span>开销与最优台数</h2>
-<p>软件通常还会有<span class="term">开销</span><span class="en">（overhead）</span>，来自在多个处理器之间通信和分配工作，以及维护<span class="term">缓存一致性</span><span class="en">（cache coherence，几个处理器各自缓存同一块数据时，保证它们看到的值一致）</span>。这些开销让性能曲线先升到一个峰值，然后因为使用多个处理器的开销（例如协调与操作系统管理）越来越重而开始下降。典型的曲线在 5 个处理器左右就到顶。式 (2) 里没有开销这一项，所以它给出的是不计开销时的上限。</p>
-<p>下面用一个最简单的模型演示先升后降（只帮助理解，四份真卷都没有用到它）：每多用一个处理器，执行时间多出单机时间的 <span class="m">c</span> 倍，单机时间仍记作 1，</p>
-<div class="eq"><span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <span class="frac"><span><i>f</i></span><span><i>N</i></span></span> + <i>c</i>(<i>N</i> − 1)，&nbsp; <i>S</i> = <span class="frac"><span>1</span><span><i>T</i><sub><i>N</i></sub></span></span></span><span class="lbl">(6)</span></div>
-<p><span class="mx"><i>f</i>/<i>N</i></span> 随 <span class="m">N</span> 增大而减小，<span class="mx"><i>c</i>(<i>N</i> − 1)</span> 随 <span class="m">N</span> 增大而增大，两者此消彼长，执行时间在中间某处最短，加速比在那里到顶。令 <span class="mx"><i>T</i><sub><i>N</i></sub></span> 对 <span class="m">N</span> 的导数为零：<span class="mx">−<i>f</i>/<i>N</i><sup>2</sup> + <i>c</i> = 0</span>，得 <span class="mx"><i>N</i> = √(<i>f</i>/<i>c</i>)</span>；台数只能取整数，比较它两侧的两个整数，执行时间短的那个就是最优台数。<span class="mx"><i>c</i> = 0</span> 时式 (6) 退回式 (2)。</p>
+<h2 class="tl">有开销时，几台最快</h2>
+<p class="sec">笔记 2.5。只帮助理解，真卷没有用过这个模型。</p>
 
 <div class="tool" id="ovh">
-  <h4>开销与最优台数</h4>
-  <p class="sub"><span class="m">f</span> 取自 §3；<span class="m">c</span> 可以写成 0.02 或 2%。</p>
-  <div class="row">
-    <span class="grp"><label for="cv"><span class="m">c</span> =</label><input type="text" id="cv" inputmode="decimal" autocomplete="off"></span>
-    <input type="range" id="cr" min="0" max="100" step="1" aria-label="c 的滑块（0 到 0.1）">
-    <span class="err" id="cverr"></span>
-  </div>
-  <div class="three" id="otiles"></div>
-  <details class="box" open><summary>逐步算式</summary><div id="osteps"></div></details>
-  <div class="legend" aria-hidden="true" style="margin-top:.8rem">
-    <span><i class="lk" style="border-color:var(--par)"></i>计开销，式 (6)</span>
-    <span><i class="lk" style="border-color:var(--faint)"></i>不计开销，式 (2)</span>
-  </div>
-  <div class="chartbox" id="ohbox" tabindex="0" role="img" aria-label="计开销与不计开销的加速比曲线"></div>
-  <details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="ohtab"></table></div></details>
+
+<p class="sub"><span class="m">f</span> 取自加速比计算器；<span class="m">c</span> 可以写成 0.02 或 2%。</p>
+<div class="row">
+<span class="grp"><label for="cv"><span class="m">c</span> =</label><input autocomplete="off" id="cv" inputmode="decimal" type="text"/></span>
+<input aria-label="c 的滑块（0 到 0.1）" id="cr" max="100" min="0" step="1" type="range"/>
+<span class="err" id="cverr"></span>
 </div>
-
-<h2 id="recap">本讲速记</h2>
-<div class="recap"><ul>
-<li><strong>加速比</strong> <span class="mx"><i>S</i> = <i>T</i><sub>1</sub>/<i>T</i><sub><i>N</i></sub></span>；<strong>Amdahl 定律</strong> <span class="mx"><i>S</i> = 1/((1 − <i>f</i>) + <i>f</i>/<i>N</i>)</span>，<span class="m">f</span> 是能并行的部分占<strong>单机</strong>执行时间的比例；算出的是并行段完美均分、没有开销时的最大值。</li>
-<li><strong>上限</strong> <span class="mx">1/(1 − <i>f</i>)</span>，只由串行部分决定：<span class="mx"><i>f</i> = 0.9</span> 时 10，<span class="mx"><i>f</i> = 0.6</span> 时 2.5。效率 <span class="mx"><i>E</i> = <i>S</i>/<i>N</i></span> 随台数增加一路下降。</li>
-<li><strong>集群上的时间先换回单机</strong>：<span class="mx"><i>T</i><sub>1</sub> = <i>N</i><sub>0</sub><i>pT</i> + (1 − <i>p</i>)<i>T</i></span>，<span class="mx"><i>S</i> = <i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i></span>，<span class="mx"><i>f</i> = <i>N</i><sub>0</sub><i>p</i>/(<i>N</i><sub>0</sub><i>p</i> + 1 − <i>p</i>)</span>。<span class="m">p</span> 不是 <span class="m">f</span>，也不是串行比例；2022 卷把 25% 当串行比例碰巧算对，是因为 <span class="mx"><i>p</i> = 1/(1 + √9)</span>。</li>
-<li><strong>反解台数</strong>：<span class="mx"><i>f</i>/<i>N</i> = 1/<i>S</i><sub class="zh">目标</sub> − (1 − <i>f</i>)</span>，右边不是正数就做不到（目标不低于上限），解出非整数就向上取整。<strong>反解 f</strong>：<span class="mx"><i>f</i> = (1 − 1/<i>S</i><sub class="zh">目标</sub>)/(1 − 1/<i>N</i>)</span>。</li>
-<li><strong>两道例题</strong>：<span class="mx"><i>f</i> = 0.9</span>、<span class="mx"><i>N</i> = 8</span>，约 4.71；5 台、40%：单机 <span class="mx">2.6<i>T</i></span>，加速比 2.6，并行化比例 <span class="mx">2/2.6 ≈ 76.9%</span>。</li>
-<li><strong>2022 卷 Q4(b)</strong>：单机 <span class="mx">9 × 0.25<i>T</i> + 0.75<i>T</i> = 3<i>T</i></span>，加速比 3，<span class="mx"><i>f</i> = 75%</span>；改用 17 台 3.4。<strong>2023 卷 Q4(c)</strong>：(i) 2；(ii) 按整体加速比读，目标 3 高过上限 2.5，做不到；按并行段提速读，再加 3 台。</li>
-<li><strong>开销</strong>（通信、分配工作、缓存一致性）让曲线先升后降；按最简单的模型 <span class="mx"><i>T</i><sub><i>N</i></sub> = (1 − <i>f</i>) + <i>f</i>/<i>N</i> + <i>c</i>(<i>N</i> − 1)</span>，最优台数在 <span class="mx">√(<i>f</i>/<i>c</i>)</span> 两侧的整数里。</li>
-</ul></div>
-
-<footer>
-<p>下一讲 <strong>L18 通用图形处理器</strong>，专门讲 GPU：为什么它能同时跑数以千计的线程，以及它与 CPU 在结构上差在哪里。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L17 多核计算机.md</code> 第 2 节（Amdahl 定律）的交互附件；第 1、3、4 节（为什么走到多核、多核的组织、异构多核）只在笔记里。检索与双链请在 Obsidian 里用。</p>
-</footer>
+<div class="three" id="otiles"></div>
+<details class="box" open=""><summary>逐步算式</summary><div id="osteps"></div></details>
+<div aria-hidden="true" class="legend" style="margin-top:.8rem">
+<span><i class="lk" style="border-color:var(--par)"></i>计开销</span>
+<span><i class="lk" style="border-color:var(--faint)"></i>不计开销</span>
+</div>
+<div aria-label="计开销与不计开销的加速比曲线" class="chartbox" id="ohbox" role="img" tabindex="0"></div>
+<details class="box"><summary>数值表</summary><div class="tw"><table class="compact num" id="ohtab"></table></div></details>
+</div>
 </main>
 </div>
 
@@ -915,7 +841,7 @@ function stepsOverhead(f, c) {
     steps.push(t);
   }
   const sp = finalS(o.Speak), sa = finalS(o.Sam);
-  steps.push('最优 ' + mx(fN + ' = ' + o.Nopt) + '，峰值加速比' + (sp.exact ? ' ' : '约 ') + sp.t + '；同样 ' + o.Nopt + ' 台不计开销时，式 (2) 给出 ' + mx(fS + (sa.exact ? ' = ' : ' ≈ ') + sa.t) + '。台数再加，开销项继续变大，加速比反而下降。');
+  steps.push('最优 ' + mx(fN + ' = ' + o.Nopt) + '，峰值加速比' + (sp.exact ? ' ' : '约 ') + sp.t + '；同样 ' + o.Nopt + ' 台不计开销时是 ' + mx(fS + (sa.exact ? ' = ' : ' ≈ ') + sa.t) + '。台数再加，开销项继续变大，加速比反而下降。');
   return { steps: steps, o: o };
 }
 
@@ -1498,16 +1424,16 @@ function drawMain(r) {
 function renderInv(r) {
   const tiles = $('itiles'), steps = $('isteps'), bb = $('ibbox');
   $('tverr').textContent = r.ok && r.inv && r.inv.err ? r.inv.err : '';
-  if (!r.ok) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">§3 的输入有误。</p>'; bb.hidden = true; return; }
+  if (!r.ok) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">加速比计算器的输入有误。</p>'; bb.hidden = true; return; }
   const iv = r.inv;
   if (iv.err) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">' + esc(iv.err) + '</p>'; bb.hidden = true; return; }
   const ft = A.finalS(iv.tgt), o = iv.o;
   const T = (lab, val, sm, bad) => '<div><div class="lab">' + lab + '</div><div class="val' + (bad ? ' no' : '') + '">' + val + '</div><div class="sm">' + (sm || '') + '</div></div>';
-  let h = T('目标加速比', (ft.exact ? '' : '≈ ') + ft.t, iv.rel ? '§3 的 <span class="m">S</span> × (1 + ' + A.pct(iv.inc).t + ')' : '');
+  let h = T('目标加速比', (ft.exact ? '' : '≈ ') + ft.t, iv.rel ? '上面的 <span class="m">S</span> × (1 + ' + A.pct(iv.inc).t + ')' : '');
   if (iv.type === 'N') {
     if (o.status === 'ok' || o.status === 'trivial') {
       h += T('至少要几台', String(o.Nmin), o.status === 'ok' ? '解出 <span class="mx"><i>N</i> ' + (A.rep(o.Nreal).exact ? '= ' : '≈ ') + A.rep(o.Nreal).t + '</span>' : '目标不超过 1');
-      h += T('比 §3 的 ' + r.N + ' 台', o.Nmin > r.N ? '再加 ' + (o.Nmin - r.N) : '不用加', o.Nmin > r.N ? '共 ' + o.Nmin + ' 台' : '');
+      h += T('比上面的 ' + r.N + ' 台', o.Nmin > r.N ? '再加 ' + (o.Nmin - r.N) : '不用加', o.Nmin > r.N ? '共 ' + o.Nmin + ' 台' : '');
     } else {
       h += T('至少要几台', '做不到', o.status === 'f0' ? 'f = 0' : (o.status === 'limit' ? '目标恰好等于上限' : '没有正数解'), true);
     }
@@ -1516,7 +1442,7 @@ function renderInv(r) {
     if (o.status === 'ok' || o.status === 'one') h += T('<span class="m">f</span> 至少要', (A.pct(o.f).exact ? '' : '≈ ') + A.pct(o.f).t, '串行部分不超过 ' + A.pct(A.sub(A.ONE, o.f)).t);
     else if (o.status === 'trivial') h += T('<span class="m">f</span> 至少要', '0', '目标不超过 1');
     else h += T('<span class="m">f</span> 至少要', '做不到', o.status === 'n1' ? '<span class="mx"><i>N</i> = 1</span> 时加速比恒为 1' : '目标超过 <span class="m">N</span>', true);
-    h += T('§3 的 <span class="m">N</span>', String(r.N), '');
+    h += T('上面的 <span class="m">N</span>', String(r.N), '');
   }
   tiles.innerHTML = h;
   steps.innerHTML = stepsHTML(iv.steps);
@@ -1529,15 +1455,15 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 function renderOvh(r) {
   const tiles = $('otiles'), steps = $('osteps'), box = $('ohbox'), tab = $('ohtab');
   $('cverr').textContent = r.ok && r.ovh.err ? r.ovh.err : '';
-  if (!r.ok || r.ovh.err) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">' + (r.ok ? '先把 c 改对。' : '§3 的输入有误。') + '</p>'; box.innerHTML = ''; tab.innerHTML = ''; return; }
+  if (!r.ok || r.ovh.err) { tiles.innerHTML = ''; steps.innerHTML = '<p class="err" style="margin:0">' + (r.ok ? '先把 c 改对。' : '加速比计算器的输入有误。') + '</p>'; box.innerHTML = ''; tab.innerHTML = ''; return; }
   const o = r.ovh.o, f = r.f.x, c = r.ovh.c.x;
   const T = (lab, val, sm) => '<div><div class="lab">' + lab + '</div><div class="val">' + val + '</div><div class="sm">' + (sm || '') + '</div></div>';
   let h = '';
-  if (o.status === 'noc') h = T('最优台数', '越多越好', 'c = 0，没有峰值') + T('上限', sTxt(r.r.Smax.x), '式 (3)');
+  if (o.status === 'noc') h = T('最优台数', '越多越好', 'c = 0，没有峰值') + T('上限', sTxt(r.r.Smax.x), '');
   else {
     const sp = A.finalS(o.Speak);
     h = T('最优台数 <span class="m">N</span>', String(o.Nopt), o.Nstar != null ? '<span class="mx">√(<i>f</i>/<i>c</i>) ≈ ' + A.fx(o.Nstar, 2) + '</span>' : '') + T('峰值加速比', (sp.exact ? '' : '≈ ') + sp.t, '计开销') +
-        T('同样台数不计开销', o.Sam ? sTxt(o.Sam.x) : '1', '式 (2)') + T('不计开销的上限', sTxt(r.r.Smax.x), '式 (3)');
+        T('同样台数不计开销', o.Sam ? sTxt(o.Sam.x) : '1', '') + T('不计开销的上限', sTxt(r.r.Smax.x), '');
   }
   tiles.innerHTML = h;
   steps.innerHTML = stepsHTML(r.ovh.steps);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L09 高速缓存 · RTCS</title>
+<title>Cache 地址划分与访问模拟 · RTCS L09</title>
 <style>
 :root{
   --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
@@ -222,226 +222,123 @@ table.sim td,table.sim th{padding:.4rem .6rem; white-space:nowrap}
 
 /* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；这里补一条，并由脚本在 beforeprint 时展开 */
 @media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+
+/* 只有工具的页面：单栏 */
+.wrap{display:block; max-width:1080px; margin:0 auto}
+main{padding:2.2rem 1.4rem 4rem}
+header.top{margin-bottom:1.2rem; padding-bottom:1.1rem}
+header.top h1{font-size:1.7rem}
+h2.tl{font-size:1.2rem; margin:2.4rem 0 .3rem}
+h3.tl{font-size:1.02rem; margin:1.6rem 0 .5rem}
+p.sec{font-size:14px; color:var(--muted); margin:0 0 .8rem}
+.tool{max-width:none; margin:.6rem 0 1.2rem}
+.tool .sub, header.top p{max-width:none}
+.tool .box, main>details.box, main .tw table{max-width:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav>
-  <div class="lec">RTCS · Lecture 09</div>
-  <div class="tt">高速缓存</div>
-  <div class="toc">
-    <a href="#s1">1 · 为什么要映射</a>
-    <a href="#s2">2 · 三种映射与位宽</a>
-    <a href="#s3">3 · 地址划分计算器</a>
-    <a href="#s4">4 · 编址单位</a>
-    <a href="#s5">5 · 命中与替换</a>
-    <a href="#s5-1" class="sub">5.1 访问序列模拟</a>
-    <a href="#recap">本页速记</a>
-  </div>
-</nav>
-
 <main>
 <header class="top">
-  <div class="kicker">Lecture 09 — Cache Memory</div>
-  <h1>高速缓存</h1>
-  <p>Cache 的行远少于主存的块，一个块只能放进其中某些行；放法一旦定下，CPU 发出的地址该怎么切也就定了。这一页可以调主存与 Cache 的大小、每行多大、每组几行、按字节还是按字编址，看地址被切成哪几段、各占几位；输入一个地址，看它落在哪一行或哪一组；给一串访问，看每一次命中与否、满了换掉谁。</p>
+  <div class="kicker">RTCS · L09 高速缓存</div>
+  <h1>Cache 地址划分与访问模拟</h1>
+  <p>讲解在笔记 L09 第 5、6 节。</p>
 </header>
 
-<div class="box exam">
-  <div class="h"><span class="tag">考情</span>2023 卷 Q2(c) 原题［6 分］</div>
-  <p>「A two-way set-associative cache has lines of 16 bytes and a total size of 8 kB. The 64-MB main memory is byte addressable. Calculate and show the configuration of designed main memory addresses.」</p>
-  <p>四份主卷里 Cache 地址划分考过两道：这一道，以及与它几乎同题的 2025-26 卷 Q2(c)［6 + 2 分］，后者是二路组相联、容量 16 KB、块 32 字节、主存 16 MB，另问组数。四步可解、答案唯一。<a href="#s3">§3</a> 的计算器点「2023 卷 Q2(c)」或「2025-26 卷 Q2(c)」即载入原题，每栏展开「逐步算式」就是卷面上该写的四步与两道自查。2024-25 卷 Q2(b) 考的是 Cache 的概念、两级 Cache 的平均访存时间与 5 亿次访存的总时间［4 + 6 + 6 分］，这一页不算平均访存时间，式子与算法见笔记第 4 节与公式卡「两级 Cache 的平均访存时间」。</p>
-</div>
-
-<h2 id="s1"><span class="n">1</span>为什么要映射</h2>
-<p><span class="term">高速缓存</span><span class="en">（cache memory）</span>是 CPU 与主存之间的缓冲，下文写作 Cache。CPU 与 Cache 之间按字传输，Cache 与主存之间按<span class="term">块</span><span class="en">（block）</span>传输：主存划分成大小相同的块，Cache 划分成同样大小的<span class="term">行</span><span class="en">（line）</span>，一行恰好装一块。</p>
-<div class="box def">
-  <div class="h"><span class="tag">起点</span>行数比块数少</div>
-  <p>因为 Cache 的行数比主存的块数少，所以需要一个算法，把主存的块映射到 Cache 的行上。这个算法叫<span class="term">映射函数</span><span class="en">（mapping function）</span>，能用的有三种。</p>
-</div>
-<p>映射函数决定了 CPU 发出的地址怎么切。一个地址指向一个<span class="term">可寻址单位</span><span class="en">（addressable unit）</span>：按字节编址时是一个字节，按字编址时是一个字（<a href="#s4">§4</a> 细讲）。设地址共 <span class="m">s + w</span> 位：</p>
-<ul>
-  <li><strong>低 <span class="m">w</span> 位是块内偏移</strong>（Word）：一块里有 <span class="m">2<sup>w</sup></span> 个可寻址单位，这 <span class="m">w</span> 位指出要的是块里的哪一个；</li>
-  <li><strong>高 <span class="m">s</span> 位是块号</strong>：主存一共 <span class="m">2<sup>s</sup></span> 块，这 <span class="m">s</span> 位指出是哪一块。</li>
-</ul>
-<p>三种映射的区别，全在块号这 <span class="m">s</span> 位怎么用：</p>
-<ul>
-  <li><span class="term">直接映射</span><span class="en">（direct mapping）</span>：块号的低 <span class="m">r</span> 位当<strong>行号</strong>（Line），一个块只能进这一行；</li>
-  <li><span class="term">全相联</span><span class="en">（associative mapping）</span>：一个块可以进任何一行，地址里不需要行号，块号整个当<strong>标记</strong>（Tag）；</li>
-  <li><span class="term">组相联</span><span class="en">（set-associative mapping）</span>：Cache 分成若干组，块号的低 <span class="m">d</span> 位当<strong>组号</strong>（Set），块只能进这一组，组内各行任选。</li>
-</ul>
-<p>直接映射与组相联里，块号去掉行号或组号之后剩下的高位就是标记。许多块共用同一行或同一组，所以 Cache 的每一行除了数据，还存着当前这一块的标记；查找时拿地址里的 Tag 和行里存的标记比，相等就是<span class="term">命中</span><span class="en">（cache hit）</span>，数据直接从 Cache 取走；不等就是<span class="term">未命中</span><span class="en">（cache miss）</span>，要去主存取。</p>
-
-<h2 id="s2"><span class="n">2</span>三种映射与位宽公式</h2>
-<p>三种映射是在"查得快"和"放得灵活"之间各选一个点。全相联最灵活，但要同时比对每一行的标记，每一行都得配一套比较电路；直接映射查得最快，用行号定位后只比一行，但一个块只能去一个地方，两个映射到同一行的块轮流被用时会反复把对方挤出去，哪怕 Cache 里还有大量空行；组相联在两者之间。</p>
-<p>三种映射的参数汇总如下。符号：<span class="m">s + w</span> 是地址总位数，<span class="m">w</span> 是块内偏移位数，<span class="m">r</span> 是直接映射的行号位数，<span class="m">d</span> 是组相联的组号位数，<span class="m">k</span> 是每组行数，<span class="m">m</span> 是 Cache 行数，<span class="m">v</span> 是组数。</p>
-<div class="tw"><table class="sumtab">
-<thead><tr><th></th><th>直接映射</th><th>全相联</th><th>组相联</th></tr></thead>
-<tbody>
-<tr><td>地址划分</td><td>Tag ｜ Line ｜ Word</td><td>Tag ｜ Word</td><td>Tag ｜ Set ｜ Word</td></tr>
-<tr><td>地址长度</td><td><span class="m">s + w</span> 位</td><td><span class="m">s + w</span> 位</td><td><span class="m">s + w</span> 位</td></tr>
-<tr><td>块大小 = 行大小</td><td><span class="m">2<sup>w</sup></span></td><td><span class="m">2<sup>w</sup></span></td><td><span class="m">2<sup>w</sup></span></td></tr>
-<tr><td>主存块数</td><td><span class="m">2<sup>s</sup></span></td><td><span class="m">2<sup>s</sup></span></td><td><span class="m">2<sup>s</sup></span></td></tr>
-<tr><td>每组行数</td><td>（相当于 1）</td><td>（相当于全部）</td><td><span class="m">k</span></td></tr>
-<tr><td>组数</td><td>——</td><td>——</td><td><span class="m">v = 2<sup>d</sup></span></td></tr>
-<tr><td>Cache 行数</td><td><span class="m">m = 2<sup>r</sup></span></td><td>不定</td><td><span class="m">m = kv = k · 2<sup>d</sup></span></td></tr>
-<tr><td>Cache 大小</td><td><span class="m">2<sup>r+w</sup></span></td><td>——</td><td><span class="m">k · 2<sup>d+w</sup></span></td></tr>
-<tr><td><strong>标记位数</strong></td><td><strong><span class="m">s − r</span></strong></td><td><strong><span class="m">s</span></strong></td><td><strong><span class="m">s − d</span></strong></td></tr>
-</tbody></table></div>
-<p>块大小与 Cache 大小都以可寻址单位计，按字节编址时就是字节。全相联的行数写"不定"（undetermined），意思是<strong>由地址格式推不出来</strong>：地址里没有行号或组号字段，行数不受地址约束，是一个自由的设计参数。</p>
-<div class="box def">
-  <div class="h"><span class="tag">关联度</span>三种映射是同一个参数的三个取值</div>
-  <p>每组行数 <span class="m">k</span> 叫<span class="term">关联度</span><span class="en">（associativity）</span>。<span class="m">k = 1</span> 时每组一行，就是直接映射；<span class="m">k</span> 等于总行数时整个 Cache 只有一个组（<span class="m">v = 1</span>，<span class="m">d = 0</span>），就是全相联。容量与行大小不变时，<span class="m">k</span> 每翻一倍，组数减半，组号少 1 位、标记多 1 位：<strong>关联度越高，组号/行号字段越短，标记字段越长。</strong></p>
-  <p>同一个组相联 Cache 有两种等价的实现：<span class="m">v</span> 个全相联的小 Cache（每个 <span class="m">k</span> 行），或 <span class="m">k</span> 个直接映射的 Cache（每个 <span class="m">v</span> 行）。后一种看法里，每一个直接映射 Cache 叫一条<span class="term">路</span><span class="en">（way）</span>：<span class="m">k</span> 路就是并排放着 <span class="m">k</span> 个直接映射 Cache，一个块在每条路上各有一个候选位置。</p>
-</div>
-
-<h2 id="s3"><span class="n">3</span>地址划分计算器</h2>
-<p>已知主存、Cache、行大小、关联度与编址单位，求主存地址的划分，是 <a href="#s2">§2</a> 那张表的反向使用。四步，每步只用一个已知量：</p>
-<div class="box def">
-  <div class="h"><span class="tag">步骤</span>四步套路</div>
-  <ol>
-    <li><strong>行大小 → <span class="m">w</span></strong>：<span class="m">2<sup>w</sup></span> = 一行里的可寻址单位数。</li>
-    <li><strong>容量与关联度 → <span class="m">d</span></strong>：总行数 <span class="m">m</span> = Cache 容量 / 行大小；组数 <span class="m">v = m / k</span>；<span class="m">d = log<sub>2</sub> v</span>。</li>
-    <li><strong>主存容量 → <span class="m">s</span></strong>：<span class="m">2<sup>s+w</sup></span> = 可寻址单位总数，再减去 <span class="m">w</span>。</li>
-    <li><strong>标记 = <span class="m">s − d</span></strong>（直接映射用 <span class="m">s − r</span>，全相联就是 <span class="m">s</span>）。</li>
-  </ol>
-</div>
-<p>算完验算两道：三段位数相加必须等于地址总位数；再用 <span class="m">k · 2<sup>d+w</sup></span> 反算 Cache 容量。容量单位一律按二进制读：1 kB = 2<sup>10</sup> B，1 MB = 2<sup>20</sup> B，1 GB = 2<sup>30</sup> B。8 kB 只能读成 2<sup>13</sup> B，读成 8000 B 位宽就不是整数。</p>
+<h2 class="tl">地址切成几段</h2>
+<p class="sec">笔记 5.5、5.6。</p>
 
 <div class="tool" id="calc">
-  <h4>地址划分计算器</h4>
-  <p class="sub">改任一项，三种映射的划分同时更新。三栏按关联度从低到高排：直接映射（<span class="m">k = 1</span>）、<span class="m">k</span> 路组相联、全相联（<span class="m">k</span> = 总行数）。每栏底下展开「逐步算式」。</p>
-  <div class="presets" id="presets">
-    <span class="plab">载入</span>
-    <button class="btn" type="button" data-p="q2c">2023 卷 Q2(c)</button>
-    <button class="btn" type="button" data-p="y25c">2025-26 卷 Q2(c)</button>
-    <button class="btn" type="button" data-p="slides">例题</button>
-    <button class="btn" type="button" data-p="t15">自测 15</button>
-    <button class="btn" type="button" data-p="t16">自测 16</button>
-    <button class="btn" type="button" data-p="word32">按 32 位字编址</button>
-  </div>
-  <div class="qtext" id="qtext"></div>
-  <div class="fgrid">
-    <div class="fld"><label for="memVal">主存</label><div class="ctl">
-      <select id="memMode" aria-label="主存按容量还是按地址位数给出"><option value="cap">容量</option><option value="bits">地址位数</option></select>
-      <input type="text" inputmode="numeric" id="memVal" value="64" autocomplete="off">
-      <select id="memUnit" aria-label="主存容量单位"><option value="B">B</option><option value="kB">kB</option><option value="MB" selected>MB</option><option value="GB">GB</option></select>
-      <span class="unit" id="memBitsUnit" hidden>位</span>
-    </div></div>
-    <div class="fld"><label for="cacheVal">Cache</label><div class="ctl">
-      <select id="cacheMode" aria-label="Cache 按容量还是按行数给出"><option value="cap">容量</option><option value="lines">行数</option></select>
-      <input type="text" inputmode="numeric" id="cacheVal" value="8" autocomplete="off">
-      <select id="cacheUnit" aria-label="Cache 单位"><option value="B">B</option><option value="kB" selected>kB</option><option value="MB">MB</option></select>
-    </div></div>
-    <div class="fld"><label for="lineVal">行大小（= 块大小）</label><div class="ctl">
-      <input type="text" inputmode="numeric" id="lineVal" value="16" autocomplete="off"><span class="unit">字节</span>
-    </div></div>
-    <div class="fld"><label for="addrUnit">编址单位</label><div class="ctl">
-      <select id="addrUnit"><option value="byte">按字节编址</option><option value="w16">按 16 位字编址</option><option value="w32">按 32 位字编址</option><option value="w64">按 64 位字编址</option></select>
-    </div></div>
-    <div class="fld wide"><label for="kRange">关联度 <span class="m">k</span>（组相联每组的行数，只影响中间一栏）</label><div class="ctl">
-      <input type="range" id="kRange" min="0" max="9" step="1" value="1"><span class="kout" id="kOut"></span>
-    </div></div>
-    <div class="fld wide"><label for="addrIn">地址（用来拆字段，可留空）</label><div class="ctl">
-      <select id="addrFmt" aria-label="地址写法"><option value="hex">十六进制</option><option value="bin">二进制</option></select>
-      <input type="text" id="addrIn" class="mono" value="1234567" autocomplete="off" spellcheck="false">
-    </div></div>
-  </div>
-  <div class="err" id="addrErr" hidden></div>
-  <div class="err" id="calcErr" hidden></div>
-  <div class="legend"><span class="cT"><b class="t">Tag</b> 标记</span><span class="cI"><b class="i">Line</b> 行号 / <b class="i">Set</b> 组号</span><span class="cW"><b class="w">Word</b> 块内偏移</span></div>
-  <div id="maps"></div>
+
+<p class="sub">改任一项，三种映射的划分同时更新。三栏按关联度从低到高排：直接映射（<span class="m">k = 1</span>）、<span class="m">k</span> 路组相联、全相联（<span class="m">k</span> = 总行数）。每栏底下展开「逐步算式」。</p>
+<div class="presets" id="presets">
+<span class="plab">载入</span>
+<button class="btn" data-p="q2c" type="button">2023 卷 Q2(c)</button>
+<button class="btn" data-p="y25c" type="button">2025-26 卷 Q2(c)</button>
+<button class="btn" data-p="slides" type="button">例题</button>
+<button class="btn" data-p="t15" type="button">自测 15</button>
+<button class="btn" data-p="t16" type="button">自测 16</button>
+<button class="btn" data-p="word32" type="button">按 32 位字编址</button>
+</div>
+<div class="qtext" id="qtext"></div>
+<div class="fgrid">
+<div class="fld"><label for="memVal">主存</label><div class="ctl">
+<select aria-label="主存按容量还是按地址位数给出" id="memMode"><option value="cap">容量</option><option value="bits">地址位数</option></select>
+<input autocomplete="off" id="memVal" inputmode="numeric" type="text" value="64"/>
+<select aria-label="主存容量单位" id="memUnit"><option value="B">B</option><option value="kB">kB</option><option selected="" value="MB">MB</option><option value="GB">GB</option></select>
+<span class="unit" hidden="" id="memBitsUnit">位</span>
+</div></div>
+<div class="fld"><label for="cacheVal">Cache</label><div class="ctl">
+<select aria-label="Cache 按容量还是按行数给出" id="cacheMode"><option value="cap">容量</option><option value="lines">行数</option></select>
+<input autocomplete="off" id="cacheVal" inputmode="numeric" type="text" value="8"/>
+<select aria-label="Cache 单位" id="cacheUnit"><option value="B">B</option><option selected="" value="kB">kB</option><option value="MB">MB</option></select>
+</div></div>
+<div class="fld"><label for="lineVal">行大小（= 块大小）</label><div class="ctl">
+<input autocomplete="off" id="lineVal" inputmode="numeric" type="text" value="16"/><span class="unit">字节</span>
+</div></div>
+<div class="fld"><label for="addrUnit">编址单位</label><div class="ctl">
+<select id="addrUnit"><option value="byte">按字节编址</option><option value="w16">按 16 位字编址</option><option value="w32">按 32 位字编址</option><option value="w64">按 64 位字编址</option></select>
+</div></div>
+<div class="fld wide"><label for="kRange">关联度 <span class="m">k</span>（组相联每组的行数，只影响中间一栏）</label><div class="ctl">
+<input id="kRange" max="9" min="0" step="1" type="range" value="1"/><span class="kout" id="kOut"></span>
+</div></div>
+<div class="fld wide"><label for="addrIn">地址（用来拆字段，可留空）</label><div class="ctl">
+<select aria-label="地址写法" id="addrFmt"><option value="hex">十六进制</option><option value="bin">二进制</option></select>
+<input autocomplete="off" class="mono" id="addrIn" spellcheck="false" type="text" value="1234567"/>
+</div></div>
+</div>
+<div class="err" hidden="" id="addrErr"></div>
+<div class="err" hidden="" id="calcErr"></div>
+<div class="legend"><span class="cT"><b class="t">Tag</b> 标记</span><span class="cI"><b class="i">Line</b> 行号 / <b class="i">Set</b> 组号</span><span class="cW"><b class="w">Word</b> 块内偏移</span></div>
+<div id="maps"></div>
 </div>
 
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>三个翻车点</div>
-  <p><strong>一、把行数当组数。</strong>二路时组数是行数的一半；<span class="m">d</span> 要用<strong>组数</strong>取对数，不是行数。</p>
-  <p><strong>二、没看清按什么编址。</strong>题干说 byte addressable 时 <span class="m">2<sup>s+w</sup></span> 数的才是字节；改成按 32 位字寻址，同样 64 MB 只有 <span class="m">2<sup>24</sup></span> 个字，地址总位数就是 24 不是 26，见 <a href="#s4">§4</a>。</p>
-  <p><strong>三、算完不验算。</strong>三段相加必须等于地址总位数；再用 <span class="m">k · 2<sup>d+w</sup></span> 反算容量。两道校验花不了十秒，却能挡住大部分计算错误。</p>
-</div>
-
-<h2 id="s4"><span class="n">4</span>编址单位</h2>
-<p>地址位数数的是<strong>可寻址单位</strong>的个数，不是字节数：</p>
-<div class="eq"><span class="m">2<sup>A</sup> = N</span><span class="lbl">(1)</span></div>
-<p><span class="m">A</span> 是地址位数，<span class="m">N</span> 是可寻址单位的个数。题干写 byte addressable，即<span class="term">按字节编址</span>，一个字节占一个地址，<span class="m">N</span> 就是字节数；按字编址时一个字占一个地址，<span class="m">N</span> 是字数，同样的容量，地址就少几位。</p>
-<p>编址单位还会改变 <span class="m">w</span>：行 16 字节，按 32 位字编址时一行只有 4 个可寻址单位，<span class="m">w = 2</span> 而不是 4。Cache 的行数不受影响，因为 Cache 容量与行大小都按字节给出，相除时单位抵消。§3 计算器里的「按 32 位字编址」就是把 2023 卷 Q2(c) 改成按字编址后的结果。</p>
-
-<div class="tool" id="ab">
-  <h4>地址位数</h4>
-  <p class="sub">式 (1) 的直接应用：改主存容量或编址单位，看可寻址单位数 <span class="m">N</span> 与地址位数 <span class="m">A</span>。</p>
-  <div class="presets" id="abPresets">
-    <span class="plab">载入</span>
-    <button class="btn" type="button" data-ab="0">64 MB 按字节</button>
-    <button class="btn" type="button" data-ab="1">64 MB 按 32 位字</button>
-    <button class="btn" type="button" data-ab="2">自测 17(a)</button>
-    <button class="btn" type="button" data-ab="3">自测 17(b)</button>
-  </div>
-  <div class="qtext" id="abq"></div>
-  <div class="row">
-    <label for="abVal">主存</label><input type="text" inputmode="numeric" id="abVal" value="64" style="width:6rem" autocomplete="off">
-    <select id="abUnit" aria-label="主存容量单位"><option value="B">B</option><option value="kB">kB</option><option value="MB" selected>MB</option><option value="GB">GB</option></select>
-    <label for="abAU">编址单位</label>
-    <select id="abAU"><option value="byte">按字节编址</option><option value="w16">按 16 位字编址</option><option value="w32">按 32 位字编址</option><option value="w64">按 64 位字编址</option></select>
-  </div>
-  <div class="steps" id="abOut"></div>
-</div>
-
-<h2 id="s5"><span class="n">5</span>命中、未命中与替换</h2>
-<p>一次读操作用三句话说完：处理器产生要读的那个字的读地址 RA；若这个字在 Cache 里，直接交给处理器；否则去主存取回<strong>包含这个字的整个块</strong>，装进 Cache 的<strong>同时</strong>把要的字交给处理器。装进去的是整块而不是单独那个字，所以紧接着访问同一块里的其他字都会命中。</p>
-<p>装入新块时，如果它能去的行都已被占用（直接映射是那唯一一行，组相联是那一组的 <span class="m">k</span> 行，全相联是全部行），就必须换出一个已有的块。换谁由<span class="term">替换算法</span><span class="en">（replacement algorithm）</span>决定。直接映射的块只有唯一一行可去，没有选择余地，<strong>不需要替换算法</strong>；全相联与组相联才需要。为了足够快，替换算法必须用硬件实现。常见的有四种：</p>
-<div class="tw"><table class="algtab">
-<thead><tr><th>算法</th><th>规则与特点</th></tr></thead>
-<tbody>
-<tr><td><strong>LRU</strong> 最近最少使用<br><span class="en">least recently used</span></td><td><strong>最有效</strong>。替换掉组里<strong>最久没有被引用过</strong>的块：从最后一次被用到的时刻算起，隔得最久的出局。因为实现简单，LRU 是最常用的替换算法。</td></tr>
-<tr><td><strong>FIFO</strong> 先进先出<br><span class="en">first in first out</span></td><td>替换掉组里在 Cache 中<strong>待得最久</strong>的块。容易用轮转或环形缓冲技术实现。</td></tr>
-<tr><td><strong>LFU</strong> 最不经常使用<br><span class="en">least frequently used</span></td><td>替换掉组里<strong>被引用次数最少</strong>的块。可以给每一行配一个计数器来实现。</td></tr>
-<tr><td>随机<br><span class="en">random</span></td><td>随机挑一个块换出。</td></tr>
-</tbody></table></div>
-<div class="box warn">
-  <div class="h"><span class="tag">易错</span>LRU 和 FIFO 的定义只差半句话</div>
-  <p>FIFO：待得最久的出局，只看<strong>进来的时间</strong>。LRU：<strong>最久没被引用过</strong>的出局，看的是<strong>最后一次被用的时间</strong>。</p>
-  <p>一个块如果一直在被用，FIFO 照样会把它换出去，LRU 不会。下面模拟器里的「LRU 与 FIFO 的差别」就是这句话的一个具体序列。</p>
-</div>
-
-<h3 id="s5-1"><span class="n">5.1</span>访问序列模拟</h3>
-<p>用 §3 计算器当前的配置，把一串地址依次送进三种映射，逐个看命中与否、装进哪一行、换出了谁。每个不同的块按第一次出现的顺序记作 A、B、C……，组相联里的行按路编号，从路 0 开始。</p>
+<h2 class="tl">一串地址送进去，每次命中没有</h2>
+<p class="sec">笔记第 5、6 节。不同的块按第一次出现的次序记作 A、B、C……</p>
 
 <div class="tool" id="sim">
-  <h4>访问序列模拟器</h4>
-  <p class="sub" id="simCfg"></p>
-  <div class="presets" id="simDemos">
-    <span class="plab">演示</span>
-    <button class="btn" type="button" data-demo="conflict">两块轮流访问</button>
-    <button class="btn" type="button" data-demo="lrufifo">LRU 与 FIFO 的差别</button>
-    <button class="btn" type="button" data-demo="block">同一块里连续访问</button>
-  </div>
-  <p class="simnote" id="simNote"></p>
-  <div class="row">
-    <label for="simFmt">地址写法</label>
-    <select id="simFmt"><option value="hex">十六进制</option><option value="bin">二进制</option></select>
-    <label for="simPol">替换算法</label>
-    <select id="simPol"><option value="LRU">LRU</option><option value="FIFO">FIFO</option><option value="LFU">LFU</option></select>
-  </div>
-  <textarea id="simSeq" rows="2" aria-label="访问序列，地址之间用空格、逗号或换行分开" spellcheck="false"></textarea>
-  <p class="simnote">地址之间用空格、逗号或换行分开，最多 64 个。LFU 的计数从装入那一次算起，每命中一次加 1；计数相同时，模拟器换掉其中最早装入的。随机替换每次结果不同，不在模拟之列。</p>
-  <div id="simOut"></div>
+
+<p class="sub" id="simCfg"></p>
+<div class="presets" id="simDemos">
+<span class="plab">演示</span>
+<button class="btn" data-demo="conflict" type="button">两块轮流访问</button>
+<button class="btn" data-demo="lrufifo" type="button">LRU 与 FIFO 的差别</button>
+<button class="btn" data-demo="block" type="button">同一块里连续访问</button>
+</div>
+<p class="simnote" id="simNote"></p>
+<div class="row">
+<label for="simFmt">地址写法</label>
+<select id="simFmt"><option value="hex">十六进制</option><option value="bin">二进制</option></select>
+<label for="simPol">替换算法</label>
+<select id="simPol"><option value="LRU">LRU</option><option value="FIFO">FIFO</option><option value="LFU">LFU</option></select>
+</div>
+<textarea aria-label="访问序列，地址之间用空格、逗号或换行分开" id="simSeq" rows="2" spellcheck="false"></textarea>
+<p class="simnote">地址之间用空格、逗号或换行分开，最多 64 个。LFU 的计数从装入那一次算起，每命中一次加 1；计数相同时，模拟器换掉其中最早装入的。随机替换每次结果不同，不在模拟之列。</p>
+<div id="simOut"></div>
 </div>
 
-<h2 id="recap">本页速记</h2>
-<div class="recap"><ul>
-<li>Cache 的行数比主存的块数少，所以需要<strong>映射函数</strong>把块映射到行上。地址 = 块号（高 <span class="m">s</span> 位）+ 块内偏移（低 <span class="m">w</span> 位），三种映射的区别全在块号怎么用。</li>
-<li><strong>直接映射</strong>：每块只能进唯一一行，地址 Tag ｜ Line ｜ Word，只比对一行。<strong>全相联</strong>：每块可进任何一行，地址只有 Tag ｜ Word，必须同时比对每一行。<strong>组相联</strong>：块先定组、组内任选，地址 Tag ｜ Set ｜ Word。</li>
-<li><span class="m">k = 1</span> 即直接映射，<span class="m">v = 1</span> 即全相联；<span class="m">k</span> 路 = <span class="m">k</span> 个直接映射 Cache 并排，每一个叫一条<strong>路</strong>。容量不变时，<strong>关联度越高，组号/行号越短、标记越长</strong>。</li>
-<li>位宽公式：块大小 = 行大小 = <span class="m">2<sup>w</sup></span>，主存块数 <span class="m">2<sup>s</sup></span>。直接：<span class="m">m = 2<sup>r</sup></span>，标记 <span class="m">s − r</span>。全相联：行数不定，标记 <span class="m">s</span>。组相联：<span class="m">v = 2<sup>d</sup></span>，<span class="m">m = k · 2<sup>d</sup></span>，Cache 大小 <span class="m">k · 2<sup>d+w</sup></span>，标记 <span class="m">s − d</span>。</li>
-<li><strong>四步</strong>：① 行大小 → <span class="m">w</span>；② 容量 ÷ 行大小 = 行数，行数 ÷ <span class="m">k</span> = 组数 → <span class="m">d</span>；③ 主存容量 → <span class="m">s + w</span>，减去 <span class="m">w</span> 得 <span class="m">s</span>；④ 标记 = <span class="m">s − d</span>。<strong>验算</strong>：三段相加 = 地址总位数；<span class="m">k · 2<sup>d+w</sup></span> 反算容量。2023 卷 Q2(c) 答案：<strong class="nw">Tag 14 ｜ Set 8 ｜ Word 4</strong>，共 26 位。</li>
-<li><strong>三个翻车点</strong>：把行数当组数；没看清按字节还是按字编址（<span class="m">2<sup>A</sup> = N</span>，<span class="m">N</span> 数的是可寻址单位）；算完不验算。</li>
-<li><strong>替换</strong>：直接映射没有选择余地，不需要替换算法；全相联与组相联才需要，且必须用硬件实现。<strong>LRU</strong> 换"最久没被引用"的，最有效也最常用；<strong>FIFO</strong> 换"待得最久"的；<strong>LFU</strong> 换"引用次数最少"的；还有<strong>随机</strong>。LRU 与 FIFO 的区别就在"没被引用过"这半句。</li>
-</ul></div>
+<h2 class="tl">地址要几位</h2>
+<p class="sec">笔记 5.6 的第 3 步。</p>
 
-<footer>
-<p>下一讲 <strong>L10 输入输出</strong>，离开存储这条线，讲处理器和 I/O 设备打交道的三种办法：程序控制、中断驱动，以及绕过处理器的 DMA。</p>
-<p style="margin-bottom:0">这份 HTML 是 Obsidian 笔记 <code>L09 高速缓存.md</code> 第 2、5、6 节（命中与未命中、映射方式、替换算法）的交互版，记号与答案与笔记一致。其余各节（Cache 地址、写策略、行大小、多级 Cache）以及检索与双链，请在 Obsidian 里用。</p>
-</footer>
+<div class="tool" id="ab">
+
+<p class="sub">改主存容量或编址单位，看可寻址单位数 <span class="m">N</span> 与地址位数 <span class="m">A</span>。</p>
+<div class="presets" id="abPresets">
+<span class="plab">载入</span>
+<button class="btn" data-ab="0" type="button">64 MB 按字节</button>
+<button class="btn" data-ab="1" type="button">64 MB 按 32 位字</button>
+<button class="btn" data-ab="2" type="button">自测 17(a)</button>
+<button class="btn" data-ab="3" type="button">自测 17(b)</button>
+</div>
+<div class="qtext" id="abq"></div>
+<div class="row">
+<label for="abVal">主存</label><input autocomplete="off" id="abVal" inputmode="numeric" style="width:6rem" type="text" value="64"/>
+<select aria-label="主存容量单位" id="abUnit"><option value="B">B</option><option value="kB">kB</option><option selected="" value="MB">MB</option><option value="GB">GB</option></select>
+<label for="abAU">编址单位</label>
+<select id="abAU"><option value="byte">按字节编址</option><option value="w16">按 16 位字编址</option><option value="w32">按 32 位字编址</option><option value="w64">按 64 位字编址</option></select>
+</div>
+<div class="steps" id="abOut"></div>
+</div>
 </main>
 </div>
 
@@ -740,7 +637,7 @@ function demo(R,kind){
 }
 
 function cfgSummary(R){
-  return '配置取自 §3 计算器：地址 '+R.n+' 位，Cache 共 '+R.m+' 行，每行 '+P(R.w)+' 个可寻址单位；组相联 '+M('k')+' = '+R.k+'，共 '+R.v+' 组。三种映射各自独立模拟。';
+  return '配置取自上面的计算器：地址 '+R.n+' 位，Cache 共 '+R.m+' 行，每行 '+P(R.w)+' 个可寻址单位；组相联 '+M('k')+' = '+R.k+'，共 '+R.v+' 组。三种映射各自独立模拟。';
 }
 
 /* ---------- 地址位数：2^A = N ---------- */
@@ -932,7 +829,7 @@ function stateText(row,kind,pol){
 function renderSim(R){
   var out=$('simOut');
   document.querySelectorAll('#simDemos .btn').forEach(function(b){ b.classList.toggle('on', b.dataset.demo===st.demo); });
-  if(!R){ $('simCfg').textContent='§3 计算器当前的配置无效，先修正上面的输入。'; $('simNote').innerHTML=''; out.innerHTML=''; return; }
+  if(!R){ $('simCfg').textContent='上面计算器的配置无效，先改对。'; $('simNote').innerHTML=''; out.innerHTML=''; return; }
   $('simCfg').innerHTML=C.cfgSummary(R);
   var fmt=$('simFmt').value, pol=$('simPol').value;
   if(st.demo){
