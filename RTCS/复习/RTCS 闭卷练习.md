@@ -33,6 +33,8 @@ status: 已完成
 > - 阶码写成 5。要写 5 + 127 = 132；
 > - 把小数点前面的那个 1 也写进尾数。那个 1 不存。
 
+出处：L02 [[L02 数制#^ieee754-steps|写成浮点数的五步]]、[[L02 数制#^ieee754-fields|32 位怎么分]]、[[L02 数制#小数：乘 2 取整，正着读|小数怎么写成二进制]]。
+
 ### 2 平均 CPI、MIPS、执行时间
 
 2025-26 卷 Q1(d)，13 分，约 16 分钟。
@@ -71,6 +73,8 @@ status: 已完成
 >
 > 容易错：把四个 CPI 直接平均，得 3.25。各类指令的条数不同，要按条数加权。
 
+出处：L03 [[L03 性能#^avg-cpi|平均 CPI]]、[[L03 性能#^mips|MIPS]]、[[L03 性能#^exec-time|执行时间]]、[[L03 性能#^compiler-tradeoff|编译优化划不划算]]。
+
 ### 3 Cache 地址划分
 
 2025-26 卷 Q2(c)，8 分，约 10 分钟。
@@ -94,6 +98,8 @@ status: 已完成
 >
 > 容易错：把 512 行当成 512 组，组号写成 9 位。每组有 2 行，组数是行数的一半。
 
+出处：L09 [[L09 高速缓存#^cache-address-steps|四步算各段几位]]、[[L09 高速缓存#^set-and-way|几路与几组]]；L08 [[L08 存储技术#^address-bits|地址一共几位]]。
+
 ### 4 DMA 传送时间
 
 2025-26 卷 Q2(d)，5 分，约 6 分钟。
@@ -106,6 +112,8 @@ status: 已完成
 > - Compared with 200 μs for programmed I/O, DMA is about **3.9 times faster**.
 >
 > 1 KB 按 1000 字节算，得 50 μs；写明取法就行。
+
+出处：L10 [[L10 输入输出#^dma-time|传送时间的式子]]、[[L10 输入输出#^kb-mb|KB 和 MB 怎么取]]。
 
 ### 5 一地址程序
 
@@ -123,6 +131,8 @@ status: 已完成
 > ```
 >
 > 一地址指令只写一个地址，另一个操作数和结果都在 AC 里：先把 X 装进 AC，最后把 AC 存回 X。
+
+出处：L11 [[L11 指令集的特征与功能（上）#^address-forms|四种地址数]]、[[L11 指令集的特征与功能（上）#^move-instructions|搬数据的指令]]。
 
 ### 6 移位与旋转
 
@@ -146,6 +156,8 @@ status: 已完成
 >
 > 检查：旋转不丢位，1 的个数不变，原来有 4 个 1，转完还是 4 个。
 
+出处：L12 [[L12 指令集的特征与功能（下）#^shift-table|三种做法对照]]、[[L12 指令集的特征与功能（下）#^arithmetic-shift|算术移位]]、[[L12 指令集的特征与功能（下）#^shift-check|做完怎么自查]]。
+
 ### 7 加速比
 
 2022 卷 Q4(b)，8 分，约 10 分钟。
@@ -165,6 +177,8 @@ status: 已完成
 > $$
 >
 > 容易错：把 25% 直接当成 $f$。25% 是在集群上的时间比例；$f$ 要按一台计算机上的总时间 3T 算。
+
+出处：L17 [[L17 多核计算机#^cluster-fraction|题目给的是哪种比例]]、[[L17 多核计算机#^cluster-steps|换算的四步]]、[[L17 多核计算机#^amdahl|Amdahl 定律]]。
 
 ### 8 甘特图
 
@@ -201,6 +215,8 @@ status: 已完成
 >
 > 容易错：时刻 1 P2 到达，就停下 P1 换成 P2。题目写明 Non-Preemptive，P1 要运行到做完。
 
+出处：L19 [[L19 CPU 调度（上）#^sjf-rule|SJF 怎么挑]]、[[L19 CPU 调度（上）#^turnaround-waiting|周转时间与等待时间]]。
+
 ### 9 利用率与 RMS 时间线
 
 2022 卷 Q4(c)(ii)(iii)，8 分，约 10 分钟。
@@ -226,6 +242,8 @@ status: 已完成
 > A 0–5, D 5–10, C 10–20, A 20–25, B 25–30, **D 30–35 (pre-empts B)**, B 35–40, A 40–45, C 45–55, idle 55–60, A 60–65, D 65–70, B 70–80, A 80–85, C 85–90, **D 90–95 (pre-empts C)**, C 95–100, A 100–105, idle 105–120.
 > **All jobs meet their deadlines.**
 
+出处：L20 [[L20 CPU 调度（下）#^cpu-utilization|CPU 利用率]]、[[L20 CPU 调度（下）#^rms-rule|RMS 的规则]]、[[L20 CPU 调度（下）#^rms-drawing-steps|三步画时间线]]、[[L20 CPU 调度（下）#^hyperperiod|画多长]]。
+
 ## 其余的
 
 ### 10 两级 Cache 的平均访存时间
@@ -244,6 +262,8 @@ status: 已完成
 > **iii)** Time = 500 × 10⁶ × 1.75 ns = **0.875 s**.
 >
 > 容易错：把 20% 当成全部访问的比例。20% 只算在 L1 没命中的那 10% 上，真正去主存的是 0.1 × 0.2 = 2%。
+
+出处：L09 [[L09 高速缓存#^amat-two-level|两级 Cache 的式子]]、[[L09 高速缓存#^amat-count|拿 100 次访存来数]]、[[L09 高速缓存#^local-miss-rate|第二级的缺失率按谁算]]。
 
 ### 11 中断占掉多少 CPU 时间
 
@@ -266,6 +286,8 @@ status: 已完成
 > 容易错：(ii) 加 16 个字节。100 μs 里已经搬了第 1 个字节，只多出 15 个。
 >
 > 8 KB/s 按 8192 字节算，得 81.9%、11.3%、6.3%；写明取法就行。
+
+出处：L10 [[L10 输入输出#^cpu-fraction|占用率的式子]]、[[L10 输入输出#^isr-cost|每次中断要多久]]。
 
 ### 12 算术平均与几何平均
 
@@ -301,6 +323,8 @@ status: 已完成
 > - Slowest: none, **all three are equal**.
 > - **Realistic**: the result **does not change with the reference machine**. It compares relative speed only; in total time B is still the slowest.
 
+出处：L03 [[L03 性能#^reference-machine|拿一台机器当参考]]、[[L03 性能#^am-conflict|换一台参考机以后]]、[[L03 性能#^geo-mean|几何平均]]、[[L03 性能#^ratio-direction|谁除以谁]]。
+
 ### 13 嵌套过程调用
 
 2025-26 卷 Q3(b)，12 分，约 14 分钟。
@@ -334,6 +358,8 @@ status: 已完成
 >
 > 容易错：把 CALL 自己的地址 6020 当成进栈的值。进栈的是 CALL 后面那条指令的地址 6022。
 
+出处：L12 [[L12 指令集的特征与功能（下）#^call-steps|调用做什么]]、[[L12 指令集的特征与功能（下）#^return-step|返回做什么]]、[[L12 指令集的特征与功能（下）#^call-stack-table|栈里怎么变]]。
+
 ### 14 写信号的宽度与等待态
 
 2022 卷 Q2(c)，7 分，约 8 分钟。
@@ -349,6 +375,8 @@ status: 已完成
 > - **(iii)** The memory needs 190 − 170 = **20 ns more**. Each wait state adds **one full clock period** (200 ns), so **one wait state** is enough; the data are then valid for 370 ns.
 >
 > 容易错：只加 20 ns。等待态只能一整拍一整拍地加。
+
+出处：L06 [[L06 计算机互连#^write-width|信号的宽度]]、[[L06 计算机互连#^wait-state|等待态是什么]]、[[L06 计算机互连#^wait-state-count|等待态怎么数]]。
 
 ### 15 超标量的时序图
 
@@ -367,6 +395,8 @@ status: 已完成
 >
 > 容易错：漏掉最后一组。10 条指令分成 3、3、3、1 四组，最后一组只有一条。
 
+出处：L15 [[L15 指令级并行#^superscalar-degree|几度是什么意思]]、[[L15 指令级并行#^cycle-count|周期数怎么数]]。
+
 ### 16 轮询了几次
 
 2023 卷 Q2(d)，5 分，约 6 分钟。
@@ -378,6 +408,8 @@ status: 已完成
 > [!example]- 答案
 > - **(i)** 8 h = 8 × 3600 = 28 800 s, and 28 800 / 0.1 = **288 000 times**.
 > - **(ii)** **No.** Only 60 of the 288 000 checks find a command (about 0.02%), so **nearly all of them are wasted**. A better approach is **interrupt-driven I/O**: the keyboard interrupts the processor when a command is entered, so the processor is involved **only 60 times** and is **free for other tasks**.
+
+出处：L10 [[L10 输入输出#^polling|轮询怎么做]]、[[L10 输入输出#^three-io|三种 I/O 办法]]。
 
 ### 17 两条指令的冒险与时序图
 
@@ -396,6 +428,8 @@ status: 已完成
 > | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 > | ADD | FI | DI | FO | EI | WO | | | |
 > | SUB | | FI | DI | stall | stall | FO | EI | WO |
+
+出处：L14 [[L14 处理器结构与功能#^data-hazard|数据冒险是什么]]、[[L14 处理器结构与功能#^hazard-table|三种数据冒险]]、[[L14 处理器结构与功能#^stall-steps|时序图怎么画]]。
 
 ### 18 二次方程的一、二、三地址程序
 
@@ -445,6 +479,8 @@ status: 已完成
 >
 > 写完代小数字检查：A = 2、B = 3、C = 4、x = 5 时，Y 应当是 50 + 15 + 4 = 69。
 
+出处：L11 [[L11 指令集的特征与功能（上）#^address-forms|四种地址数]]、[[L11 指令集的特征与功能（上）#^move-instructions|搬数据的指令]]、[[L11 指令集的特征与功能（上）#3.3 从简单的算式写起：2023 卷 Q3(a)(ii)、2024-25 卷 Q3(a)(i)|同一个算式的三种写法]]。
+
 ### 19 汽车上的三个任务
 
 2024-25 卷 Q1(c)–(f)，17 分，约 20 分钟。
@@ -477,6 +513,8 @@ status: 已完成
 >
 > 容易错：(e) 看到 0.817 超过 0.780，就答 No。
 
+出处：L20 [[L20 CPU 调度（下）#^cpu-utilization|CPU 利用率]]、[[L20 CPU 调度（下）#^rms-bound|RMS 的上界]]、[[L20 CPU 调度（下）#^wcrt-steps|一个任务最久要多久]]、[[L20 CPU 调度（下）#^redesign-options|改设计的四种改法]]。
+
 ### 20 画两种多核 Cache 组织
 
 2024-25 卷 Q4(c)(i)，4 分，约 5 分钟。
@@ -491,3 +529,5 @@ status: 已完成
 > - **Result**: shared L2 is **faster** on an L1 miss, and the external bus is left free for main memory and I/O.
 >
 > 容易错：两张图画得一样。要先画一个框当芯片，独占 L1 的 L2 在框外，共享 L2 的 L2 在框内。
+
+出处：L17 [[L17 多核计算机#^four-cache-organisations|四种组织的图]]、[[L17 多核计算机#^dedicated-vs-shared|两种组织对照]]。
