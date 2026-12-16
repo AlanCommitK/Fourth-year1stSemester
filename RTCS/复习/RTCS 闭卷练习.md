@@ -5,8 +5,8 @@ status: 已完成
 # RTCS 闭卷练习
 
 > [!info] 怎么用
-> 四份卷里要算、要画、要写程序的题，每一类放一道。只露题目，答案折在题目下面。
-> 前 9 类考过两份卷以上，按 1 分约 1.2 分钟算，一共约 80 分钟；后面的各考过一次，最后一道是地址程序里最大的一题。
+> 四份卷里要算、要画、要写程序的题，主要的类型各放一道。只露题目，答案折在题目下面。
+> 前 9 类考过两份卷以上，按 1 分约 1.2 分钟算，一共约 80 分钟。
 
 ## 考过两份卷以上的
 
@@ -23,15 +23,15 @@ status: 已完成
 >    0.5625 × 2 = 1.125 → 1, 0.125 × 2 = 0.25 → 0, 0.25 × 2 = 0.5 → 0, 0.5 × 2 = 1 → 1. So 0.5625 = 0.1001₂.
 >    45.5625 = **101101.1001₂**.
 > 3. **Normalise**: 101101.1001₂ = **1.011011001₂ × 2⁵**, so e = 5.
-> 4. **Biased exponent**: E = 5 + 127 = 132 = **10000100₂**.
+> 4. **Biased exponent**: E = 5 + 127 = 132 = 128 + 4 = **10000100₂**.
 > 5. **Mantissa**: drop the leading 1 and pad with zeros to 23 bits: **01101100100000000000000**.
 >
 > Result: **1 10000100 01101100100000000000000**, which is C2364000 in hex.
 >
 > 容易错的三处：
-> - 负数只把 S 写成 1，其余按绝对值算，不取补码；
-> - 阶码写 5 + 127 = 132，不写 5；
-> - 尾数不写小数点前面的那个 1。
+> - 把负数取成补码。正负只由 S 表示，其余按绝对值写；
+> - 阶码写成 5。要写 5 + 127 = 132；
+> - 把小数点前面的那个 1 也写进尾数。那个 1 不存。
 
 ### 2 平均 CPI、MIPS、执行时间
 
@@ -226,13 +226,13 @@ status: 已完成
 > A 0–5, D 5–10, C 10–20, A 20–25, B 25–30, **D 30–35 (pre-empts B)**, B 35–40, A 40–45, C 45–55, idle 55–60, A 60–65, D 65–70, B 70–80, A 80–85, C 85–90, **D 90–95 (pre-empts C)**, C 95–100, A 100–105, idle 105–120.
 > **All jobs meet their deadlines.**
 
-## 只考过一次的
+## 其余的
 
 ### 10 两级 Cache 的平均访存时间
 
 2024-25 卷 Q2(b)(ii)(iii)，12 分，约 14 分钟。
 
-> b) The CPU in this health monitoring system has a two-level cache hierarchy. The **L1** cache has an access time of **1 cycle**, while the **L2** cache has an access time of **5 cycles**. The **main memory** access time is **100 cycles**. The miss rate for the L1 cache is **10%**, and the miss rate for the L2 cache (**on an L1 miss**) is **20%**. The system is executing instructions at a clock speed of **2 GHz**.
+> b) The CPU in this health monitoring system has a two-level cache hierarchy. The **L1** cache has an access time of **1 cycle**, while the **L2** cache has an access time of **5 cycles**. The **main memory** access time is **100 cycles**. The miss rate for the L1 cache is **10%**, and the miss rate for the L2 cache (on an L1 miss) is **20%**. The system is executing instructions at a clock speed of **2 GHz**.
 > ii) Calculate the **average memory access time (AMAT)**. [6]
 > iii) If the system executes **500 million** memory access instructions, how much time (in seconds) will the CPU spend on memory access? [6]
 
@@ -264,8 +264,10 @@ status: 已完成
 > **(iii)** Each byte takes 2 μs instead of 8 μs, which saves 16 × 6 = 96 μs: 220 − 96 = 124 μs. Fraction = 500 × 124 μs = 0.062 = **6.2%**.
 >
 > 容易错：(ii) 加 16 个字节。100 μs 里已经搬了第 1 个字节，只多出 15 个。
+>
+> 8 KB/s 按 8192 字节算，得 81.9%、11.3%、6.3%；写明取法就行。
 
-### 12 归一化以后求平均
+### 12 算术平均与几何平均
 
 2023 卷 Q1(c)，12 分，约 14 分钟。
 
@@ -285,14 +287,17 @@ status: 已完成
 >
 > **(i)** Use the **total execution time**: A = 60 s, B = 90 s, C = 60 s, so **B is the slowest**. It is **what the user actually waits for**, it already includes **instruction count, CPI and clock rate**, and it **needs no reference machine**.
 >
-> **(ii)** Divide each time by the reference machine's time on the same benchmark, then take the arithmetic mean.
+> **(ii)** Divide each time by the reference machine's time on the same benchmark, then take the arithmetic mean. **The larger the mean, the slower the machine.**
 > - Reference A: A = 1, B = (0.5 + 2) / 2 = **1.25**, C = (2 + 0.5) / 2 = **1.25**.
 > - Reference B: A = (2 + 0.5) / 2 = **1.25**, B = 1, C = (4 + 0.25) / 2 = **2.125**.
 > - Slowest: B and C (equal) with reference A; **C** with reference B.
 > - **Misleading**: the ranking **changes with the reference machine**.
 >
+> 反过来写成"参考机的时间除以本机的时间"也可以，几个平均数不变，但数越大越快：以 A 为参考，最慢的是 A；以 B 为参考，最慢的是 B。结论仍是 misleading。所以卷上先写明谁除以谁。
+>
 > **(iii)** Take the geometric mean of the same ratios.
-> - Reference A: 1, √(0.5 × 2) = **1**, √(2 × 0.5) = **1**. Reference B: √(2 × 0.5) = **1**, 1, √(4 × 0.25) = **1**.
+> - Reference A: A = 1, B = √(0.5 × 2) = **1**, C = √(2 × 0.5) = **1**.
+> - Reference B: A = √(2 × 0.5) = **1**, B = 1, C = √(4 × 0.25) = **1**.
 > - Slowest: none, **all three are equal**.
 > - **Realistic**: the result **does not change with the reference machine**. It compares relative speed only; in total time B is still the slowest.
 
@@ -327,7 +332,7 @@ status: 已完成
 > | A000 RETURN | 6022 | 8052 |
 > | 8FFF RETURN | 空 | 6022 |
 >
-> 容易错：进栈的是 CALL 下一条指令的地址 6022，不是 CALL 自己的地址 6020。
+> 容易错：把 CALL 自己的地址 6020 当成进栈的值。进栈的是 CALL 后面那条指令的地址 6022。
 
 ### 14 写信号的宽度与等待态
 
@@ -368,7 +373,7 @@ status: 已完成
 
 > (d) A particular system is controlled by an operator through commands entered from a keyboard. The average number of commands entered in an **8-hour** interval is **60**.
 > (i) In the current design, the processor **scans the keyboard every 100 ms**. How many times will the keyboard be checked in an 8-hour period? [2]
-> (ii) As an embedded system engineer, do you think the approach used in part d(i) is the **optimum method** for this system? If your answer is Yes, justify. If your answer is No, **propose a better approach** (s). [3]
+> (ii) As an embedded system engineer, do you think the approach used in part d(i) is the **optimum method** for this system? If your answer is Yes, justify. If your answer is No, propose a better approach (s). [3]
 
 > [!example]- 答案
 > - **(i)** 8 h = 8 × 3600 = 28 800 s, and 28 800 / 0.1 = **288 000 times**.
@@ -384,8 +389,8 @@ status: 已完成
 > Tell **which data hazard** will occur and **how it will be addressed**. **Draw a diagram** showing execution of instructions in 5-pipeline stages in different clock cycles. [4]
 
 > [!example]- 答案
-> - Hazard: **read after write (RAW)**. ADD writes A_reg in its WO stage (cycle 5), but SUB needs A_reg in its FO stage.
-> - SUB **stalls for two clock cycles** until ADD has written A_reg. **Forwarding** can remove the stall.
+> - Hazard: **read after write (RAW)**. ADD writes A_reg in its WO stage (cycle 5), but SUB would read it in its FO stage in cycle 4, **before the new value is written**.
+> - SUB **stalls for two clock cycles**, so its FO moves from cycle 4 to cycle 6. **Forwarding** ADD's result from its EI stage straight to SUB's EI stage can remove the stall.
 >
 > | Clock cycle | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 > | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -438,4 +443,51 @@ status: 已完成
 > ADD  Y, Y, C ; Y ← Y + C
 > ```
 >
-> 写完代小数字检查：A = 1、B = 2、C = 3、x = 2 时，Y 应当是 11。
+> 写完代小数字检查：A = 2、B = 3、C = 4、x = 5 时，Y 应当是 50 + 15 + 4 = 69。
+
+### 19 汽车上的三个任务
+
+2024-25 卷 Q1(c)–(f)，17 分，约 20 分钟。
+
+> You are tasked with designing a real-time system for an autonomous vehicle, where the **object detection** task must be completed within a strict deadline of **20 milliseconds** to avoid collision. The system uses **Rate Monotonic Scheduling (RMS)** to manage **three periodic tasks**, one of which is object detection.
+> - Task A: Period = 10 ms, Execution time = 3 ms
+> - Task B: Period = 20 ms, Execution time = 5 ms
+> - Task C: Period = 30 ms, Execution time = 8 ms
+>
+> c) Calculate the **total CPU utilization** when running these three tasks. [5]
+> d) Calculate the **schedulability bound** when using Rate Monotonic Scheduling (RMS) to manage these three periodic tasks? [3]
+> e) Can the **object detection** task in the given system be completed without missing its deadline? If yes, justify your answer with a clear explanation. If not, give reason. [4]
+> f) **Redesign or optimize** the system so that all tasks meet their deadlines. [5]
+
+> [!example]- 答案
+> **c)** $U = \dfrac{3}{10} + \dfrac{5}{20} + \dfrac{8}{30} = 0.300 + 0.250 + 0.267 =$ **0.817 (81.7%)**.
+>
+> **d)** $U_L = n(2^{1/n} - 1) = 3 \times (2^{1/3} - 1) =$ **0.780 (78.0%)**.
+>
+> **e)** **Yes**.
+> - Object detection is **Task B**, because its period equals the 20 ms deadline.
+> - $U = 0.817$ is above 0.780, but the bound is **only a sufficient condition**, so this **does not prove a missed deadline**.
+> - A shorter period means a higher priority, so **only Task A can delay Task B**. In the **worst case**, A and B are released together: A runs 0–3 ms, then B runs 3–8 ms. B needs at most **8 ms ≤ 20 ms**.
+>
+> **f)** The tasks already meet their deadlines, but the utilization test **cannot guarantee it**. Any one of these changes gives a guarantee:
+> - **Reduce the execution time** of Task C from 8 ms to 6 ms: $U = 0.75 \le 0.780$.
+> - **Lengthen the period** of Task C from 30 ms to 40 ms, if the application allows: $U = 0.75 \le 0.780$.
+> - Use a **faster processor**, at least 1.05 times as fast: $U = 0.817/1.05 \approx 0.778 \le 0.780$.
+> - **Switch to EDF**: the bound becomes 1, and $0.817 \le 1$.
+>
+> 容易错：(e) 看到 0.817 超过 0.780，就答 No。
+
+### 20 画两种多核 Cache 组织
+
+2024-25 卷 Q4(c)(i)，4 分，约 5 分钟。
+
+> (c) A multicore processor, also known as a chip multiprocessor, combines two or more processing units (called cores) on a single piece of silicon (called a die). Answer the following question:
+> (i) **Using a diagram**, schematically compare the general organization of multicore systems, focusing on **chip integration** and the **interaction of the L2 cache with other components** in both the "**Dedicated L1 Cache**" and "**Shared L2 Cache**" organizations. [4]
+
+> [!example]- 答案
+> ![[L17 独占 L1 与共享 L2.png]]
+> - **Chip integration**: in both, every core has its own L1 instruction cache and L1 data cache on the chip. With **dedicated L1**, the **L2 is off-chip**; with **shared L2**, the **L2 is also on the chip**.
+> - **Interaction of the L2 cache**: in both, all the cores share one L2. With dedicated L1, an L1 miss **goes over the external bus** to the off-chip L2; I/O is on the same bus, and main memory is behind the L2. With shared L2, an L1 miss is **served on the chip**, and the L2 connects the chip to main memory and I/O.
+> - **Result**: shared L2 is **faster** on an L1 miss, and the external bus is left free for main memory and I/O.
+>
+> 容易错：两张图画得一样。要先画一个框当芯片，独占 L1 的 L2 在框外，共享 L2 的 L2 在框内。
