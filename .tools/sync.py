@@ -310,6 +310,9 @@ FENCE_RE = re.compile(r"^```.*?^```", re.S | re.M)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 
 
+CIRCLE_RE = re.compile(r"(?<!=)==(?!=)")
+
+
 def strip_code(text: str) -> str:
     """挖掉代码块，但保留行数，这样报出的行号仍然对得上原文。"""
     text = FENCE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
@@ -590,8 +593,18 @@ def main():
             skipped += s
             if p:
                 print(f"  {rule.name}: {len(p)} 个文件")
+        # RTCS 复习期间，笔记里的 ==…== 是作者圈出来的疑问和批注，不发布：
+        # 带圈注的那一篇这次不更新，仓库里保留上一版。只管 RTCS，别的课照常。
+        keep = set(plan.keys())
+        circled = [d for d, src in plan.items()
+                   if "RTCS" in d.parts and src.suffix.lower() == ".md"
+                   and CIRCLE_RE.search(strip_code(read_text(src)))]
+        for d in circled:
+            del plan[d]
         added, updated = apply_plan(plan, args.dry_run)
-        removed = prune(managed_roots, set(plan.keys()), args.dry_run)
+        removed = prune(managed_roots, keep, args.dry_run)
+        for d in circled:
+            print(f"   有圈注，这次不更新：{d.name}")
         print(f"\n同步{'（预演）' if args.dry_run else ''}："
               f"新增 {len(added)}、更新 {len(updated)}、删除 {len(removed)}")
         for label, items in (("新增", added), ("更新", updated), ("删除", removed)):
