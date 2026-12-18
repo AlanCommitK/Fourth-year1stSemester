@@ -236,7 +236,8 @@ status: 已完成
 > [!example]- 答案
 > **(ii)** $U = \dfrac{5}{20} + \dfrac{10}{60} + \dfrac{10}{40} + \dfrac{5}{30} = \dfrac{5}{6} \approx$ **0.833 (83.3%)**.
 >
-> **(iii)** **Priorities** (shorter period = higher priority): **A > D > C > B**. The **hyperperiod** is the least common multiple of 20, 30, 40 and 60, i.e. **120**.
+> **(iii)** **Priorities** (shorter period = higher priority): **A > D > C > B**. 
+> The **hyperperiod** is the least common multiple of 20, 30, 40 and 60, i.e. **120**.
 > ![[L20 2022 卷 Q4(c) 的 RMS 调度.png]]
 > 卷上画最下面那一行就够，时刻标清楚：
 > A 0–5, D 5–10, C 10–20, A 20–25, B 25–30, **D 30–35 (pre-empts B)**, B 35–40, A 40–45, C 45–55, idle 55–60, A 60–65, D 65–70, B 70–80, A 80–85, C 85–90, **D 90–95 (pre-empts C)**, C 95–100, A 100–105, idle 105–120.
