@@ -16,10 +16,10 @@ status: 已完成
 
 | 手册目标 | 对应讲义 | 这次要用的 MATLAB 函数 |
 | --- | --- | --- |
-| Setting up control problems in MATLAB | [[A-II 系统响应与稳定性#4 第二次压缩：拉普拉斯把卷积换成乘法\|传递函数]] | `conv`、`tf`、`feedback`、`step`、`residue`、`pole`、`zero` |
-| Evaluate complex function via vectors | [[A-III 增益、根轨迹与系统特性#1 工具：复变函数的值就是一组向量\|向量法]] | `evalfr`、`abs`、`angle`、`rad2deg` |
+| Setting up control problems in MATLAB | [[A-II 系统响应与稳定性#3 传递函数\|传递函数]] | `conv`、`tf`、`feedback`、`step`、`residue`、`pole`、`zero` |
+| Evaluate complex function via vectors | [[A-III 增益、根轨迹与系统特性#1 工具：用向量算复变函数的值\|向量法]] | `evalfr`、`abs`、`angle`、`rad2deg` |
 | Create and analyse Root Locus plots | [[A-III 增益、根轨迹与系统特性#4 根轨迹的两个条件\|根轨迹]] | `rlocus`、`rlocfind`、`sgrid` |
-| Create and analyse frequency domain plots | [[A-II 系统响应与稳定性#6 频率响应：传递函数在虚轴上的取值\|频率响应]] | 本次手册里其实没出现（见下） |
+| Create and analyse frequency domain plots | [[A-II 系统响应与稳定性#6 频率响应\|频率响应]] | 本次手册里其实没出现（见下） |
 
 **第四条目标在正文里没有对应练习。** 手册的 §3 到 §5 只涉及阶跃响应、向量求值和根轨迹，`bode`、`nyquist` 一次都没出现。所以它要么是后面某次实验的内容被提前写进了目标清单，要么是这次课堂上老师会临时加。值得留意。
 

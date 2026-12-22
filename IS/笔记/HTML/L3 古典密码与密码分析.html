@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L3 古典密码与密码分析 · IS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+/* ---------- 侧栏目录 ---------- */
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+/* ---------- 正文 ---------- */
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; letter-spacing:-.005em; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+pre{background:var(--surface2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:.9rem 1.1rem; overflow-x:auto; max-width:74ch; font-size:14.5px; line-height:1.75}
+pre code{background:none; padding:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em; font-style:normal}
+/* ---------- 盒子 ---------- */
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85}
+.box p:last-child,.box ul:last-child,.box ol:last-child,.box pre:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+/* ---------- 表 ---------- */
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; letter-spacing:.04em; color:var(--muted); font-weight:600;
+  border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+/* ---------- 数学 ---------- */
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+.sqrt{border-top:1.2px solid currentColor; padding:0 .2em}
+/* ---------- 图 ---------- */
+figure{margin:1.8rem 0; max-width:100%}
+figure svg{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+figcaption{font-size:14px; color:var(--muted); margin-top:.6rem; max-width:70ch}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.tool table{margin:0 0 .8rem; font-size:15px}
+.row{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.9rem}
+.row label{font-size:14px; color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.35rem .55rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text)}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.x{border:none; background:none; color:var(--faint); padding:.2rem .4rem; font-size:16px}
+.btn.x:hover{color:var(--warn)}
+.steps{font-size:15px; line-height:2}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; margin-right:.5rem}
+.steps div{margin:.4rem 0}
+.result{background:var(--surface2); border-radius:8px; padding:.7rem 1rem; margin-top:.9rem; font-size:15px}
+.bad{color:var(--warn)} .good{color:var(--ok)}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.8rem; margin-top:.8rem}
+.three div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace}
+/* ---------- 速记 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+footer a{color:var(--accent)}
+/* ---------- 窄屏 ---------- */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media print{
+  nav{display:none} .wrap{display:block} main{padding:0}
+  details.box{border:1px solid #ccc} details.box>*{display:block !important}
+  .tool{display:none}
+}
+
+/* ---------- 交互件排版补充（与控制课 build.py 相同的一组） ---------- */
+.panes{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:.9rem; margin:.7rem 0}
+.panes>div>svg,.toolfig>svg{border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+input[type=range]{width:min(250px,100%); vertical-align:middle; accent-color:var(--accent)}
+.rv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:600;
+    color:var(--accent); min-width:2.2rem; display:inline-block}
+.tool .tw{margin:.6rem 0}
+.tool table{font-size:14px}
+.ctl{display:inline-flex; align-items:center; gap:.5rem; flex:0 0 auto}
+.ctl>label{white-space:nowrap}
+figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+/* ---------- 本课补充 ---------- */
+.m .up{font-style:normal}
+main a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent-bg)}
+main a:hover{border-bottom-color:var(--accent)}
+textarea{font:inherit; font-size:14.5px; padding:.4rem .55rem; width:100%; resize:vertical;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
+.tool input[type=text]{max-width:100%}
+.tool .three .val{font-size:1.1rem}
+main code{overflow-wrap:anywhere}
+@media print{ details.box::details-content{content-visibility:visible; display:block} details.box>summary::before{content:""} }
+.chk{display:inline-flex; align-items:center; gap:.35rem; font-size:14px; color:var(--muted)}
+</style>
+<style>
+/* ---------- 精简版：只留交互件 ---------- */
+.wrap.solo{grid-template-columns:minmax(0,1fr); max-width:930px}
+main>p.tooldesc{max-width:78ch; margin:0 0 .2rem; color:var(--muted); font-size:15.5px}
+main>p.tooldesc+.tool{margin-top:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">IS · L3</div>
+  <div class="tt">古典密码与密码分析</div>
+  <div class="toc">
+<a href="#sec1">1 · 凯撒</a>
+<a href="#sec2">2 · Playfair</a>
+<a href="#sec3">3 · Vigenère</a>
+<a href="#sec4">4 · Kasiski</a>
+<a href="#sec5">5 · 一次一密</a>
+<a href="#sec6">6 · 栅栏</a>
+<a href="#sec7">7 · 列换位</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <h1>L3 古典密码与密码分析</h1>
+  <p>《L3 古典密码与密码分析》里每种密码都可以在这里输入自己的文字，一步一步看加密、解密的过程：凯撒、Playfair、Vigenère 与 Kasiski 检验、一次一密、栅栏、列换位。</p>
+</header>
+
+<h2 id="sec1"><span class="n">1</span>凯撒密码：加密、解密、试遍 25 个 k</h2>
+<p class="tooldesc">输入一段英文、拖动 k，逐个字母列出“编号加 k 再模 26”的算式；两张柱状图是明文和密文的字母频率（密文那张是明文那张整体右移 k 格），最下面的按钮把 25 个 k 全试一遍，按与英文字母频率的接近程度 χ² 排序（越小越像英文）。对应讲义 3.1「每个字母往后数 k 个」、3.2「25 个密钥，挨个试就破了」。</p>
+<div class="tool" id="csTool">
+  <div class="row">
+    <span class="ctl"><label>方向</label>
+    <select id="csDir" onchange="csGo()"><option value="enc">加密：明文 → 密文</option><option value="dec">解密：密文 → 明文</option></select></span>
+    <span class="ctl"><label>密钥 k</label>
+    <input type="range" id="csK" min="1" max="25" step="1" value="3" oninput="csGo()">
+    <span class="rv" id="csKv">3</span></span>
+  </div>
+  <div class="row">
+    <label>输入</label>
+    <input type="text" id="csIn" value="meet me after the toga party" style="width:30rem;max-width:calc(100% - 3.8rem)" oninput="csGo()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="csSet('meet me after the toga party',3,'enc')">toga party，k = 3</button>
+    <button class="btn" onclick="csSet('glasgow',5,'enc')">glasgow，k = 5</button>
+    <button class="btn" onclick="csSet('XJHZWNYD',5,'dec')">解 XJHZWNYD，k = 5</button>
+    <button class="btn" onclick="csSet('QPYCKMG',1,'dec')">QPYCKMG（再试遍 25 个 k）</button>
+    <button class="btn" onclick="csSet(LAB_TEXT,16,'enc')">一段长英文，k = 16</button>
+  </div>
+  <div class="result" id="csOut"></div>
+  <div class="panes"><div id="csFreqP"></div><div id="csFreqC"></div></div>
+  <div class="row" style="margin-top:.6rem"><button class="btn" onclick="csBrute()">暴力破解：对这段密文试遍 k = 1…25</button></div>
+  <div class="tw" id="csBrute"></div>
+</div>
+
+<h2 id="sec2"><span class="n">2</span>Playfair 密码：造矩阵，一对一对地换</h2>
+<p class="tooldesc">输入关键词和明文（或密文），先列出两两分组的结果和插 x、补 x 的地方，再在 5×5 矩阵上一对一对地走：蓝框是当前一对，绿色虚线框是换成的字母，右边写明是同一行、同一列还是矩形；行、列都从 1 数。对应讲义 5.1「一次换一对字母：Playfair 密码」。</p>
+<div class="tool" id="pfTool">
+  <div class="row">
+    <span class="ctl"><label>关键词</label><input type="text" id="pfKey" value="glasgow" style="width:10rem;max-width:calc(100% - 3.8rem)" oninput="pfBuild()"></span>
+    <span class="ctl"><label>方向</label>
+    <select id="pfDir" onchange="pfBuild()"><option value="enc">加密</option><option value="dec">解密</option></select></span>
+    <span class="ctl"><label>填充</label>
+    <select id="pfFill" onchange="pfBuild()" style="max-width:calc(100vw - 8rem)"><option value="x">一律插 X（可能得 XX）</option><option value="q">字母本身是 X 时改用 Q</option></select></span>
+  </div>
+  <div class="row">
+    <label>输入</label><input type="text" id="pfIn" value="jack will meet you" style="width:18rem;max-width:calc(100% - 3.8rem)" oninput="pfBuild()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="pfSet('glasgow','jack will meet you','enc')">jack will meet you</button>
+    <button class="btn" onclick="pfSet('glasgow','QC DI CF AV OH CZ MZ ZS VY','dec')">解 QC DI CF AV OH CZ MZ ZS VY</button>
+    <button class="btn" onclick="pfSet('glasgow','ux','enc')">ux 同一行</button>
+    <button class="btn" onclick="pfSet('glasgow','ia','enc')">ia 同一列</button>
+    <button class="btn" onclick="pfSet('glasgow','lx','enc')">lx 矩形</button>
+    <button class="btn" onclick="pfSet('glasgow','balloon','enc')">balloon（ll 中间插 x）</button>
+    <button class="btn" onclick="pfSet('glasgow','box','enc','x')">box（落单的是 x）</button>
+    <button class="btn" onclick="pfSet('glasgow','taxxi','enc','x')">taxxi（两个 x 相邻）</button>
+  </div>
+  <div class="result" id="pfPre" style="margin-top:0"></div>
+  <div class="panes"><div id="pfMat" style="max-width:340px"></div><div><div class="result" id="pfInfo" style="margin-top:0"></div></div></div>
+  <div class="row">
+    <button class="btn" onclick="pfStep(-99)">⏮ 从头</button>
+    <button class="btn" onclick="pfStep(-1)">◀ 上一对</button>
+    <button class="btn" onclick="pfStep(1)">下一对 ▶</button>
+    <button class="btn" onclick="pfAll()">全部 ⏭</button>
+  </div>
+  <div class="result" id="pfOut"></div>
+</div>
+
+<h2 id="sec3"><span class="n">3</span>Vigenère 密码：关键词写在明文上方，逐列相加</h2>
+<p class="tooldesc">输入关键词和明文（或密文），表格逐列列出关键词字母、往后数几位、明文和密文；勾上“高亮明文字母”并填一个字母，能看到同一个明文字母在不同位置变成不同的密文字母。对应讲义 5.2「轮流用几个凯撒：Vigenère 密码」。</p>
+<div class="tool" id="vgTool">
+  <div class="row">
+    <span class="ctl"><label>关键词</label><input type="text" id="vgKey" value="deceptive" style="width:9rem;max-width:calc(100% - 3.8rem)" oninput="vgGo()"></span>
+    <span class="ctl"><label>方向</label>
+    <select id="vgDir" onchange="vgGo()"><option value="enc">加密</option><option value="dec">解密</option></select></span>
+    <span class="ctl"><label class="chk"><input type="checkbox" id="vgHiOn" checked onchange="vgGo()">高亮明文字母</label>
+    <input type="text" id="vgHi" value="e" maxlength="1" style="width:2.6rem" oninput="vgGo()" aria-label="要高亮的明文字母"></span>
+  </div>
+  <div class="row">
+    <label>输入</label><input type="text" id="vgIn" value="we are discovered save yourself" style="width:22rem;max-width:calc(100% - 3.8rem)" oninput="vgGo()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="vgSet('deceptive','we are discovered save yourself','enc')">deceptive：we are discovered…</button>
+    <button class="btn" onclick="vgSet('KEY','security','enc')">KEY 加密 security</button>
+    <button class="btn" onclick="vgSet('KEY','QPYCKMG','dec')">KEY 解密 QPYCKMG</button>
+    <button class="btn" onclick="vgToKasiski()">把这段密文送去 Kasiski ↓</button>
+  </div>
+  <div class="tw" id="vgTable"></div>
+  <div class="result" id="vgOut"></div>
+</div>
+
+<h2 id="sec4"><span class="n">4</span>Kasiski 检验：重复片段的距离与公因数</h2>
+<p class="tooldesc">输入一段 Vigenère 密文，找出所有三个字母以上的重复片段，列出位置（从 1 数）和相距多远，再求这些距离的最大公因数，作为周期 m 的候选；上一个工具的“送去 Kasiski”按钮可以把它的密文直接送过来。对应讲义 5.2「关键词一重复，就漏出周期」。</p>
+<div class="tool" id="ksTool">
+  <textarea id="ksIn" rows="2" oninput="ksGo()" aria-label="Vigenère 密文">ZICVTWQNGRZGVTWAVZHCQYGLMGJ</textarea>
+  <div class="row" style="margin-top:.5rem">
+    <button class="btn" onclick="ksSet('ZICVTWQNGRZGVTWAVZHCQYGLMGJ')">deceptive 例的密文</button>
+  </div>
+  <div id="ksText"></div>
+  <div class="result" id="ksOut"></div>
+</div>
+
+<h2 id="sec5"><span class="n">5</span>一次一密：任给一段明文，都有一把密钥对得上</h2>
+<p class="tooldesc">密文默认是讲义里那段 18 个字母的 JZUIEOTGSDQQOIILUS；输入任意一段同样长的明文，逐位算 K = (C − p) mod 26，就得到一把能产生这段密文的密钥。对应讲义 6.3「为什么破不了」。</p>
+<div class="tool" id="otTool">
+  <div class="row">
+    <label>密文</label><input type="text" id="otC" value="JZUIEOTGSDQQOIILUS" style="width:15rem;max-width:calc(100% - 3.8rem)" oninput="otGo()">
+  </div>
+  <div class="row">
+    <label>明文</label><input type="text" id="otP" value="meet me at the library" style="width:20rem;max-width:calc(100% - 3.8rem)" oninput="otGo()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="otSet('meet me at the library')">meet me at the library</button>
+    <button class="btn" onclick="otSet('attack at dawn friday')">attack at dawn friday</button>
+    <button class="btn" onclick="otSet('cancel the attack now')">随便一句：cancel the attack now</button>
+  </div>
+  <div class="tw" id="otTable"></div>
+  <div class="result" id="otOut"></div>
+</div>
+
+<h2 id="sec6"><span class="n">6</span>栅栏密码：沿之字形写，一行一行读</h2>
+<p class="tooldesc">输入明文、拖动深度（行数），图上画出每个字母落在哪一行，右上角的小号数字是它在密文里的位置，下面逐行读出密文。对应讲义 7.1「栅栏密码」。</p>
+<div class="tool" id="rfTool">
+  <div class="row">
+    <span class="ctl"><label>深度</label>
+    <input type="range" id="rfD" min="2" max="8" step="1" value="2" oninput="rfGo()">
+    <span class="rv" id="rfDv">2</span></span>
+    <button class="btn" onclick="rfSet('meet me after the toga party',2)">toga party，深度 2</button>
+    <button class="btn" onclick="rfSet('information security',3)">information security，深度 3</button>
+  </div>
+  <div class="row">
+    <label>明文</label><input type="text" id="rfIn" value="meet me after the toga party" style="width:22rem;max-width:calc(100% - 3.8rem)" oninput="rfGo()">
+  </div>
+  <div class="toolfig" id="rfFig"></div>
+  <div class="result" id="rfOut"></div>
+</div>
+
+<h2 id="sec7"><span class="n">7</span>列换位：按行写入，按数字的顺序读列</h2>
+<p class="tooldesc">密钥是写在每一列上方的数字（1 到 n 各用一次，用空格隔开），表示这一列第几个读出；输入明文，按行填进矩形、末尾补 x、y、z，再按 1、2、3……的顺序读列。勾上“双重换位”，把输出用同一个密钥再做一遍。对应讲义 7.2「列换位」、7.3「做两遍：双重换位」。</p>
+<div class="tool" id="ctTool">
+  <div class="row">
+    <span class="ctl"><label>列密钥</label><input type="text" id="ctKey" value="2 5 7 1 3 6 4" style="width:9rem;max-width:calc(100% - 3.8rem)" oninput="ctGo()"></span>
+    <label class="chk"><input type="checkbox" id="ctDbl" onchange="ctGo()">双重换位</label>
+  </div>
+  <div class="row">
+    <label>明文</label><input type="text" id="ctIn" value="we are discovered flee at once" style="width:20rem;max-width:calc(100% - 3.8rem)" oninput="ctGo()">
+    <button class="btn" onclick="ctSet('2 5 7 1 3 6 4','we are discovered flee at once',false)">2 5 7 1 3 6 4：we are discovered flee at once</button>
+    <button class="btn" onclick="ctSet('4 3 1 2 5 6 7','attack postponed until two am',true)">双重换位：4 3 1 2 5 6 7，attack postponed until two am</button>
+  </div>
+  <div class="result" id="ctOut"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ============================================================================
+   widgets-l2.js — IS L2《古典密码与密码分析》学习页的全部交互件
+   上半部分是纯函数（可在 Node 里单测），下半部分是渲染。
+   配色规则照模板：中性元素 currentColor + opacity；强调色硬编码 #2F6F8F；
+   其余语义色在绘制时用 getComputedStyle 从 CSS 变量读。
+   ==========================================================================*/
+
+/* ---------------------------------------------------------------- 纯函数 */
+
+/* 一般英文字母频率（%），a…z。Stallings 第 3 章图 3.5 所用数据（Lewand 2000），
+   与实验程序 english_frequency.m 同一组数。 */
+var ENG = [8.167,1.492,2.782,4.253,12.702,2.228,2.015,6.094,6.966,0.153,
+           0.772,4.025,2.406,6.749,7.507,1.929,0.095,5.987,6.327,9.056,
+           2.758,0.978,2.360,0.150,1.974,0.074];
+
+/* 实验手册给的明文（Stallings 第 3 章开头一段，634 个字母）。用作频率攻击的样本。 */
+var LAB_TEXT = 'In this section and the next, we examine a sampling of what might be called classical encryption techniques. A study of these techniques enables us to illustrate the basic approaches to symmetric encryption used today and the types of cryptanalytic attacks that must be anticipated. The two basic building blocks of all encryption techniques are substitution and transposition. We examine these in the next two sections. Finally, we discuss a system that combines both substitution and transposition. A substitution technique is one in which the letters of plaintext are replaced by other letters or by numbers or symbols. If the plaintext is viewed as a sequence of bits, then substitution involves replacing plaintext bit patterns with ciphertext bit patterns.';
+
+function mod26(n){ return ((n % 26) + 26) % 26; }
+function onlyLetters(s){ return String(s).toUpperCase().replace(/[^A-Z]/g, ''); }
+function L2N(ch){ return ch.toUpperCase().charCodeAt(0) - 65; }
+function N2U(n){ return String.fromCharCode(65 + mod26(n)); }
+function N2L(n){ return String.fromCharCode(97 + mod26(n)); }
+function isLetter(ch){ return /[A-Za-z]/.test(ch); }
+function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a; }
+function divisors(n){ var r = []; for(var i = 1; i <= n; i++) if(n % i === 0) r.push(i); return r; }
+
+/** 凯撒：加密输出大写、解密输出小写（课件约定：明文小写、密文大写）；非字母原样保留 */
+function caesar(text, k, dec){
+  var s = dec ? -k : k, out = '';
+  for(var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if(isLetter(ch)) out += dec ? N2L(L2N(ch) + s) : N2U(L2N(ch) + s);
+    else out += ch;
+  }
+  return out;
+}
+function letterCounts(text){
+  var c = []; for(var i = 0; i < 26; i++) c.push(0);
+  var t = onlyLetters(text);
+  for(var j = 0; j < t.length; j++) c[L2N(t[j])]++;
+  return c;
+}
+function letterPct(text){
+  var c = letterCounts(text), n = c.reduce(function(a, b){ return a + b; }, 0);
+  return { counts: c, n: n, pct: c.map(function(x){ return n ? 100 * x / n : 0; }) };
+}
+/** χ² = Σ (O − E)² / E，E = N·q。越小越像英文。与实验程序 caesar_bruteforce.m 同一公式。 */
+function chi2(text){
+  var c = letterCounts(text), n = c.reduce(function(a, b){ return a + b; }, 0), s = 0;
+  if(!n) return Infinity;
+  for(var i = 0; i < 26; i++){ var e = n * ENG[i] / 100; s += (c[i] - e) * (c[i] - e) / e; }
+  return s;
+}
+/** 暴力破解：k = 1…25 全试，按 χ² 升序 */
+function bruteForce(cipher){
+  var r = [];
+  for(var k = 1; k <= 25; k++){ var d = caesar(cipher, k, true); r.push({ k: k, text: d, chi: chi2(d) }); }
+  r.sort(function(a, b){ return a.chi - b.chi || a.k - b.k; });
+  return r;
+}
+/** 字母按出现次数降序；同次数按字母表顺序（与 MATLAB sort 'descend' 的稳定排序一致） */
+function rankLetters(text){
+  var c = letterCounts(text), arr = [];
+  for(var i = 0; i < 26; i++) arr.push({ i: i, n: c[i] });
+  arr.sort(function(a, b){ return b.n - a.n || a.i - b.i; });
+  return arr;
+}
+
+/* ---- Playfair ---- */
+var PF_ALPHA = 'ABCDEFGHIKLMNOPQRSTUVWXYZ';            // 25 个字母，无 J
+function pfMatrix(kw){
+  var seq = onlyLetters(kw).replace(/J/g, 'I') + PF_ALPHA, m = '';
+  for(var i = 0; i < seq.length; i++) if(m.indexOf(seq[i]) < 0) m += seq[i];
+  return m;                                             // 长 25，按行展开
+}
+/** 预处理。qfill=false 为手册模式（字母本身是 X 时照样插/补 X，得 XX）；
+    qfill=true 为变通约定（仅这种情况改用 Q）。返回 [{a,b,why}]，why: ''|'dup'|'tail' */
+function pfPrepare(text, qfill){
+  var t = onlyLetters(text).replace(/J/g, 'I'), pairs = [], i = 0, n = t.length;
+  while(i < n){
+    var a = t[i];
+    if(i === n - 1 || t[i + 1] === a){
+      var f = (a === 'X' && qfill) ? 'Q' : 'X';
+      pairs.push({ a: a, b: f, why: (i === n - 1) ? 'tail' : 'dup' });
+      i += 1;
+    } else { pairs.push({ a: a, b: t[i + 1], why: '' }); i += 2; }
+  }
+  return pairs;
+}
+/** 解密的输入只做「只留字母、J→I、两两分组」，长度须为偶数 */
+function pfSplitCipher(text){
+  var t = onlyLetters(text).replace(/J/g, 'I'), pairs = [];
+  if(t.length % 2) return null;
+  for(var i = 0; i < t.length; i += 2) pairs.push({ a: t[i], b: t[i + 1], why: '' });
+  return pairs;
+}
+/** 一对字母过三条规则。同字母（XX）既同行又同列，按同行处理（与实验程序一致）。 */
+function pfPair(M, a, b, dec){
+  var p1 = M.indexOf(a), p2 = M.indexOf(b);
+  var r1 = Math.floor(p1 / 5), c1 = p1 % 5, r2 = Math.floor(p2 / 5), c2 = p2 % 5, s = dec ? 4 : 1;
+  var t1, t2, kind;
+  if(r1 === r2){ kind = 'row'; t1 = [r1, (c1 + s) % 5]; t2 = [r2, (c2 + s) % 5]; }
+  else if(c1 === c2){ kind = 'col'; t1 = [(r1 + s) % 5, c1]; t2 = [(r2 + s) % 5, c2]; }
+  else { kind = 'rect'; t1 = [r1, c2]; t2 = [r2, c1]; }
+  return { kind: kind, from: [[r1, c1], [r2, c2]], to: [t1, t2],
+           out: M[t1[0] * 5 + t1[1]] + M[t2[0] * 5 + t2[1]] };
+}
+function pfRun(M, pairs, dec){
+  return pairs.map(function(p){ return pfPair(M, p.a, p.b, dec).out; });
+}
+
+/* ---- Vigenère ---- */
+function vigenere(text, key, dec){
+  var t = onlyLetters(text), k = onlyLetters(key), out = '';
+  if(!k.length) return null;
+  for(var i = 0; i < t.length; i++){
+    var sh = L2N(k[i % k.length]);
+    out += dec ? N2L(L2N(t[i]) - sh) : N2U(L2N(t[i]) + sh);
+  }
+  return { t: t, k: k, out: out };
+}
+/** Kasiski：找长度 ≥ minLen 的极大重复片段（左右都不能再延长），返回各片段、位置（从 1 数）、间距与总 gcd */
+function kasiski(text, minLen){
+  minLen = minLen || 3;
+  var t = onlyLetters(text), n = t.length, found = {}, order = [];
+  for(var i = 0; i < n; i++){
+    for(var j = i + 1; j < n; j++){
+      if(i > 0 && t[i - 1] === t[j - 1]) continue;          // 左边还能延长，不是极大的起点
+      var L = 0; while(j + L < n && t[i + L] === t[j + L]) L++;
+      if(L < minLen) continue;
+      var s = t.substr(i, L);
+      if(!found[s]){ found[s] = { s: s, pos: [], d: [] }; order.push(s); }
+      var f = found[s];
+      if(f.pos.indexOf(i + 1) < 0) f.pos.push(i + 1);
+      if(f.pos.indexOf(j + 1) < 0) f.pos.push(j + 1);
+      f.d.push(j - i);
+    }
+  }
+  var reps = order.map(function(s){ var f = found[s]; f.pos.sort(function(a, b){ return a - b; }); return f; });
+  var g = 0; reps.forEach(function(f){ f.d.forEach(function(d){ g = gcd(g, d); }); });
+  return { n: n, reps: reps, gcd: g };
+}
+
+/* ---- 栅栏 ---- */
+function railRows(len, depth){
+  var rows = [], cyc = 2 * (depth - 1);
+  for(var i = 0; i < len; i++){ var r = i % cyc; if(r >= depth) r = cyc - r; rows.push(r); }
+  return rows;
+}
+function railFence(text, depth){
+  var t = onlyLetters(text), rows = railRows(t.length, depth), out = '', lines = [];
+  for(var r = 0; r < depth; r++){
+    var line = '';
+    for(var i = 0; i < t.length; i++) if(rows[i] === r) line += t[i];
+    lines.push(line); out += line;
+  }
+  return { t: t, rows: rows, lines: lines, out: out };
+}
+
+/* ---- 列置换 ---- */
+function parseColKey(s){
+  var k = String(s).trim().split(/[\s,，]+/).filter(function(x){ return x !== ''; }).map(Number);
+  var n = k.length;
+  if(n < 2) return null;
+  var sorted = k.slice().sort(function(a, b){ return a - b; });
+  for(var i = 0; i < n; i++) if(sorted[i] !== i + 1) return null;   // 必须是 1…n 的一个排列
+  return k;
+}
+/** 按行写入、按列标号 1、2、3… 的顺序逐列读出；不满的最后一行依次补 x y z x y z… */
+function columnar(text, key){
+  var t = onlyLetters(text).toLowerCase(), n = key.length;
+  var rows = Math.ceil(t.length / n), pad = 'xyz', padded = t, q = 0;
+  while(padded.length < rows * n){ padded += pad[q % 3]; q++; }
+  var grid = []; for(var r = 0; r < rows; r++) grid.push(padded.substr(r * n, n).split(''));
+  var cols = [];
+  for(var lab = 1; lab <= n; lab++){
+    var c = key.indexOf(lab), s = '';
+    for(var r2 = 0; r2 < rows; r2++) s += grid[r2][c];
+    cols.push(s.toUpperCase());
+  }
+  return { grid: grid, rows: rows, padN: q, cols: cols, out: cols.join('') };
+}
+
+/* ---- 一次一密（字母模 26 版本，与课件演示一致） ---- */
+function otpKey(cipher, plain){
+  var c = onlyLetters(cipher), p = onlyLetters(plain);
+  if(c.length !== p.length) return { err: true, nc: c.length, np: p.length };
+  var k = '', back = '';
+  for(var i = 0; i < c.length; i++){ k += N2U(L2N(c[i]) - L2N(p[i])); }
+  for(var j = 0; j < c.length; j++){ back += N2L(L2N(c[j]) - L2N(k[j])); }
+  return { c: c, p: p, k: k, back: back };
+}
+
+/* ===================== L2 交互件：渲染层 ===================== */
+/* 依赖 l2-core.js 的纯函数。事件一律内联绑定，函数均为顶层声明。 */
+
+var SVGNS = 'http://www.w3.org/2000/svg';
+var AC = '#2F6F8F';
+function el(id){ return document.getElementById(id); }
+function svgEl(name, attrs){
+  var e = document.createElementNS(SVGNS, name);
+  if(attrs) for(var k in attrs) if(attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function svgText(parent, x, y, str, attrs){
+  var a = attrs || {}; a.x = x; a.y = y;
+  var t = svgEl('text', a); t.textContent = str; parent.appendChild(t); return t;
+}
+/** 数字转文本，负号用 U+2212 */
+function nf(v, d){ var s = (d === undefined) ? String(v) : Number(v).toFixed(d); return s.replace(/-/g, '−'); }
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function themeColors(){
+  var cs = getComputedStyle(document.documentElement);
+  function g(n, fb){ var v = cs.getPropertyValue(n).trim(); return v || fb; }
+  return { accent: g('--accent', AC), warn: g('--warn', '#B4534B'), ok: g('--ok', '#3F8A63'),
+           exam: g('--exam', '#9A6B2F'), muted: g('--muted', '#5C6673'), faint: g('--faint', '#8A929C') };
+}
+function newSvg(w, h, label){
+  var s = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': label });
+  s.style.display = 'block'; s.style.width = '100%'; s.style.height = 'auto';
+  return s;
+}
+function mount(host, node){ host = (typeof host === 'string') ? el(host) : host; if(!host) return; host.innerHTML = ''; host.appendChild(node); }
+function abc(i){ return String.fromCharCode(97 + i); }
+function ABC(i){ return String.fromCharCode(65 + i); }
+
+/* ---------------------------------------------------------------- 字母频率柱状图
+   opts: {title, ref:true 叠英文参考, marks:[{i,label,color}], color} */
+function freqBars(hostId, pct, opts){
+  var o = opts || {}, c = themeColors();
+  var W = 400, H = 226, L = 36, R = 8, T = 36, B = 26, pw = W - L - R, ph = H - T - B;
+  var mx = Math.max.apply(null, pct.concat(o.ref ? ENG : [0]));
+  var ymax = Math.max(10, Math.ceil((mx + 1.5) / 5) * 5);
+  function Y(v){ return T + (ymax - v) / ymax * ph; }
+  var bw = pw / 26;
+  var s = newSvg(W, H, o.title || '字母频率柱状图');
+  var g = svgEl('g', { 'font-family': 'inherit', 'font-size': '11' }); s.appendChild(g);
+  svgText(g, 8, 18, o.title || '', { fill: 'currentColor', 'fill-opacity': .85, 'font-size': '14', 'font-weight': '600' });
+  for(var v = 0; v <= ymax; v += 5){
+    g.appendChild(svgEl('path', { d: 'M' + L + ',' + Y(v) + ' H' + (W - R), stroke: 'currentColor', 'stroke-opacity': v ? .1 : .35 }));
+    svgText(g, L - 6, Y(v) + 4, String(v), { 'text-anchor': 'end', fill: 'currentColor', 'fill-opacity': .55, 'font-size': '11.5' });
+  }
+  svgText(g, 10, T + ph / 2, '%', { 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': .55 });
+  var marked = {}; (o.marks || []).forEach(function(m){ marked[m.i] = m; });
+  for(var i = 0; i < 26; i++){
+    var x = L + i * bw, h = Y(0) - Y(pct[i]), m = marked[i];
+    g.appendChild(svgEl('rect', { x: (x + bw * .14).toFixed(2), y: Y(pct[i]).toFixed(2), width: (bw * .72).toFixed(2),
+      height: Math.max(0, h).toFixed(2), fill: m ? m.color : (o.color || AC), 'fill-opacity': m ? .95 : .7, rx: 1.5 }));
+    if(o.ref){
+      g.appendChild(svgEl('path', { d: 'M' + (x + bw * .06).toFixed(2) + ',' + Y(ENG[i]).toFixed(2) + ' h' + (bw * .88).toFixed(2),
+        stroke: 'currentColor', 'stroke-opacity': .7, 'stroke-width': 1.6 }));
+    }
+    svgText(g, x + bw / 2, H - 8, abc(i), { 'text-anchor': 'middle', fill: m ? m.color : 'currentColor',
+      'fill-opacity': m ? 1 : .6, 'font-size': '12.5', 'font-weight': m ? '700' : 'normal' });
+    if(m) svgText(g, Math.min(Math.max(x + bw / 2, L + 30), W - R - 30), Y(pct[i]) - 6, m.label,
+      { 'text-anchor': 'middle', fill: m.color, 'font-size': '12.5', 'font-weight': '600' });
+  }
+  if(o.ref){
+    g.appendChild(svgEl('path', { d: 'M' + (W - R - 118) + ',' + (T - 9) + ' h16', stroke: 'currentColor', 'stroke-opacity': .7, 'stroke-width': 1.6 }));
+    svgText(g, W - R - 96, T - 5, '一般英文参考', { fill: 'currentColor', 'fill-opacity': .7, 'font-size': '12' });
+  }
+  mount(hostId, s);
+}
+
+/* ---------------------------------------------------------------- ① 凯撒移位器 + 频率图 + 暴力破解 */
+function csSet(text, k, dir){
+  el('csIn').value = text; el('csK').value = k; el('csDir').value = dir; csGo();
+}
+function csHint(){
+  el('csBrute').innerHTML = '<p class="sub" style="margin:0">点上面的按钮，对当前这段密文把 k = 1…25 全部试一遍。</p>';
+}
+function csGo(){
+  var dec = el('csDir').value === 'dec', k = parseInt(el('csK').value, 10), raw = el('csIn').value;
+  el('csKv').textContent = k;
+  csHint();
+  var t = onlyLetters(raw), out = el('csOut');
+  if(!t.length){
+    out.innerHTML = '<span class="bad">输入里没有字母，没有可加密的东西。</span>';
+    el('csFreqP').innerHTML = '<p class="sub">（无字母）</p>'; el('csFreqC').innerHTML = '<p class="sub">（无字母）</p>';
+    return;
+  }
+  var res = caesar(raw, k, dec), plain = dec ? res : raw, ciph = dec ? raw : res;
+  var steps = '', shown = 0;
+  for(var i = 0; i < raw.length && shown < 8; i++){
+    if(!isLetter(raw[i])) continue;
+    var a = L2N(raw[i]), b = dec ? a - k : a + k, m = mod26(b);
+    var calc = dec ? (a + ' − ' + k + ' = ' + nf(b)) : (a + ' + ' + k + ' = ' + b);
+    if(m !== b) calc += '，' + nf(b) + ' mod 26 = ' + m;
+    steps += '<span class="mono" style="font-size:13.5px;white-space:nowrap">' + (dec ? raw[i].toUpperCase() : raw[i].toLowerCase()) +
+      '(' + a + ') → ' + calc + ' → <strong>' + (dec ? abc(m) : ABC(m)) + '</strong></span>';
+    shown++;
+  }
+  var more = t.length > 8 ? '<div style="opacity:.6;font-size:14px;margin-top:.2rem">……其余 ' + (t.length - 8) + ' 个字母同理，每个都移同一个 k。</div>' : '';
+  out.innerHTML =
+    '<div>' + (dec ? '解密 <span class="m">p = (C − k) <span class="up">mod</span> 26</span>' : '加密 <span class="m">C = (p + k) <span class="up">mod</span> 26</span>') +
+    '，<span class="m">k = ' + k + '</span>：</div>' +
+    '<div class="mono" style="word-break:break-all;margin:.3rem 0"><strong>' + esc(res) + '</strong></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:.15rem .9rem;margin-top:.4rem">' + steps + '</div>' + more;
+  /* 频率图：标出明文最高频字母与它在密文里的位置 */
+  var pp = letterPct(plain).pct, cp = letterPct(ciph).pct, c = themeColors();
+  var top = rankLetters(plain)[0].i, img = mod26(top + k);
+  freqBars('csFreqP', pp, { title: '明文字母频率（' + t.length + ' 个字母）', ref: true,
+    marks: [{ i: top, label: abc(top) + ' ' + nf(pp[top], 1) + '%', color: c.warn }] });
+  freqBars('csFreqC', cp, { title: '密文字母频率：整体右移 ' + k + ' 格', ref: true, color: c.exam,
+    marks: [{ i: img, label: abc(top) + ' → ' + abc(img), color: c.warn }] });
+}
+function csBrute(){
+  var dec = el('csDir').value === 'dec', k = parseInt(el('csK').value, 10), raw = el('csIn').value;
+  var ciph = dec ? raw : caesar(raw, k, false), n = onlyLetters(ciph).length;
+  if(!n){ el('csBrute').innerHTML = '<p class="sub bad" style="margin:0">没有字母可试。</p>'; return; }
+  var rows = bruteForce(ciph), html = '';
+  html += '<table class="compact"><thead><tr><th style="width:3rem">名次</th><th style="width:3rem">k</th><th style="width:6rem">χ²</th><th>候选明文（前 44 个字符）</th></tr></thead><tbody>';
+  rows.forEach(function(r, j){
+    var tag = (!dec && r.k === k) ? ' <span class="good">← 加密用的就是它</span>' : '';
+    html += '<tr' + (j === 0 ? ' style="font-weight:600"' : '') + '><td>' + (j + 1) + '</td><td>' + r.k + '</td><td class="mono">' +
+      nf(r.chi, 1) + '</td><td class="mono" style="word-break:break-all">' + esc(r.text.slice(0, 44)) + (r.text.length > 44 ? '…' : '') + tag + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  var note = '<p class="sub" style="margin:.2rem 0 .6rem">对 <strong>' + n + '</strong> 个字母的密文试遍 25 把密钥，按 χ² 从小到大排（越小越像英文）。' +
+    (n < 30 ? ' <span class="bad">字母这么少时，χ² 的排序不可靠——英文的统计规律要在足够长的文本上才显现，最终还得靠眼睛认出哪一行读得通。</span>' : '') + '</p>';
+  el('csBrute').innerHTML = note + html;
+}
+
+/* ---------------------------------------------------------------- ③ Playfair 逐对步进 */
+function pfPos(x){ return '(' + (x[0] + 1) + ',' + (x[1] + 1) + ')'; }
+var PF = { M: '', pairs: [], step: 0, dec: false, err: '' };
+function pfSet(kw, text, dir, fill){
+  el('pfKey').value = kw; el('pfIn').value = text; el('pfDir').value = dir; if(fill) el('pfFill').value = fill; pfBuild();
+}
+function pfBuild(){
+  var kw = el('pfKey').value, txt = el('pfIn').value;
+  PF.dec = el('pfDir').value === 'dec';
+  PF.M = pfMatrix(kw); PF.err = '';
+  if(!onlyLetters(txt).length){ PF.pairs = []; PF.err = '输入里没有字母。'; }
+  else if(PF.dec){
+    var sp = pfSplitCipher(txt);
+    if(!sp){ PF.pairs = []; PF.err = '密文去掉非字母后有 ' + onlyLetters(txt).length + ' 个字母，是奇数——Playfair 密文长度必为偶数，这段不可能是 Playfair 密文。'; }
+    else PF.pairs = sp;
+  } else PF.pairs = pfPrepare(txt, el('pfFill').value === 'q');
+  PF.step = PF.pairs.length ? 1 : 0;
+  pfDraw();
+}
+function pfStep(d){ if(!PF.pairs.length) return; PF.step = Math.min(PF.pairs.length, Math.max(1, PF.step + d)); pfDraw(); }
+function pfAll(){ PF.step = PF.pairs.length; pfDraw(); }
+function pfDraw(){
+  var c = themeColors(), M = PF.M;
+  /* 预处理说明 */
+  var pre = '';
+  if(PF.err){ pre = '<span class="bad">' + PF.err + '</span>'; }
+  else {
+    var notes = [];
+    PF.pairs.forEach(function(p){
+      if(p.why === 'dup') notes.push(p.a + p.b + '：两个 ' + p.a + ' 落在同一组，在第一个后面插 ' + p.b + '，第二个 ' + p.a + ' 顺延到下一组' + (p.a === 'X' && p.b === 'X' ? '（字母本身是 X，一律插 X 就得到 XX）' : (p.b === 'Q' ? '（变通约定：字母本身是 X，改用 Q）' : '')));
+      if(p.why === 'tail') notes.push(p.a + p.b + '：最后落单的 ' + p.a + ' 补 ' + p.b + (p.a === 'X' && p.b === 'X' ? '（落单的本身是 X，一律补 X 就得到 XX）' : (p.b === 'Q' ? '（变通约定：落单的是 X，改用 Q）' : '')));
+    });
+    pre = (PF.dec ? '密文分组：' : '预处理（只留字母、大写、J→I、两两分组）：') + '<span class="mono"><strong>' +
+      PF.pairs.map(function(p){ return p.a + p.b; }).join(' ') + '</strong></span>' +
+      (notes.length ? '<ul style="margin:.3rem 0 0">' + notes.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>' : '');
+  }
+  el('pfPre').innerHTML = pre;
+  /* 矩阵 */
+  var cur = PF.step ? pfPair(M, PF.pairs[PF.step - 1].a, PF.pairs[PF.step - 1].b, PF.dec) : null;
+  var S = 54, O = 30, W = O + 5 * S + 12, H = O + 5 * S + 12;
+  var s = newSvg(W, H, 'Playfair 5×5 矩阵，高亮当前一对字母与结果');
+  var defs = svgEl('defs'), mk = svgEl('marker', { id: 'pfArr', markerWidth: 9, markerHeight: 9, refX: 8, refY: 3, orient: 'auto' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L8,3 L0,6 z', fill: c.ok })); defs.appendChild(mk); s.appendChild(defs);
+  var g = svgEl('g', { 'font-family': 'inherit', 'text-anchor': 'middle' }); s.appendChild(g);
+  function cx(col){ return O + col * S + S / 2; } function cy(row){ return O + row * S + S / 2; }
+  for(var r = 0; r < 5; r++){
+    svgText(g, O / 2, cy(r) + 4, String(r + 1), { fill: 'currentColor', 'fill-opacity': .45, 'font-size': '11' });
+    svgText(g, cx(r), O / 2 + 4, String(r + 1), { fill: 'currentColor', 'fill-opacity': .45, 'font-size': '11' });
+  }
+  if(cur && cur.kind === 'row') g.appendChild(svgEl('rect', { x: O, y: O + cur.from[0][0] * S, width: 5 * S, height: S, fill: AC, 'fill-opacity': .07 }));
+  if(cur && cur.kind === 'col') g.appendChild(svgEl('rect', { x: O + cur.from[0][1] * S, y: O, width: S, height: 5 * S, fill: AC, 'fill-opacity': .07 }));
+  for(var i = 0; i < 25; i++){
+    var rr = Math.floor(i / 5), cc = i % 5;
+    g.appendChild(svgEl('rect', { x: O + cc * S, y: O + rr * S, width: S, height: S, fill: 'none', stroke: 'currentColor', 'stroke-opacity': .22 }));
+  }
+  if(cur){
+    if(cur.kind === 'rect'){
+      var x1 = Math.min(cx(cur.from[0][1]), cx(cur.from[1][1])), x2 = Math.max(cx(cur.from[0][1]), cx(cur.from[1][1]));
+      var y1 = Math.min(cy(cur.from[0][0]), cy(cur.from[1][0])), y2 = Math.max(cy(cur.from[0][0]), cy(cur.from[1][0]));
+      g.appendChild(svgEl('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: 'none', stroke: AC, 'stroke-opacity': .6, 'stroke-dasharray': '5 4', 'stroke-width': 1.4 }));
+    }
+    cur.from.forEach(function(p){
+      g.appendChild(svgEl('rect', { x: O + p[1] * S + 2, y: O + p[0] * S + 2, width: S - 4, height: S - 4, rx: 6, fill: AC, 'fill-opacity': .16, stroke: AC, 'stroke-width': 2 }));
+    });
+    cur.to.forEach(function(p){
+      g.appendChild(svgEl('rect', { x: O + p[1] * S + 7, y: O + p[0] * S + 7, width: S - 14, height: S - 14, rx: 5, fill: c.ok, 'fill-opacity': .16, stroke: c.ok, 'stroke-width': 1.8, 'stroke-dasharray': '4 2' }));
+    });
+  }
+  for(var j = 0; j < 25; j++){
+    var r2 = Math.floor(j / 5), c2 = j % 5;
+    svgText(g, cx(c2), cy(r2) + 7, M[j] === 'I' ? 'I/J' : M[j], { fill: 'currentColor', 'font-size': M[j] === 'I' ? '15' : '19', 'font-weight': '600', 'fill-opacity': .85 });
+  }
+  if(cur){
+    cur.from.forEach(function(p, q){
+      var t = cur.to[q]; if(p[0] === t[0] && p[1] === t[1]) return;
+      var ax = cx(p[1]), ay = cy(p[0]), bx = cx(t[1]), by = cy(t[0]);
+      var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+      var wrap = (cur.kind === 'row' && (PF.dec ? t[1] > p[1] : t[1] < p[1])) || (cur.kind === 'col' && (PF.dec ? t[0] > p[0] : t[0] < p[0]));
+      var off = q ? 5 : -5, nx = -uy * off, ny = ux * off;
+      g.appendChild(svgEl('path', { d: 'M' + (ax + ux * 16 + nx) + ',' + (ay + uy * 16 + ny) + ' L' + (bx - ux * 18 + nx) + ',' + (by - uy * 18 + ny),
+        stroke: c.ok, 'stroke-width': 1.8, fill: 'none', 'stroke-dasharray': wrap ? '3 3' : null, 'marker-end': 'url(#pfArr)' }));
+    });
+  }
+  mount('pfMat', s);
+  /* 当前一对的说明 */
+  var info = '';
+  if(cur){
+    var p0 = PF.pairs[PF.step - 1], a = p0.a, b = p0.b, f = cur.from, t = cur.to;
+    var rule = cur.kind === 'row' ? (PF.dec ? '同一行 → 各取<strong>左边</strong>一格，最左一列绕回最右' : '同一行 → 各取<strong>右边</strong>一格，最右一列绕回最左')
+             : cur.kind === 'col' ? (PF.dec ? '同一列 → 各取<strong>上面</strong>一格，最上一行绕回最下' : '同一列 → 各取<strong>下面</strong>一格，最下一行绕回最上')
+             : '不同行不同列 → 矩形规则：各自取「<strong>自己这一行、对方那一列</strong>」' + (PF.dec ? '（解密规则相同，矩形规则是自己的逆）' : '');
+    if(a === b) rule += '<br><span style="opacity:.75">两个字母相同：既同行又同列，按同行规则处理。</span>';
+    info = '<div class="lab" style="font-size:13px;color:var(--muted)">第 ' + PF.step + ' / ' + PF.pairs.length + ' 对</div>' +
+      '<div style="font-size:1.5rem;font-weight:600" class="mono">' + a + b + ' → <span class="good">' + cur.out + '</span></div>' +
+      '<div class="mono" style="font-size:14px;margin:.3rem 0">' + a + ' 在 ' + pfPos(f[0]) + '，' + b + ' 在 ' + pfPos(f[1]) + '</div>' +
+      '<div style="font-size:14.5px">' + rule + '</div>' +
+      '<div class="mono" style="font-size:14px;margin-top:.3rem">' + a + ' → ' + cur.out[0] + ' ' + pfPos(t[0]) + '，' + b + ' → ' + cur.out[1] + ' ' + pfPos(t[1]) + '</div>';
+  } else info = '<span class="bad">没有可处理的字母对。</span>';
+  el('pfInfo').innerHTML = info;
+  /* 进度条与结果 */
+  var outs = pfRun(M, PF.pairs, PF.dec), chips = '';
+  PF.pairs.forEach(function(p, q){
+    var done = q < PF.step, now = q === PF.step - 1;
+    chips += '<span class="mono" style="display:inline-block;margin:.15rem .25rem .15rem 0;padding:.05rem .4rem;border-radius:5px;' +
+      (now ? 'background:var(--accent-bg);outline:1.5px solid var(--accent);' : '') + (done ? '' : 'opacity:.4;') + '">' +
+      p.a + p.b + (done ? '→<strong>' + outs[q] + '</strong>' : '') + '</span>';
+  });
+  var res = PF.pairs.length ? outs.slice(0, PF.step).join(' ') : '';
+  el('pfOut').innerHTML = PF.err ? '<span class="bad">' + PF.err + '</span>' :
+    '<div>' + chips + '</div><div style="margin-top:.4rem">' + (PF.dec ? '已还原：' : '已得密文：') + '<span class="mono"><strong>' + res + '</strong></span>' +
+    (PF.step === PF.pairs.length ? (PF.dec ? '<div style="font-size:13.5px;opacity:.75;margin-top:.2rem">解密结果仍带填充字母、J 已变成 I；去掉填充、还原 J 要靠读者凭上下文判断。</div>' : '') : '') + '</div>';
+}
+
+/* ---------------------------------------------------------------- ④ Vigenère 三行对齐 */
+function vgSet(key, text, dir){ el('vgKey').value = key; el('vgIn').value = text; el('vgDir').value = dir; vgGo(); }
+function vgGo(){
+  var dec = el('vgDir').value === 'dec', r = vigenere(el('vgIn').value, el('vgKey').value, dec);
+  var hiOn = el('vgHiOn').checked, hi = onlyLetters(el('vgHi').value).slice(0, 1);
+  if(!r){ el('vgOut').innerHTML = '<span class="bad">关键词里没有字母。</span>'; el('vgTable').innerHTML = ''; return; }
+  if(!r.t.length){ el('vgOut').innerHTML = '<span class="bad">输入里没有字母。</span>'; el('vgTable').innerHTML = ''; return; }
+  var P = dec ? r.out.toUpperCase() : r.t, C = dec ? r.t : r.out, n = r.t.length, html = '';
+  var BL = Math.max(6, Math.min(13, Math.floor(((el('vgTable').clientWidth || 600) - 64) / 30)));
+  for(var s0 = 0; s0 < n; s0 += BL){
+    var e0 = Math.min(n, s0 + BL), row = function(lab, f, style){
+      var h = '<tr><th style="width:3.2rem;white-space:nowrap">' + lab + '</th>';
+      for(var i = s0; i < e0; i++){
+        var on = hiOn && hi && P[i] === hi;
+        h += '<td style="text-align:center;padding:.25rem .1rem;min-width:1.75rem;' + (on ? 'background:var(--accent-bg);' : '') + (style || '') + '">' + f(i, on) + '</td>';
+      }
+      return h + '</tr>';
+    };
+    html += '<table class="compact mono" style="margin:0 0 .6rem;width:auto;font-size:14px"><tbody>' +
+      row('位置', function(i){ return '<span style="opacity:.5;font-size:11px">' + (i + 1) + '</span>'; }) +
+      row('密钥', function(i){ return r.k[i % r.k.length].toLowerCase(); }, 'color:var(--muted)') +
+      row('移位', function(i){ return '<span style="opacity:.55;font-size:11.5px">' + L2N(r.k[i % r.k.length]) + '</span>'; }) +
+      row('明文', function(i, on){ return on ? '<strong style="color:var(--accent)">' + P[i].toLowerCase() + '</strong>' : P[i].toLowerCase(); }) +
+      row('密文', function(i, on){ return on ? '<strong style="color:var(--warn)">' + C[i] + '</strong>' : C[i]; }) +
+      '</tbody></table>';
+  }
+  el('vgTable').innerHTML = html;
+  var msg = (dec ? '解密结果 ' : '密文 ') + '<span class="mono"><strong>' + (dec ? r.out : r.out) + '</strong></span>（' + n + ' 个字母，关键词长 <span class="m">m = ' + r.k.length + '</span>）';
+  if(hiOn && hi){
+    var pos = [], img = [];
+    for(var i = 0; i < n; i++) if(P[i] === hi){ pos.push(i + 1); img.push(C[i]); }
+    var uniq = img.filter(function(x, j){ return img.indexOf(x) === j; });
+    msg += pos.length ? '<div style="margin-top:.4rem">明文 ' + hi.toLowerCase() + ' 在第 ' + pos.join('、') + ' 位（从 1 数），依次变成 <strong class="mono">' + img.join(', ') +
+      '</strong>——同一个明文字母变成了 ' + uniq.length + ' 种不同的密文字母。</div>' : '<div style="margin-top:.4rem;opacity:.7">明文里没有字母 ' + hi.toLowerCase() + '。</div>';
+  }
+  el('vgOut').innerHTML = msg;
+}
+function vgToKasiski(){
+  var dec = el('vgDir').value === 'dec', r = vigenere(el('vgIn').value, el('vgKey').value, dec);
+  if(!r) return;
+  el('ksIn').value = dec ? r.t : r.out; ksGo();
+  var t = el('ksTool'); if(t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------------------------------------------------------------- Kasiski 小工具 */
+function ksSet(v){ el('ksIn').value = v; ksGo(); }
+function ksGo(){
+  var res = kasiski(el('ksIn').value, 3), t = onlyLetters(el('ksIn').value);
+  if(!t.length){ el('ksOut').innerHTML = '<span class="bad">没有字母。</span>'; el('ksText').innerHTML = ''; return; }
+  /* 在密文上标出第一组重复 */
+  var mark = []; for(var i = 0; i < t.length; i++) mark.push(0);
+  res.reps.forEach(function(f, gi){ f.pos.forEach(function(p){ for(var q = 0; q < f.s.length; q++) if(!mark[p - 1 + q]) mark[p - 1 + q] = gi + 1; }); });
+  var txt = '';
+  for(var j = 0; j < t.length; j++){
+    txt += mark[j] ? '<strong style="color:' + (mark[j] % 2 ? 'var(--accent)' : 'var(--warn)') + ';text-decoration:underline">' + t[j] + '</strong>' : t[j];
+    if((j + 1) % 5 === 0) txt += ' ';
+  }
+  el('ksText').innerHTML = '<div class="mono" style="word-break:break-all;line-height:1.9">' + txt + '</div>';
+  if(!res.reps.length){
+    el('ksOut').innerHTML = '没有找到三个字母以上的重复片段（' + t.length + ' 个字母）。密文太短，或关键词比密文还长，Kasiski 就无从下手。';
+    return;
+  }
+  var rows = res.reps.map(function(f){
+    return '<tr><td class="mono"><strong>' + f.s + '</strong></td><td>' + f.pos.join('、') + '</td><td>' + f.d.join('、') + '</td></tr>';
+  }).join('');
+  el('ksOut').innerHTML =
+    '<table class="compact" style="margin:0 0 .6rem"><thead><tr><th>重复片段</th><th>出现位置（从 1 数）</th><th>间距</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div>所有间距的最大公因数 <strong>gcd = ' + res.gcd + '</strong>。周期 <span class="m">m</span> 是它的某个因数：<span class="mono">' +
+    divisors(res.gcd).join('、') + '</span>，先试 <strong>' + res.gcd + '</strong>。若有个别间距与其余的不成整除关系，可能是偶然重复，剔除后再求。</div>';
+}
+
+/* ---------------------------------------------------------------- ⑤ 一次一密：给任一明文反算密钥 */
+function otSet(p){ el('otP').value = p; otGo(); }
+function otGo(){
+  var r = otpKey(el('otC').value, el('otP').value);
+  if(r.err){
+    el('otOut').innerHTML = '<span class="bad">密文有 ' + r.nc + ' 个字母，这段明文有 ' + r.np + ' 个——长度不同，不可能由这段密文解出。</span>';
+    el('otTable').innerHTML = ''; return;
+  }
+  if(!r.c.length){ el('otOut').innerHTML = '<span class="bad">没有字母。</span>'; el('otTable').innerHTML = ''; return; }
+  var n = r.c.length, html = '';
+  var BL = Math.max(5, Math.min(18, Math.floor(((el('otTable').clientWidth || 600) - 92) / 34)));
+  for(var s0 = 0; s0 < n; s0 += BL){
+    var e0 = Math.min(n, s0 + BL);
+    var row = function(lab, f){ var h = '<tr><th style="white-space:nowrap">' + lab + '</th>'; for(var i = s0; i < e0; i++) h += '<td style="text-align:center;padding:.2rem .1rem;min-width:2rem;line-height:1.25">' + f(i) + '</td>'; return h + '</tr>'; };
+    html += '<table class="compact mono" style="margin:0 0 .6rem;width:auto;font-size:14px"><tbody>' +
+      row('密文 C', function(i){ return r.c[i] + '<br><span style="opacity:.5;font-size:10.5px">' + L2N(r.c[i]) + '</span>'; }) +
+      row('明文 p', function(i){ return r.p[i].toLowerCase() + '<br><span style="opacity:.5;font-size:10.5px">' + L2N(r.p[i]) + '</span>'; }) +
+      row('密钥 C−p', function(i){ return '<strong style="color:var(--accent)">' + r.k[i] + '</strong><br><span style="opacity:.5;font-size:10.5px">' + L2N(r.k[i]) + '</span>'; }) +
+      '</tbody></table>';
+  }
+  el('otTable').innerHTML = html;
+  el('otOut').innerHTML = '反算出的密钥 <span class="mono"><strong>' + r.k + '</strong></span>' +
+    '<div style="margin-top:.3rem">核对：用它解密 <span class="m">p = (C − K) <span class="up">mod</span> 26</span>，得 <span class="mono">' + r.back + '</span> ' +
+    (r.back === r.p.toLowerCase() ? '<span class="good">✓ 与输入的明文一致</span>' : '<span class="bad">✗</span>') + '</div>' +
+    '<div style="margin-top:.3rem;opacity:.8">换成任何一段 ' + n + ' 个字母的明文都能得到一把合法的密钥——密文本身无法告诉你哪一把是真的。</div>';
+}
+
+/* ---------------------------------------------------------------- ⑥ 栅栏密码 */
+function rfSet(text, d){ el('rfIn').value = text; el('rfD').value = d; rfGo(); }
+function rfGo(){
+  var d = parseInt(el('rfD').value, 10); el('rfDv').textContent = d;
+  var r = railFence(el('rfIn').value, d), c = themeColors();
+  if(!r.t.length){ el('rfOut').innerHTML = '<span class="bad">没有字母。</span>'; el('rfFig').innerHTML = '<p class="sub">（无字母）</p>'; return; }
+  var cols = [AC, c.warn, c.ok, c.exam, c.muted, AC, c.warn, c.ok];
+  var n = Math.min(r.t.length, 60), CW = 26, RH = 34, L = 58, T = 14, W = L + n * CW + 10, H = T + d * RH + 8;
+  var s = newSvg(W, H, '栅栏密码排布：字母沿锯齿写在 ' + d + ' 行上，逐行读出');
+  var g = svgEl('g', { 'font-family': 'inherit', 'text-anchor': 'middle' }); s.appendChild(g);
+  /* 读出顺序编号 */
+  var order = [], cnt = 0;
+  for(var row = 0; row < d; row++) for(var i = 0; i < r.t.length; i++) if(r.rows[i] === row){ order[i] = ++cnt; }
+  for(var rr = 0; rr < d; rr++){
+    g.appendChild(svgEl('rect', { x: L - 4, y: T + rr * RH + 2, width: n * CW + 8, height: RH - 4, rx: 5, fill: cols[rr], 'fill-opacity': .06 }));
+    svgText(g, L / 2 - 2, T + rr * RH + RH / 2 + 4, '第 ' + (rr + 1) + ' 行', { fill: cols[rr], 'font-size': '11.5', 'font-weight': '600' });
+  }
+  var pts = [];
+  for(var j = 0; j < n; j++) pts.push((L + j * CW + CW / 2) + ',' + (T + r.rows[j] * RH + RH / 2));
+  g.appendChild(svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: 'currentColor', 'stroke-opacity': .22, 'stroke-width': 1.3 }));
+  for(var k = 0; k < n; k++){
+    var x = L + k * CW + CW / 2, y = T + r.rows[k] * RH + RH / 2;
+    g.appendChild(svgEl('circle', { cx: x, cy: y, r: 10.5, style: 'fill:var(--surface)', stroke: cols[r.rows[k]], 'stroke-opacity': .6 }));
+    svgText(g, x, y + 4.5, r.t[k].toLowerCase(), { fill: cols[r.rows[k]], 'font-size': '13', 'font-weight': '600' });
+    svgText(g, x + 9, y - 9, String(order[k]), { fill: 'currentColor', 'fill-opacity': .45, 'font-size': '8.5' });
+  }
+  mount('rfFig', s);
+  el('rfOut').innerHTML = r.lines.map(function(l, q){ return '<div>第 ' + (q + 1) + ' 行：<span class="mono" style="color:' + cols[q] + '">' + l.toLowerCase() + '</span></div>'; }).join('') +
+    '<div style="margin-top:.4rem">逐行读出，密文 <span class="mono"><strong>' + r.out + '</strong></span>（' + r.t.length + ' 个字母' + (r.t.length > 60 ? '，图里只画前 60 个' : '') + '）</div>' +
+    '<div style="margin-top:.2rem;font-size:13.5px;opacity:.75">字母一个没变、只换了顺序，所以密文的字母频率与明文完全相同。小号数字是每个字母在密文里的位置。</div>';
+}
+
+/* ---------------------------------------------------------------- ⑦ 列置换与双重置换 */
+function ctSet(key, text, dbl){ el('ctKey').value = key; el('ctIn').value = text; el('ctDbl').checked = dbl; ctGo(); }
+function ctGrid(key, r, title){
+  var h = '<div style="font-size:13.5px;color:var(--muted);margin:.4rem 0 .2rem">' + title + '</div><table class="compact mono" style="width:auto;margin:0 0 .4rem;font-size:14.5px"><thead><tr>';
+  key.forEach(function(k){ h += '<th style="text-align:center">' + k + '</th>'; });
+  h += '</tr></thead><tbody>';
+  r.grid.forEach(function(row, ri){
+    h += '<tr>' + row.map(function(ch, ci){
+      var pad = (ri === r.rows - 1) && (ci >= key.length - r.padN);
+      return '<td style="text-align:center;' + (key[ci] === 1 ? 'background:var(--accent-bg);' : '') + (pad ? 'opacity:.5;font-style:italic' : '') + '">' + ch + '</td>';
+    }).join('') + '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+function ctGo(){
+  var key = parseColKey(el('ctKey').value), txt = el('ctIn').value;
+  if(!key){ el('ctOut').innerHTML = '<span class="bad">密钥必须是 1 到 n 的一个排列（如 4 3 1 2 5 6 7），用空格分隔。</span>'; return; }
+  if(!onlyLetters(txt).length){ el('ctOut').innerHTML = '<span class="bad">没有字母。</span>'; return; }
+  var r1 = columnar(txt, key), html = ctGrid(key, r1, '第一遍：按行写入' + (r1.padN ? '，末尾补 ' + 'xyz'.repeat(3).slice(0, r1.padN) + ' 填满' : '') + '；底色那一列标号为 1，最先读');
+  html += '<div>按标号 1、2、3… 的顺序逐列从上往下读：<span class="mono"><strong>' + r1.cols.join(' ') + '</strong></span></div>';
+  if(el('ctDbl').checked){
+    var r2 = columnar(r1.out, key);
+    html += ctGrid(key, r2, '第二遍：把上面的输出当作新明文，用同一个密钥再做一遍' + (r2.padN ? '（补 ' + r2.padN + ' 个字母）' : ''));
+    html += '<div>双重换位结果：<span class="mono"><strong>' + r2.cols.join(' ') + '</strong></span></div>';
+  }
+  el('ctOut').innerHTML = html;
+}
+
+/* ---------- 交互件初始化 ---------- */
+csGo();
+
+pfBuild();
+vgGo();
+ksGo();
+otGo();
+rfGo();
+ctGo();
+
+/* ---------- 目录高亮 ---------- */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ const a=map.get(e.target.id); if(!a) return;
+      if(e.isIntersecting){links.forEach(x=>x.classList.remove('on')); a.classList.add('on');}});
+  },{rootMargin:'0px 0px -75% 0px'});
+  map.forEach((a,id)=>{const el=document.getElementById(id); if(el) io.observe(el);});
+})();
+
+</script>
+</body>
+</html>

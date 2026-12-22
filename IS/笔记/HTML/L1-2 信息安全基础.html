@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1-2 信息安全基础 · IS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+/* ---------- 侧栏目录 ---------- */
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+/* ---------- 正文 ---------- */
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; letter-spacing:-.005em; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+pre{background:var(--surface2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:.9rem 1.1rem; overflow-x:auto; max-width:74ch; font-size:14.5px; line-height:1.75}
+pre code{background:none; padding:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em; font-style:normal}
+/* ---------- 盒子 ---------- */
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85}
+.box p:last-child,.box ul:last-child,.box ol:last-child,.box pre:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+/* ---------- 表 ---------- */
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; letter-spacing:.04em; color:var(--muted); font-weight:600;
+  border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+/* ---------- 数学 ---------- */
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+.sqrt{border-top:1.2px solid currentColor; padding:0 .2em}
+/* ---------- 图 ---------- */
+figure{margin:1.8rem 0; max-width:100%}
+figure svg{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+figcaption{font-size:14px; color:var(--muted); margin-top:.6rem; max-width:70ch}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.tool table{margin:0 0 .8rem; font-size:15px}
+.row{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.9rem}
+.row label{font-size:14px; color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.35rem .55rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text)}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.x{border:none; background:none; color:var(--faint); padding:.2rem .4rem; font-size:16px}
+.btn.x:hover{color:var(--warn)}
+.steps{font-size:15px; line-height:2}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; margin-right:.5rem}
+.steps div{margin:.4rem 0}
+.result{background:var(--surface2); border-radius:8px; padding:.7rem 1rem; margin-top:.9rem; font-size:15px}
+.bad{color:var(--warn)} .good{color:var(--ok)}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.8rem; margin-top:.8rem}
+.three div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace}
+/* ---------- 速记 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+footer a{color:var(--accent)}
+/* ---------- 窄屏 ---------- */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media print{
+  nav{display:none} .wrap{display:block} main{padding:0}
+  details.box{border:1px solid #ccc} details.box>*{display:block !important}
+  .tool{display:none}
+}
+
+/* ---------- 交互件排版补充（与控制课 build.py 相同） ---------- */
+.panes{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:.9rem; margin:.7rem 0}
+.panes>div>svg,.toolfig>svg{border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+input[type=range]{width:min(250px,100%); vertical-align:middle; accent-color:var(--accent)}
+.rv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:600;
+    color:var(--accent); min-width:4rem; display:inline-block}
+.tool .tw{margin:.6rem 0}
+.tool table{font-size:14px}
+.ctl{display:inline-flex; align-items:center; gap:.5rem; flex:0 0 auto}
+.ctl>label{white-space:nowrap}
+figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+
+/* ---------- IS L1 补充 ---------- */
+main a{color:var(--accent)}
+/* 带标注的长箭头（式 3） */
+.xarr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 .45em; line-height:1.05}
+.xarr .lb{font-size:.68em; color:var(--muted); margin-bottom:.1em}
+/* 四列以上的表在窄屏不再挤成一字一行，改为在 .tw 里横向滚动 */
+@media (max-width:640px){ .tw>table.wide{min-width:36rem} }
+/* 宽窄两版图：窄屏换竖排版，打印用宽版 */
+.only-narrow{display:none}
+@media (max-width:640px){ .only-wide{display:none} .only-narrow{display:block} }
+@media print{ .only-wide{display:block !important} .only-narrow{display:none !important} }
+/* 骨架里 details.box>*{display:block} 在 Chromium/Safari 里打不开已关闭的 details（内容藏在 ::details-content 里），这里补上 */
+@media print{ details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important} }
+/* ALE 计算器 */
+.tool input.num{width:6.6rem; font-size:14px; padding:.25rem .4rem}
+.alec{border:1px solid var(--line); border-radius:8px; padding:.55rem .8rem; margin:.55rem 0; background:var(--surface)}
+.alec.hot{border-color:var(--ok); background:var(--ok-bg)}
+.alec .an2{font-weight:600; font-size:15px; margin-bottom:.35rem}
+.alec .row{gap:.4rem .9rem}
+.alec .calc{display:flex; flex-wrap:wrap; gap:.1rem 1.6rem; font-size:14px}
+.three span.lab,.three span.val{display:block}
+.three .val sub,.three .lab sub{font-size:.65em}
+.xarr svg{display:block; width:3.4em; height:.6em}
+/* 攻击树 */
+ul.atree,ul.atree ul{list-style:none; margin:0; padding:0}
+ul.atree ul{margin-left:.85rem; padding-left:.9rem; border-left:1px dashed var(--line2)}
+ul.atree li{margin:.3rem 0}
+.an{display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; padding:.3rem .55rem; border-radius:7px;
+    border:1px solid var(--line); background:var(--surface); font-size:14.5px; line-height:1.5}
+.an .nm{flex:1 1 9rem; min-width:0}
+.an .av{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:600; min-width:2.2rem; text-align:right}
+.an .leafctl{display:inline-flex; align-items:center; gap:.45rem; flex:0 0 auto}
+.an .leafctl input[type=text]{width:3.6rem; font-size:14px; padding:.15rem .35rem; text-align:right}
+.an .leafctl label{font-size:12.5px; color:var(--muted); white-space:nowrap}
+.an.hot{border-color:var(--accent); background:var(--accent-bg)}
+.an.hot .nm{font-weight:600}
+.an.hot .av{color:var(--accent)}
+.an.dead{opacity:.5}
+.an.dead .nm{text-decoration:line-through}
+.gate{font-size:11px; font-weight:700; border-radius:4px; padding:0 .38rem; border:1px solid currentColor; flex:0 0 auto}
+.gate.or{color:var(--accent)} .gate.and{color:var(--warn)} .gate.leaf{color:var(--faint)}
+input.badin{outline:2px solid var(--warn)}
+/* 事件诊断 */
+.dx{border:1px solid var(--line); border-radius:8px; padding:.6rem .8rem; margin:.6rem 0; background:var(--surface)}
+.dx .dq{font-size:15px; margin-bottom:.4rem}
+.dx .da{font-size:14.5px}
+.dx.shown{border-color:var(--line2); background:var(--surface2)}
+</style>
+<style>
+/* ---------- 精简版：只留交互件 ---------- */
+.wrap.solo{grid-template-columns:minmax(0,1fr); max-width:930px}
+main>p.tooldesc{max-width:78ch; margin:0 0 .2rem; color:var(--muted); font-size:15.5px}
+main>p.tooldesc+.tool{margin-top:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap solo">
+<main>
+<header class="top">
+  <h1>L1-2 信息安全基础</h1>
+  <p>《L1-2 信息安全基础》里两笔要动手算的账：控制措施的 ALE 与净收益，攻击树上最便宜的路线；改任何一个数，结果当场重算。</p>
+</header>
+
+<h2 id="sec1"><span class="n">1</span>ALE：控制措施值不值得买</h2>
+<p class="tooldesc">填出一次事的损失 SLE、一年出几次 ARO，再填每个方案的年成本、账单以外的间接代价（如 C 的合作受阻损失）和它压低后的 SLE 或 ARO（留空表示不动这一项），算出 ALE<sub>后</sub> 与净收益；下半部分算在已有方案上再加一个的边际收益。对应讲义 3.4「把风险算成钱：ALE」。</p>
+<div class="tool" id="aleTool">
+  <div class="row">
+    <span class="ctl"><label for="aleSle">基线 SLE（£/次）</label><input class="num" type="text" inputmode="decimal" id="aleSle" oninput="aleGo()"></span>
+    <span class="ctl"><label for="aleAro">ARO（次/年）</label><input class="num" type="text" inputmode="decimal" id="aleAro" oninput="aleGo()"></span>
+    <span class="ctl"><label>ALE<sub>前</sub></label><span class="rv" id="aleBefore" style="min-width:8rem"></span></span>
+  </div>
+  <div class="alec" id="aleRowA">
+    <div class="an2">A 每晚备份到别处</div>
+    <div class="row" style="margin-bottom:.3rem"><span class="ctl"><label for="aleCostA">年成本</label><input class="num" type="text" inputmode="decimal" id="aleCostA" oninput="aleGo()"></span><span class="ctl"><label for="aleIndA">间接代价</label><input class="num" type="text" inputmode="decimal" id="aleIndA" oninput="aleGo()"></span><span class="ctl"><label for="aleSleAA">作用后 SLE</label><input class="num" type="text" inputmode="decimal" id="aleSleAA" oninput="aleGo()"></span><span class="ctl"><label for="aleAroAA">作用后 ARO</label><input class="num" type="text" inputmode="decimal" id="aleAroAA" oninput="aleGo()"></span></div>
+    <div class="calc"><span id="aleAleA"></span><span id="aleNetA"></span></div>
+  </div>
+  <div class="alec" id="aleRowB">
+    <div class="an2">B 装检测软件，全天候有人监控</div>
+    <div class="row" style="margin-bottom:.3rem"><span class="ctl"><label for="aleCostB">年成本</label><input class="num" type="text" inputmode="decimal" id="aleCostB" oninput="aleGo()"></span><span class="ctl"><label for="aleIndB">间接代价</label><input class="num" type="text" inputmode="decimal" id="aleIndB" oninput="aleGo()"></span><span class="ctl"><label for="aleSleAB">作用后 SLE</label><input class="num" type="text" inputmode="decimal" id="aleSleAB" oninput="aleGo()"></span><span class="ctl"><label for="aleAroAB">作用后 ARO</label><input class="num" type="text" inputmode="decimal" id="aleAroAB" oninput="aleGo()"></span></div>
+    <div class="calc"><span id="aleAleB"></span><span id="aleNetB"></span></div>
+  </div>
+  <div class="alec" id="aleRowC">
+    <div class="an2">C 电脑彻底断网</div>
+    <div class="row" style="margin-bottom:.3rem"><span class="ctl"><label for="aleCostC">年成本</label><input class="num" type="text" inputmode="decimal" id="aleCostC" oninput="aleGo()"></span><span class="ctl"><label for="aleIndC">间接代价</label><input class="num" type="text" inputmode="decimal" id="aleIndC" oninput="aleGo()"></span><span class="ctl"><label for="aleSleAC">作用后 SLE</label><input class="num" type="text" inputmode="decimal" id="aleSleAC" oninput="aleGo()"></span><span class="ctl"><label for="aleAroAC">作用后 ARO</label><input class="num" type="text" inputmode="decimal" id="aleAroAC" oninput="aleGo()"></span></div>
+    <div class="calc"><span id="aleAleC"></span><span id="aleNetC"></span></div>
+  </div>
+  <div class="row">
+    <button class="btn" onclick="aleLoad(false)">载入讲义的例子</button>
+    <button class="btn" onclick="aleLoad(true)">不算 C 的合作受阻损失</button>
+  </div>
+  <div class="result" id="aleOut"></div>
+  <h4 style="margin-top:1.2rem">边际收益：在已有控制上再加一项</h4>
+  <p class="sub">两项作用在不同的量上（A 压 SLE、B 压 ARO）时，叠加后 ALE = <span class="m">SLE<sub>A</sub> × ARO<sub>B</sub></span>；两项压同一个量时，这里取较强的那个，不假设效果相乘。</p>
+  <div class="row">
+    <span class="ctl"><label for="aleBase">已部署</label><select id="aleBase" onchange="aleGo()">
+      <option value="none">无</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></span>
+    <span class="ctl"><label for="aleAdd">再加</label><select id="aleAdd" onchange="aleGo()">
+      <option value="A">A</option><option value="B">B</option><option value="C">C</option></select></span>
+  </div>
+  <div class="result" id="aleMarg"></div>
+</div>
+
+<h2 id="sec2"><span class="n">2</span>攻击树：最便宜的攻击路线</h2>
+<p class="tooldesc">改叶子的难度分，或勾上“堵住”把这一支设成 ∞：或节点取子节点里最小的，与节点把子节点相加，算到树根，最便宜的路线高亮。预置的是讲义的例子“读到这份文件”，对应讲义 3.5「攻击树：攻击一个目标的最便宜路线」。</p>
+<div class="tool" id="atTool">
+  <div class="row">
+    <input type="hidden" id="atPick" value="file">
+    <button class="btn" onclick="atReset()">恢复讲义例子的分数</button>
+  </div>
+  <div class="toolfig" id="atTree"></div>
+  <div class="result" id="atOut"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+
+/* ===================== IS L1 交互件 ===================== */
+/* 依赖 plot.js 里的 svgEl / nf / themeColors。数值一律现算。 */
+
+/* ---------- 通用：数字格式 ---------- */
+/* 千分位 + U+2212 负号；最多保留 d 位小数并去掉尾零 */
+function money(v, d){
+  if(!isFinite(v)) return v>0?'∞':'−∞';
+  d = (d===undefined)?2:d;
+  var neg = v<0; v=Math.abs(v);
+  var s = (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);
+  if(s.indexOf('.')>=0) s=s.replace(/0+$/,'').replace(/\.$/,'');
+  var parts=s.split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg?'−':'')+parts.join('.');
+}
+function signed(v){ return (v>0?'+':'')+money(v); }
+/* 解析用户输入：容忍千分位逗号、全角逗号、£ 与空格、U+2212 负号 */
+function parseNum(s){
+  if(s===null||s===undefined) return NaN;
+  s=String(s).replace(/[,，\s£]/g,'').replace(/−/g,'-');
+  if(s==='') return NaN;
+  return Number(s);
+}
+
+/* ======================================================================
+   交互件 1：ALE 计算器
+   ====================================================================== */
+/* 预置：课堂活动 1。空字符串 = 该量不变（沿用基线）。 */
+var ALE_PRESET = {
+  sle:'120000', aro:'0.5',
+  ctl:[
+    {key:'A', name:'A 每晚异地备份',        cost:'4000',  ind:'0',     sle:'15000', aro:''},
+    {key:'B', name:'B 终端检测 + 7×24 监控', cost:'25000', ind:'0',     sle:'',      aro:'0.1'},
+    {key:'C', name:'C 物理隔离（断网）',     cost:'2000',  ind:'40000', sle:'',      aro:'0.05'}
+  ]
+};
+function aleRead(){
+  var base={sle:parseNum(document.getElementById('aleSle').value),
+            aro:parseNum(document.getElementById('aleAro').value)};
+  var ctl=[], bad=[];
+  ['A','B','C'].forEach(function(k){
+    function v(f){ return document.getElementById('ale'+f+k).value; }
+    var o={key:k, cost:parseNum(v('Cost')), ind:parseNum(v('Ind')),
+           sleS:v('SleA').trim(), aroS:v('AroA').trim()};
+    o.ind = (v('Ind').trim()==='') ? 0 : o.ind;
+    o.sle = o.sleS==='' ? null : parseNum(o.sleS);
+    o.aro = o.aroS==='' ? null : parseNum(o.aroS);
+    if(!isFinite(o.cost)||o.cost<0) bad.push(k+' 的年成本');
+    if(!isFinite(o.ind)||o.ind<0) bad.push(k+' 的间接代价');
+    if(o.sle!==null && (!isFinite(o.sle)||o.sle<0)) bad.push(k+' 的作用后 SLE');
+    if(o.aro!==null && (!isFinite(o.aro)||o.aro<0)) bad.push(k+' 的作用后 ARO');
+    ctl.push(o);
+  });
+  if(!isFinite(base.sle)||base.sle<0) bad.unshift('基线 SLE');
+  if(!isFinite(base.aro)||base.aro<0) bad.unshift('基线 ARO');
+  return {base:base, ctl:ctl, bad:bad};
+}
+/* 若干控制叠加后的 SLE、ARO：每个量取所选控制中最强（最小）的那个；没有控制动它就沿用基线。
+   不假设两项作用于同一个量时效果相乘——笔记没有算过这种组合。 */
+function aleCombine(base, list){
+  var sle=base.sle, aro=base.aro, cost=0;
+  list.forEach(function(o){
+    if(o.sle!==null) sle=Math.min(sle,o.sle);
+    if(o.aro!==null) aro=Math.min(aro,o.aro);
+    cost+=o.cost+o.ind;
+  });
+  return {sle:sle, aro:aro, ale:sle*aro, cost:cost};
+}
+function aleLoad(noFriction){
+  var P=ALE_PRESET;
+  document.getElementById('aleSle').value=P.sle;
+  document.getElementById('aleAro').value=P.aro;
+  P.ctl.forEach(function(o){
+    document.getElementById('aleCost'+o.key).value=o.cost;
+    document.getElementById('aleInd'+o.key).value=(noFriction&&o.key==='C')?'0':o.ind;
+    document.getElementById('aleSleA'+o.key).value=o.sle;
+    document.getElementById('aleAroA'+o.key).value=o.aro;
+  });
+  document.getElementById('aleBase').value='A';
+  document.getElementById('aleAdd').value='B';
+  aleGo();
+}
+function aleGo(){
+  var R=aleRead(), out=document.getElementById('aleOut');
+  if(R.bad.length){
+    out.innerHTML='<span class="bad">请检查：'+R.bad.join('、')+'（应为非负数；作用后 SLE / ARO 留空表示不变）</span>';
+    ['A','B','C'].forEach(function(k){
+      document.getElementById('aleAle'+k).textContent='ALE后 = —';
+      document.getElementById('aleNet'+k).textContent='净收益 = —';
+    });
+    document.getElementById('aleBefore').textContent='—';
+    document.getElementById('aleMarg').innerHTML='';
+    return;
+  }
+  var b=R.base, before=b.sle*b.aro;
+  document.getElementById('aleBefore').textContent='£'+money(before)+' / 年';
+  var rows=R.ctl.map(function(o){
+    var cmb=aleCombine(b,[o]);
+    var net=(before-cmb.ale)-(o.cost+o.ind);
+    return {key:o.key, o:o, ale:cmb.ale, sle:cmb.sle, aro:cmb.aro, net:net, saved:before-cmb.ale, pay:o.cost+o.ind};
+  });
+  var bestNet=rows.reduce(function(a,r){return r.net>a.net?r:a;});
+  var lowAle=rows.reduce(function(a,r){return r.ale<a.ale?r:a;});
+  rows.forEach(function(r){
+    document.getElementById('aleAle'+r.key).innerHTML='ALE<sub>后</sub> = '+money(r.sle)+' × '+money(r.aro,4)+' = <strong>'+money(r.ale)+'</strong>';
+    document.getElementById('aleNet'+r.key).innerHTML='净收益 = '+money(r.saved)+' − '+money(r.pay)+' = <strong class="'+(r.net>0?'good':'bad')+'">'+signed(r.net)+'</strong>';
+    document.getElementById('aleRow'+r.key).className = 'alec'+((Math.abs(r.net-bestNet.net)<1e-9 && r.net>0) ? ' hot' : '');
+  });
+  var ties=rows.filter(function(r){return Math.abs(r.net-bestNet.net)<1e-9;});
+  var html='<div class="three">'+
+    '<div><span class="lab">ALE<sub>前</sub> = SLE × ARO</span><span class="val">'+money(before)+'</span></div>'+
+    '<div><span class="lab">净收益最大</span><span class="val">'+(bestNet.net>0?ties.map(function(r){return r.key;}).join(' = '):'都不值')+
+      '</span><span class="lab">'+signed(bestNet.net)+' / 年</span></div>'+
+    '<div><span class="lab">ALE 降得最低</span><span class="val">'+lowAle.key+'</span><span class="lab">ALE<sub>后</sub> = '+money(lowAle.ale)+'</span></div>'+
+    '</div>';
+  var msg=[];
+  if(bestNet.net<=0) msg.push('三个方案净收益都不为正：按讲义的判据，<strong>一项也不值得买</strong>。');
+  else msg.push('按净收益选 <strong>'+ties.map(function(r){return r.key;}).join('、')+'</strong>。');
+  if(lowAle.key!==bestNet.key && bestNet.net>0){
+    msg.push('<span class="bad">风险降得最多的是 '+lowAle.key+'（ALE<sub>后</sub> '+money(lowAle.ale)+
+      '），净收益却是 '+signed(lowAle.net)+'</span>——风险降得最多 ≠ 最值得买。');
+    if(lowAle.o.ind>0){
+      var noInd=lowAle.saved-lowAle.o.cost;
+      msg.push(lowAle.key+' 的间接代价 '+money(lowAle.o.ind)+' 是这里的决定项：不算它，'+lowAle.key+' 的净收益是 '+signed(noInd)+
+        (noInd>bestNet.net?'，<strong>反超 '+bestNet.key+'</strong>':'，仍不及 '+bestNet.key)+'。');
+    }
+  }
+  out.innerHTML=html+'<div style="margin-top:.7rem">'+msg.join('<br>')+'</div>';
+  aleMarginal(R, before);
+}
+function aleMarginal(R, before){
+  var bk=document.getElementById('aleBase').value, ak=document.getElementById('aleAdd').value;
+  var host=document.getElementById('aleMarg');
+  function pick(k){ return R.ctl.filter(function(o){return o.key===k;})[0]; }
+  if(bk===ak){ host.innerHTML='<span class="bad">「已部署」与「再加」选了同一项，请换一个。</span>'; return; }
+  var baseList = bk==='none' ? [] : [pick(bk)];
+  var add=pick(ak);
+  var s0=aleCombine(R.base, baseList), s1=aleCombine(R.base, baseList.concat([add]));
+  var moreSaved=s0.ale-s1.ale, morePay=add.cost+add.ind, marg=moreSaved-morePay;
+  var totalNet=(before-s1.ale)-s1.cost;
+  var baseName = bk==='none' ? '什么都没部署' : '已有 '+bk;
+  host.innerHTML=
+    '<div class="steps">'+
+    '<div><span class="k">1</span>'+baseName+'：ALE = '+money(s0.sle)+' × '+money(s0.aro,4)+' = <strong>'+money(s0.ale)+'</strong></div>'+
+    '<div><span class="k">2</span>再加 '+ak+'：ALE = '+money(s1.sle)+' × '+money(s1.aro,4)+' = <strong>'+money(s1.ale)+'</strong></div>'+
+    '<div><span class="k">3</span>多省 '+money(s0.ale)+' − '+money(s1.ale)+' = <strong>'+money(moreSaved)+'</strong>，多花 <strong>'+money(morePay)+'</strong></div>'+
+    '</div>'+
+    '<div>边际净收益 = '+money(moreSaved)+' − '+money(morePay)+' = <strong class="'+(marg>0?'good':'bad')+'">'+signed(marg)+'</strong> / 年 —— '+
+    (marg>0 ? '<span class="good">值得加</span>' : '<span class="bad">不划算</span>')+
+    '<span style="opacity:.7">（组合后的总净收益 '+signed(totalNet)+'）</span></div>';
+}
+
+/* ======================================================================
+   交互件 2：攻击树求值器
+   ====================================================================== */
+/* 叶：{n:名称, c:代价}；内部节点：{n, t:'or'|'and', k:[子节点]} */
+var AT_TREES = {
+  file: {n:'读到这份文件', t:'or', k:[
+    {n:'拿到账号', t:'or', k:[ {n:'钓鱼骗到口令', c:2}, {n:'用泄露过的口令登录', c:1} ]},
+    {n:'拿到硬盘和密钥', t:'and', k:[ {n:'偷走笔记本', c:3}, {n:'弄到解密口令', c:4} ]}
+  ]}
+};
+
+var AT = {tree:null, nodes:[]};
+function atClone(n){ var o={n:n.n}; if(n.k){o.t=n.t; o.k=n.k.map(atClone);} else o.c=n.c; return o; }
+function atLoad(name){
+  AT.tree=atClone(AT_TREES[name]); AT.nodes=[];
+  var host=document.getElementById('atTree');
+  function build(node, depth){
+    var id=AT.nodes.length; node.id=id; AT.nodes.push(node);
+    var li=document.createElement('li');
+    var row=document.createElement('div'); row.className='an'; row.id='atN'+id;
+    var badge = node.k ? (node.t==='or'?'<span class="gate or">或</span>':'<span class="gate and">与</span>') : '<span class="gate leaf">叶</span>';
+    var right;
+    if(node.k){
+      right='<span class="av" id="atV'+id+'"></span>';
+    } else {
+      right='<span class="leafctl"><input type="text" inputmode="decimal" id="atC'+id+'" value="'+node.c+'" oninput="atGo()" aria-label="'+node.n+' 的代价">'+
+            '<label><input type="checkbox" id="atB'+id+'" onchange="atGo()"> 堵住</label>'+
+            '<span class="av" id="atV'+id+'"></span></span>';
+    }
+    row.innerHTML=badge+'<span class="nm">'+node.n+'</span>'+right;
+    li.appendChild(row);
+    if(node.k){
+      var ul=document.createElement('ul');
+      node.k.forEach(function(ch){ ul.appendChild(build(ch, depth+1)); });
+      li.appendChild(ul);
+    }
+    return li;
+  }
+  var root=document.createElement('ul'); root.className='atree';
+  root.appendChild(build(AT.tree,0));
+  host.innerHTML=''; host.appendChild(root);
+  atGo();
+}
+function atReset(){ var nm=document.getElementById('atPick').value; atLoad(nm); }
+function atFmt(v){ return isFinite(v) ? money(v) : '∞'; }
+function atGo(){
+  if(!AT.tree) return;
+  var bad=[];
+  /* 1. 读叶节点 */
+  AT.nodes.forEach(function(n){
+    if(n.k) return;
+    var inp=document.getElementById('atC'+n.id), blk=document.getElementById('atB'+n.id).checked;
+    var v=parseNum(inp.value);
+    inp.className = (!isFinite(v)||v<0) ? 'badin' : '';
+    if(!isFinite(v)||v<0) bad.push(n.n);
+    n.blocked=blk; n.v = blk ? Infinity : v;
+  });
+  var out=document.getElementById('atOut');
+  if(bad.length){
+    out.innerHTML='<span class="bad">代价应为非负数：'+bad.join('、')+'</span>';
+    AT.nodes.forEach(function(n){ document.getElementById('atN'+n.id).classList.remove('hot');
+      if(n.k) document.getElementById('atV'+n.id).textContent='—'; });
+    return;
+  }
+  /* 2. 自底向上求值：或取最小，与求和 */
+  var steps=[];
+  function ev(n){
+    if(!n.k) return n.v;
+    var vs=n.k.map(ev);
+    if(n.t==='or') n.v=Math.min.apply(null,vs);
+    else n.v=vs.reduce(function(a,b){return a+b;},0);
+    steps.push('<div><strong>'+n.n+'</strong>（'+(n.t==='or'?'或':'与')+'）= '+
+      (n.t==='or' ? 'min('+vs.map(atFmt).join(', ')+')' : vs.map(atFmt).join(' + '))+' = <strong>'+atFmt(n.v)+'</strong></div>');
+    return n.v;
+  }
+  ev(AT.tree);
+  /* 3. 标出最便宜的方案：或节点走所有取到最小值的分支（并列都标），与节点的所有子节点都要标 */
+  AT.nodes.forEach(function(n){ n.hot=false; });
+  function mark(n){
+    n.hot=true;
+    if(!n.k) return;
+    if(n.t==='and') n.k.forEach(mark);
+    else n.k.forEach(function(ch){ if(Math.abs(ch.v-n.v)<1e-9) mark(ch); });
+  }
+  if(isFinite(AT.tree.v)) mark(AT.tree);
+  /* 4. 枚举最便宜的完整方案（每个是一组必须同时做到的叶节点） */
+  function plans(n){
+    if(!n.k) return [[n.n]];
+    if(n.t==='or'){
+      var r=[]; n.k.forEach(function(ch){ if(Math.abs(ch.v-n.v)<1e-9) r=r.concat(plans(ch)); }); return r;
+    }
+    var acc=[[]];
+    n.k.forEach(function(ch){
+      var p=plans(ch), nx=[];
+      acc.forEach(function(a){ p.forEach(function(b){ if(nx.length<12) nx.push(a.concat(b)); }); });
+      acc=nx;
+    });
+    return acc;
+  }
+  /* 5. 写回 */
+  AT.nodes.forEach(function(n){
+    var row=document.getElementById('atN'+n.id);
+    row.classList.toggle('hot', !!n.hot);
+    row.classList.toggle('dead', !isFinite(n.v));
+    document.getElementById('atV'+n.id).textContent = n.k ? atFmt(n.v) : (n.blocked?'已堵住':'');
+  });
+  var html;
+  if(!isFinite(AT.tree.v)){
+    html='<div class="good"><strong>所有路径都被堵死</strong>：根节点代价为 ∞。</div>';
+  } else {
+    var ps=plans(AT.tree);
+    html='<div>根节点代价 <strong style="font-size:1.15rem">'+atFmt(AT.tree.v)+'</strong>。'+
+      (ps.length>1?'有 '+ps.length+' 个并列最便宜的方案：':'最便宜的方案：')+'</div><ul style="margin:.3rem 0 .6rem">'+
+      ps.map(function(p){ return '<li>'+p.join(' <strong>且</strong> ')+'</li>'; }).join('')+'</ul>';
+  }
+  html+='<div style="opacity:.85">'+steps.join('')+'</div>';
+  out.innerHTML=html;
+}
+
+/* ---------- 交互件初始化 ---------- */
+aleLoad(false);
+
+atLoad('file');
+
+/* ---------- 目录高亮 ---------- */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ const a=map.get(e.target.id); if(!a) return;
+      if(e.isIntersecting){links.forEach(x=>x.classList.remove('on')); a.classList.add('on');}});
+  },{rootMargin:'0px 0px -75% 0px'});
+  map.forEach((a,id)=>{const el=document.getElementById(id); if(el) io.observe(el);});
+})();
+
+/* ---------- 打印前展开所有折叠块（不支持 ::details-content 的浏览器靠这一条） ---------- */
+window.onbeforeprint=function(){ document.querySelectorAll('details.box').forEach(function(d){ d.setAttribute('data-was', d.open?'1':'0'); d.open=true; }); };
+window.onafterprint=function(){ document.querySelectorAll('details.box[data-was="0"]').forEach(function(d){ d.open=false; }); };
+</script>
+</body>
+</html>

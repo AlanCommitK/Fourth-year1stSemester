@@ -8,7 +8,7 @@ status: 已完成
 > [!info] 这份文件怎么用
 > 实验课上要当场运行程序、接受助教的新输入测试，助教也可能问原理和代码。这里先列现场操作步骤，再按任务列出可能被问到的问题。
 > 每题给一两句**可以直接用英文说出口的回答**，再给中文要点；每题末尾链回讲解原文，那里有完整的来龙去脉。
-> 原理在 [[L2 古典密码与密码分析]]，程序与结果在 [[Lab1-2 古典密码的 MATLAB 实现]]。
+> 原理在 [[L3 古典密码与密码分析]]，程序与结果在 [[Lab1-2 古典密码的 MATLAB 实现]]。
 
 ## 现场操作
 
@@ -68,7 +68,7 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Because the alphabet has 26 letters and the shift wraps around. Shifting by 42 is exactly the same as shifting by 16, so mod 26 just brings k into the range 0 to 25."
 
-详见 [[L2 古典密码与密码分析#3.1 规则：把字母变成数，做模 26 加法|L2 3.1]]。
+详见 [[L3 古典密码与密码分析#3.1 每个字母往后数 k 个|L3 3.1]]。
 
 ### Q3 How does your code do the shift and the wrap-around?
 
@@ -80,13 +80,13 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："So that the brute-force candidates are easy to read by eye in Task 2. In real use this would be a weakness, because word lengths leak information, so we also output the conventional form: capital letters only, in groups of five."
 
-详见 [[Lab1-2 古典密码的 MATLAB 实现#3.2 实现|实验笔记 3.2]]、[[L2 古典密码与密码分析#4.2 语言的统计指纹|L2 4.2]]（词长泄露）。
+详见 [[Lab1-2 古典密码的 MATLAB 实现#3.2 实现|实验笔记 3.2]]、[[L3 古典密码与密码分析#4.2 字母频率是语言的指纹|L3 4.2]]（词长泄露）。
 
 ### Q5 How many keys does the Caesar cipher have?
 
 **答**："Twenty-five useful keys. A shift of 0 or 26 leaves the text unchanged, so only shifts 1 to 25 actually encrypt."
 
-详见 [[L2 古典密码与密码分析#3.1 规则：把字母变成数，做模 26 加法|L2 3.1]]。
+详见 [[L3 古典密码与密码分析#3.1 每个字母往后数 k 个|L3 3.1]]。
 
 ### Q6 What if k_mod had come out as 0?
 
@@ -102,7 +102,7 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："It is symmetric: the same key encrypts and decrypts. It is a monoalphabetic substitution cipher: every letter is replaced using one fixed shift. The block and stream categories are really meant for modern ciphers."
 
-详见 [[L2 古典密码与密码分析#1.3 给密码分类的三个维度|L2 1.3]]。
+详见 [[L3 古典密码与密码分析#^l3-dimensions|L3 1.3]]。
 
 ## Task 2 暴力破解
 
@@ -128,13 +128,13 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Trying every key is easy; the hard part is recognising the right answer. Readable English stands out. If the plaintext were random or compressed data, all 26 candidates would look equally meaningless, and brute force alone could not pick the key."
 
-详见 [[L2 古典密码与密码分析#3.2 为什么一下午就能破|L2 3.2]]。
+详见 [[L3 古典密码与密码分析#^l3-caesar-weak|L3 3.2]]。
 
 ### Q13 Why is brute force so easy here, but impossible for AES?
 
 **答**："The Caesar cipher has only 25 keys, so trying them all takes nanoseconds. AES-128 has two to the power of 128 keys. Even at a billion keys per second, trying half of them would take around ten to the twenty-one years."
 
-详见 [[L2 古典密码与密码分析#2.3 暴力破解要花多少|L2 2.3]]。
+详见 [[L3 古典密码与密码分析#^l3-brute-cost|L3 4.1]]。
 
 ## Task 3 频率分析
 
@@ -154,13 +154,13 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Because a monoalphabetic substitution cipher, such as Caesar, maps each plaintext letter to the same ciphertext letter every time. It hides which letter it is, but not how often it appears, so the ciphertext keeps the frequency fingerprint of English."
 
-详见 [[L2 古典密码与密码分析#4.1 密钥空间 26! 也救不了它|L2 4.1]]。
+详见 [[L3 古典密码与密码分析#4.2 字母频率是语言的指纹|L3 4.2]]。
 
 ### Q17 Why is it even easier for Caesar than for a general substitution cipher?
 
 **答**："In Caesar every letter is shifted by the same k, so guessing one letter correctly fixes the whole key. A general substitution cipher needs all 26 letters worked out, using common words like THE."
 
-详见 [[L2 古典密码与密码分析#4.4 凯撒是频率攻击最简单的情形|L2 4.4]]、[[L2 古典密码与密码分析#4.3 频率攻击的四步|L2 4.3]]。
+详见 [[L3 古典密码与密码分析#4 单表代换与频率攻击|L3 第 4 节]]、[[L3 古典密码与密码分析#4.3 频率攻击四步|L3 4.3]]。
 
 ### Q18 How does your chart compare with the English chart in the book?
 
@@ -184,37 +184,37 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Convert the keyword to upper case, remove non-letters, and treat J as I. Then write the keyword letters in order, keeping only the first occurrence of each, and fill the remaining squares with the rest of the alphabet in alphabetical order, row by row."
 
-要点：代码里一句 `unique([关键词, 字母表], 'stable')` 完成"去重 + 保留首次出现 + 补齐字母表"。详见 [[L2 古典密码与密码分析#6.1 造矩阵|L2 6.1]]、[[Lab1-2 古典密码的 MATLAB 实现#6.1 程序如何对应每一条规则|实验笔记 6.1]]。
+要点：代码里一句 `unique([关键词, 字母表], 'stable')` 完成"去重 + 保留首次出现 + 补齐字母表"。详见 [[L3 古典密码与密码分析#造矩阵|L3 5.1]]、[[Lab1-2 古典密码的 MATLAB 实现#6.1 程序如何对应每一条规则|实验笔记 6.1]]。
 
 ### Q22 Why are repeated letters in the keyword removed?
 
 **答**："Each letter must appear only once in the matrix. Otherwise a letter would have two positions, and encryption would not be unique."
 
-详见 [[L2 古典密码与密码分析#6.1 造矩阵|L2 6.1]]。
+详见 [[L3 古典密码与密码分析#造矩阵|L3 5.1]]。
 
 ### Q23 Why are I and J combined, and why is there never a J in the ciphertext?
 
 **答**："There are 26 letters but only 25 squares, so two letters must share one. J is chosen because it is very rare in English. Since J is changed to I before encryption and the matrix has no J, the ciphertext can never contain a J; that is also why a Playfair letter count has only 25 letters."
 
-详见 [[L2 古典密码与密码分析#6.1 造矩阵|L2 6.1]]。
+详见 [[L3 古典密码与密码分析#造矩阵|L3 5.1]]。
 
 ### Q24 Why insert a filler between double letters, and why X?
 
 **答**："The rules depend on where the two letters are relative to each other in the matrix, and a letter has no position relative to itself. A fixed pattern for double letters would also leak information. X is used because it is rare in English, so it is easy to recognise and remove after decryption."
 
-详见 [[L2 古典密码与密码分析#6.2 明文预处理|L2 6.2]]。
+详见 [[L3 古典密码与密码分析#明文两两分组|L3 5.1]]。
 
 ### Q25 Explain the three encryption rules.
 
 **答**："Same row: each letter is replaced by the one to its right, wrapping around. Same column: by the one below, wrapping around. Otherwise the two letters are opposite corners of a rectangle, and each is replaced by the other corner in its own row."
 
-用 balloon 当场演示：BA 同列 → IB；LX 矩形 → SU；LO 矩形 → PM；ON 同行 → NA。详见 [[L2 古典密码与密码分析#6.3 三条加密规则与解密|L2 6.3]]、[[L2 古典密码与密码分析#6.4 完整算一遍 balloon|L2 6.4]]。
+用 balloon 当场演示：BA 同列 → IB；LX 矩形 → SU；LO 矩形 → PM；ON 同行 → NA。详见 [[L3 古典密码与密码分析#三种情形|L3 5.1]]、[[L3 古典密码与密码分析#5.1 一次换一对字母：Playfair 密码|L3 5.1]]。
 
 ### Q26 Why does decryption move left and up, but use the same rectangle rule?
 
 **答**："Decryption must undo encryption. One step left undoes one step right, and up undoes down. The rectangle rule undoes itself: swapping to the other corner twice brings you back. In our code this is one direction parameter, plus one or minus one."
 
-详见 [[L2 古典密码与密码分析#6.3 三条加密规则与解密|L2 6.3]]、[[Lab1-2 古典密码的 MATLAB 实现#6.1 程序如何对应每一条规则|实验笔记 6.1]]。
+详见 [[L3 古典密码与密码分析#三种情形|L3 5.1]]、[[Lab1-2 古典密码的 MATLAB 实现#6.1 程序如何对应每一条规则|实验笔记 6.1]]。
 
 ### Q27 Why does the decrypted text still contain X and I?
 
@@ -232,13 +232,13 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Not when the two plaintext letters are different: each rule maps two different squares to two different squares. Following the handout, a double X can produce the plaintext pair XX, and that one becomes a pair like ZZ. A letter is never encrypted to itself, in any case."
 
-详见 [[L2 古典密码与密码分析#6.3 三条加密规则与解密|L2 6.3]]。
+详见 [[L3 古典密码与密码分析#三种情形|L3 5.1]]。
 
 ### Q30 How many Playfair keys are there?
 
 **答**："A key is a whole 5 by 5 matrix, so there are at most 25 factorial, about 1.6 times ten to the 25, arrangements. In fact fewer are really different, because shifting all rows or all columns cyclically gives the same cipher. The number 676 often quoted is the number of letter pairs, not of keys."
 
-详见 [[L2 古典密码与密码分析#6.5 它强在哪、为什么还是被破|L2 6.5]]。
+详见 [[L3 古典密码与密码分析#5.1 一次换一对字母：Playfair 密码|L3 5.1]]。
 
 ### Q31 Why is Playfair stronger than Caesar?
 
@@ -250,7 +250,7 @@ playfair('关键词', '明文', 'encrypt', 'qfill')
 
 **答**："Count pairs of letters in the ciphertext and match the common ones with common English pairs such as TH and HE. Use the reversal property: if AB encrypts to XY, then BA encrypts to YX. With a known piece of plaintext, the matrix can be rebuilt. A few hundred letters are usually enough."
 
-详见 [[L2 古典密码与密码分析#6.5 它强在哪、为什么还是被破|L2 6.5]]。
+详见 [[L3 古典密码与密码分析#为什么还是能破|L3 5.1]]。
 
 ### Q33 Why did you use KeChen for the comparison, and why is Playfair's index still above uniform?
 

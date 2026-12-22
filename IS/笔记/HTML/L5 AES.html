@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L5 AES · IS</title>
+<style>
+:root{
+  --bg:#FBFAF8; --surface:#fff; --surface2:#F4F2ED;
+  --text:#1F2328; --muted:#5C6673; --faint:#8A929C;
+  --line:#E4E1DA; --line2:#D3CFC6;
+  --accent:#2F6F8F; --accent-bg:#2F6F8F14;
+  --warn:#B4534B; --warn-bg:#B4534B12;
+  --ok:#3F8A63; --ok-bg:#3F8A6312;
+  --exam:#9A6B2F; --exam-bg:#9A6B2F12;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15181B; --surface:#1C2024; --surface2:#22272C;
+    --text:#E7E7E4; --muted:#A2ABB5; --faint:#7B848E;
+    --line:#2D333A; --line2:#3A424A;
+    --accent:#6FB3D2; --accent-bg:#6FB3D21A;
+    --warn:#E08880; --warn-bg:#E0888016;
+    --ok:#7BC79B; --ok-bg:#7BC79B16;
+    --exam:#D6A85E; --exam-bg:#D6A85E16;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:1.5rem}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid; grid-template-columns:250px minmax(0,1fr); max-width:1180px; margin:0 auto}
+/* ---------- 侧栏目录 ---------- */
+nav{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:2.4rem 1.1rem 3rem 1.4rem; border-right:1px solid var(--line); font-size:14px; line-height:1.6}
+nav .lec{font-size:12px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+nav .tt{font-size:19px; font-weight:600; margin:.15rem 0 1.3rem; line-height:1.35}
+nav a{display:block; color:var(--muted); text-decoration:none; padding:.28rem .5rem .28rem .6rem;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0}
+nav a:hover{color:var(--text); background:var(--surface2)}
+nav a.sub{padding-left:1.5rem; font-size:13px}
+nav a.on{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+/* ---------- 正文 ---------- */
+main{padding:2.4rem 2.6rem 6rem; min-width:0}
+header.top{border-bottom:1px solid var(--line); padding-bottom:1.5rem; margin-bottom:2.2rem}
+header.top .kicker{font-size:13px; letter-spacing:.1em; color:var(--accent); font-weight:600}
+header.top h1{font-size:2.15rem; line-height:1.25; margin:.35rem 0 .7rem; letter-spacing:-.01em}
+header.top p{margin:0; color:var(--muted); font-size:15.5px; max-width:62ch}
+h2{font-size:1.42rem; margin:3.2rem 0 .9rem; letter-spacing:-.005em; scroll-margin-top:1.5rem}
+h2 .n{color:var(--faint); font-weight:400; margin-right:.5rem}
+h3{font-size:1.1rem; margin:2.2rem 0 .6rem; scroll-margin-top:1.5rem}
+h3 .n{color:var(--faint); font-weight:400; margin-right:.4rem}
+p{margin:0 0 1.05rem; max-width:70ch}
+strong{font-weight:600}
+ul,ol{max-width:70ch; padding-left:1.3rem; margin:0 0 1.05rem}
+li{margin:.3rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em;
+  background:var(--surface2); padding:.1em .35em; border-radius:4px}
+pre{background:var(--surface2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:.9rem 1.1rem; overflow-x:auto; max-width:74ch; font-size:14.5px; line-height:1.75}
+pre code{background:none; padding:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.term{color:var(--accent); font-weight:600; white-space:nowrap}
+.en{color:var(--faint); font-size:.88em; font-style:normal}
+/* ---------- 盒子 ---------- */
+.box{border:1px solid var(--line); border-left:3px solid var(--c,var(--accent));
+  background:var(--surface); border-radius:var(--radius); padding:1rem 1.2rem; margin:1.4rem 0; max-width:74ch}
+.box .h{font-weight:600; font-size:.95rem; color:var(--c,var(--accent)); margin-bottom:.45rem; display:flex; gap:.5rem; align-items:baseline}
+.box .h .tag{font-size:11px; letter-spacing:.1em; border:1px solid currentColor; border-radius:20px; padding:.05rem .5rem; opacity:.85}
+.box p:last-child,.box ul:last-child,.box ol:last-child,.box pre:last-child,.box table:last-child{margin-bottom:0}
+.box.def{--c:var(--accent); background:var(--accent-bg)}
+.box.warn{--c:var(--warn); background:var(--warn-bg)}
+.box.exam{--c:var(--exam); background:var(--exam-bg)}
+details.box{--c:var(--muted); background:var(--surface2)}
+details.box>summary{cursor:pointer; font-weight:600; font-size:.95rem; color:var(--muted); list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:"▸ "}
+details.box[open]>summary::before{content:"▾ "}
+details.box>summary:hover{color:var(--text)}
+details.box>*:not(summary){margin-top:.9rem}
+/* ---------- 表 ---------- */
+table{border-collapse:collapse; width:100%; max-width:74ch; margin:1.3rem 0; font-size:15.5px}
+th,td{text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-size:13px; letter-spacing:.04em; color:var(--muted); font-weight:600;
+  border-bottom:1.5px solid var(--line2); background:var(--surface2)}
+tbody tr:hover{background:var(--surface2)}
+.tw{overflow-x:auto}
+table.compact td,table.compact th{padding:.35rem .7rem}
+/* ---------- 数学 ---------- */
+.m{font-family:"Times New Roman",Georgia,serif; font-style:italic; font-size:1.06em}
+.m sub,.m sup{font-style:normal; font-size:.68em}
+.eq{display:block; text-align:center; margin:1.5rem 0; font-size:1.2rem}
+.eq .lbl{float:right; font-size:.8rem; color:var(--faint); font-style:normal; font-family:inherit; margin-top:.5rem}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.85em; margin:0 .15em}
+.frac span:first-child{border-bottom:1.2px solid currentColor; padding:0 .25em}
+.frac span:last-child{padding:0 .25em}
+.sqrt{border-top:1.2px solid currentColor; padding:0 .2em}
+/* ---------- 图 ---------- */
+figure{margin:1.8rem 0; max-width:100%}
+figure svg{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+figcaption{font-size:14px; color:var(--muted); margin-top:.6rem; max-width:70ch}
+/* ---------- 交互件 ---------- */
+.tool{border:1px solid var(--line2); border-radius:var(--radius); background:var(--surface);
+  padding:1.2rem 1.3rem; margin:1.7rem 0; max-width:78ch}
+.tool h4{margin:0 0 .2rem; font-size:1rem}
+.tool .sub{font-size:14px; color:var(--muted); margin:0 0 1rem}
+.tool table{margin:0 0 .8rem; font-size:15px}
+.row{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.9rem}
+.row label{font-size:14px; color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit; font-size:15px; padding:.35rem .55rem;
+  background:var(--bg); color:var(--text); border:1px solid var(--line2); border-radius:6px}
+input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+.btn{font:inherit; font-size:13.5px; padding:.28rem .7rem; border-radius:6px; cursor:pointer;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--text)}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.x{border:none; background:none; color:var(--faint); padding:.2rem .4rem; font-size:16px}
+.btn.x:hover{color:var(--warn)}
+.steps{font-size:15px; line-height:2}
+.steps .k{display:inline-block; width:1.5rem; height:1.5rem; line-height:1.5rem; text-align:center;
+  border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; margin-right:.5rem}
+.steps div{margin:.4rem 0}
+.result{background:var(--surface2); border-radius:8px; padding:.7rem 1rem; margin-top:.9rem; font-size:15px}
+.bad{color:var(--warn)} .good{color:var(--ok)}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.8rem; margin-top:.8rem}
+.three div{background:var(--surface2); border-radius:8px; padding:.7rem .9rem}
+.three .lab{font-size:12.5px; color:var(--muted)}
+.three .val{font-size:1.35rem; font-weight:600; font-family:ui-monospace,Menlo,monospace}
+/* ---------- 速记 ---------- */
+.recap{background:var(--surface2); border-radius:var(--radius); padding:1.3rem 1.5rem; margin:1.4rem 0; max-width:74ch}
+.recap ul{list-style:none; padding:0; margin:0}
+.recap li{padding-left:1.5rem; position:relative; margin:.65rem 0; font-size:15.5px}
+.recap li::before{content:"›"; position:absolute; left:.3rem; color:var(--accent); font-weight:700}
+footer{margin-top:4rem; padding-top:1.4rem; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px}
+footer a{color:var(--accent)}
+/* ---------- 窄屏 ---------- */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:1.5rem 1.4rem}
+  nav .toc{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 .5rem}
+  nav a.sub{display:none}
+  main{padding:1.8rem 1.4rem 4rem}
+  header.top h1{font-size:1.7rem}
+}
+@media print{
+  nav{display:none} .wrap{display:block} main{padding:0}
+  details.box{border:1px solid #ccc} details.box>*{display:block !important}
+  .tool{display:none}
+}
+
+/* ---------- 交互件排版补充（同控制课） ---------- */
+.panes{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:.9rem; margin:.7rem 0}
+.tool .tw{margin:.6rem 0}
+.tool table{font-size:14px}
+figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+/* ---------- 本页：链接、字节、矩阵、分段式 ---------- */
+main a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent-bg)}
+main a:hover{border-bottom-color:var(--accent)}
+.hx{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-style:normal; font-size:.86em}
+.mat{display:inline-grid; vertical-align:middle; gap:.05em .85em; padding:.15em .45em; margin:0 .2em; text-align:center;
+  font-style:normal; border-left:1.2px solid currentColor; border-right:1.2px solid currentColor;
+  background:linear-gradient(currentColor,currentColor) left top/.32em 1.2px no-repeat,
+             linear-gradient(currentColor,currentColor) left bottom/.32em 1.2px no-repeat,
+             linear-gradient(currentColor,currentColor) right top/.32em 1.2px no-repeat,
+             linear-gradient(currentColor,currentColor) right bottom/.32em 1.2px no-repeat}
+.mat.c1{grid-template-columns:auto} .mat.c4{grid-template-columns:repeat(4,auto)}
+.mat.hxm{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.8em}
+.mat sub{font-size:.68em}
+.eqrows{display:inline-flex; flex-direction:column; align-items:flex-start; gap:.15em; font-size:.95em}
+.brace{font-family:"Times New Roman",Georgia,serif; font-size:2.5em; font-weight:200; vertical-align:middle; line-height:1; margin:0 .08em 0 .05em}
+.cases{display:inline-grid; grid-template-columns:auto auto; gap:.1em 1em; vertical-align:middle; text-align:left; font-size:.82em}
+.xorcol{display:inline-flex; flex-direction:column; align-items:flex-end; vertical-align:middle;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.72em; line-height:1.55}
+.xorcol .sum{border-top:1.2px solid currentColor}
+@media (max-width:600px){ .eq{font-size:1rem; overflow-x:auto} .eq .lbl{float:none; display:block; text-align:right} }
+/* ---------- 字节格 ---------- */
+.bg{display:inline-grid; grid-template-columns:repeat(4,2.7em); gap:4px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:14px; line-height:1.35; vertical-align:top; margin:.2rem 0 .9rem}
+.bg span{display:block; text-align:center; padding:.22em 0; border-radius:5px; background:var(--surface2); border:1px solid var(--line)}
+.bg span i{display:block; font-style:normal; font-size:10.5px; color:var(--faint); font-family:inherit}
+.bg span.hot{background:var(--accent-bg); border-color:var(--accent); color:var(--accent); font-weight:700}
+.bg span.grp{border-color:var(--accent)}
+.bg span.chg{background:var(--exam-bg); border-color:var(--exam); color:var(--exam); font-weight:700}
+.bg span.key{background:var(--exam-bg)}
+.bg span.badhot{background:var(--warn-bg); border-color:var(--warn); color:var(--warn); font-weight:700}
+.bg span.off{border-style:dashed; border-color:var(--warn)}
+.bg span.dim{opacity:.35}
+.cap{font-size:13px; color:var(--muted); margin-bottom:.25rem}
+.cap.good{color:var(--ok)} .cap.bad{color:var(--warn)}
+.strip{display:flex; flex-wrap:wrap; gap:4px; margin:.2rem 0 .6rem; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; line-height:1.35}
+.strip span{min-width:2.7em; text-align:center; padding:.2em .1em; border-radius:5px; background:var(--surface2); border:1px solid var(--line); cursor:pointer}
+.strip span b{font-weight:600} .strip span i{display:block; font-style:normal; font-size:10.5px; color:var(--faint)}
+.strip span.hot{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+.strip span.grp{border-color:var(--accent)}
+.tool tr.use td{background:var(--accent-bg)}
+.c2{color:var(--accent); font-weight:600} .c3{color:var(--exam); font-weight:600}
+.btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg); font-weight:600}
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem}
+.flow .op{font-size:1.4rem; color:var(--muted)}
+.flow .bg{margin:0}
+.stgs{display:flex; flex-wrap:wrap; gap:.7rem 1rem; margin:.4rem 0}
+.stg .bg{grid-template-columns:repeat(4,1.6em); gap:2px; font-size:10px; margin:0}
+.stg .bg span{padding:.05em 0; border-radius:3px}
+.stg .cnt{font-size:12.5px; color:var(--muted); margin-top:.2rem}
+/* S 盒 */
+table.sbx{width:auto; border-collapse:separate; border-spacing:1px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; margin:.4rem 0}
+table.sbx th,table.sbx td{padding:.12rem .28rem; text-align:center; border:none; line-height:1.4}
+table.sbx thead th{background:none; font-size:12px}
+table.sbx tbody th{color:var(--muted); font-weight:600}
+table.sbx td{cursor:pointer; border-radius:3px}
+table.sbx td:hover{background:var(--surface2)}
+table.sbx tbody tr:hover{background:none}
+table.sbx .band{background:var(--accent-bg); color:var(--accent)}
+@media (max-width:600px){ table.sbx{font-size:10.5px} table.sbx th,table.sbx td{padding:.06rem .1rem} }
+table.sbx th.hc{color:var(--accent); background:var(--accent-bg)}
+table.sbx td.hot{background:var(--accent); color:#fff; font-weight:700}
+/* 密钥字表 */
+table.ktab{width:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; margin:.4rem 0}
+table.ktab th,table.ktab td{padding:.1rem .5rem; border-bottom:1px solid var(--line)}
+table.ktab td span{display:inline-block; padding:0 .3rem; margin-right:.3rem; border-radius:4px; cursor:pointer; border:1px solid transparent}
+table.ktab td span.hot{background:var(--accent-bg); border-color:var(--accent); color:var(--accent); font-weight:700}
+table.ktab td span.src4{background:var(--exam-bg); border-color:var(--exam)}
+table.ktab td span.src1{background:var(--warn-bg); border-color:var(--warn)}
+table.ktab td span.fut{opacity:.35}
+@media (max-width:600px){ table.ktab{font-size:11px} table.ktab th,table.ktab td{padding:.1rem .25rem} table.ktab td span{padding:0 .12rem; margin-right:.08rem} }
+.lg{display:inline-block; padding:0 .35rem; border-radius:4px; border:1px solid; font-size:13.5px; margin-right:.3rem}
+.lg.hot{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+.lg.src4{background:var(--exam-bg); border-color:var(--exam)}
+.lg.src1{background:var(--warn-bg); border-color:var(--warn)}
+/* print-details-fix：Chromium 打印时未展开的 <details> 内容被关在 ::details-content 里，骨架的 details.box>*{display:block} 打不开它；
+   widgets-l4.js 的 beforeprint 只在真打印时触发，这条 CSS 保证打印预览/导出 PDF 也展开 */
+@media print{details.box::details-content{content-visibility:visible !important; display:block !important; height:auto !important}}
+</style>
+<style>
+/* ---------- 精简版：只留交互件 ---------- */
+.wrap.solo{grid-template-columns:minmax(0,1fr); max-width:930px}
+main>p.tooldesc{max-width:78ch; margin:0 0 .2rem; color:var(--muted); font-size:15.5px}
+main>p.tooldesc+.tool{margin-top:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="lec">IS · L5</div>
+  <div class="tt">AES</div>
+  <div class="toc">
+<a href="#sec1">1 · 状态矩阵</a>
+<a href="#sec2">2 · 一轮四步</a>
+<a href="#sec3">3 · S 盒</a>
+<a href="#sec4">4 · GF(2⁸)</a>
+<a href="#sec5">5 · MixColumns</a>
+<a href="#sec6">6 · 密钥扩展</a>
+<a href="#sec7">7 · 倒推主密钥</a>
+<a href="#sec8">8 · 两轮扩散</a>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <h1>L5 AES</h1>
+  <p>《L5 AES》里的手算步骤都可以在这里换数重算：状态怎样排、一轮四步、S 盒、GF(2⁸) 的乘法、MixColumns、密钥扩展，以及一个字节的改动怎样两轮传遍整个状态。</p>
+</header>
+
+<h2 id="sec1"><span class="n">1</span>状态矩阵：16 个字节按列填</h2>
+<p class="tooldesc">输入 16 个字节（十六进制），看它们按列填进 4×4 状态的位置；点任何一个字节，显示它的序号和所在的行、列，旁边一格是按行填错的样子，标出被放错的位置。对应讲义 2.2「状态矩阵：16 个字节按列填」。</p>
+<div class="tool" id="smTool">
+  <div class="row">
+    <label>16 字节</label>
+    <input type="text" id="smIn" value="32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34" style="width:min(100%,29rem)" oninput="smGo()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="smSet('pt')">讲义例子的明文</button>
+    <button class="btn" onclick="smSet('key')">讲义例子的密钥</button>
+    <button class="btn" onclick="smSet('seq')">00 01 … 0F</button>
+  </div>
+  <div class="strip" id="smStrip"></div>
+  <div class="panes"><div id="smCol"></div><div id="smRow"></div></div>
+  <div class="result" id="smOut"></div>
+</div>
+
+<h2 id="sec2"><span class="n">2</span>一轮 AES：四步逐步走</h2>
+<p class="tooldesc">默认是讲义例子的明文和密钥。选第几轮，逐步点 SubBytes、ShiftRows、MixColumns、AddRoundKey，每一步对照前后两个状态，值变了的字节高亮；轮号 0 是第 1 轮之前那次 AddRoundKey，第 10 轮没有 MixColumns。对应讲义 2.4「一次加密的全貌」和第 3–7 节手算的第 1 轮。</p>
+<div class="tool" id="rdTool">
+  <div class="row">
+    <label>明文</label><input type="text" id="rdPt" value="32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34" style="width:min(100%,29rem)" oninput="rdGo()">
+  </div>
+  <div class="row">
+    <label>密钥</label><input type="text" id="rdKey" value="2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C" style="width:min(100%,29rem)" oninput="rdGo()">
+  </div>
+  <div class="row">
+    <label>轮</label>
+    <select id="rdJ" onchange="rdRound()">
+      <option value="0">0（初始 ARK）</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+      <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+      <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+    </select>
+    <button class="btn" onclick="rdStep(-1)">← 上一步</button>
+    <button class="btn" onclick="rdStep(1)">下一步 →</button>
+    <button class="btn" onclick="rdReset()">恢复讲义的例子</button>
+  </div>
+  <div class="row" id="rdBar"></div>
+  <div id="rdView"></div>
+  <div class="result" id="rdOut"></div>
+</div>
+
+<h2 id="sec3"><span class="n">3</span>S 盒查表</h2>
+<p class="tooldesc">输入一个字节，或直接点表里的格：高 4 位定行、低 4 位定列。勾选框展开这一格由“求逆 + 仿射变换”算出来的过程（讲义 6.1 末尾的折叠块）。对应讲义 4.1「查表：高 4 位定行，低 4 位定列」。</p>
+<div class="tool" id="sbTool">
+  <div class="row">
+    <label>字节</label><input type="text" id="sbIn" value="95" style="width:4.2rem" oninput="sbGo()">
+    <button class="btn" onclick="sbSet('95')">95</button>
+    <button class="btn" onclick="sbSet('00')">00</button>
+    <button class="btn" onclick="sbSet('01')">01</button>
+    <button class="btn" onclick="sbSet('19')">19</button>
+    <button class="btn" onclick="sbSet('CF')">CF</button>
+    <label><input type="checkbox" id="sbShow" onchange="sbGo()"> 展开「求逆 + 仿射」</label>
+  </div>
+  <div class="tw" id="sbTable"></div>
+  <div class="result" id="sbOut"></div>
+  <div id="sbAff" style="margin-top:.8rem"></div>
+</div>
+
+<h2 id="sec4"><span class="n">4</span>GF(2⁸) 乘法：乘 2、乘 3 与任意两个字节相乘</h2>
+<p class="tooldesc">输入两个字节 a、b（十六进制）：先把 a 连续乘 2（左移，移出的位是 1 就再异或 1B），再把 b 拆成 01、02、04……的异或，挑出对应的行异或起来，得到 a · b；勾选框显示 a 的乘法逆元。对应讲义 6.1「字节的加法和乘法：三条规则」。</p>
+<div class="tool" id="gfTool">
+  <div class="row">
+    <label>a</label><input type="text" id="gfA" value="57" style="width:4.2rem" oninput="gfGo()">
+    <label>b</label><input type="text" id="gfB" value="13" style="width:4.2rem" oninput="gfGo()">
+    <button class="btn" onclick="gfSet(null,'02')">× 2</button>
+    <button class="btn" onclick="gfSet(null,'03')">× 3</button>
+    <label><input type="checkbox" id="gfInv" onchange="gfGo()"> 显示 a 的逆元</label>
+  </div>
+  <div class="row">
+    <button class="btn" onclick="gfSet('57','13')">57 · 13</button>
+    <button class="btn" onclick="gfSet('57','02')">2 · 57</button>
+    <button class="btn" onclick="gfSet('D4','02')">2 · D4</button>
+    <button class="btn" onclick="gfSet('D4','03')">3 · D4</button>
+    <button class="btn" onclick="gfSet('57','83')">57 ⊕ 83 与 57 · 83</button>
+    <button class="btn" onclick="gfSet('95','8A')">95 · 8A</button>
+  </div>
+  <div class="steps" id="gfSteps"></div>
+  <div class="result" id="gfOut"></div>
+</div>
+
+<h2 id="sec5"><span class="n">5</span>MixColumns：手算一列</h2>
+<p class="tooldesc">输入一列 4 个字节，先列出每个字节的 2 倍、3 倍（蓝是乘 2，橙是乘 3），再按四个式子两两异或，得到输出列；勾选框用逆矩阵把输出变回输入验算。对应讲义 6.3「手算一列」、6.4「改一个输入字节，四个输出全变」。</p>
+<div class="tool" id="mcTool">
+  <div class="row">
+    <label>一列</label><input type="text" id="mcIn" value="D4 BF 5D 30" style="width:10rem" oninput="mcGo()">
+    <label><input type="checkbox" id="mcInv" onchange="mcGo()"> InvMixColumns 验算</label>
+  </div>
+  <div class="row">
+    <button class="btn" onclick="mcSet('D4 BF 5D 30')">讲义 6.3 的一列</button>
+    <button class="btn" onclick="mcSet('D5 BF 5D 30')">改一个字节：D4→D5</button>
+    <button class="btn" onclick="mcSet('E0 B4 52 AE')">练习：E0 B4 52 AE</button>
+    <button class="btn" onclick="mcSet('DB 13 53 45')">DB 13 53 45</button>
+    <button class="btn" onclick="mcSet('45 45 45 45')">全等列</button>
+  </div>
+  <div class="steps" id="mcSteps"></div>
+  <div class="result" id="mcOut"></div>
+</div>
+
+<h2 id="sec6"><span class="n">6</span>密钥扩展：一次算一个字</h2>
+<p class="tooldesc">输入 AES-128 的主密钥，一次算一个字：下标是 4 的倍数时展开 g 的三步（RotWord、SubWord、异或轮常量），否则只异或一次；下面 44 个字的表标出当前字和它用到的两个字。对应讲义 7.1「密钥扩展：4 个字扩成 44 个」、7.2「g 函数：算出 w4」。</p>
+<div class="tool" id="keTool">
+  <div class="row">
+    <label>AES-128 密钥</label><input type="text" id="keKey" value="2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C" style="width:min(100%,29rem)" oninput="keGo()">
+  </div>
+  <div class="row">
+    <button class="btn" onclick="keStep(-1)">← 上一个字</button>
+    <span class="rv" id="keIv" style="font-family:ui-monospace,Menlo,monospace;font-weight:600;color:var(--accent);min-width:3rem;display:inline-block;text-align:center">w₄</span>
+    <button class="btn" onclick="keStep(1)">下一个字 →</button>
+    <button class="btn" onclick="keJump(4)">w₄</button>
+    <button class="btn" onclick="keJump(40)">w₄₀</button>
+    <button class="btn" onclick="keSetKey('00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00')">全 0 密钥</button>
+    <button class="btn" onclick="keSetKey('2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C')">讲义例子的密钥</button>
+  </div>
+  <div id="keSteps"></div>
+  <div class="tw" id="keTable"></div>
+  <div class="result" id="keOut"></div>
+</div>
+
+<h2 id="sec7"><span class="n">7</span>倒推：由一把轮密钥算回主密钥</h2>
+<p class="tooldesc">选轮号 j，填这一把轮密钥的 16 个字节，工具按 w<sub>i−4</sub> = w<sub>i</sub> ⊕ X 一路倒推回 w<sub>0</sub>–w<sub>3</sub>，再正向扩展一遍核对。对应讲义 7.2 末尾的折叠块「知道一把轮密钥，能倒推出主密钥吗」。</p>
+<div class="tool" id="krTool">
+  <div class="row">
+    <label>轮号 j</label>
+    <select id="krJ" onchange="krFill()">
+      <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+      <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+      <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+    </select>
+    <button class="btn" onclick="krFill()">填入讲义例子的第 j 把</button>
+  </div>
+  <div class="row">
+    <label>轮密钥</label><input type="text" id="krIn" value="A0 FA FE 17 88 54 2C B1 23 A3 39 39 2A 6C 76 05" style="width:min(100%,29rem)" oninput="krGo()">
+  </div>
+  <div id="krSteps"></div>
+  <div class="result" id="krOut"></div>
+</div>
+
+<h2 id="sec8"><span class="n">8</span>扩散：一个字节的改动，两轮传遍整个状态</h2>
+<p class="tooldesc">两份明文只差一个字节，用同一把密钥加密，逐步画出两份状态的差（非零的格高亮）；可以选改哪个字节、差多少，或换随机的密钥和明文，有差异的字节数总是 1 → 1 → 1 → 4 → 4 → 4 → 16。对应讲义 8.1「一个字节的改动，两轮传遍整个状态」。</p>
+<div class="tool" id="dfTool">
+  <div class="row">
+    <label>改哪个字节</label>
+    <select id="dfPos" onchange="dfGo()">
+      <option value="0" selected>in₀</option><option value="1">in₁</option><option value="2">in₂</option><option value="3">in₃</option>
+      <option value="4">in₄</option><option value="5">in₅</option><option value="6">in₆</option><option value="7">in₇</option>
+      <option value="8">in₈</option><option value="9">in₉</option><option value="10">in₁₀</option><option value="11">in₁₁</option>
+      <option value="12">in₁₂</option><option value="13">in₁₃</option><option value="14">in₁₄</option><option value="15">in₁₅</option>
+    </select>
+    <label>差异（异或上）</label><input type="text" id="dfD" value="01" style="width:4.2rem" oninput="dfGo()">
+    <button class="btn" onclick="dfRandom()">换随机密钥与明文</button>
+    <button class="btn" onclick="dfAppB()">讲义例子的数据</button>
+  </div>
+  <div class="stgs" id="dfStages"></div>
+  <div class="result" id="dfOut"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ===================== AES 数值内核 =====================
+   全部由定义现算：S 盒 = GF(2^8) 求逆 + 仿射，不抄表。
+   状态用长度 16 的数组按输入顺序存放：st[n] = in_n，s_{r,c} = st[r + 4c]。 */
+
+/* ---------- GF(2^8) ---------- */
+function xtime(a){ return ((a<<1)&0xFF) ^ ((a&0x80)?0x1B:0); }
+function gmul(a,b){ var p=0; a&=0xFF; b&=0xFF; while(b){ if(b&1) p^=a; a=xtime(a); b>>=1; } return p; }
+function ginv(a){
+  /* a^254 = a^-1（非零时）；00 约定映到 00 */
+  if(!a) return 0;
+  var r=1, x=a, e=254;
+  while(e){ if(e&1) r=gmul(r,x); x=gmul(x,x); e>>=1; }
+  return r;
+}
+/* 仿射：b'_i = b_i ⊕ b_{i+4} ⊕ b_{i+5} ⊕ b_{i+6} ⊕ b_{i+7} ⊕ c_i，c = 63 */
+function affine(b){
+  var o=0;
+  for(var i=0;i<8;i++){
+    var bit=((b>>i)^(b>>((i+4)%8))^(b>>((i+5)%8))^(b>>((i+6)%8))^(b>>((i+7)%8))^(0x63>>i))&1;
+    o|=bit<<i;
+  }
+  return o;
+}
+function affineRows(b){
+  /* 逐位明细，供 S 盒交互件画表 */
+  var rows=[];
+  for(var i=0;i<8;i++){
+    var t=[(b>>i)&1,(b>>((i+4)%8))&1,(b>>((i+5)%8))&1,(b>>((i+6)%8))&1,(b>>((i+7)%8))&1,(0x63>>i)&1];
+    rows.push({i:i, bits:t, out:t[0]^t[1]^t[2]^t[3]^t[4]^t[5]});
+  }
+  return rows;
+}
+var SBOX=[], INV_SBOX=[];
+(function(){ for(var x=0;x<256;x++){ var s=affine(ginv(x)); SBOX[x]=s; INV_SBOX[s]=x; } })();
+
+/* 乘法的逐步分解：a·b = ⊕ (a·2^k)，b 的第 k 位为 1 时取 */
+function gmulDetail(a,b){
+  var pw=[], v=a;
+  for(var k=0;k<8;k++){
+    if(k===0){ pw.push({k:0, val:v}); continue; }
+    var prev=v, sh=(prev<<1)&0xFF, of=!!(prev&0x80);
+    v=sh^(of?0x1B:0);
+    pw.push({k:k, prev:prev, shifted:sh, overflow:of, val:v});
+  }
+  var used=[], acc=0, partial=[];
+  for(var k2=0;k2<8;k2++) if((b>>k2)&1){ used.push(k2); acc^=pw[k2].val; partial.push(acc); }
+  return {a:a, b:b, powers:pw, used:used, partial:partial, product:acc};
+}
+
+/* ---------- 十六进制工具 ---------- */
+function hx(b){ return (b<16?'0':'')+b.toString(16).toUpperCase(); }
+function hxs(arr,sep){ return arr.map(hx).join(sep===undefined?' ':sep); }
+function bin8(b){ var s=b.toString(2); while(s.length<8) s='0'+s; return s.slice(0,4)+' '+s.slice(4); }
+function parseHexBytes(str,n){
+  var s=String(str).replace(/0x/gi,'').replace(/[\s,;:]/g,'');
+  if(!/^[0-9a-fA-F]*$/.test(s)) return {err:'只能输入十六进制数字 0–9、A–F'};
+  if(s.length%2) return {err:'十六进制位数是奇数，少了半个字节'};
+  var out=[]; for(var i=0;i<s.length;i+=2) out.push(parseInt(s.substr(i,2),16));
+  if(n && out.length!==n) return {err:'需要 '+n+' 个字节，现在是 '+out.length+' 个'};
+  return {bytes:out};
+}
+
+/* ---------- 四种变换 ---------- */
+function subBytes(st){ return st.map(function(b){ return SBOX[b]; }); }
+
+function shiftRows(st){ var o=new Array(16); for(var r=0;r<4;r++) for(var c=0;c<4;c++) o[r+4*c]=st[r+4*((c+r)%4)]; return o; }
+
+var MC_M=[[2,3,1,1],[1,2,3,1],[1,1,2,3],[3,1,1,2]];
+var IMC_M=[[14,11,13,9],[9,14,11,13],[13,9,14,11],[11,13,9,14]];
+function mixCol(col,M){
+  M=M||MC_M; var o=[];
+  for(var i=0;i<4;i++){ var v=0; for(var j=0;j<4;j++) v^=gmul(M[i][j],col[j]); o.push(v); }
+  return o;
+}
+function mixColumns(st,M){ var o=[]; for(var c=0;c<4;c++) o=o.concat(mixCol(st.slice(4*c,4*c+4),M)); return o; }
+
+function addRoundKey(st,rk){ return st.map(function(b,i){ return b^rk[i]; }); }
+/* MixColumns 一列的手算明细 */
+function mixColDetail(col){
+  var t=col.map(function(b){ var x2=xtime(b); return {b:b, sh:(b<<1)&0xFF, of:!!(b&0x80), x2:x2, x3:x2^b}; });
+  var rows=[];
+  for(var i=0;i<4;i++){
+    var terms=[], part=[], acc=0;
+    for(var j=0;j<4;j++){
+      var c=MC_M[i][j], v=c===1?col[j]:(c===2?t[j].x2:t[j].x3);
+      terms.push({coef:c, idx:j, val:v});
+      acc^=v; if(j>0) part.push(acc);
+    }
+    rows.push({terms:terms, partial:part, out:acc});
+  }
+  return {tab:t, rows:rows, out:rows.map(function(r){ return r.out; })};
+}
+
+/* ---------- 密钥扩展 ---------- */
+var RC=[0x00]; (function(){ var r=1; for(var j=1;j<=14;j++){ RC[j]=r; r=xtime(r); } })();
+function rotWord(w){ return [w[1],w[2],w[3],w[0]]; }
+function subWord(w){ return w.map(function(b){ return SBOX[b]; }); }
+function xorWord(a,b){ return [a[0]^b[0],a[1]^b[1],a[2]^b[2],a[3]^b[3]]; }
+function gFunc(w,j){
+  var rot=rotWord(w), sub=subWord(rot), out=[sub[0]^RC[j],sub[1],sub[2],sub[3]];
+  return {inp:w, rot:rot, sub:sub, rcon:[RC[j],0,0,0], out:out};
+}
+function keyExpansion(key){
+  var Nk=key.length/4, Nr=Nk+6, total=4*(Nr+1), w=[];
+  for(var i=0;i<Nk;i++) w.push(key.slice(4*i,4*i+4));
+  for(i=Nk;i<total;i++){
+    var t=w[i-1];
+    if(i%Nk===0) t=gFunc(t,i/Nk).out;
+    else if(Nk>6 && i%Nk===4) t=subWord(t);
+    w.push(xorWord(w[i-Nk],t));
+  }
+  return {w:w, Nk:Nk, Nr:Nr};
+}
+function roundKey(w,j){ return [].concat(w[4*j],w[4*j+1],w[4*j+2],w[4*j+3]); }
+/* AES-128：由第 j 把完整轮密钥倒推回 w_0…w_3 */
+function reverseKey128(rk,j){
+  var w={}; for(var k=0;k<4;k++) w[4*j+k]=rk.slice(4*k,4*k+4);
+  var steps=[];
+  for(var i=4*j+3;i>=4;i--){
+    var useG=(i%4===0), X=useG?gFunc(w[i-1],i/4).out:w[i-1];
+    w[i-4]=xorWord(w[i],X);
+    steps.push({i:i, useG:useG, X:X, res:w[i-4]});
+  }
+  return {w:w, steps:steps, key:[].concat(w[0],w[1],w[2],w[3])};
+}
+
+/* ---------- 整个密码 ---------- */
+function encryptTrace(pt,key){
+  var ks=keyExpansion(key), w=ks.w, Nr=ks.Nr, st=pt.slice(), tr=[];
+  tr.push({round:0, step:'in', state:st});
+  st=addRoundKey(st,roundKey(w,0)); tr.push({round:0, step:'ARK', state:st, rk:roundKey(w,0)});
+  for(var r=1;r<=Nr;r++){
+    st=subBytes(st);   tr.push({round:r, step:'SB', state:st});
+    st=shiftRows(st);  tr.push({round:r, step:'SR', state:st});
+    if(r<Nr){ st=mixColumns(st); tr.push({round:r, step:'MC', state:st}); }
+    st=addRoundKey(st,roundKey(w,r)); tr.push({round:r, step:'ARK', state:st, rk:roundKey(w,r)});
+  }
+  return {trace:tr, out:st, w:w, Nr:Nr};
+}
+
+var APP_B_PT='32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34';
+var APP_B_KEY='2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C';
+var SUBD=['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+function subN(n){ return String(n).split('').map(function(d){ return SUBD[+d]; }).join(''); }
+
+function $(id){ return document.getElementById(id); }
+
+/* 4×4 字节格（HTML，交互件用）。cls(n) 返回 class */
+function gridHTML(st,cls,sub,click){
+  var h='<div class="bg">';
+  for(var r=0;r<4;r++) for(var c=0;c<4;c++){
+    var n=r+4*c, k=cls?cls(n):'';
+    h+='<span'+(k?' class="'+k+'"':'')+(click?' onclick="'+click+'('+n+')" style="cursor:pointer"':'')+'>'+hx(st[n])+(sub?'<i>'+sub(n)+'</i>':'')+'</span>';
+  }
+  return h+'</div>';
+}
+function errHTML(m){ return '<span class="bad">'+m+'</span>'; }
+function appB(){ return {pt:parseHexBytes(APP_B_PT).bytes, key:parseHexBytes(APP_B_KEY).bytes}; }
+
+/* =====================================================================
+   交互件 1：状态矩阵排布器
+   ===================================================================== */
+var smSel=6;
+function smSet(k){
+  var v={pt:APP_B_PT,key:APP_B_KEY,seq:'00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F'}[k];
+  $('smIn').value=v; smGo();
+}
+function smPick(n){ smSel=n; smGo(); }
+function smGo(){
+  var p=parseHexBytes($('smIn').value,16), out=$('smOut');
+  if(p.err){ $('smStrip').innerHTML=errHTML(p.err); $('smCol').innerHTML='<p class="sub">（等待 16 个字节）</p>'; $('smRow').innerHTML='<p class="sub">（等待 16 个字节）</p>'; out.innerHTML=errHTML(p.err); return; }
+  var b=p.bytes, n=smSel, r=n%4, c=n>>2;
+  var s='';
+  for(var i=0;i<16;i++) s+='<span class="'+(i===n?'hot':(i>>2)===c?'grp':'')+'" onclick="smPick('+i+')"><b>'+hx(b[i])+'</b><i>in'+subN(i)+'</i></span>';
+  $('smStrip').innerHTML=s;
+  $('smCol').innerHTML='<div class="cap good">列优先（正确）：s<sub>r,c</sub> = in<sub>r+4c</sub></div>'+
+    gridHTML(b,function(k){ return k===n?'hot':(k>>2)===c?'grp':''; },function(k){ return 'in'+subN(k); },'smPick');
+  /* 按行填的错误结果：位置 (r,c) 上放的是 in_{4r+c} */
+  var wrong=[]; for(var rr=0;rr<4;rr++) for(var cc=0;cc<4;cc++) wrong[rr+4*cc]=b[4*rr+cc];
+  var wr=n>>2, wc=n%4;
+  $('smRow').innerHTML='<div class="cap bad">按行填（错误）：第一行放 in<sub>0</sub>～in<sub>3</sub></div>'+
+    gridHTML(wrong,function(k){ var kr=k%4,kc=k>>2; var src=4*kr+kc; return src===n?'badhot':(kr!==kc?'off':''); },
+      function(k){ return 'in'+subN(4*(k%4)+(k>>2)); },'smRowPick');
+  var words=[]; for(var w=0;w<4;w++) words.push(hxs(b.slice(4*w,4*w+4),''));
+  out.innerHTML='<div><strong>in'+subN(n)+' = '+hx(b[n])+'</strong>：第 '+n+' mod 4 = <strong>'+r+'</strong> 行，第 ⌊'+n+'/4⌋ = <strong>'+c+'</strong> 列，即 <span class="m">s<sub>'+r+','+c+'</sub></span>。'+
+    (r===c?'按行填时它碰巧也在这一格（对角线上的 4 个字节不受影响），':'按行填会把它错放到第 '+wr+' 行第 '+wc+' 列，')+
+    '错误矩阵里虚框标出的 12 格全都放错了。</div>'+
+    '<div style="margin-top:.4rem">四列各是一个字（4 个连续字节）：'+words.map(function(x,i){ return '第 '+i+' 列 <span class="mono">'+x+'</span>'; }).join('，')+'。</div>';
+}
+function smRowPick(k){ smPick(4*(k%4)+(k>>2)); }
+
+/* =====================================================================
+   交互件 2：GF(2^8) 计算器
+   ===================================================================== */
+function gfSet(a,b){ if(a!==null) $('gfA').value=a; if(b!==null) $('gfB').value=b; gfGo(); }
+function gfGo(){
+  var pa=parseHexBytes($('gfA').value,1), pb=parseHexBytes($('gfB').value,1);
+  var st=$('gfSteps'), out=$('gfOut');
+  if(pa.err||pb.err){ st.innerHTML=errHTML('a、b 各输入一个字节（两位十六进制）：'+(pa.err||pb.err)); out.innerHTML=errHTML('无结果'); return; }
+  var a=pa.bytes[0], b=pb.bytes[0], d=gmulDetail(a,b);
+  var top=0; for(var k=0;k<8;k++) if((b>>k)&1) top=k; if(top<1) top=1;
+  var h='<div class="tw"><table class="compact"><thead><tr><th>倍数</th><th>由上一项</th><th>上一项二进制</th><th>左移留 8 位</th><th>原最高位溢出？</th><th>结果</th></tr></thead><tbody>';
+  for(k=0;k<=top;k++){
+    var p=d.powers[k], used=((b>>k)&1)===1, mult=hx(1<<k);
+    h+='<tr class="'+(used?'use':'')+'"><td class="mono">'+mult+' · '+hx(a)+'</td>';
+    if(k===0) h+='<td colspan="4">乘 01 不变</td>';
+    else h+='<td class="mono">2 · '+hx(p.prev)+'</td><td class="mono">'+bin8(p.prev)+'</td><td class="mono">'+hx(p.shifted)+'</td><td>'+(p.overflow?'<span class="bad">是，⊕ 1B</span>':'否')+'</td>';
+    h+='<td class="mono"><strong>'+hx(p.val)+'</strong>'+(used?' ✓':'')+'</td></tr>';
+  }
+  h+='</tbody></table></div>';
+  var parts=[]; for(k=7;k>=0;k--) if((b>>k)&1) parts.push(hx(1<<k));
+  var terms=[]; for(k=7;k>=0;k--) if((b>>k)&1) terms.push(d.powers[k].val);
+  var chain='', acc=null;
+  terms.forEach(function(v){ if(acc===null){ acc=v; } else { chain+=(chain?'，':'')+hx(acc)+' ⊕ '+hx(v)+' = '+hx(acc^v); acc^=v; } });
+  h+='<div><span class="k">1</span>拆 b：<span class="mono">'+hx(b)+' = '+bin8(b)+'</span>'+(b?' = '+parts.join(' ⊕ '):'，没有任何一位是 1')+'</div>';
+  h+='<div><span class="k">2</span>取表里打 ✓ 的行相加（异或）：<span class="mono">'+hx(a)+' · '+hx(b)+' = '+(terms.length?terms.map(hx).join(' ⊕ '):'00')+'</span>'+(chain?'；逐个：<span class="mono">'+chain+'</span>':'')+'</div>';
+  st.innerHTML=h;
+  var r='<div class="three"><div><div class="lab">a ⊕ b（加法）</div><div class="val">'+hx(a^b)+'</div></div>'+
+    '<div><div class="lab">a · b（GF(2⁸) 乘法）</div><div class="val">'+hx(d.product)+'</div></div>';
+  if($('gfInv').checked){
+    r+='<div><div class="lab">a⁻¹（乘法逆元）</div><div class="val">'+(a?hx(ginv(a)):'—')+'</div></div>';
+  }
+  r+='</div>';
+  var intp=a*b;
+  r+='<div style="margin-top:.5rem">按普通整数算 <span class="mono">'+a.toString(16).toUpperCase()+'h × '+b.toString(16).toUpperCase()+'h = '+intp.toString(16).toUpperCase()+'h</span>'+(intp>255?'，已经不是一个字节——所以不能按整数乘。':'。')+'</div>';
+  if($('gfInv').checked){
+    r+='<div style="margin-top:.3rem">'+(a?'验算：<span class="mono">'+hx(a)+' · '+hx(ginv(a))+' = '+hx(gmul(a,ginv(a)))+'</span>'+(gmul(a,ginv(a))===1?' <span class="good">✓</span>':''):'<span class="bad">00 没有逆元</span>（S 盒约定把它映到 00）')+'</div>';
+  }
+  out.innerHTML=r;
+}
+
+/* =====================================================================
+   交互件 3：S 盒查表
+   ===================================================================== */
+function sbSet(v){ $('sbIn').value=v; sbGo(); }
+function sbPick(x){ $('sbIn').value=hx(x); sbGo(); }
+function sbGo(){
+  var p=parseHexBytes($('sbIn').value,1), out=$('sbOut');
+  var x=p.err?-1:p.bytes[0], R=x>>4, C=x&15;
+  var h='<table class="sbx"><thead><tr><th></th>';
+  for(var c=0;c<16;c++) h+='<th class="'+(c===C?'hc':'')+'">'+c.toString(16).toUpperCase()+'</th>';
+  h+='</tr></thead><tbody>';
+  for(var r=0;r<16;r++){
+    h+='<tr><th class="'+(r===R?'hc':'')+'">'+r.toString(16).toUpperCase()+'</th>';
+    for(c=0;c<16;c++){
+      var v=r*16+c, cls=v===x?'hot':(r===R||c===C?'band':'');
+      h+='<td class="'+cls+'" onclick="sbPick('+v+')">'+hx(SBOX[v])+'</td>';
+    }
+    h+='</tr>';
+  }
+  $('sbTable').innerHTML=h+'</tbody></table>';
+  if(p.err){ out.innerHTML=errHTML('输入一个字节（两位十六进制）：'+p.err); $('sbAff').innerHTML=''; return; }
+  var s=SBOX[x];
+  out.innerHTML='<div>输入 <span class="mono">'+hx(x)+'</span>：高 4 位 <strong>'+R.toString(16).toUpperCase()+'</strong> 定行，低 4 位 <strong>'+C.toString(16).toUpperCase()+'</strong> 定列 → <strong class="mono">S('+hx(x)+') = '+hx(s)+'</strong>。'+
+    '逆 S 盒把它映回：<span class="mono">InvS('+hx(s)+') = '+hx(INV_SBOX[s])+'</span>。'+(s===x?'':' 输出 ≠ 输入（S 盒没有不动点）。')+'</div>';
+  var aff=$('sbAff');
+  if(!$('sbShow').checked){ aff.innerHTML=''; return; }
+  var inv=ginv(x), rows=affineRows(inv);
+  var t='<div class="steps"><div><span class="k">1</span>求逆：'+(x?'<span class="mono">'+hx(x)+'<sup>−1</sup> = '+hx(inv)+'</span>（验算 <span class="mono">'+hx(x)+' · '+hx(inv)+' = '+hx(gmul(x,inv))+'</span>）':'00 没有逆元，约定映到 <span class="mono">00</span>')+'</div>'+
+    '<div><span class="k">2</span>仿射：<span class="mono">b = '+hx(inv)+' = '+bin8(inv)+'</span>，常数 <span class="mono">c = 63 = 0110 0011</span>，<span class="m">b′<sub>i</sub> = b<sub>i</sub> ⊕ b<sub>i+4</sub> ⊕ b<sub>i+5</sub> ⊕ b<sub>i+6</sub> ⊕ b<sub>i+7</sub> ⊕ c<sub>i</sub></span>（下标模 8）</div></div>';
+  t+='<div class="tw"><table class="compact"><thead><tr><th>i</th><th>b<sub>i</sub></th><th>b<sub>i+4</sub></th><th>b<sub>i+5</sub></th><th>b<sub>i+6</sub></th><th>b<sub>i+7</sub></th><th>c<sub>i</sub></th><th>b′<sub>i</sub></th></tr></thead><tbody>';
+  rows.forEach(function(rw){ t+='<tr><td>'+rw.i+'</td>'+rw.bits.map(function(v){ return '<td class="mono">'+v+'</td>'; }).join('')+'<td class="mono"><strong>'+rw.out+'</strong></td></tr>'; });
+  var o=affine(inv);
+  t+='</tbody></table></div><div>得 <span class="m">b′<sub>7</sub> ⋯ b′<sub>0</sub></span> = <span class="mono">'+bin8(o)+' = <strong>'+hx(o)+'</strong></span>'+(o===s?' <span class="good">与查表一致 ✓</span>':' <span class="bad">与查表不一致</span>')+'</div>';
+  aff.innerHTML=t;
+}
+
+/* =====================================================================
+   交互件 4：MixColumns 计算器
+   ===================================================================== */
+var MC_BASE=[0xD4,0xBF,0x5D,0x30];
+function mcSet(v){ $('mcIn').value=v; mcGo(); }
+function mcGo(){
+  var p=parseHexBytes($('mcIn').value,4), st=$('mcSteps'), out=$('mcOut');
+  if(p.err){ st.innerHTML=errHTML('输入一列 4 个字节：'+p.err); out.innerHTML=errHTML('无结果'); return; }
+  var col=p.bytes, d=mixColDetail(col);
+  var h='<div class="tw"><table class="compact"><thead><tr><th>字节</th><th>二进制</th><th>左移留 8 位</th><th>最高位溢出？</th><th>2 · 字节</th><th>3 · 字节 = 2 · 字节 ⊕ 字节</th></tr></thead><tbody>';
+  d.tab.forEach(function(t){
+    h+='<tr><td class="mono">'+hx(t.b)+'</td><td class="mono">'+bin8(t.b)+'</td><td class="mono">'+hx(t.sh)+'</td><td>'+(t.of?'<span class="bad">是，⊕ 1B</span>':'否')+'</td>'+
+      '<td class="mono c2">'+hx(t.x2)+'</td><td class="mono c3">'+hx(t.x2)+' ⊕ '+hx(t.b)+' = '+hx(t.x3)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  d.rows.forEach(function(rw,i){
+    var sym=rw.terms.map(function(t){ var nm=hx(col[t.idx]); return t.coef===1?nm:'<span class="c'+t.coef+'">'+t.coef+'·'+nm+'</span>'; }).join(' ⊕ ');
+    var val=rw.terms.map(function(t){ return t.coef===1?hx(t.val):'<span class="c'+t.coef+'">'+hx(t.val)+'</span>'; }).join(' ⊕ ');
+    h+='<div><span class="k">'+i+'</span><span class="m">s′<sub>'+i+'</sub></span> = <span class="mono">'+sym+' = '+val+'</span>：<span class="mono">'+rw.partial.slice(0,-1).map(hx).join(' → ')+' → </span><strong class="mono">'+hx(rw.out)+'</strong></div>';
+  });
+  st.innerHTML=h;
+  var r='<div>输出列 <strong class="mono">'+hxs(d.out)+'</strong></div>';
+  var same=col.every(function(v){ return v===col[0]; });
+  if(same) r+='<div style="margin-top:.3rem">四个字节相同 → 输出不变（<span class="m">2 ⊕ 3 ⊕ 1 ⊕ 1 = 1</span>）<span class="good">✓</span></div>';
+  var din=col.map(function(v,i){ return v^MC_BASE[i]; });
+  if(din.some(function(v){ return v; }) && !same){
+    var base=mixCol(MC_BASE), dout=d.out.map(function(v,i){ return v^base[i]; });
+    var nin=din.filter(function(v){ return v; }).length, nout=dout.filter(function(v){ return v; }).length;
+    r+='<div style="margin-top:.3rem">与讲义 6.3 手算的那一列 D4 BF 5D 30 比：输入差 <span class="mono">'+hxs(din)+'</span>（'+nin+' 个字节），输出差 <span class="mono">'+hxs(dout)+'</span>（'+nout+' 个字节），合计 '+(nin+nout)+' ≥ 5。</div>';
+  }
+  if($('mcInv').checked){
+    var back=mixCol(d.out,IMC_M);
+    r+='<div style="margin-top:.3rem">InvMixColumns（系数 0E 0B 0D 09）作用于输出：<span class="mono">'+hxs(back)+'</span>'+(back.every(function(v,i){ return v===col[i]; })?' <span class="good">= 输入 ✓</span>':' <span class="bad">≠ 输入</span>')+'</div>';
+  }
+  out.innerHTML=r;
+}
+
+/* =====================================================================
+   交互件 5b：一个字节差异的扩散
+   ===================================================================== */
+var dfData=null;
+function dfRandom(){
+  var r=function(){ return Array.from({length:16},function(){ return Math.floor(Math.random()*256); }); };
+  dfData={pt:r(), key:r(), src:'随机'}; dfGo();
+}
+function dfAppB(){ var B=appB(); dfData={pt:B.pt,key:B.key,src:'讲义的例子'}; dfGo(); }
+function dfGo(){
+  if(!dfData){ var B=appB(); dfData={pt:B.pt,key:B.key,src:'讲义的例子'}; }
+  var pos=parseInt($('dfPos').value,10), pd=parseHexBytes($('dfD').value,1), host=$('dfStages'), out=$('dfOut');
+  if(pd.err||pd.bytes[0]===0){ host.innerHTML=errHTML('差异值是一个非零字节'); out.innerHTML=errHTML('无结果'); return; }
+  var q=dfData.pt.slice(); q[pos]^=pd.bytes[0];
+  var A=encryptTrace(dfData.pt,dfData.key).trace, Bt=encryptTrace(q,dfData.key).trace;
+  function pick(tr,r,s){ return tr.filter(function(t){ return t.round===r&&t.step===s; })[0].state; }
+  var stages=[[0,'in','明文'],[0,'ARK','初始 ARK 后'],[1,'SB','第 1 轮 SB'],[1,'SR','第 1 轮 SR'],[1,'MC','第 1 轮 MC'],[2,'SB','第 2 轮 SB'],[2,'SR','第 2 轮 SR'],[2,'MC','第 2 轮 MC']];
+  var h='', counts=[];
+  stages.forEach(function(sg){
+    var a=pick(A,sg[0],sg[1]), b=pick(Bt,sg[0],sg[1]), diff=a.map(function(v,i){ return v^b[i]; });
+    var n=diff.filter(function(v){ return v; }).length; counts.push(n);
+    var cols={}; diff.forEach(function(v,i){ if(v) cols[i>>2]=1; });
+    h+='<div class="stg"><div class="cap">'+sg[2]+'</div>'+gridHTML(diff,function(i){ return diff[i]?'chg':'dim'; })+
+      '<div class="cnt"><strong>'+n+'</strong> 个字节'+(sg[1]==='SR'&&sg[0]===2?'，在 '+Object.keys(cols).length+' 列':'')+'</div></div>';
+  });
+  host.innerHTML=h;
+  out.innerHTML='<div>格里显示的是两份状态的<strong>差</strong>（逐字节异或），非零格高亮。数据：'+dfData.src+'；改的是 in'+subN(pos)+'（第 '+(pos%4)+' 行第 '+(pos>>2)+' 列），差异 <span class="mono">'+hx(pd.bytes[0])+'</span>。</div>'+
+    '<div style="margin-top:.3rem">有差异的字节数：<strong class="mono">'+counts.slice(1).join(' → ')+'</strong>。换位置、换差异值、换随机数据，这串数都不变——两轮之后 16 个字节全依赖这一个输入字节。</div>';
+}
+
+/* =====================================================================
+   交互件 5a：一轮 AES 步进
+   ===================================================================== */
+var rdState={j:1,p:1};
+function rdData(){
+  var pp=parseHexBytes($('rdPt').value,16), pk=parseHexBytes($('rdKey').value,16);
+  if(pp.err||pk.err) return {err:(pp.err?'明文：'+pp.err:'密钥：'+pk.err)};
+  return encryptTrace(pp.bytes,pk.bytes);
+}
+function rdStages(E,j){
+  var T=E.trace, s=[];
+  if(j===0){
+    s.push({name:'明文',st:T[0].state});
+    s.push({name:'AddRoundKey',st:T[1].state,rk:T[1].rk,step:'ARK'});
+    return s;
+  }
+  var startIdx=-1;
+  for(var i=0;i<T.length;i++) if(T[i].round===j-1&&T[i].step==='ARK') startIdx=i;
+  s.push({name:'第 '+j+' 轮起点',st:T[startIdx].state});
+  T.forEach(function(t){ if(t.round===j) s.push({name:{SB:'SubBytes',SR:'ShiftRows',MC:'MixColumns',ARK:'AddRoundKey'}[t.step],st:t.state,rk:t.rk,step:t.step}); });
+  return s;
+}
+function rdRound(){ rdState.j=parseInt($('rdJ').value,10); rdState.p=1; rdGo(); }
+function rdTo(p){ rdState.p=p; rdGo(); }
+function rdStep(dir){
+  var E=rdData(); if(E.err) return;
+  var n=rdStages(E,rdState.j).length;
+  rdState.p+=dir;
+  if(rdState.p>=n){ if(rdState.j<10){ rdState.j++; rdState.p=1; } else rdState.p=n-1; }
+  if(rdState.p<1){ if(rdState.j>0){ rdState.j--; rdState.p=rdStages(E,rdState.j).length-1; } else rdState.p=1; }
+  $('rdJ').value=rdState.j; rdGo();
+}
+function rdReset(){ $('rdPt').value=APP_B_PT; $('rdKey').value=APP_B_KEY; $('rdJ').value=1; rdState={j:1,p:1}; rdGo(); }
+function rdGo(){
+  var E=rdData(), view=$('rdView'), out=$('rdOut'), bar=$('rdBar');
+  if(E.err){ view.innerHTML=errHTML(E.err); out.innerHTML=errHTML('无结果'); bar.innerHTML=''; return; }
+  var S=rdStages(E,rdState.j); if(rdState.p>=S.length) rdState.p=S.length-1;
+  var p=rdState.p, prev=S[p-1], cur=S[p];
+  var b='';
+  S.forEach(function(s,i){ if(i>0) b+='<button class="btn'+(i===p?' on':'')+'" onclick="rdTo('+i+')">'+s.name+'</button>'; });
+  if(rdState.j===10) b+='<span class="sub" style="margin:0">第 10 轮没有 MixColumns</span>';
+  bar.innerHTML=b;
+  var ch=function(n){ return prev.st[n]!==cur.st[n]?'chg':''; };
+  var h='<div class="flow"><div><div class="cap">'+prev.name+'</div>'+gridHTML(prev.st)+'</div><div class="op">'+(cur.step==='ARK'?'⊕':'→')+'</div>';
+  if(cur.step==='ARK') h+='<div><div class="cap">轮密钥 w<sub>'+(4*rdState.j)+'</sub>～w<sub>'+(4*rdState.j+3)+'</sub></div>'+gridHTML(cur.rk,function(){ return 'key'; })+'</div><div class="op">=</div>';
+  h+='<div><div class="cap">'+cur.name+' 之后</div>'+gridHTML(cur.st,ch)+'</div></div>';
+  view.innerHTML=h;
+  var nch=cur.st.filter(function(v,i){ return v!==prev.st[i]; }).length;
+  var why={SubBytes:'16 个字节各查一次 S 盒，位置不动。',ShiftRows:'第 r 行循环左移 r：第 0 行不动，其余三行的字节换了位置（值不变）。',
+    MixColumns:'每列乘固定矩阵，四列各自混合。',AddRoundKey:'与本轮轮密钥逐字节异或，这是唯一带入密钥的一步。'}[cur.name]||'';
+  var r='<div><strong>'+(rdState.j===0?'初始 AddRoundKey':'第 '+rdState.j+' 轮 · '+cur.name)+'</strong>：'+why+' 本步有 <strong>'+nch+'</strong> 个字节的值与前一步不同（高亮）。</div>';
+  if(rdState.j===1&&cur.name==='MixColumns') r+='<div style="margin-top:.3rem">第 0 列 <span class="mono">'+hxs(cur.st.slice(0,4))+'</span> 是讲义 6.3 手算的那一列，第 1 列 <span class="mono">'+hxs(cur.st.slice(4,8))+'</span> 是 6.3 末尾练习的答案（用讲义的例子时）。</div>';
+  if(rdState.j===10&&cur.step==='ARK') r+='<div style="margin-top:.3rem">密文：<strong class="mono">'+hxs(E.out)+'</strong></div>';
+  out.innerHTML=r;
+}
+
+/* =====================================================================
+   交互件 6a：密钥扩展步进
+   ===================================================================== */
+var keI=4;
+function keStep(d){ keI=Math.max(4,Math.min(43,keI+d)); keGo(); }
+function keJump(i){ keI=i; keGo(); }
+function keSetKey(v){ $('keKey').value=v; keGo(); }
+function keGo(){
+  var p=parseHexBytes($('keKey').value,16), st=$('keSteps'), out=$('keOut'), tb=$('keTable');
+  if(p.err){ st.innerHTML=errHTML('AES-128 密钥是 16 个字节：'+p.err); out.innerHTML=errHTML('无结果'); tb.innerHTML=''; return; }
+  var w=keyExpansion(p.bytes).w, i=keI, useG=(i%4===0);
+  $('keIv').textContent='w'+subN(i);
+  var h='';
+  if(useG){
+    var G=gFunc(w[i-1],i/4);
+    h+='<div class="tw"><table class="compact"><thead><tr><th style="width:12rem">步骤</th><th style="width:9rem">字节</th><th>说明</th></tr></thead><tbody>'+
+      '<tr><td>w<sub>'+(i-1)+'</sub></td><td class="mono">'+hxs(G.inp)+'</td><td>上一个字；'+i+' 是 4 的倍数，要过 g</td></tr>'+
+      '<tr><td>RotWord</td><td class="mono">'+hxs(G.rot)+'</td><td>循环左移一个字节</td></tr>'+
+      '<tr><td>SubWord</td><td class="mono">'+hxs(G.sub)+'</td><td>逐字节查 S 盒：'+G.rot.map(function(b,k){ return 'S('+hx(b)+')='+hx(G.sub[k]); }).join('，')+'</td></tr>'+
+      '<tr><td>⊕ Rcon['+(i/4)+'] = '+hxs(G.rcon,' ')+'</td><td class="mono">'+hxs(G.out)+'</td><td>只改第一个字节：'+hx(G.sub[0])+' ⊕ '+hx(RC[i/4])+' = '+hx(G.out[0])+'</td></tr>'+
+      '<tr><td>⊕ w<sub>'+(i-4)+'</sub> = '+hxs(w[i-4])+'</td><td class="mono"><strong>'+hxs(w[i])+'</strong></td><td>这就是 w<sub>'+i+'</sub>：'+G.out.map(function(b,k){ return hx(b)+'⊕'+hx(w[i-4][k])+'='+hx(w[i][k]); }).join('，')+'</td></tr>'+
+      '</tbody></table></div>';
+  } else {
+    h+='<div class="steps"><div><span class="k">=</span><span class="m">w<sub>'+i+'</sub> = w<sub>'+(i-4)+'</sub> ⊕ w<sub>'+(i-1)+'</sub></span> = <span class="mono">'+hxs(w[i-4],'')+' ⊕ '+hxs(w[i-1],'')+' = <strong>'+hxs(w[i],'')+'</strong></span>（'+i+' 不是 4 的倍数，不过 g）</div></div>';
+  }
+  st.innerHTML=h;
+  var t='<table class="ktab"><thead><tr><th>j</th><th>第 j 把轮密钥 w<sub>4j</sub> ～ w<sub>4j+3</sub></th></tr></thead><tbody>';
+  for(var j=0;j<=10;j++){
+    t+='<tr><td>'+j+'</td><td>';
+    for(var k=0;k<4;k++){
+      var n=4*j+k, cls=n===i?'hot':(n===i-1?'src1':(n===i-4?'src4':(n>i?'fut':'')));
+      t+='<span class="'+cls+'" onclick="keJump('+Math.max(4,n)+')">'+hxs(w[n],'')+'</span>';
+    }
+    t+='</td></tr>';
+  }
+  tb.innerHTML=t+'</tbody></table>';
+  out.innerHTML='<div>表里：<span class="lg hot">当前 w<sub>'+i+'</sub></span> <span class="lg src4">w<sub>'+(i-4)+'</sub>（往前第 4 个）</span> <span class="lg src1">w<sub>'+(i-1)+'</sub>（前一个'+(useG?'，过 g':'')+'）</span>；灰色是还没算到的字。点表里任何一个字可直接跳过去。</div>'+
+    '<div style="margin-top:.3rem">RC[1..10] = <span class="mono">'+RC.slice(1,11).map(hx).join(' ')+'</span>（由 01 连续乘 2 现算）</div>';
+}
+
+/* =====================================================================
+   交互件 6b：从任一轮密钥倒推主密钥
+   ===================================================================== */
+function krFill(){
+  var j=parseInt($('krJ').value,10), w=keyExpansion(appB().key).w;
+  $('krIn').value=hxs(roundKey(w,j)); krGo();
+}
+function krGo(){
+  var j=parseInt($('krJ').value,10), p=parseHexBytes($('krIn').value,16), st=$('krSteps'), out=$('krOut');
+  if(p.err){ st.innerHTML=errHTML('一把完整轮密钥是 16 个字节：'+p.err); out.innerHTML=errHTML('无结果'); return; }
+  var R=reverseKey128(p.bytes,j), h='';
+  if(j===0){ h='<div>第 0 把轮密钥就是主密钥本身，不用倒推。</div>'; }
+  else {
+    h+='<div style="margin-bottom:.3rem;font-size:15px">把 <span class="m">w<sub>i</sub> = w<sub>i−4</sub> ⊕ X</span> 改写成 <span class="m">w<sub>i−4</sub> = w<sub>i</sub> ⊕ X</span>，<span class="m">X</span> 是 <span class="m">w<sub>i−1</sub></span> 或 <span class="m">g(w<sub>i−1</sub>)</span>，都能现算：</div><div class="steps">';
+    R.steps.forEach(function(s,idx){
+      if(idx<4){
+        h+='<div><span class="m">w<sub>'+(s.i-4)+'</sub> = w<sub>'+s.i+'</sub> ⊕ '+(s.useG?'g(w<sub>'+(s.i-1)+'</sub>)':'w<sub>'+(s.i-1)+'</sub>')+'</span> = <span class="mono">'+hxs(R.w[s.i],'')+' ⊕ '+hxs(s.X,'')+' = <strong>'+hxs(s.res,'')+'</strong></span></div>';
+      }
+    });
+    h+='</div>';
+    if(j>1){
+      h+='<div style="margin-top:.3rem">同样的四步再做 '+(j-1)+' 遍（每遍退一把），途经的轮密钥：</div><div class="steps">';
+      for(var jj=j-1;jj>=0;jj--) h+='<div><span class="mono">第 '+jj+' 把：'+[0,1,2,3].map(function(k){ return hxs(R.w[4*jj+k],''); }).join(' ')+'</span></div>';
+      h+='</div>';
+    }
+  }
+  st.innerHTML=h;
+  var fw=keyExpansion(R.key).w, again=roundKey(fw,j), ok=again.every(function(v,i){ return v===p.bytes[i]; });
+  var B=appB(), isB=R.key.every(function(v,i){ return v===B.key[i]; });
+  out.innerHTML='<div>主密钥 <strong class="mono">'+hxs(R.key)+'</strong>'+(isB?'（正是讲义例子的主密钥）':'')+'</div>'+
+    '<div style="margin-top:.3rem">正向验算：用它重新扩展，第 '+j+' 把轮密钥 = <span class="mono">'+hxs(again)+'</span> '+(ok?'<span class="good">与输入一致 ✓</span>':'<span class="bad">不一致</span>')+'。任意 16 个字节都能当作某个主密钥的第 '+j+' 把轮密钥——倒推总是成功，这就是「g 不阻止反推」。</div>';
+}
+
+/* ---------- 打印时展开全部折叠块 ----------
+   骨架的 print 样式给 details 子元素 display:block，但 Chromium 对关着的 <details> 不渲染内容，
+   CSS 撑不开；所以在打印前用脚本把它们全部打开。 */
+function openAllDetails(){ var d=document.querySelectorAll('details'); for(var i=0;i<d.length;i++) d[i].open=true; }
+window.onbeforeprint=openAllDetails;
+(function(){ if(window.matchMedia){ var mq=window.matchMedia('print'); mq.onchange=function(e){ if(e.matches) openAllDetails(); }; } })();
+
+smGo();
+gfGo();
+sbGo();
+
+mcGo();
+dfGo();
+
+rdGo();
+
+keGo();
+krGo();
+
+/* ---------- 目录高亮 ---------- */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ const a=map.get(e.target.id); if(!a) return;
+      if(e.isIntersecting){links.forEach(x=>x.classList.remove('on')); a.classList.add('on');}});
+  },{rootMargin:'0px 0px -75% 0px'});
+  map.forEach((a,id)=>{const el=document.getElementById(id); if(el) io.observe(el);});
+})();
+
+</script>
+</body>
+</html>
