@@ -339,7 +339,7 @@ def check_links(published):
             continue
         for lineno, line in enumerate(strip_code(read_text(p)).splitlines(), 1):
             for m in EMBED_RE.finditer(line):
-                target = m.group(1).split("|")[0].split("#")[0].strip()
+                target = m.group(1).split("|")[0].split("#")[0].rstrip("\\").strip()  # 表格里的竖线写成 \|
                 if not target:
                     continue
                 base = target.split("/")[-1]
@@ -351,7 +351,7 @@ def check_links(published):
                     problems.append(("WARN", p, lineno,
                                      f"嵌入的笔记不在发布包内：![[{target}]]"))
             for m in WIKI_RE.finditer(line):
-                target = m.group(1).split("|")[0].split("#")[0].strip()
+                target = m.group(1).split("|")[0].split("#")[0].rstrip("\\").strip()  # 表格里的竖线写成 \|
                 if not target:
                     continue  # [[#本文小节]]，同文件锚点
                 base = target.split("/")[-1].lower().removesuffix(".md")
