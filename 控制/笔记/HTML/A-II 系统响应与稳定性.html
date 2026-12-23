@@ -188,11 +188,11 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s1"><span class="n">1</span>极点位置与冲激响应</h2>
 
-<p>对应笔记 4.1、4.2：拖动极点，看冲激响应怎样衰减、振荡或发散。</p>
+<p>对应笔记「极点决定有哪几种运动」：拖动极点，看冲激响应怎样变小、振荡或变大。</p>
 
 <div class="tool" id="piTool">
   <h4>拖动极点，看冲激响应跟着变</h4>
-  <p class="sub">左图是 s 平面上的一对共轭极点 <span class="m">σ ± jω</span>（淡色叉是下表那五类参考位置），右图是它对应的模态 <span class="m">h(t) = 2e<sup> σt</sup>cos ωt</span>。把 ω 拖到 0 就退化成单个实极点。</p>
+  <p class="sub">左图是 s 平面上的一对共轭极点 <span class="m">σ ± jω</span>（淡色叉是五类参考位置），右图是这对极点的冲激响应 <span class="m">h(t) = 2e<sup> σt</sup>cos ωt</span>。把 ω 拖到 0，就是一个实数极点。</p>
   <div class="row">
     <span class="ctl"><label>实部 σ</label>
     <input type="range" id="piSig" min="-1.5" max="0.6" step="0.05" value="-0.4" oninput="piGo()">
@@ -214,7 +214,7 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s2"><span class="n">2</span>Routh 阵列生成器</h2>
 
-<p>对应笔记第 5 节：输入特征多项式的系数，逐行算出 Routh 阵列。</p>
+<p>对应笔记「列阵列」：输入特征多项式的系数，逐行算出 Routh 阵列。</p>
 
 <div class="tool" id="rhTool">
   <h4>Routh 阵列生成器</h4>
@@ -1001,7 +1001,7 @@ function piGo(){
     : (sig<0?'衰减的振荡':(sig>0?'发散的振荡':'等幅振荡'));
   document.getElementById('piOut').innerHTML =
     '<div>极点 <span class="m">p = '+nf(sig,2)+' + j'+nf(Math.abs(omg),2)+'</span>'+
-    (omg!==0?'（及其共轭）':'')+'　→　时域模态：<strong>'+shape+'</strong></div>'+
+    (omg!==0?'（及其共轭）':'')+'　→　冲激响应：<strong>'+shape+'</strong></div>'+
     '<div style="margin-top:.35rem"><strong class="'+cls+'">'+verdict+'</strong>'+
     (omg!==0?'；虚部 ω = '+Math.abs(omg).toFixed(2)+' 定振荡快慢，周期 '+(2*Math.PI/Math.abs(omg)).toFixed(2)+'':'')+
     '</div>';

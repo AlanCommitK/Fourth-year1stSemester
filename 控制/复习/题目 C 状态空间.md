@@ -68,7 +68,7 @@ $$
 **说明**：
 - 两个状态对应两个储能元件：弹簧存的能量由位移决定，质量存的能量由速度决定。
 - $\dot{x}_1=x_2$ 最容易漏写：这条方程不含任何参数，却是 $A$ 的第一行。
-- $A$ 的第二行有两个负号，因为弹簧力和阻尼力都与运动方向相反；移项时写错一个符号，(c) 的传递函数会跟着错。
+- $A$ 的第二行有两个负号：弹簧力总与位移方向相反，阻尼力总与速度方向相反。移项时写错一个符号，(c) 的传递函数会跟着错。
 
 ### 2024 卷 Q3(a)：由方框图写状态方程和输出方程（7 分）
 
@@ -126,7 +126,7 @@ $$
 
 四条方程各从图上的哪几条线来：
 ![[答案 C 2025 卷 Q3a 逐个方框写方程.png]]
-蓝色是正在写的方框，和这个方框自己的分母带来的项；橙色是送进这个方框的信号。
+蓝色是正在写的方框（第 4 格是输出的求和点），和这个方框自己带来的系数；橙色是送进来的信号。
 
 **说明**：
 - $\dfrac{1}{s-2}$ 的分母是减号，移项以后 $\dot{x}_3$ 里出现的是 $+2x_3$；写成 $-2x_3$ 是最常见的错。
@@ -166,7 +166,7 @@ $$
 
 三条方程各从图上的哪几条线来，四个矩阵怎样从系数表读出：
 ![[答案 C 2025 卷 Q3b 逐个方框写方程.png]]
-第 1～3 格里，蓝色是正在写的方框和这个方框自己的分母带来的项，橙色是送进这个方框的信号。
+第 1～3 格里，蓝色是正在写的方框（第 3 格是输出的求和点），和这个方框自己的分母带来的项；橙色是送进来的信号。
 第 4 格把三条方程的系数按行排好，四块灰底就是 $A$、$B$、$C$、$D$。
 
 **说明**：
@@ -184,7 +184,11 @@ $$
 	相变量形：系数在最后一行，$B$ 的 1 在最下面。
 2. 互换：把状态倒着编号（三阶就是 $x_1$ 与 $x_3$ 对调，$x_2$ 不动），再按 1、2、3 的次序重排；$A$ 的行和列、$B$ 的行、$C$ 的列都倒过来。
 3. 从传递函数写相变量形：分母首项系数先化成 1；分母系数从常数项起依次变号，填 $A$ 的最后一行；分子系数从常数项起依次填进 $C$。
-4. 画信号流图：一排节点从左到右是 $u$、$\dot{x}_3$、$x_3$、$x_2$、$x_1$、$y$，中间三条支路是 $\frac{1}{s}$；$A$ 最后一行的三个数画成回到 $\dot{x}_3$ 的反馈支路，$C$ 的三个数画成通向 $y$ 的支路。
+4. 画信号流图：
+	- 一排节点从左到右是 $u$、$\dot{x}_3$、$x_3$、$x_2$、$x_1$、$y$。
+	- $u$ 到 $\dot{x}_3$ 的支路，增益是 1，就是 $B$ 里的 1；往后三条支路是 $\frac{1}{s}$。
+	- $A$ 最后一行的三个数，画成回到 $\dot{x}_3$ 的反馈支路。
+	- $C$ 的三个数，画成通向 $y$ 的支路。
 
 ### 2022 卷 Q2(b)：能控标准形改写成相变量形，写方程，画信号流图（11 分）
 
@@ -222,7 +226,7 @@ $$
 (iii) 分三步画，第 3 格就是要画在答卷上的完整的图：
 ![[答案 C 2022 卷 Q2b 信号流图.png]]
 - **Integrators**: three $1/s$ branches in a row, $\dot{x}_3\to x_3\to x_2\to x_1$.
-- **Feedback branches** into $\dot{x}_3$: $-6$ from $x_3$, $-4$ from $x_2$, $-2$ from $x_1$, and $1$ from the input $u$.
+- **Branches into $\dot{x}_3$**: the input branch with gain $1$ from $u$, and the **feedback branches** $-6$ from $x_3$, $-4$ from $x_2$ and $-2$ from $x_1$.
 - **Output branches** into $y$: $1$ from $x_3$, $4$ from $x_2$, $6$ from $x_1$.
 
 **说明**：
@@ -423,7 +427,8 @@ $$
 > $$
 > sI-A=\begin{bmatrix}s+3&0&1\\-0.5&s&0\\-1&-1&s-2\end{bmatrix},\quad B=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad C=\begin{bmatrix}0&1&1\end{bmatrix},\quad D=0
 > $$
-> $B$ 只有第一个元素不为零，$(sI-A)^{-1}B$ 就是逆矩阵的第一列。所以只要算第一行的三个代数余子式，记作 $\Delta_{11}$、$\Delta_{12}$、$\Delta_{13}$：
+> $B$ 只有第一个元素不为零，$(sI-A)^{-1}B$ 就是逆矩阵的第一列。
+> 伴随矩阵是代数余子式排好以后再转置，行列对调，所以这一列用的是 $sI-A$ 第一行的三个代数余子式，记作 $\Delta_{11}$、$\Delta_{12}$、$\Delta_{13}$：
 > $$
 > \begin{aligned}
 > \Delta_{11}&=\begin{vmatrix}s&0\\-1&s-2\end{vmatrix}=s(s-2)\\
@@ -472,7 +477,7 @@ $$
 **说明**：
 - 图里要有四样东西：参考输入 $r$、被控对象内部的 $A$、$B$、$C$ 和积分器、从状态 $\mathbf{x}$ 引出的反馈线、增益 $K$。
 	反馈线从 $\mathbf{x}$ 引出才是状态反馈；从 $y$ 引出就成了输出反馈，只有一个增益可调，极点只能沿根轨迹移动。
-- 能控（controllable）的意思是输入能影响每一个状态。有影响不到的状态，对应的极点就改不了。
+- 能控（controllable）的意思是输入能把全部状态带到任意想要的值。只要有一个状态影响不到，就不能控，这个状态对应的极点也改不了。
 
 ### Tutorial C Q1(a)：超调 10%、调节时间 1 s 的极点配置
 
@@ -536,11 +541,11 @@ Hence $K=[k_1\ \ k_2\ \ k_3]=[1816.4\ \ 342.8\ \ 39]$.
 加反馈前后，极点的位置和阶跃响应：
 ![[答案 C Tutorial C Q1a 极点与阶跃响应.png]]
 左图灰叉是原来的三个极点，蓝叉是反馈以后的极点，第三个极点离虚轴 40，是主导极点的 10 倍。
-右图灰线（不加反馈）要 4.5 s 才稳定，蓝线（加状态反馈）0.9 s 就稳定，超调 9.8%；两条曲线都已除以各自的终值。
+右图灰线（不加反馈）过 4.5 s 才进入终值的 $\pm2\%$ 以内，蓝线（加状态反馈）只要 0.9 s，超调 9.8%。两条曲线都已除以各自的终值。
 
 **说明**：
 - 增益的次序最容易写反：$k_1$ 配常数项，$k_3$ 配 $s^{2}$ 项。
-- 第三个极点放到 10 倍远，衰减快 10 倍，很快就消失。响应由主导极点决定，用二阶公式算出的 $\zeta$、$\omega_n$ 才管用。
+- 第三个极点放到 10 倍远，它带来的那一项衰减快 10 倍，很快就变成零。响应由主导极点决定，用二阶公式算出的 $\zeta$、$\omega_n$ 才管用。
 - (ii) 的中间结果留五位有效数字；$\omega_n$ 只留 6.77 的话，$k_1$ 会差 2 左右。
 - 状态反馈只管极点，不管终值：$r=1$ 时 $y$ 的终值是 $\dfrac{8}{1831.4}=0.0044$；要让 $y$ 跟上 $r$，参考输入先乘 $\dfrac{1831.4}{8}=228.9$。
 
@@ -602,7 +607,7 @@ $$
 反馈以后的极点，和阶跃响应的对比：
 ![[答案 C 无人机降落 极点与阶跃响应.png]]
 左图的圆圈是零点 $-5$，蓝叉 $-5.1$ 几乎压在零点上。
-右图灰线只把输出接回输入（$u=r-y$），极点在 $-0.22\pm j4.68$，高度来回摆；蓝线用状态反馈，超调 10.1%，0.66 s 稳定。
+右图灰线只把输出接回输入（$u=r-y$），极点在 $-0.22\pm j4.68$，高度来回摆；蓝线用状态反馈，超调 10.1%，调节时间 0.66 s。
 
 **说明**：
 - 第三个极点不再放到 10 倍远，因为这个对象有零点 $-5$，而状态反馈不改变零点。
@@ -632,7 +637,7 @@ $$
 	The test is that the observability matrix, with rows $C,\ CA,\ \dots,\ CA^{n-1}$, has **full rank $n$**.
 - **Why observers are needed**: state feedback $u=r-K\mathbf{x}$ needs every state, but some states **cannot be measured** (no sensor, too costly or too noisy).
 - **How an observer works**: it is a **model of the plant that runs in parallel with the plant** and receives the same input $u$; the **output error $y-\hat{y}$ is fed back through a gain $L$** to correct it:
-	$\dot{\hat{\mathbf{x}}}=A\hat{\mathbf{x}}+Bu+L(y-\hat{y})$, so the error $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$ obeys $\dot{\mathbf{e}}=(A-LC)\mathbf{e}$ and **decays to zero**.
+	$\dot{\hat{\mathbf{x}}}=A\hat{\mathbf{x}}+Bu+L(y-\hat{y})$, so the error $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$ obeys $\dot{\mathbf{e}}=(A-LC)\mathbf{e}$ and **decays to zero** when $L$ places the eigenvalues of $A-LC$ in the left half-plane.
 - **Use in design**: the controller uses the **estimated states**, $u=r-K\hat{\mathbf{x}}$; the observer poles are placed about **5–10 times faster** than the controller poles, which is possible only if the plant is **observable**.
 
 可以在答案旁边画出这张图：
@@ -655,14 +660,14 @@ $$
 2. **Build the model**: use Newton's second law for the vehicle, the motor circuit equation and the battery discharge equation, **linearise** them about the cruising speed, and write $\dot{\mathbf{x}}=A\mathbf{x}+Bu$, $y=C\mathbf{x}+Du$.
 3. **Check controllability and observability**, so that the input can influence every state and every state can be found from the measurements.
 4. **Design the state feedback** $u=r-K\mathbf{x}$: use **pole placement** to meet the speed specification, or **LQR (optimal control)** to **balance speed and energy**.
-	LQR chooses $K$ to minimise $J=\int\left[q_1(v-v_{ref})^{2}+q_2i^{2}+\rho u^{2}\right]dt$: a larger $q_1$ gives tighter speed control, larger $q_2$ and $\rho$ save battery energy.
+	LQR chooses $K$ to minimise $J=\int\left[w_1(v-v_{ref})^{2}+w_2i^{2}+\rho u^{2}\right]dt$: a larger $w_1$ gives tighter speed control, while a larger $w_2$ or $\rho$ saves battery energy.
 5. **Estimate, simulate and tune**: use an **observer** to estimate states that are not measured directly (e.g. the state of charge), **simulate a driving cycle** with hills and wind, check the current and battery limits, and **adjust the weights** until both targets are met.
 
 整体结构可以画成这样，放在答案旁边：
 ![[答案 C 2024 卷 Q3c 电动车控制结构.png]]
 
 **说明**：
-- 这道题的关键是两个目标互相冲突：跟车速跟得越紧，电机电流越大，耗电越多；答案里要写出怎样取舍，也就是第 4 条的权重。
+- 这道题的关键是两个目标互相冲突：车速跟设定值跟得越紧，电机电流越大，耗电越多。答案里要写出怎样取舍，也就是第 4 条的权重。
 - LQR 是线性二次型调节器（linear quadratic regulator）：把车速误差和耗电各乘一个权重加成一个总代价，再求使总代价最小的 $K$。
 - 不写 LQR 也可以：第 4 条只写极点配置，再补一句"极点放得越快越耗电，所以在满足车速指标的前提下选较慢的极点"：
 	Faster poles need a larger control effort and more battery energy, so choose the **slowest poles that still meet the speed specification**.

@@ -69,7 +69,7 @@ status: 已完成
 
 **说明**：
 - 方框里的字要自己认成部件：Correction element, the switch 是控制器，Heating element 是执行器，The room 是过程，Temperature measurement 是传感器。
-- 开关是控制器的依据：开关之前的线是 error signal，开关通往 Heating element 的线是 control signal，开关夹在两者之间，做的是"由误差决定通断"。
+- 为什么开关是控制器：开关之前的线是 error signal，开关通往 Heating element 的线是 control signal，开关夹在两者之间，做的是"由误差决定通断"。
 - sensor 标在方框旁，feedback 标在传感器之后、回到求和点的那段线旁；把 feedback 写进方框是常见的错。
 
 ### 2025 卷 Q1(a)(b)：电熨斗，抄图标注与闭环运行（10 分）
@@ -157,7 +157,7 @@ status: 已完成
 - The user sets the **desired brightness** in the app, and it is sent to the hub as the **desired output (reference input)**.
 - The **light sensor** measures the **actual brightness** of the room and **feeds it back** to the hub.
 - The hub compares the desired and measured brightness (the summing junction in the diagram) to get the **error**, and computes a **control signal** (a dimming command).
-- The **smart bulb and dimmer (actuator)** change the light output, so the **room brightness (process)** changes.
+- The **smart bulb and dimmer (actuator)** change the light output, so the brightness of the **room (process)** changes.
 - If a **disturbance** such as daylight changes the brightness, the sensor detects it, an error appears, and the hub **adjusts the bulb to bring the brightness back** to the desired value.
 - Because the measured brightness is **fed back and used to adjust the bulb**, the system is **closed-loop**.
 
@@ -174,7 +174,9 @@ status: 已完成
 > - 过程：被照亮的房间，实际输出是房间的亮度。
 >
 > 方框图的连接方式不变，方框里的名字换成列出的这几个角色。
-> 按这种读法作答，开头写明依据的是哪一种读法。
+> 按这种读法作答，开头先写一句说明读法：
+> - **Interpretation**: the **person is part of the loop**; they judge the brightness by eye and adjust it with the app.
+>
 > (i) 四个部件：
 > - **Controller**: the person's **brain**, which compares the desired brightness with the brightness seen and decides how to change the setting.
 > - **Actuator**: the **app and the smart lights**: the app sends the command and the lights change their output.
@@ -185,8 +187,8 @@ status: 已完成
 > - The person has a **desired brightness** in mind, which is the **desired output (reference input)**.
 > - The **eyes (sensor)** observe the **actual brightness** of the room and **feed it back**.
 > - The **brain (controller)** compares the desired and observed brightness (the summing junction in the diagram) to get the **error**, and decides how to change the setting (the **control signal**).
-> - The person operates the **app**, and the **smart lights (actuator)** change their output, so the **room brightness (process)** changes.
-> - The person looks again and repeats until the error is close to zero: if the room is too bright the setting is lowered, if too dim it is raised (**negative feedback**).
+> - The person operates the **app**, and the **smart lights (actuator)** change their output, so the brightness of the **room (process)** changes.
+> - The person looks again and repeats until the error is close to zero: if the room is too bright the setting is lowered, and if it is too dim the setting is raised (**negative feedback**).
 > - Because the **actual brightness is observed and fed back** to decide the next adjustment, the system is **closed-loop**.
 
 ## A2 线性与时不变
@@ -196,10 +198,10 @@ status: 已完成
 
 **怎么答**：
 1. 先写定义：把系统记作 $y=T[x]$（输入 $x$ 经系统得到输出 $y$），线性（linear）就是满足叠加原理（superposition）。
-	叠加原理含两条，两条都写成式子：可加性（additivity）$T[x_1+x_2]=T[x_1]+T[x_2]$，齐次性 $T[cx]=c\,T[x]$。
+	叠加原理含两条，两条都写成式子：可加性（additivity）$T[x_1+x_2]=T[x_1]+T[x_2]$，齐次性（homogeneity）$T[cx]=c\,T[x]$。
 2. 拿到一个方程，先定输入和输出：外部给定的是输入，要解出的是输出；再用"输入为零时输出是否为零"快筛。
 3. 证明非线性：把齐次性、可加性各代一遍，写出两边之差；再取一组具体的数，算出两边不相等，作为反例。
-4. 证明线性：两条都从定义推出来（例如求导对和、对常数倍都成立），再用一组数验算。
+4. 证明线性：两条都从定义推出来（例如 $y=\dot{x}$，和的导数等于导数的和，常数可以提到导数外面），再用一组数验算。
 5. 时不变：写出"输入延迟 $t_0$，输出也只延迟 $t_0$"的式子；对微分方程，看各项系数是不是常数，再给一个系数含 $t$ 的反例。
 
 ### 2022 卷 Q1(a)：LTI 系统的两条特性（6 分）
@@ -213,11 +215,13 @@ status: 已完成
 - **Characteristic 2: time invariance.**
 	The system's **parameters do not change with time**, so a **delayed input produces the same output, delayed by the same amount**: if $x(t)\to y(t)$, then $x(t-t_0)\to y(t-t_0)$.
 	Example: $\dot{y}+3y=x$ has **constant coefficients**, so it is time-invariant; an amplifier whose gain grows with time, $y(t)=t\,x(t)$, is linear but **time-varying**.
+- **Consequence: convolution.**
+	Together the two properties mean that the response to **any input** is the **convolution of the input with the unit impulse response** $h(t)$: $y(t)=\int_{-\infty}^{\infty}x(\tau)\,h(t-\tau)\,\mathrm{d}\tau$.
+	Example: for $\dot{y}+3y=x$, $h(t)=e^{-3t}$ for $t\ge0$, so the output for any input can be calculated from $h(t)$.
 
 **说明**：
 - 6 分按两条特性各 3 分准备：每条写出说法、式子、例子三样。
-- 线性和时不变就是 LTI 名字里的两条；想多保一条，可以补卷积特性：
-	**Convolution**: the output is the **convolution of the input with the impulse response**, $y(t)=\int_{-\infty}^{\infty}h(\tau)\,x(t-\tau)\,\mathrm{d}\tau$, so $h(t)$ **fully describes** the system.
+- 课件讲 LTI 系统时列的两条是叠加原理和卷积，时不变是 LTI 名字里的另一条。三条都写，哪种给分办法都不丢分。
 
 ### 2022 卷 Q1(c)：y = x·dx/dt + a，证明非线性并检验齐次性（6 分）
 
@@ -266,14 +270,14 @@ status: 已完成
 
 **怎么答**：
 1. 定义抗扰：出现扰动时，输出仍保持在设定值附近，偏离小、恢复快。
-	扰动是控制器不能选择、会把输出推离设定值的输入，可以来自外部，也可以来自内部。
+	扰动是不受控制器支配的输入，会把输出推离设定值，可以来自外部，也可以来自内部。
 2. 举例时写全一条因果链：扰动是什么，输出往哪边偏，传感器测到偏差以后控制器怎样调整，输出怎样回到设定值附近。
 3. 找扰动问两件事：什么改变了过程的热量（或能量）收支，什么改变了执行器的输出；每个扰动都写出它对输出的影响和对使用的后果。
 4. 压小扰动的影响以反馈为主，常写三种办法：
 	- 加大回路增益（loop gain，信号绕回路一圈、沿途各方框增益的乘积），受稳定性限制，不能无限加大。
 	- 加积分作用（integral action），消除常值扰动留下的稳态误差（steady-state error，输出停稳以后仍然留下的误差）。
 	- 能测到的扰动再加前馈（feedforward），在扰动影响输出之前就补偿。
-5. 点明闭环不需要知道扰动的原因，只看测得的误差；要定量时写"扰动在输出上的残留被 $1+L$ 除，$L$ 是回路增益"。
+5. 点明闭环不需要知道扰动的原因，只看测得的误差；要定量时写"反馈把扰动对输出的影响缩小到开环时的 $\dfrac{1}{1+L}$，$L$ 是回路增益"。
 
 ### 2023 卷 Q1(b)：解释抗扰并举例（4 分）
 
@@ -281,7 +285,7 @@ status: 已完成
 > Illustrate your answer with an appropriate example. [4]
 
 **考场答案**：
-- **Disturbance rejection** is the ability of a control system to **keep the output at (or close to) the desired value despite disturbances**, which are unwanted internal or external inputs that push the output away.
+- **Disturbance rejection** is the ability of a control system to **keep the output at (or close to) the desired value despite disturbances**, which are unwanted internal or external inputs that push the output away from that value.
 - **Example: a room thermostat.**
 	Opening a window lets cold air in (the **disturbance**), so the room temperature falls.
 - The **sensor detects the drop**, the **error** becomes positive, and the controller **increases the heater power**.
@@ -300,7 +304,7 @@ status: 已完成
 	It **draws heat away from the sole plate**, so the plate temperature **falls below the set value** and the fabric is not ironed properly.
 	The sensor detects the drop, so the regulator keeps the coil on for longer (or raises its power) until the loss is made up.
 - **Disturbance 2: supply-voltage fluctuation.**
-	The **power of the electric coil changes with the voltage**, so the plate temperature **moves above or below the set value**; too high a temperature can **scorch the fabric**, too low a temperature gives **poor ironing**.
+	The **power of the electric coil changes with the voltage**, so the plate temperature **moves above or below the set value**; too high a temperature can **scorch the fabric**, and too low a temperature gives **poor ironing**.
 	The regulator detects the change in temperature and **adjusts the coil's power or on-time** to bring it back.
 
 **说明**：
@@ -312,7 +316,7 @@ status: 已完成
 > Suggest a suitable control system design approach to minimise the impact of disturbances affecting the temperature control performance of an electric iron, and briefly explain how it compensates for them. [4]
 
 **考场答案**：
-- Use **feedback (closed-loop) control with a PI or PID controller** acting on the measured sole-plate temperature.
+- Use **feedback (closed-loop) control with a PI or PID controller** acting on the **error** between the set and the measured sole-plate temperature.
 - Any disturbance that moves the temperature produces an **error**; the controller **changes the coil power to cancel it**, so the temperature returns to the set value.
 - A **higher controller gain** (within the limit set by stability) **reduces the effect of a disturbance** on the temperature, and **integral action removes the steady-state error** left by a constant disturbance such as a cold load.
 - A **feedforward** term can be added: a measurable disturbance such as a supply-voltage change is **compensated as soon as it occurs**, before the temperature is affected.
@@ -340,7 +344,7 @@ status: 已完成
 
 (ii) 不满意的原因和一项改进：
 - Disturbance rejection only constrains the **measured air temperature**, not how comfortable the room feels or how the heater behaves.
-- With **on–off control** the heater **switches frequently**, so the occupants notice **noise and temperature swings** around the setpoint; the sensor also **does not capture comfort**, such as humidity, cold walls and windows, and draughts.
+- With **on–off control** the heater **switches on and off frequently**, so even when disturbances are rejected the occupants notice **noise and alternating hot and cool air**; the sensor also **does not capture comfort**, such as humidity, cold walls and windows, and draughts.
 - **Improvement**: use **continuous (PI) control** that **modulates the heating power smoothly** instead of switching on and off, which removes the switching ripple.
 
 **说明**：
@@ -406,7 +410,7 @@ $$
 	If $m$, $b$ and $k$ cannot be changed, use **feedback control to place the closed-loop poles** at the desired positions.
 
 **说明**：
-- 三条建议分别对应稳定、快慢与超调、稳态和参数改不了时怎么办，每条都落到 $m$、$b$、$k$ 怎么取。
+- 三条建议各管一件事：第一条管稳定；第二条管快慢和超调；第三条管恒力下停在哪里，以及 $m$、$b$、$k$ 都改不了时怎么办。
 - 最容易漏的一条：弹簧换硬以后 $\zeta$ 变小、超调变大，阻尼 $b$ 要跟着加大。
 
 ### 2025 卷 Q3(b)(iii)：增益 k 从 0 增到 10 时的稳定性（5 分）
@@ -420,7 +424,8 @@ $$
 (i)(ii) 两问用状态空间（state-space）方法求传递函数；(iii) 沿方框图直接列方程也能求出含 $k$ 的传递函数，结果相同。
 
 **考场答案**：
-- From the block diagram, $X_1=\dfrac{U-X_2}{s+3}$, $X_2=\dfrac{X_1}{s-2}$ and $Y=X_1+k\,X_2$, so the **transfer function** is $H(s)=\dfrac{s+k-2}{s^{2}+s-5}$.
+- From the block diagram, $X_1=\dfrac{U-X_2}{s+3}$, $X_2=\dfrac{X_1}{s-2}$ and $Y=X_1+k\,X_2$.
+	Substituting $X_1=(s-2)X_2$ gives $(s+3)(s-2)X_2=U-X_2$, i.e. $X_2=\dfrac{U}{s^{2}+s-5}$; then $Y=(s-2+k)X_2$, so the **transfer function** is $H(s)=\dfrac{s+k-2}{s^{2}+s-5}$.
 - The **characteristic polynomial** $s^{2}+s-5$ **does not contain $k$**: the gain $k$ lies **outside the feedback loop** and only moves the **zero** at $s=2-k$.
 - The **poles** are $s=\dfrac{-1\pm\sqrt{21}}{2}$, i.e. $1.79$ and $-2.79$, so **one pole is in the right half-plane**.
 	In the Routh array the first column $1,\ 1,\ -5$ has **one sign change**; the negative coefficient $-5$ already violates the necessary condition.
@@ -438,7 +443,7 @@ $$
 讲解：[[A-II 系统响应与稳定性#1.2 调节器与伺服系统|调节器与伺服系统]]、[[A-II 系统响应与稳定性#1.3 例：自适应巡航|例：自适应巡航]]。
 
 **怎么答**：
-1. 控制目标就是设定值规定的事：写清回路要把哪个量保持在什么值，并点明这个值是参考输入（reference input）。
+1. 控制目标（control objective）写清两样：要控制哪个量，要把这个量保持在什么值。再点明这个值就是参考输入（reference input）。
 2. 说反馈怎样达到目标：测量、比较、调整三步，落到具体的传感器、控制器、执行器上，最后点明回路一直重复。
 3. 跟踪先写定义，输出尽可能贴住参考输入；再指出这个系统里参考输入和输出各是什么、参考为什么随时间变。
 4. 回答"系统会怎样反应"按因果链写：测到什么变化，控制器做什么，执行器怎样动，输出最后回到哪里。
@@ -473,9 +478,10 @@ $$
 **考场答案**：
 (i) 控制目标和反馈，整个回路是这样：
 ![[答案 A 自适应巡航.png]]
+红色箭头是前车的车速。前车变快或变慢，两车的距离就跟着变。
 - **Control objective**: to **keep a safe following distance** from the vehicle ahead; the safe distance is the **desired output (reference input)** and the actual distance is the controlled output.
 - A **radar (or camera) sensor measures the actual distance** and feeds it back; the controller **compares it with the desired distance** to get the **error** and computes a **throttle or brake command**.
-- The **engine and brakes (actuators)** change the car's speed, which changes the distance; the distance is measured again, so the loop **keeps correcting the error**: if the gap is too small the car slows down, if it is too large the car speeds up.
+- The **engine and brakes (actuators)** change the car's speed, which changes the distance; the distance is measured again, so the loop **keeps correcting the error**: if the gap is too small the car slows down, and if it is too large the car speeds up.
 
 (ii) 跟踪和前车减速：
 - **Tracking** means that the **output follows the reference input as closely as possible**.
@@ -581,12 +587,15 @@ Tutorial A 的 Figure Q2a：
 - **Plant**: the block $\dfrac{s+1}{s^{3}+s^{2}+1}$; **actual output** $y(t)$: the plant output, which is **fed back** to the first summing junction.
 - **Control algorithm (PD control)**: $u(t)=k_p\,e(t)+k_d\,\dfrac{\mathrm{d}e(t)}{\mathrm{d}t}$, with $e(t)=r(t)-y(t)$.
 
-(b) 与 2024 卷 Q1(c) 同图同问，数字一个没改，答案照写 2024 卷 Q1(c) 的四条。
+(b) 与 2024 卷 Q1(c) 同一张图、同一问：
+- **Open-loop transfer function**: the two parallel paths add to $k_d s+k_p$, in series with the plant, so $L(s)=\dfrac{(k_d s+k_p)(s+1)}{s^{3}+s^{2}+1}$.
+- **Closed-loop transfer function** (unity negative feedback, $Y=L\,(R-Y)$): $T(s)=\dfrac{L(s)}{1+L(s)}=\dfrac{k_d s^{2}+(k_d+k_p)s+k_p}{s^{3}+(1+k_d)s^{2}+(k_d+k_p)s+(1+k_p)}$.
 
 **说明**：
 - 控制算法是控制器由误差算出控制信号的规则；PD 控制在 $s$ 域里就是控制器 $k_p+k_d s$，求一次导数对应乘一个 $s$。
 - Figure Q2a 的被控对象开环不稳定（open-loop unstable）：分母 $s^{3}+s^{2}+1$ 的根是 $-1.466$ 和 $0.233\pm j0.793$，有一对在右半平面。
-	把 (b) 的闭环分母列成 Routh 阵列（Routh array），第一列全正的条件是 $1+k_d>0$、$1+k_p>0$ 和 $k_d\,(1+k_d+k_p)>1$。
+	把 (b) 的闭环分母列成 Routh 阵列（Routh array），$s^{1}$ 行的第一个数是 $\dfrac{(1+k_d)(k_d+k_p)-(1+k_p)}{1+k_d}$，分子展开等于 $k_d\,(1+k_d+k_p)-1$。
+	所以第一列全正的条件是 $1+k_d>0$、$1+k_p>0$ 和 $k_d\,(1+k_d+k_p)>1$。
 	$k_d=0$ 时最后一个条件变成 $0>1$，$k_p$ 取多少都不稳定：Figure Q2a 的回路离不开微分作用。
 
 ### Tutorial A Q1(b)(i)(ii)：比例控制加单位负反馈的传递函数
@@ -620,8 +629,8 @@ Tutorial A 的 Figure Q2a：
 1. 特征方程是闭环传递函数的分母等于零，等价于 $1+L(s)=0$。
 2. 列 Routh 阵列：前两行隔一个取一个系数，往下每个元素是"交叉相乘再相减，除以上一行的第一个元素"。
 3. 第一列全部大于零才稳定；含 $K$ 时让第一列每个元素大于零，取这些不等式的公共部分。
-4. 范围的端点是临界增益（critical gain），这时某一行整行为零。
-	用上面一行写出辅助多项式（auxiliary polynomial），解出虚轴上的一对极点 $\pm j\omega$。$\omega$ 就是等幅振荡（sustained oscillation）的角频率。
+4. 让 $s^{1}$ 行整行为零的 $K$ 是临界增益（critical gain），这时有一对闭环极点正好在虚轴上。
+	用上面的 $s^{2}$ 行写出辅助多项式（auxiliary polynomial），解出这对极点 $\pm j\omega$。$\omega$ 就是等幅振荡（sustained oscillation）的角频率。
 5. 预测暂态（输出稳定下来以前的变化过程）时引用极点位置：实部决定衰减快慢，虚部决定振荡频率。
 	复数极点 $\sigma\pm j\omega_d$ 的阻尼比是 $\zeta=\dfrac{\lvert\sigma\rvert}{\sqrt{\sigma^{2}+\omega_d^{2}}}$，即极点实部的绝对值占极点到原点距离的比例。
 6. 先看被控对象有没有右半平面极点：有的话，稳定范围可能只有下界，增大 $K$ 反而更稳。
@@ -661,7 +670,7 @@ $$
 	The **lower bound** exists because the open-loop pole at $s=+1$ must be pulled into the left half-plane by enough gain; there is **no upper limit**, because both conditions hold for every $K>7.5$.
 - (vi) The stability limit here is a **lower** bound, $K=7.5$.
 	At this value the $s^{1}$ row is zero, and the auxiliary polynomial $5s^{2}+7.5=0$ gives a **pair of poles on the imaginary axis** at $\pm j1.225$: a **sustained oscillation** at 1.225 rad/s.
-	For $K<7.5$ this pair moves into the **right half-plane** (e.g. $0.037\pm j1.174$ at $K=7$), so the transient becomes an **oscillation with growing amplitude**.
+	For $K$ just below 7.5 this pair moves into the **right half-plane** (e.g. $0.037\pm j1.174$ at $K=7$), so the transient becomes an **oscillation with growing amplitude**.
 	For $K>7.5$ the system stays stable and the pair moves away from the imaginary axis (from $-0.04\pm j1.27$ at $K=8$ to $-1.21\pm j2.51$ at $K=20$), so the oscillation **decays faster**.
 	For very large $K$ (e.g. $-1.99\pm j27.1$ at $K=750$) the **real part saturates near $-2$** while the **imaginary part keeps growing**, so the damping falls and the response **rings more without settling much faster**.
 
@@ -682,7 +691,7 @@ $$
 - The proposal gives $K\ge100\times7.5=750$.
 	Routh gives stability for every $K>7.5$ with **no upper limit**, so the design is **nominally stable**.
 - But at $K=750$ the dominant closed-loop poles are $-1.99\pm j27.1$, so $\zeta=\dfrac{1.99}{\sqrt{1.99^{2}+27.1^{2}}}\approx0.07$.
-	The step response **rings at about 27 rad/s** with an **overshoot of about 80 %**, which is the **oscillatory behaviour the process forbids**.
+	The step response **rings at about 27 rad/s** with an **overshoot of about 80 %**; the oscillation decays, but it is **far too lightly damped** for a process where sustained oscillations are unacceptable.
 - The speed gain is small: the real part of the poles has **saturated near $-2$**, so the 2 % settling time only falls from about 3.9 s at $K=20$ to about 2.0 s.
 - High gain also **amplifies sensor noise**, drives the actuator into **saturation** (with this open-loop-unstable plant, saturation lowers the effective gain towards the unstable region $K<7.5$), and excites **unmodelled high-frequency dynamics**.
 - **Conclusion**: **not sensible**; the oscillation should be removed by **compensation** (part (ii)), not by brute-force gain.
@@ -690,16 +699,16 @@ $$
 **说明**：
 - 对照极点位置和阶跃响应：
 	![[答案 A 极点位置与阶跃响应.png]]
-	右图红线是 $K=750$：升得快，但以约 27 rad/s 振荡，超调 82%；绿线是 $K=20$；蓝线是下一问的 PD 改法。
+	右图红线是 $K=750$：升得快，但以约 27 rad/s 振荡，超调 82%；绿线是 $K=20$；蓝线是把控制器换成 PD 控制器 $750\,(1+0.5s)$ 以后的响应。
 - 2% 调节时间（settling time）是阶跃响应（step response）进入终值 $\pm2\%$ 范围、此后不再出来所需的时间。
 	下表是单位阶跃（unit step）输入下的数值仿真结果：
 
 | $K$ | 闭环极点 | 复数极点对的 $\zeta$ | 超调 | 2% 调节时间 |
 | --- | --- | --- | --- | --- |
-| A8 | $-4.92$，$-0.038\pm j1.27$ | 0.03 | 145% | 113 s |
-| A20 | $-2.58$，$-1.21\pm j2.51$ | 0.43 | 78% | 3.9 s |
-| A50 | $-1.27$，$-1.86\pm j5.98$ | 0.30 | 64% | 2.6 s |
-| A750 | $-1.01$，$-1.99\pm j27.1$ | 0.073 | 82% | 2.0 s |
+| $8$ | $-4.92$，$-0.038\pm j1.27$ | 0.03 | 145% | 113 s |
+| $20$ | $-2.58$，$-1.21\pm j2.51$ | 0.43 | 78% | 3.9 s |
+| $50$ | $-1.27$，$-1.86\pm j5.98$ | 0.30 | 64% | 2.6 s |
+| $750$ | $-1.01$，$-1.99\pm j27.1$ | 0.073 | 82% | 2.0 s |
 
 - 超调公式 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$ 只对没有零点的二阶系统成立。
 	$K=20$、50 时按公式超调只有 22%、38%，仿真却是 78%、64%，多出来的部分来自闭环零点 $-1$。
@@ -769,7 +778,7 @@ $$
 
 **说明**：
 - 超前校正器（lead compensator）是传递函数形如 $\dfrac{s+a}{s+b}$（$0<a<b$）的串联环节：零点 $-a$ 比极点 $-b$ 更靠近原点，能在一段频率上给回路补进正的相位。
-- 相位裕度（phase margin）：在回路增益的幅值等于 1 的那个频率上，回路相位比 $-180^{\circ}$ 多出的度数；多出得越多，回路越经得起额外的滞后，闭环极点的阻尼也越大。
+- 相位裕度（phase margin）：回路增益的幅值等于 1 的频率，叫增益穿越频率（gain-crossover frequency）。在这个频率上，回路相位比 $-180^{\circ}$ 多出的度数，就是相位裕度。多出得越多，回路越经得起额外的滞后，闭环极点的阻尼也越大。
 - 改动前后的阶跃响应对比（右图），红线是 $K=750$ 的纯比例控制，蓝线是加了微分作用以后：
 	![[答案 A 极点位置与阶跃响应.png]]
 - 验算：$K=750$ 的纯比例回路，相位裕度只有约 $8^{\circ}$；换成零点在 $-2$ 的 PD 控制器 $750\,(1+0.5s)$，相位裕度约 $90^{\circ}$，阶跃超调从 82% 降到 1% 以下。
@@ -837,7 +846,8 @@ Tutorial A 的 Figure Q2d：
 (ii) 分离点与会合点：
 - Without differentiation, use $\sum\dfrac{1}{\sigma-z_i}=\sum\dfrac{1}{\sigma-p_j}$: $\dfrac{1}{\sigma+1}+\dfrac{1}{\sigma+2}=\dfrac{1}{\sigma+3}+\dfrac{1}{\sigma+4}$.
 - Combining each side: $\dfrac{2\sigma+3}{(\sigma+1)(\sigma+2)}=\dfrac{2\sigma+7}{(\sigma+3)(\sigma+4)}$.
-	Cross-multiplying gives $4\sigma^{2}+20\sigma+22=0$, i.e. $2\sigma^{2}+10\sigma+11=0$, so $\sigma=\dfrac{-5\pm\sqrt{3}}{2}$: $\sigma_1=-3.366$ and $\sigma_2=-1.634$.
+	Cross-multiplying: $(2\sigma+3)(\sigma^{2}+7\sigma+12)=(2\sigma+7)(\sigma^{2}+3\sigma+2)$, i.e. $2\sigma^{3}+17\sigma^{2}+45\sigma+36=2\sigma^{3}+13\sigma^{2}+25\sigma+14$.
+	The $\sigma^{3}$ terms cancel, leaving $4\sigma^{2}+20\sigma+22=0$, i.e. $2\sigma^{2}+10\sigma+11=0$, so $\sigma=\dfrac{-5\pm\sqrt{3}}{2}$: $\sigma_1=-3.366$ and $\sigma_2=-1.634$.
 - The **real-axis segments** of the locus are $[-4,-3]$ and $[-2,-1]$, where an odd number of real poles and zeros lies to the right; both roots lie on these segments.
 - $\sigma_1=-3.366$ lies between the poles $-4$ and $-3$: it is the **breakaway point**, where the branches from $-3$ and $-4$ meet and leave the real axis, with $K=\dfrac{1}{\lvert G(\sigma_1)H(\sigma_1)\rvert}=0.0718$.
 - $\sigma_2=-1.634$ lies between the zeros $-2$ and $-1$: it is the **break-in point**, where the complex branches return to the real axis before moving to the zeros $-1$ and $-2$, with $K=13.93$.
@@ -847,6 +857,6 @@ Tutorial A 的 Figure Q2d：
 琥珀色方块是 $s=-1+j1$，不在蓝色的根轨迹上；两个黑色菱形是分离点 $-3.366$ 和会合点 $-1.634$。
 
 **说明**：
-- (i) 算出的 $\lvert G(s)H(s)\rvert=0.2$ 会给出一个"$K=5$"，但相角条件已经不成立，这个数不对应任何闭环极点；写进答案，显得没分清两个条件的分工。
+- (i) 相角条件不成立，就不要再用幅值条件算 $K$：$\lvert G(s)H(s)\rvert=0.2$ 会给出 $K=5$，可是 $K=5$ 时真正的闭环极点是 $-1.83\pm j0.55$，不是 $-1+j1$。
 - (ii) 两个根都要保留，并说清哪个是分离点、哪个是会合点。
 	拿不准时取两点之间的一个 $K$ 核对：$K=1$ 时闭环极点是 $-2.5\pm j0.866$，确实是一对复数，说明两条分支在 $-3.366$ 离开实轴、在 $-1.634$ 回到实轴。

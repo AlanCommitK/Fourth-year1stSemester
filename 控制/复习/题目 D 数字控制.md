@@ -76,7 +76,7 @@ status: 已完成
 黄色的一段是转换时间：左图没有保持，输入在这段时间里变了红色箭头那么多；右图有保持，ADC 一直看到橙色的定值，就是 $kT$ 时刻的值。
 
 **说明**：
-- 3 分是一条因果：转换要时间，时间里输入会变，所以先保持；只写"保持是为了让信号稳定"缺了第一环。
+- 3 分是一条因果：转换要时间，转换期间输入会变，所以先保持。只写"保持是为了让信号稳定"，缺了第一环。
 
 ### 2023 卷 Q4(a)：采样为什么影响闭环性能（4 分）
 
@@ -88,7 +88,7 @@ status: 已完成
 - The zero-order hold keeps the control signal **constant for a whole period**, so the signal is a **staircase that lags the continuous signal by about $T/2$ on average**.
 - This **delay adds phase lag** to the loop and **reduces the stability margin**: overshoot and oscillation increase, and the closed loop can become **unstable if $T$ is too long**.
 - The **closed-loop poles therefore depend on the sampling period $T$**, not only on the plant and the gain.
-	Example: a first-order plant with unity feedback is stable for every positive gain in continuous time, but once it is sampled and held the gain has an upper limit.
+	Example: a stable first-order plant $\frac{K}{s+a}$ ($a>0$) with unity feedback stays stable for every positive gain in continuous time, but once it is sampled and held the gain has an upper limit.
 
 第二条说的滞后画出来是：
 ![[答案 D 2023 卷 Q4a 保持带来的滞后.png]]
@@ -125,10 +125,10 @@ status: 已完成
 
 **考场答案**：
 - **Computation time**: the ADC conversion, the control calculation and the DAC output must all be **finished within one sampling period** ($T=0.1$ s); any delay reduces the stability margin.
-- **Finite word length (quantization)**: the ADC, the DAC and the processor have a **limited number of bits**, so signals and coefficients such as 0.8187 are **rounded**, which causes small errors.
+- **Finite word length (quantization)**: the ADC, the DAC and the processor have a **limited number of bits**, so the measured signal, the control signal and the controller gain are **rounded**, which causes small errors.
 
 **说明**：
-- State 只要求写出来，每条一句；题干说 this digital controller，带上本题的数（$T=0.1$ s、系数 0.8187）更贴题。
+- State 只要求写出来，每条一句；题干说 this digital controller，带上本题的数（$T=0.1$ s、$K_P=2$）更贴题。
 - 可以替换的两条：**actuator saturation**（the DAC and actuator outputs are limited, so $K_P$ cannot be made arbitrarily large）；**anti-aliasing filter**（the sampling frequency is 10 Hz, so signals above 5 Hz must be filtered out before sampling）。
 
 ### Tutorial D Q1(a)：数字控制的优点与计算机在回路里的位置
@@ -140,12 +140,12 @@ status: 已完成
 - **Flexibility**: the control law is **software**, so it can be changed or upgraded **without changing the hardware**.
 - **Lower cost**: **one computer can control many loops** and replaces many analog controllers.
 - **Noise immunity**: signals are processed as **numbers**, so noise, drift and ageing of components have little effect.
-- **Position in the loop**: the computer **replaces the analog controller, between the summing junction and the plant**.
+- **Position in the loop**: the computer **replaces the analog controller** in front of the plant, and the **comparison with the reference is also done inside the computer**.
 	An **ADC** turns the measured output into numbers, and a **DAC with a hold** turns the computed numbers back into an analog control signal.
 - **Block diagram**:
 ![[答案 D Tutorial D Q1a 计算机在回路里的位置.png]]
 
-蓝线上走的是数，灰线上走的是连续的电压；求和点画在计算机里，因为比较由程序完成。
+蓝线上走的是数，灰线上走的是连续的电压。设定值 $R$ 直接输进程序，也是一个数。求和点画在计算机里，因为比较由程序完成。
 
 **说明**：
 - 图上必须有 ADC 和 DAC：只画一个 computer 方框，看不出数字部分怎样接进模拟回路。
@@ -371,7 +371,7 @@ $$
 3. 商写成 $z^{-1}$ 的幂级数（power series）。
 	$z^{-k}$ 表示晚 $k$ 拍，所以 $z^{-k}$ 前的系数就是 $t=kT$ 时刻的值 $g(kT)$。
 4. 写出采样时间函数（sampled-time function）$g^{*}(t)=\sum g(kT)\,\delta(t-kT)$，至少写四项，再补一句通式。
-5. 核对：分母是 $z-p$ 时，相邻两项之比都等于极点 $p$；所有系数加起来等于 $G(1)$。
+5. 核对：分母是 $z-p$ 时，相邻两项之比都等于极点 $p$；$\lvert p\rvert<1$ 时，所有系数加起来等于 $G(1)$。
 
 ### 2022 卷 Q4(a)(ii)：T = 0.5 s 的长除（6 分）
 
@@ -607,7 +607,7 @@ The closed-loop pole $z=-0.0876$ is inside the unit circle, so the closed loop i
 **怎么答**：
 1. 把给定的式子上下同乘 2，化成 $z=\frac{2+s}{2-s}$，后面的计算不再带分数。
 2. 分子、分母分开代入，各自通分：一次式的公分母是 $2-s$，二次式的公分母是 $(2-s)^{2}$。
-3. 两式相除，约掉一个 $2-s$，剩下的一个 $2-s$ 留在分子上。
+3. 两式相除，约掉一个 $2-s$，剩下的一个 $2-s$ 留在分子上（分子一次、分母二次时是这样）。
 4. 展开、合并同类项，写成一个分式。
 5. 核对：$s=0$ 对应 $z=1$，所以 $G(s)$ 在 $s=0$ 的值应当等于 $G(z)$ 在 $z=1$ 的值。
 
@@ -673,8 +673,9 @@ $z$ 平面的零点 0.5 换到 $s=-0.667$，一对极点换到左半平面；$s$
 1. 写闭环特征方程（characteristic equation）$1+G(z)=0$，$T$ 保留字母，解出闭环极点，得到 $T$ 的函数。
 2. 令极点的模小于 1；极点是实数时，写成 $-1<z<1$，两边分别解出 $T$。
 3. 求稳态误差之前先说明闭环稳定，否则终值定理（final value theorem）不能用。
-4. 阶跃输入：先算 $K_p=\lim_{z\to1}G(z)$，再代 $e(\infty)=\frac{1}{1+K_p}$。
-	$K_p$ 是位置误差常数（position error constant），小写下标；2025 卷的 $K_P$ 是比例增益，两者不是一回事。
+4. 阶跃输入：先算 $K_p=\lim_{z\to1}G(z)$，再代 $e(\infty)=\frac{1}{1+K_p}$。回路里有比例增益时，先把增益乘进 $G(z)$。
+	$K_p$ 是位置误差常数（position error constant），2025 卷的 $K_P$ 是比例增益，两者不是一回事。
+	位置误差常数也有印成大写 $K_P$ 的，不能靠大小写分：题目直接给出数值的是增益，由 $\lim_{z\to1}G(z)$ 算出来的是误差常数。
 
 ### Tutorial D Q1(b)(iv)(v)：稳定的采样周期范围与阶跃稳态误差
 

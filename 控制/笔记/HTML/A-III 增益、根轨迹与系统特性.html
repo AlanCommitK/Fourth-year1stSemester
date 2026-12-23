@@ -190,11 +190,11 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s1"><span class="n">1</span>向量法计算器</h2>
 
-<p>对应笔记第 1 节和 4.2：点一个点，列出各向量的长度和相角，判断这一点在不在根轨迹上。</p>
+<p>对应笔记「用箭头量出模和角」「例：判断两个点」：点一个点，列出每支箭头的长度和角，判断这一点在不在根轨迹上。</p>
 
 <div class="tool" id="vmTool">
   <h4>向量法计算器：先判角，再算 K</h4>
-  <p class="sub">系统取笔记 4.2 例 2 的 <span class="m">K(s+3)(s+4)/((s+1)(s+2))</span>。<strong>在左图里点任意一点</strong>，右边列出四个向量的模与相角，并判断该点在不在轨迹上。注意最后那一行：不在轨迹上的点照样能算出一个正的 K——那个数没有意义。</p>
+  <p class="sub">系统是 <span class="m">K(s+3)(s+4)/((s+1)(s+2))</span>。<strong>在左图里点任意一点</strong>，右边列出四个向量的模与相角，并判断该点在不在轨迹上。注意最后那一行：不在轨迹上的点照样能算出一个正的 K——那个数没有意义。</p>
   <div class="row">
     <button class="btn" onclick="vmSetPoint(-2,3)">s = −2 + j3</button>
     <button class="btn" onclick="vmSetPoint(-1.5,0)">实轴上 −1.5（在轨迹上）</button>
@@ -210,7 +210,7 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s2"><span class="n">2</span>阻尼比与极点位置</h2>
 
-<p>对应笔记 3.1：拖动阻尼比，看极点位置、超调和调节时间怎样变。</p>
+<p>对应 A-II 的「二阶系统：超调和调节时间」：拖动阻尼比，看极点位置、超调和调节时间怎样变。</p>
 
 <div class="tool" id="dzTool">
   <h4>拖动 ζ：极点在圆上走，超调与 ts 跟着变</h4>
@@ -231,11 +231,11 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s3"><span class="n">3</span>无人机定高：增益与阻尼</h2>
 
-<p>对应笔记 3.2：拖动增益，看两个闭环极点怎样移动、阶跃响应怎样变。</p>
+<p>对应笔记「例：无人机定高」：拖动增益，看两个闭环极点怎样移动、阶跃响应怎样变。</p>
 
 <div class="tool" id="dgTool">
-  <h4>无人机定高：增益的收益会饱和，代价不会</h4>
-  <p class="sub"><span class="m">K/(s<sup>2</sup> + 10s + K)</span>。拖动 K 看两个闭环极点怎么走：<span class="m">K &lt; 25</span> 时两个实极点相向而行，<span class="m">K = 25</span> 在 <span class="m">−5</span> 相遇，此后<strong>实部钉死在 −5</strong>，只有虚部继续长。</p>
+  <h4>无人机定高：K 过了 25，停稳不再变快，超调还在增加</h4>
+  <p class="sub"><span class="m">K/(s<sup>2</sup> + 10s + K)</span>。拖动 K 看两个闭环极点怎么走：<span class="m">K &lt; 25</span> 时两个实极点相向而行，<span class="m">K = 25</span> 在 <span class="m">−5</span> 相遇，此后<strong>实部停在 −5</strong>，只有虚部继续变大。</p>
   <div class="row">
     <span class="ctl"><label>增益 K</label>
     <input type="range" id="dgK" min="1" max="500" step="1" value="100" oninput="dgGo()">
@@ -251,7 +251,7 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
 
 <h2 id="s4"><span class="n">4</span>根轨迹探索器</h2>
 
-<p>对应笔记第 4～7 节：选一个系统，拖动增益，看闭环极点沿根轨迹移动、阶跃响应跟着变。</p>
+<p>对应笔记「根轨迹上的特殊位置」和机械臂的综合例题：选一个系统，拖动增益，看闭环极点沿根轨迹移动、阶跃响应跟着变。</p>
 
 <div class="tool" id="rlTool">
   <h4>根轨迹探索器</h4>
@@ -262,7 +262,7 @@ figure>div>svg{border:1px solid var(--line); border-radius:var(--radius); backgr
       <option value="third">经典三阶  K/(s(s+1)(s+5))</option>
       <option value="arm">机械臂  K(s+2)/(s²−4s+13)</option>
       <option value="drone">无人机  K/(s(s+10))</option>
-      <option value="brk">§5.1  K(s−3)(s−5)/((s+1)(s+2))</option>
+      <option value="brk">右半平面零点  K(s−3)(s−5)/((s+1)(s+2))</option>
     </select>
   </div>
   <div class="row">
@@ -1175,7 +1175,7 @@ function rlGo(){
       (unstable ? '<strong class="bad">有极点落在右半平面 ⇒ 不稳定</strong>'
                 : '<strong class="good">全部极点在左半平面 ⇒ 稳定</strong>')+
       '　｜　T(0) = <strong>'+(isFinite(dc)?dc.toFixed(4):'∞')+'</strong>'+
-      (isFinite(dc)&&Math.abs(dc)<10 ? '（静差 '+((1-dc)*100).toFixed(1)+'%）' : '')+
+      (isFinite(dc)&&Math.abs(dc)<10 ? '（稳态误差 '+((1-dc)*100).toFixed(1)+'%）' : '')+
       (unstable?'':'　｜　超调 <strong>'+si.Mp.toFixed(1)+'%</strong>　｜　ts <strong>'+si.ts.toFixed(3)+'</strong>')+
     '</div>';
 }
@@ -1336,7 +1336,7 @@ function drawArmSteps(hostId){
   var note=document.getElementById(hostId+'Note');
   if(note){
     var h='<table class="compact" style="max-width:100%"><thead><tr><th>K</th><th>超调 Mp</th>'+
-      '<th>调节时间 ts (2%)</th><th>终值 T(0)</th><th>静差</th></tr></thead><tbody>';
+      '<th>调节时间 ts (2%)</th><th>终值 T(0)</th><th>稳态误差</th></tr></thead><tbody>';
     rows.forEach(function(q){
       h+='<tr><td class="mono"'+(q.K===18?' style="font-weight:700"':'')+'>'+q.K+'</td>'+
         '<td class="mono">'+q.Mp.toFixed(2)+'%</td><td class="mono">'+q.ts.toFixed(3)+' s</td>'+
