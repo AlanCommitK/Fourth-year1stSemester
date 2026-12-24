@@ -374,7 +374,10 @@ Tutorial C 的 Figure Q2：
 $C$ 从常数项写起，是 $\begin{bmatrix}2&3&1\end{bmatrix}$。
 照着分子的次序抄成 $\begin{bmatrix}1&3&2\end{bmatrix}$，是最常见的错。
 
-**(c)** 画法和上一题一样，换成这里的数字。
+**(c)** 照着 (b) 的方程画：
+- 三个积分器排成一串，$\dot{x}_3\to x_3\to x_2\to x_1$。
+- $\dot{x}_3$ 收到四条支路：从 $r$ 来的 1，从 $x_3$、$x_2$、$x_1$ 来的 $-2$、$-3$、$-3$。
+- $y$ 收到三条支路：从 $x_3$、$x_2$、$x_1$ 来的 $1$、$3$、$2$。
 
 > [!success] 考场答案
 > (a) The **open-loop** transfer function is $L(s)=\dfrac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1}$; with **unity negative feedback** the **closed-loop** transfer function is
@@ -523,7 +526,7 @@ b(i) 已经求出 $A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}$，$B=\begin{bmatrix
 
 (b) 问求出的四个矩阵是 $A=\begin{bmatrix}0&1\\-\frac{k}{m}&-\frac{b}{m}\end{bmatrix}$，$B=\begin{bmatrix}0\\\frac{1}{m}\end{bmatrix}$，$C=\begin{bmatrix}1&0\end{bmatrix}$，$D=0$。
 
-步骤和上一题一样，只是数字换成了字母：
+还是那六步，只是数字换成了字母：
 1. $sI-A=\begin{bmatrix}s&-1\\\frac{k}{m}&s+\frac{b}{m}\end{bmatrix}$。
 2. 行列式是 $s\left(s+\dfrac{b}{m}\right)-(-1)\left(\dfrac{k}{m}\right)=s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，又是减去负数变成加。
 3. 伴随矩阵：$s$ 和 $s+\dfrac{b}{m}$ 对调，$-1$ 和 $\dfrac{k}{m}$ 变号，得 $\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$。
@@ -575,7 +578,12 @@ b(i) 已经求出 $A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}$，$B=\begin{bmatrix
 > (b) Starting from the state-space equations obtained in part (a), derive the transfer function for the system.
 > Note, that the transfer function is $C(sI-A)^{-1}B+D$, where A, B, C, D and I are the system, input, output, feed-forward and identity matrices, respectively. [8]
 
-(a) 问求出的四个矩阵和 2023 卷完全相同，步骤也完全相同。
+(a) 问求出的四个矩阵是 $A=\begin{bmatrix}0&1\\-\frac{k}{m}&-\frac{b}{m}\end{bmatrix}$，$B=\begin{bmatrix}0\\\frac{1}{m}\end{bmatrix}$，$C=\begin{bmatrix}1&0\end{bmatrix}$，$D=0$，和 2023 卷的一样。
+所以算法也一样：
+1. $sI-A=\begin{bmatrix}s&-1\\\frac{k}{m}&s+\frac{b}{m}\end{bmatrix}$，行列式是 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$。
+2. 伴随矩阵是 $\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$，除以行列式就是逆矩阵。
+3. 乘 $B$ 得 $\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}$，再乘 $C$ 只取第一格，分子是 $\dfrac{1}{m}$。
+4. 分子、分母同乘 $m$，得 $\dfrac{1}{ms^{2}+bs+k}$。
 
 8 分，比 2023 卷多 1 分，所以答案开头多写一行公式的来历。
 题干写着 Starting from the state-space equations，主线必须走公式；沿方框图直接推出来的结果，只能放在最后当核对。
@@ -1019,7 +1027,7 @@ $$
 两种方法都想知道：增益 $K$ 开大，闭环会不会失去稳定。
 用的都是开环传递函数 $KG(s)H(s)$，闭环极点都满足 $KGH=-1$。
 
-下图的例子是 $KG(s)H(s)=\dfrac{K}{(s+1)^{4}}$，四个开环极点都在 $-1$：
+下图的例子是 $KG(s)H(s)=\dfrac{K}{(s+1)^{4}}$，分母在 $-1$ 有四重根，所以四个开环极点都在 $-1$：
 ![[答案 C Tutorial C Q2d 根轨迹与 Nyquist 图.png]]
 - **根轨迹**（root locus，左图）：画闭环极点随 $K$ 走过的路线。
 	极点碰到虚轴，就到了稳定的边界，这里是 $K=4$。

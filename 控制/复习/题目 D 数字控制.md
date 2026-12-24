@@ -89,7 +89,10 @@ status: 已完成
 > The use of digital computers in control systems yields several advantages over analog systems.
 > Explain it briefly and show where the computer is typically placed in the control loop using a block diagram. [3]
 
-优点照上一题写，每条一句。
+优点写三条，每条一句：
+- 控制规律是程序，改起来容易。
+- 一台计算机能管很多个回路，成本低。
+- 信号是数，不怕噪声。
 
 图上，计算机代替原来的控制器，放在被控对象前面。
 有两处不能画错：
@@ -390,7 +393,8 @@ $$
 $(s+1)^{-1}$ 就是 $\dfrac{1}{s+1}$。
 题目没有给 $T$，答案里就留着 $e^{-T}$。
 
-步骤和上一题一样：
+步骤还是相乘、提出、拆开、查表、合并。
+相乘再提出，得 $\dfrac{z-1}{z}\,\mathcal{Z}\left\{\dfrac{1}{s(s+1)}\right\}$，剩下三步：
 - 拆开：$\dfrac{1}{s(s+1)}=\dfrac{A}{s}+\dfrac{B}{s+1}$，$A=\dfrac{1}{0+1}=1$，$B=\dfrac{1}{-1}=-1$。
 - 查表：$\dfrac{z}{z-1}-\dfrac{z}{z-e^{-T}}$。
 - 乘 $\dfrac{z-1}{z}$，合并：$1-\dfrac{z-1}{z-e^{-T}}=\dfrac{1-e^{-T}}{z-e^{-T}}$。
@@ -616,8 +620,11 @@ $e^{-0.5}=0.607$，$1-0.607=0.393$，所以 $G(z)=\dfrac{0.393}{z-0.607}$。
 
 > iii) Find the sampled-time function, via power series, for the sampled-data transfer function obtained in part (ii). [4]
 
-做法和上一题一样，数字换成 $\dfrac{1.101}{z-0.4493}$。
-第一个系数是 1.101，以后每个都乘 0.4493，得到 0.495、0.222、0.100。
+(ii) 的结果是 $G(z)=\dfrac{1.101}{z-0.4493}$，还是用长除，每一轮除以 $z$，乘分母，相减：
+- 第一轮：$1.101\div z=1.101z^{-1}$，乘分母再相减，剩 $0.495z^{-1}$。
+- 第二轮：$0.495z^{-1}\div z=0.495z^{-2}$，乘分母再相减，剩 $0.222z^{-2}$。
+- 往后照样做，每个新系数都是上一个乘 0.4493，得到 0.222、0.100。
+
 $T=0.4$ s，冲激的位置是 0.4、0.8、1.2、1.6 s。
 
 > [!success] 考场答案
