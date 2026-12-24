@@ -228,7 +228,7 @@ State 只要求写出来，每条一句：约束的名字，加上它限制了�
 > - **Computation time**: the ADC conversion, the control calculation and the DAC output must all be **finished within one sampling period** ($T=0.1$ s); any delay reduces the stability margin.
 > - **Finite word length (quantization)**: the ADC, the DAC and the processor have a **limited number of bits**, so the measured signal, the control signal and the controller gain are **rounded**, which causes small errors.
 
-> 讲义里的详细版：[[D-I 采样与 z 变换#1.2 换来的好处|换来的好处]]、[[D-I 采样与 z 变换#2.1 采样与保持|采样与保持]]、[[D-I 采样与 z 变换#2.5 采样为什么影响闭环|采样为什么影响闭环]]、[[D-I 采样与 z 变换#2.6 做成硬件要顾到什么|做成硬件要顾到什么]]、[[D-III 采样周期、增益与稳态误差#1.1 采样快慢各有什么代价|采样快慢各有什么代价]]。
+> 讲义里的详细版：[[D-I 采样与 z 变换#1.2 换来的好处|换来的好处]]、[[D-I 采样与 z 变换#2.1 采样与保持|采样与保持]]、[[D-I 采样与 z 变换#2.5 采样为什么影响闭环|采样为什么影响闭环]]、[[D-I 采样与 z 变换#2.6 数字控制器的实际约束|数字控制器的实际约束]]、[[D-III 采样周期、增益与稳态误差#1.1 采样快慢各有什么代价|采样快慢各有什么代价]]。
 
 ## D2 零阶保持器加被控对象：求 G(z)
 
