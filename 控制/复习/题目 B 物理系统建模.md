@@ -4,11 +4,10 @@ status: 已完成
 
 # 题目 B 物理系统建模
 
-> [!info] 这篇怎么用
-> 学完讲义 B-I、B-II、B-III 以后，从题目出发复习：四份期末卷里出自 Part B 的小问（74 分），加上自测题（self-assessment）Tutorial B 和课件的两道练习，按题型分成五节。
-> 每道题先放英文原题和分值，再放能照写在答卷上的英文考场答案；加粗的短语是得分要点，方框框住的是最后结果。
-> 答案后面的中文说明只补理由和容易错的地方。
-> 受力图里橙色是外力，蓝色是弹簧力，紫色是阻尼力和摩擦力；答卷上不用分颜色，每个力的方向和大小写对就行。
+> [!info] 这一篇讲什么
+> 看到一个机械装置、一个电路，怎样写出方程，再求出传递函数。
+> 每一类题先把用到的知识讲清楚，再一步步做出来，不看讲义也能做题。绿色框里是英文考场答案，加粗的短语是得分要点，方框框住的是最后结果。
+> 四份卷里这些题合计 74 分，题型按分值从高到低排。
 
 ## 题目一览
 
@@ -22,70 +21,89 @@ status: 已完成
 
 ## B1 机械系统：受力图、运动方程与传递函数
 
-三份卷考过，共 40 分，是 Part B 分值最高的一类。Tutorial B Q2 是三个质量的同型题。
-讲解：[[B-I 机械系统的数学模型#3.2 四个步骤|受力图的四个步骤]]、[[B-I 机械系统的数学模型#4.1 输入是位移：推着支座走|输入是位移：推着支座走]]、[[B-I 机械系统的数学模型#4.2 没有质量的连接点|没有质量的连接点]]、[[B-I 机械系统的数学模型#5.2 对着图直接写方程|对着图直接写方程]]。
+三份卷考过，共 40 分，是 Part B 分值最高的一类。题目给一张装置图，要三样东西：受力图，运动方程，传递函数。
 
-**怎么答**：
-1. 定正方向：跟题图里位移箭头的方向一致，在受力图旁画一支标 + 的箭头。
-2. 把一个质量（或一个连接点）单独画出来，数清有几个元件接在上面：每根弹簧、每个阻尼器、每个摩擦面各画一支箭头，再画外力。
-3. 给每支箭头写大小、定方向：先假设元件的一端比另一端多走一点，弹簧力写"弹簧常数 ×（多走的一端 − 另一端）"；阻尼力和摩擦力的写法相同，只把位移换成速度。
-	元件被拉长，就把质量往元件这一侧拉；元件被压短，就把质量往外推。
-	假设反了不影响结果：箭头和括号里的差一起反向，方程不变。
-4. 写牛顿第二定律（Newton's second law）：沿正方向的力相加，减去反方向的力，等于质量乘加速度；连接点没有质量，右边写 0。
-	核对：弹簧、阻尼、摩擦都移到加速度那一边，每一项都应该是"正的系数 ×（自己 − 对方）"。出现负系数，就是有一支箭头画反了。
-5. 求传递函数：先写一句 zero initial conditions，再把 $\dot{y}$ 换成 $sY$、$\ddot{y}$ 换成 $s^{2}Y$；有中间变量时，从项数最少的方程解出中间变量，代进另一条方程。
-6. 核对传递函数：分母各项系数同号；$s=0$ 时的值要等于"输入保持不变、装置静止以后"的输出比输入。
+### 三种元件各出多大的力
 
-### 2022 卷 Q3：弹簧-阻尼悬架（20 分）
+装置再复杂，也只有三种元件：
+![[B-I 三种元件.png]]
+- **弹簧**（spring）：力等于弹簧常数 $k$ 乘伸长的长度，拉得越长，往回拉得越用力。
+- **阻尼器**（damper，也叫 dashpot）：力等于阻尼系数 $b$ 乘两端的速度差。
+	它像装满油的打气筒，拉得越快越费力，停住不动就没有力。
+	两个面贴着滑动的**黏性摩擦**（viscous friction），也按阻尼器算。
+- **质量**（mass）：合力等于质量乘加速度，这就是**牛顿第二定律**（Newton's second law）。
 
-> An active suspension system can be developed using a spring-dashpot system as shown in Figure Q3.
-> Spring constants are 2 N/m and 1 N/m, and viscous friction coefficients are each 1 Ns/m.
-> Assume that displacements $x$, $y$, and $z$ are measured from their respective steady-state positions (A, B and C).
-> (i) Draw a free body diagram at point B, clearly showing the value of each force in terms of $x$, $y$, and $z$. [6]
-> (ii) Write down the equations of motion at point B. [2]
-> (iii) Write down the equations of motion at point C following a similar approach as in parts (i) and (ii). [5]
-> (iv) Obtain the transfer function, $Y(s)/X(s)$, assuming zero initial conditions. [7]
+> 字母上面一个点表示求一次导：$x$ 是位移，$\dot{x}$ 是速度，$\ddot{x}$ 是加速度。
 
-卷面上的 Figure Q3：
-![[真题 2022 卷 Figure Q3.png]]
-A 点的位移 $x$ 是输入，B 点的位移 $y$ 是输出，C 点的位移 $z$ 是要消掉的中间变量；B、C 两点都没有质量。
+弹簧和阻尼器的力，只看两端的差：
+![[B-I 只看两端之差.png]]
+第二行，弹簧两端都往右移 3 cm，长度没有变，力是零。第三行，右端多走了 2 cm，才有力。
 
-**考场答案**：
-(i) B 点的受力图（6 分）：
-![[答案 B 2022 卷 Q3 受力图 B 点.png]]
-左半是原图，彩色的三个元件接在 B 点上；右半是要画在答卷上的受力图，标 + 的箭头是正方向。
-- Take **downward as positive** and assume A moves most and C least ($x>y>z$, $\dot{x}>\dot{y}>\dot{z}$), so every element between two points is **being compressed**.
-- **Spring A–B**: **$2(x-y)$, downward** (it pushes B down).
-- **Dashpot A–B**: **$1(\dot{x}-\dot{y})$, downward** (it also pushes B down).
-- **Dashpot B–C**: **$1(\dot{y}-\dot{z})$, upward** (it resists the downward motion of B).
+所以弹簧力是 $k$ ×（自己的位移 − 对方的位移），阻尼力是 $b$ ×（自己的速度 − 对方的速度）。
+对方是墙时，墙不动，就只剩 $kx$ 和 $b\dot{x}$。
 
-(ii) B 点的运动方程（2 分）：
-- Point B has **no mass**, so the **forces at B balance** ($\sum F=0$):
-	$2(x-y)+(\dot{x}-\dot{y})-(\dot{y}-\dot{z})=0$.
-- Rearranged: $\boxed{\dot{x}+2x=2\dot{y}+2y-\dot{z}}$.
+### 画受力图的四步
 
-(iii) C 点的受力图和运动方程（5 分）：
-![[答案 B 2022 卷 Q3 受力图 C 点.png]]
-接在 C 点上的元件只有两个：B、C 之间的阻尼器，C 与地面之间的弹簧。
-- **Dashpot B–C**: **$1(\dot{y}-\dot{z})$, downward**, equal and opposite to its force on B.
-- **Spring C–ground**: **$1\cdot z$, upward**; its lower end is fixed, so its compression is $z$.
-- Point C also has **no mass**, so the **forces balance**: $(\dot{y}-\dot{z})-z=0$, i.e. $\boxed{\dot{y}=\dot{z}+z}$.
+**受力图**（free-body diagram）是把一个质量单独取出来，画出作用在它上面的所有力。
 
-(iv) 传递函数（7 分）：
-- **Laplace transform with zero initial conditions**.
-	At B: $(s+2)\,X(s)=(2s+2)\,Y(s)-s\,Z(s)$.
-	At C: $s\,Y(s)=(s+1)\,Z(s)$.
-- From C: $Z(s)=\dfrac{s}{s+1}\,Y(s)$.
-- **Eliminate $Z(s)$** in the equation at B: $(s+2)\,X(s)=\left[2(s+1)-\dfrac{s^{2}}{s+1}\right]Y(s)$.
-- Common denominator: $(s+2)\,X(s)=\dfrac{2(s+1)^{2}-s^{2}}{s+1}\,Y(s)=\dfrac{s^{2}+4s+2}{s+1}\,Y(s)$.
-- $\boxed{\dfrac{Y(s)}{X(s)}=\dfrac{(s+1)(s+2)}{s^{2}+4s+2}=\dfrac{s^{2}+3s+2}{s^{2}+4s+2}}$
-- **Check**: at $s=0$ the ratio is 1.
-	For a constant $x$ the dashpots carry no force, so the 2 N/m spring carries no force either, and $y=x$.
+1. **定正方向**：和题图里位移的箭头一致。
+2. **数力**：质量和周围有几处相连，就有几个力，再加上外力。
+3. **定每个力的方向**：假设质量往正方向动，弹簧和阻尼器都会往回拉，所以箭头朝反方向。
+4. **写牛顿第二定律**：正方向的力减去反方向的力，等于质量乘加速度。
 
-**说明**：
-- 牛顿第二定律右边是质量乘加速度，B、C 两点没有质量，右边就是 0。写成 $m\ddot{y}$，就凭空多出了题目没有给的质量 $m$。
-- (i) 的 6 分按三个力准备，每个力写清方向和大小；最容易漏的是 B 下面的阻尼器对 B 的力。
-- 也可以假设 B 往下走得最多，三支箭头都朝上，大小是 $2(y-x)$、$1(\dot{y}-\dot{x})$、$1(\dot{y}-\dot{z})$。三个力相加等于 0，与考场答案是同一条方程。
+第 3 步的假设不会出错。质量实际往反方向动时，$x$ 或 $\dot{x}$ 是负数，力自动就反过来，方程不用改。
+
+### 2023 卷 Q3(a)：竖直的质量-弹簧-阻尼（5 分）
+
+> A linear mechanical system is shown in Figure Q3.
+> An external force of $u(t)$ is applied to the system (i.e. on mass, $m$), where the corresponding displacement of the mass from the equilibrium position is $y(t)$.
+> Note, the spring constant is $k$ and the viscous friction coefficient is $b$.
+> (a) Draw a free body diagram and write down the equations of motion for the mass. [5]
+
+左边是原图，右边是要画的受力图：
+![[答案 B 2023 卷 Q3a 受力图.png]]
+
+**定正方向。** 题图里 $u(t)$ 和 $y(t)$ 都朝下，所以向下为正。
+
+**数力。** 质量上面接弹簧，下面接阻尼器，还有外力 $u$，一共三个力。
+
+**定方向。** 假设质量往下动：
+- 上面的弹簧被拉长 $y$，把质量往上拉，$ky$ 向上。
+- 下面的阻尼器被压短，把质量往上顶，$b\dot{y}$ 也向上。
+	阻尼器装在下面，很容易错画成向下。记住阻尼力总是和速度的方向相反。
+- 外力 $u$ 向下。
+
+**重力为什么不画？** 题目写明位移从平衡位置（equilibrium position）量起。
+质量静止挂着的时候，弹簧已经伸长了一点，这一点拉力正好托住重力。以后只看多出来的力，重力就不用再写。答案里要用一句话交代。
+
+**写方程。** 向下的力减去向上的力：
+$$
+m\ddot{y}=u-ky-b\dot{y}\quad\Longrightarrow\quad m\ddot{y}+b\dot{y}+ky=u
+$$
+
+> [!success] 考场答案
+> 先画上图右半的受力图，再写：
+> - Take **downward as positive**, the direction of $u(t)$ and $y(t)$.
+> - **Applied force $u(t)$, downward**.
+> - **Spring force $ky$, upward**: when the mass moves down by $y$, the spring above it is stretched and pulls it back.
+> - **Damper force $b\dot{y}$, upward**: it always opposes the velocity of the mass.
+> - The displacement is measured from the **equilibrium position**, where the spring already balances the weight, so $mg$ does **not appear**.
+> - **Newton's second law**: $m\ddot{y}=u(t)-ky-b\dot{y}$, i.e. $\boxed{m\ddot{y}+b\dot{y}+ky=u(t)}$.
+
+### 从运动方程到传递函数
+
+**传递函数**（transfer function）是输出的拉普拉斯变换除以输入的拉普拉斯变换。
+装置从静止开始时，每求一次导，变换以后就是乘一个 $s$。这个前提叫**零初始条件**（zero initial conditions），答案里要写出来。
+
+刚才的方程里，$\ddot{y}$ 换成 $s^{2}Y$，$\dot{y}$ 换成 $sY$：
+$$
+(ms^{2}+bs+k)\,Y(s)=U(s)\quad\Longrightarrow\quad\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}
+$$
+
+算完核对两处，很快：
+- 分母每一项的系数都是正的。出现负号，就是有一支箭头画反了。
+- 令 $s=0$，得到的是"输入一直不变，装置停下来以后"输出与输入之比。
+	这里是 $\dfrac{1}{k}$：用恒力 $u$ 推着，最后弹簧伸长 $\dfrac{u}{k}$，对得上。
 
 ### 2025 卷 Q2(a)：小车上的弹簧-质量-阻尼（15 分）
 
@@ -102,75 +120,152 @@ A 点的位移 $x$ 是输入，B 点的位移 $y$ 是输出，C 点的位移 $z$
 
 卷面上的 Figure 2a：
 ![[真题 2025 卷 Figure 2a.png]]
-小车的位移 $x(t)$ 是输入，质量 $M_1$ 的位移 $y(t)$ 是输出，两个位移都从地面量起。
 
-**考场答案**：
-(i) $M_1$ 的受力图（2 分）：
+和上一题不同：这里没有力直接推 $M_1$，输入是小车的位移 $x$。小车往右走，靠弹簧和阻尼器把 $M_1$ 带着走。
+弹簧的另一头接在小车上，小车也会动，所以弹簧的伸长是两个位移之差 $y-x$，不是 $y$。
+
+**(i) $M_1$ 的受力图**
 ![[答案 B 2025 卷 Q2a 受力图.png]]
-左半是原图，右半是要画在答卷上的受力图；弹簧和阻尼器都接在 $M_1$ 的左边。
-- Take **right as positive** and assume $M_1$ moves further and faster than the cart ($y>x$, $\dot{y}>\dot{x}$).
-	The spring and the dashpot are then **being stretched**, and both **pull $M_1$ back to the left**.
-- **Spring force $k(y-x)$, to the left**.
-- **Dashpot force $b(\dot{y}-\dot{x})$, to the left**.
-- The weight and the normal reaction cancel, so only the horizontal forces are drawn.
+向右为正，假设 $M_1$ 比小车走得多，也走得快。
+弹簧被拉长 $y-x$，阻尼器被拉开的速度是 $\dot{y}-\dot{x}$，两个都把 $M_1$ 往左拉。水平方向只有这两个力。
 
-(ii) 微分方程（2 分）：
-- **Newton's second law**: $M_1\ddot{y}=-k(y-x)-b(\dot{y}-\dot{x})$.
-- With $M_1=1$ kg, $k=1$ N/m and $b=1$ Ns/m: $\boxed{\ddot{y}+\dot{y}+y=\dot{x}+x}$.
+> [!success] 考场答案 (i)，2 分
+> 先画上图右半的受力图，再写：
+> - Take **right as positive** and assume $M_1$ moves further and faster than the cart ($y>x$, $\dot{y}>\dot{x}$).
+> 	The spring and the dashpot are then **being stretched**, and both **pull $M_1$ back to the left**.
+> - **Spring force $k(y-x)$, to the left**.
+> - **Dashpot force $b(\dot{y}-\dot{x})$, to the left**.
+> - The weight and the normal reaction cancel, so only the horizontal forces are drawn.
 
-(iii) 传递函数（4 分）：
-- **Laplace transform with zero initial conditions**:
-	$s^{2}Y(s)+s\,Y(s)+Y(s)=s\,X(s)+X(s)$.
-- Collect terms: $(s^{2}+s+1)\,Y(s)=(s+1)\,X(s)$.
-- $\boxed{\dfrac{Y(s)}{X(s)}=\dfrac{s+1}{s^{2}+s+1}}$; in symbols it is $\dfrac{bs+k}{M_1s^{2}+bs+k}$.
-- **Check**: at $s=0$ the ratio is 1; when the cart stops at a new position, $M_1$ finally moves by the same distance.
+**(ii) 微分方程**
 
-(iv) 假设（1 分）：
-- **All initial conditions are zero** (the cart and $M_1$ are at rest before the input is applied).
-	The **friction between $M_1$ and the cart is neglected**, and the spring and dashpot are **linear**.
+两个力都朝反方向，所以都是负的：$M_1\ddot{y}=-k(y-x)-b(\dot{y}-\dot{x})$。
+图上 $M_1=1$ kg，$k=1$ N/m，$b=1$ Ns/m，代进去，再把含 $y$ 的项移到左边，含 $x$ 的留在右边。
 
-(v) 加上外力和摩擦以后的两张受力图（4 分）：
+> [!success] 考场答案 (ii)，2 分
+> - **Newton's second law**: $M_1\ddot{y}=-k(y-x)-b(\dot{y}-\dot{x})$.
+> - With $M_1=1$ kg, $k=1$ N/m and $b=1$ Ns/m: $\boxed{\ddot{y}+\dot{y}+y=\dot{x}+x}$.
+
+**(iii) 传递函数**
+
+求导换成乘 $s$，左边提出 $Y$，右边提出 $X$，再相除。
+核对：令 $s=0$ 得 1。小车停在新位置以后，$M_1$ 最后也走了同样远，对得上。
+
+> [!success] 考场答案 (iii)，4 分
+> - **Laplace transform with zero initial conditions**:
+> 	$s^{2}Y(s)+s\,Y(s)+Y(s)=s\,X(s)+X(s)$.
+> - Collect terms: $(s^{2}+s+1)\,Y(s)=(s+1)\,X(s)$.
+> - $\boxed{\dfrac{Y(s)}{X(s)}=\dfrac{s+1}{s^{2}+s+1}}$; in symbols it is $\dfrac{bs+k}{M_1s^{2}+bs+k}$.
+> - **Check**: at $s=0$ the ratio is 1; when the cart stops at a new position, $M_1$ finally moves by the same distance.
+
+**(iv) 用了什么假设**
+
+求传递函数时，把求导换成乘 $s$，用的就是零初始条件，这一条必写。另外还默认了 $M_1$ 和小车之间没有摩擦，元件是线性的。
+
+> [!success] 考场答案 (iv)，1 分
+> - **All initial conditions are zero** (the cart and $M_1$ are at rest before the input is applied).
+> 	The **friction between $M_1$ and the cart is neglected**, and the spring and dashpot are **linear**.
+
+**(v) 加上外力和摩擦，画两张受力图**
 ![[答案 B 2025 卷 Q2a 受力图 加外力和摩擦.png]]
-上半是改动后的装置，粗紫线是 $M_1$ 与小车台面之间的摩擦，系数记作 $b_f$；下半是要画在答卷上的两张受力图。
-- **On $M_1$**: the **applied force $F=1$ N to the right**; the spring force $k(y-x)$, the dashpot force $b(\dot{y}-\dot{x})$ and the **friction force $b_f(\dot{y}-\dot{x})$**, all **to the left**.
-	Here $b_f=1$ Ns/m is the friction coefficient between $M_1$ and $M_2$.
-- **On $M_2$**: by **Newton's third law** the same three forces act in the **opposite direction**, so $k(y-x)$, $b(\dot{y}-\dot{x})$ and $b_f(\dot{y}-\dot{x})$ are all **to the right**.
-- Assumptions: no external force acts on the cart itself, and the friction between the cart and the ground is neglected.
+多了两样：向右的外力 $F=1$ N；$M_1$ 和小车台面之间的摩擦，系数 1 Ns/m，图上记作 $b_f$。
 
-(vi) 新的微分方程（2 分）：
-- **Newton's second law for $M_1$**: $M_1\ddot{y}=F-k(y-x)-b(\dot{y}-\dot{x})-b_f(\dot{y}-\dot{x})$.
-- With the given values: $\boxed{\ddot{y}+2\dot{y}+y=2\dot{x}+x+1}$.
+先看 $M_1$：外力向右；弹簧力、阻尼力照旧向左；摩擦力看两个面的速度差，也向左。
 
-**说明**：
-- (v) 的摩擦是在原有阻尼器之外新加的，两个系数都是 1，合起来 $\dot{y}$ 前面是 2；漏掉摩擦或漏掉阻尼器，都会错写成 $\ddot{y}+\dot{y}+y$。
-- $M_2$ 的受力图最容易漏力。弹簧和阻尼器的左端接在小车的挡板上，所以小车也受到同样大小、方向相反的力。
-	核对：两个质量的方程相加，三对内力全部抵消，只剩 $M_1\ddot{y}+M_2\ddot{x}=F$。
-- 题目没有说 (v) 里小车还有没有外力推着，考场答案按没有外力画，并写明这条假设。
-	认为小车仍被推着时，在 $M_2$ 上加一支标 external force 的箭头即可，(vi) 的方程不变。
+再看小车 $M_2$：作用力和反作用力大小相等、方向相反（Newton's third law）。
+$M_1$ 受的弹簧力、阻尼力、摩擦力，小车都受到一份，全部反过来向右。
+最容易漏的是弹簧力和阻尼力：它们的左端接在小车的挡板上，所以小车也受力。
 
-### 2023 卷 Q3(a)：竖直的质量-弹簧-阻尼（5 分）
+> [!success] 考场答案 (v)，4 分
+> 先画上图下半的两张受力图，再写：
+> - **On $M_1$**: the **applied force $F=1$ N to the right**; the spring force $k(y-x)$, the dashpot force $b(\dot{y}-\dot{x})$ and the **friction force $b_f(\dot{y}-\dot{x})$**, all **to the left**.
+> 	Here $b_f=1$ Ns/m is the friction coefficient between $M_1$ and $M_2$.
+> - **On $M_2$**: by **Newton's third law** the same three forces act in the **opposite direction**, so $k(y-x)$, $b(\dot{y}-\dot{x})$ and $b_f(\dot{y}-\dot{x})$ are all **to the right**.
+> - Assumptions: no external force acts on the cart itself, and the friction between the cart and the ground is neglected.
 
-> A linear mechanical system is shown in Figure Q3.
-> An external force of $u(t)$ is applied to the system (i.e. on mass, $m$), where the corresponding displacement of the mass from the equilibrium position is $y(t)$.
-> Note, the spring constant is $k$ and the viscous friction coefficient is $b$.
-> (a) Draw a free body diagram and write down the equations of motion for the mass. [5]
+**(vi) 新的微分方程**
+
+在 (ii) 的右边加上外力，再减去摩擦力。阻尼器和摩擦的系数都是 1，合起来 $\dot{y}$ 前面是 2。
+
+> [!success] 考场答案 (vi)，2 分
+> - **Newton's second law for $M_1$**: $M_1\ddot{y}=F-k(y-x)-b(\dot{y}-\dot{x})-b_f(\dot{y}-\dot{x})$.
+> - With the given values: $\boxed{\ddot{y}+2\dot{y}+y=2\dot{x}+x+1}$.
+
+### 2022 卷 Q3：弹簧-阻尼悬架（20 分）
+
+> An active suspension system can be developed using a spring-dashpot system as shown in Figure Q3.
+> Spring constants are 2 N/m and 1 N/m, and viscous friction coefficients are each 1 Ns/m.
+> Assume that displacements $x$, $y$, and $z$ are measured from their respective steady-state positions (A, B and C).
+> (i) Draw a free body diagram at point B, clearly showing the value of each force in terms of $x$, $y$, and $z$. [6]
+> (ii) Write down the equations of motion at point B. [2]
+> (iii) Write down the equations of motion at point C following a similar approach as in parts (i) and (ii). [5]
+> (iv) Obtain the transfer function, $Y(s)/X(s)$, assuming zero initial conditions. [7]
 
 卷面上的 Figure Q3：
-![[真题 2023 卷 Figure Q3.png]]
+![[真题 2022 卷 Figure Q3.png]]
 
-**考场答案**：
-![[答案 B 2023 卷 Q3a 受力图.png]]
-左半是原图，右半是要画在答卷上的受力图。
-- Take **downward as positive**, the direction of $u(t)$ and $y(t)$.
-- **Applied force $u(t)$, downward**.
-- **Spring force $ky$, upward**: when the mass moves down by $y$, the spring above it is stretched and pulls it back.
-- **Damper force $b\dot{y}$, upward**: it always opposes the velocity of the mass.
-- The displacement is measured from the **equilibrium position**, where the spring already balances the weight, so $mg$ does **not appear**.
-- **Newton's second law**: $m\ddot{y}=u(t)-ky-b\dot{y}$, i.e. $\boxed{m\ddot{y}+b\dot{y}+ky=u(t)}$.
+这道题没有质量块，只有 A、B、C 三个点。
+A 的位移 $x$ 是输入，B 的位移 $y$ 是输出，C 的位移 $z$ 夹在中间，最后要消掉。
 
-**说明**：
-- 阻尼器装在质量下面，阻尼力仍然朝上：质量往下走时阻尼器被压短，把质量往上顶；按安装位置把阻尼力画成向下是常见的错。
-- 题目写明位移从平衡位置量起，答案里要有一句交代重力：重力与弹簧静伸长产生的拉力抵消，所以不画。
+点没有质量，牛顿第二定律的右边是 $0$ 乘加速度，等于零。所以**作用在一个点上的力，加起来等于零**。
+
+**(i) B 点的受力图**
+![[答案 B 2022 卷 Q3 受力图 B 点.png]]
+B 点接着三个元件：上面有弹簧（2 N/m）和阻尼器（1 Ns/m），下面有阻尼器（1 Ns/m）。
+向下为正。假设 A 走得最多，B 其次，C 最少，那么夹在两点之间的元件都被压短，往两头顶：
+- A、B 之间的弹簧被压短 $x-y$，把 B 往下顶，$2(x-y)$ 向下。
+- A、B 之间的阻尼器也把 B 往下顶，$1(\dot{x}-\dot{y})$ 向下。
+- B、C 之间的阻尼器把 B 往上顶，$1(\dot{y}-\dot{z})$ 向上。
+
+6 分对应三个力，每个力写清大小和方向。最容易漏的是 B 下面那个阻尼器。
+
+> [!success] 考场答案 (i)，6 分
+> 先画上图右半的受力图，再写：
+> - Take **downward as positive** and assume A moves most and C least ($x>y>z$, $\dot{x}>\dot{y}>\dot{z}$), so every element between two points is **being compressed**.
+> - **Spring A–B**: **$2(x-y)$, downward** (it pushes B down).
+> - **Dashpot A–B**: **$1(\dot{x}-\dot{y})$, downward** (it also pushes B down).
+> - **Dashpot B–C**: **$1(\dot{y}-\dot{z})$, upward** (it resists the downward motion of B).
+
+**(ii) B 点的运动方程**
+
+向下的减去向上的，等于零。再把含 $x$ 的放左边，其余放右边，后面做变换更方便。
+
+> [!success] 考场答案 (ii)，2 分
+> - Point B has **no mass**, so the **forces at B balance** ($\sum F=0$):
+> 	$2(x-y)+(\dot{x}-\dot{y})-(\dot{y}-\dot{z})=0$.
+> - Rearranged: $\boxed{\dot{x}+2x=2\dot{y}+2y-\dot{z}}$.
+
+**(iii) C 点**
+![[答案 B 2022 卷 Q3 受力图 C 点.png]]
+C 点只接着两个元件：上面的阻尼器把 C 往下顶；下面的弹簧（1 N/m）另一头固定在地面，被压短 $z$，把 C 往上顶。
+
+> [!success] 考场答案 (iii)，5 分
+> 先画上图右半的受力图，再写：
+> - **Dashpot B–C**: **$1(\dot{y}-\dot{z})$, downward**, equal and opposite to its force on B.
+> - **Spring C–ground**: **$1\cdot z$, upward**; its lower end is fixed, so its compression is $z$.
+> - Point C also has **no mass**, so the **forces balance**: $(\dot{y}-\dot{z})-z=0$, i.e. $\boxed{\dot{y}=\dot{z}+z}$.
+
+**(iv) 传递函数**
+
+两条方程里有 $X$、$Y$、$Z$ 三个量，要的是 $Y$ 比 $X$，所以消去 $Z$：
+1. 两条方程都做变换。
+2. C 点的方程项数少，先从这里解出 $Z=\dfrac{s}{s+1}Y$。
+3. 代进 B 点的方程，$Z$ 就没有了。
+4. 通分：$2(s+1)-\dfrac{s^{2}}{s+1}=\dfrac{2(s+1)^{2}-s^{2}}{s+1}$，分子展开是 $2s^{2}+4s+2-s^{2}=s^{2}+4s+2$。
+5. 相除，得到 $\dfrac{Y}{X}$。
+
+核对：令 $s=0$ 得 $\dfrac{1\times2}{2}=1$。A 停在新位置以后，阻尼器都不出力，上面的弹簧也就不受力，长度不变，所以 B 走得和 A 一样多。
+
+> [!success] 考场答案 (iv)，7 分
+> - **Laplace transform with zero initial conditions**.
+> 	At B: $(s+2)\,X(s)=(2s+2)\,Y(s)-s\,Z(s)$.
+> 	At C: $s\,Y(s)=(s+1)\,Z(s)$.
+> - From C: $Z(s)=\dfrac{s}{s+1}\,Y(s)$.
+> - **Eliminate $Z(s)$** in the equation at B: $(s+2)\,X(s)=\left[2(s+1)-\dfrac{s^{2}}{s+1}\right]Y(s)$.
+> - Common denominator: $(s+2)\,X(s)=\dfrac{2(s+1)^{2}-s^{2}}{s+1}\,Y(s)=\dfrac{s^{2}+4s+2}{s+1}\,Y(s)$.
+> - $\boxed{\dfrac{Y(s)}{X(s)}=\dfrac{(s+1)(s+2)}{s^{2}+4s+2}=\dfrac{s^{2}+3s+2}{s^{2}+4s+2}}$
+> - **Check**: at $s=0$ the ratio is 1.
+> 	For a constant $x$ the dashpots carry no force, so the 2 N/m spring carries no force either, and $y=x$.
 
 ### Tutorial B Q2(a)：三个质量，列方程不求解
 
@@ -180,38 +275,47 @@ A 点的位移 $x$ 是输入，B 点的位移 $y$ 是输出，C 点的位移 $z$
 
 Tutorial B 的 Figure Q2a：
 ![[Tutorial B Figure Q2a.png]]
-$f_{v1}$、$f_{v2}$ 是 $M_1$、$M_2$ 与地面之间的摩擦系数，$f_{v3}$、$f_{v4}$ 是压在上面的 $M_3$ 与 $M_1$、$M_2$ 之间的摩擦系数。
+$K$ 是弹簧常数，$f_v$ 是摩擦系数。$M_3$ 压在 $M_1$ 和 $M_2$ 上面，$f_{v3}$、$f_{v4}$ 是它和下面两个质量之间的摩擦。
 
-**考场答案**：
-(i) 三个质量各一张受力图、一条方程（12 分，每个质量按 4 分准备）：
-- Take **right as positive**.
-	A spring force depends on the **relative displacement** of its two ends, and a friction force on the **relative velocity** of the two surfaces.
+质量多了，就用一条规律来写。每个质量一条方程：
+**自己的质量 × 加速度，加上每个相连的元件一项"系数 ×（自己 − 对方）"，等于作用在自己身上的外力。**
 
-**Mass $M_1$**，接着两根弹簧、两个摩擦面：
-![[答案 B Tutorial B Q2a 受力图 M1.png]]
-左半点亮的是接在 $M_1$ 上的元件，粗紫线是摩擦面；右半是受力图。
-- $M_1\ddot{x}_1=-K_1x_1-K_2(x_1-x_2)-f_{v1}\dot{x}_1-f_{v3}(\dot{x}_1-\dot{x}_3)$
-- $\boxed{M_1\ddot{x}_1+(f_{v1}+f_{v3})\dot{x}_1+(K_1+K_2)x_1-K_2x_2-f_{v3}\dot{x}_3=0}$
+以 $M_1$ 为例，数它和谁相连：
+- 弹簧 $K_1$ 接墙，墙不动，$K_1x_1$。
+- 弹簧 $K_2$ 接 $M_2$，$K_2(x_1-x_2)$。
+- 摩擦 $f_{v1}$ 接地面，$f_{v1}\dot{x}_1$。
+- 摩擦 $f_{v3}$ 接 $M_3$，$f_{v3}(\dot{x}_1-\dot{x}_3)$。
 
-**Mass $M_2$**，接着一根弹簧、两个摩擦面，外力 $f(t)$ 也作用在 $M_2$ 上：
-![[答案 B Tutorial B Q2a 受力图 M2.png]]
-- $M_2\ddot{x}_2=f(t)-K_2(x_2-x_1)-f_{v2}\dot{x}_2-f_{v4}(\dot{x}_2-\dot{x}_3)$
-- $\boxed{M_2\ddot{x}_2+(f_{v2}+f_{v4})\dot{x}_2+K_2x_2-K_2x_1-f_{v4}\dot{x}_3=f(t)}$
+加起来：$M_1\ddot{x}_1+K_1x_1+K_2(x_1-x_2)+f_{v1}\dot{x}_1+f_{v3}(\dot{x}_1-\dot{x}_3)=0$。
+$M_2$、$M_3$ 照样写，外力 $f(t)$ 作用在 $M_2$ 上，写在 $M_2$ 那条方程的右边。
 
-**Mass $M_3$**，只接着两个摩擦面：
-![[答案 B Tutorial B Q2a 受力图 M3.png]]
-- $M_3\ddot{x}_3=-f_{v3}(\dot{x}_3-\dot{x}_1)-f_{v4}(\dot{x}_3-\dot{x}_2)$
-- $\boxed{M_3\ddot{x}_3+(f_{v3}+f_{v4})\dot{x}_3-f_{v3}\dot{x}_1-f_{v4}\dot{x}_2=0}$
+核对：每条方程里，自己的系数都是正的，对方的系数都是负的。
 
-(ii) **Laplace transform with zero initial conditions**（3 分）：
-- $M_1$: $\left[M_1s^{2}+(f_{v1}+f_{v3})s+K_1+K_2\right]X_1(s)-K_2X_2(s)-f_{v3}s\,X_3(s)=0$
-- $M_2$: $-K_2X_1(s)+\left[M_2s^{2}+(f_{v2}+f_{v4})s+K_2\right]X_2(s)-f_{v4}s\,X_3(s)=F(s)$
-- $M_3$: $-f_{v3}s\,X_1(s)-f_{v4}s\,X_2(s)+\left[M_3s^{2}+(f_{v3}+f_{v4})s\right]X_3(s)=0$
-
-**说明**：
-- 规律：第 $i$ 条方程里，$X_i$ 的系数是 $M_is^{2}$ 加上接在 $M_i$ 上的所有元件（弹簧写 $K$，摩擦写 $f_vs$），全是正号；另外两个位移的系数是 $M_i$ 与对方之间的元件，带负号。
-- 核对 (ii)：$M_1$ 方程里 $X_2$ 的系数与 $M_2$ 方程里 $X_1$ 的系数相同，都是 $-K_2$；$X_1$ 与 $X_3$、$X_2$ 与 $X_3$ 的系数也两两相同，不相同就是某个相对位移写错了。
-- $M_3$ 没有接弹簧，$M_3$ 的方程里不出现 $K$，也没有单独的 $x_3$ 项。
+> [!success] 考场答案
+> (i) 三个质量各一张受力图、一条方程（12 分，每个质量按 4 分准备）：
+> - Take **right as positive**.
+> 	A spring force depends on the **relative displacement** of its two ends, and a friction force on the **relative velocity** of the two surfaces.
+>
+> **Mass $M_1$**，接着两根弹簧、两个摩擦面：
+> ![[答案 B Tutorial B Q2a 受力图 M1.png]]
+> 左半点亮的是接在 $M_1$ 上的元件，粗紫线是摩擦面；右半是受力图。
+> - $M_1\ddot{x}_1=-K_1x_1-K_2(x_1-x_2)-f_{v1}\dot{x}_1-f_{v3}(\dot{x}_1-\dot{x}_3)$
+> - $\boxed{M_1\ddot{x}_1+(f_{v1}+f_{v3})\dot{x}_1+(K_1+K_2)x_1-K_2x_2-f_{v3}\dot{x}_3=0}$
+>
+> **Mass $M_2$**，接着一根弹簧、两个摩擦面，外力 $f(t)$ 也作用在 $M_2$ 上：
+> ![[答案 B Tutorial B Q2a 受力图 M2.png]]
+> - $M_2\ddot{x}_2=f(t)-K_2(x_2-x_1)-f_{v2}\dot{x}_2-f_{v4}(\dot{x}_2-\dot{x}_3)$
+> - $\boxed{M_2\ddot{x}_2+(f_{v2}+f_{v4})\dot{x}_2+K_2x_2-K_2x_1-f_{v4}\dot{x}_3=f(t)}$
+>
+> **Mass $M_3$**，只接着两个摩擦面：
+> ![[答案 B Tutorial B Q2a 受力图 M3.png]]
+> - $M_3\ddot{x}_3=-f_{v3}(\dot{x}_3-\dot{x}_1)-f_{v4}(\dot{x}_3-\dot{x}_2)$
+> - $\boxed{M_3\ddot{x}_3+(f_{v3}+f_{v4})\dot{x}_3-f_{v3}\dot{x}_1-f_{v4}\dot{x}_2=0}$
+>
+> (ii) **Laplace transform with zero initial conditions**（3 分）：
+> - $M_1$: $\left[M_1s^{2}+(f_{v1}+f_{v3})s+K_1+K_2\right]X_1(s)-K_2X_2(s)-f_{v3}s\,X_3(s)=0$
+> - $M_2$: $-K_2X_1(s)+\left[M_2s^{2}+(f_{v2}+f_{v4})s+K_2\right]X_2(s)-f_{v4}s\,X_3(s)=F(s)$
+> - $M_3$: $-f_{v3}s\,X_1(s)-f_{v4}s\,X_2(s)+\left[M_3s^{2}+(f_{v3}+f_{v4})s\right]X_3(s)=0$
 
 ### Tutorial B Q2(b)：去掉一个质量，求传递函数
 
@@ -219,34 +323,36 @@ $f_{v1}$、$f_{v2}$ 是 $M_1$、$M_2$ 与地面之间的摩擦系数，$f_{v3}$�
 
 Tutorial B 的 Figure Q2b：
 ![[Tutorial B Figure Q2b.png]]
-与 Figure Q2a 相比，少了 $M_3$ 和 $M_3$ 下面的两个摩擦面 $f_{v3}$、$f_{v4}$。
 
-**考场答案**：
-- Without $M_3$, $f_{v3}$ and $f_{v4}$, the equations of part (a) become, with **zero initial conditions**:
-	$M_1$: $(M_1s^{2}+f_{v1}s+K_1+K_2)\,X_1(s)=K_2X_2(s)$.
-	$M_2$: $(M_2s^{2}+f_{v2}s+K_2)\,X_2(s)-K_2X_1(s)=F(s)$.
-- From the first equation: $X_2(s)=\dfrac{M_1s^{2}+f_{v1}s+K_1+K_2}{K_2}\,X_1(s)$.
-- **Substitute** into the second equation and multiply by $K_2$:
-	$\left[(M_1s^{2}+f_{v1}s+K_1+K_2)(M_2s^{2}+f_{v2}s+K_2)-K_2^{2}\right]X_1(s)=K_2F(s)$.
-- $\boxed{\dfrac{X_1(s)}{F(s)}=\dfrac{K_2}{(M_1s^{2}+f_{v1}s+K_1+K_2)(M_2s^{2}+f_{v2}s+K_2)-K_2^{2}}}$
-- **Check**: at $s=0$ the ratio is $\dfrac{K_2}{(K_1+K_2)K_2-K_2^{2}}=\dfrac{1}{K_1}$: a constant force finally stretches the spring $K_1$ by $F/K_1$.
+少了 $M_3$，剩两条方程，未知数是 $X_1$ 和 $X_2$。力作用在 $M_2$ 上，问的是 $X_1$，所以消去 $X_2$。
+从 $M_1$ 的方程解 $X_2$ 最省事，因为它的右边没有外力。代进 $M_2$ 的方程，两边乘 $K_2$，再相除。
+题目没有要求展开，写成乘积的形式就可以停。
 
-**说明**：
-- 力作用在 $M_2$ 上，问的是 $M_1$ 的位移，要消去的是 $X_2$；从 $M_1$ 的方程解 $X_2$ 最省事，因为 $M_1$ 的方程右边没有外力。
-- 题目没有要求展开分母，停在乘积形式即可。
-	展开的结果是 $M_1M_2s^{4}+(M_1f_{v2}+M_2f_{v1})s^{3}+(M_1K_2+M_2K_1+M_2K_2+f_{v1}f_{v2})s^{2}$ $+\,(K_1f_{v2}+K_2f_{v1}+K_2f_{v2})s+K_1K_2$，常数项里的 $K_2^{2}$ 恰好消掉。
+> [!success] 考场答案
+> - Without $M_3$, $f_{v3}$ and $f_{v4}$, the equations of part (a) become, with **zero initial conditions**:
+> 	$M_1$: $(M_1s^{2}+f_{v1}s+K_1+K_2)\,X_1(s)=K_2X_2(s)$.
+> 	$M_2$: $(M_2s^{2}+f_{v2}s+K_2)\,X_2(s)-K_2X_1(s)=F(s)$.
+> - From the first equation: $X_2(s)=\dfrac{M_1s^{2}+f_{v1}s+K_1+K_2}{K_2}\,X_1(s)$.
+> - **Substitute** into the second equation and multiply by $K_2$:
+> 	$\left[(M_1s^{2}+f_{v1}s+K_1+K_2)(M_2s^{2}+f_{v2}s+K_2)-K_2^{2}\right]X_1(s)=K_2F(s)$.
+> - $\boxed{\dfrac{X_1(s)}{F(s)}=\dfrac{K_2}{(M_1s^{2}+f_{v1}s+K_1+K_2)(M_2s^{2}+f_{v2}s+K_2)-K_2^{2}}}$
+> - **Check**: at $s=0$ the ratio is $\dfrac{K_2}{(K_1+K_2)K_2-K_2^{2}}=\dfrac{1}{K_1}$: a constant force finally stretches the spring $K_1$ by $F/K_1$.
+
+> 讲义里的详细版：[[B-I 机械系统的数学模型#3.2 四个步骤|受力图的四个步骤]]、[[B-I 机械系统的数学模型#4.1 输入是位移：推着支座走|输入是位移：推着支座走]]、[[B-I 机械系统的数学模型#4.2 没有质量的连接点|没有质量的连接点]]、[[B-I 机械系统的数学模型#5.2 对着图直接写方程|对着图直接写方程]]。
 
 ## B2 电路的微分方程与传递函数
 
-考过 2 问 9 分：列微分方程并写明假设，求传递函数。
-讲解：[[B-II 电路与机电系统的数学模型#1.2 例：RLC 串联电路|例：RLC 串联电路]]。
+2024 卷考过 2 问，共 9 分：列微分方程并写明假设，求传递函数。
 
-**怎么答**：
-1. 题目要求写假设时，第一行先写假设：元件理想且线性，输出端不接负载（所以流过各元件的是同一个电流）。
-2. 在图上标出回路电流的方向，写出每个元件的电压：电感 $L\dfrac{\mathrm{d}i}{\mathrm{d}t}$，电阻 $Ri$，电容满足 $i=C\dfrac{\mathrm{d}V_o}{\mathrm{d}t}$。
-3. 写基尔霍夫电压定律（Kirchhoff's voltage law，KVL）：输入电压等于沿回路各元件的电压之和。
-4. 用电容的关系式把电流换成输出电压的导数，方程里只留输入电压和输出电压。
-5. 求传递函数：写一句 zero initial conditions，逐项取拉普拉斯变换，解出输出比输入；再用阻抗（impedance）分压核对。
+### 三种元件，一条定律
+
+![[B-II 三种元件.png]]
+红色是电流，蓝色是电压：
+- **电阻**（resistor）：$v=Ri$，电压和电流成正比。
+- **电感**（inductor）：$v=L\dfrac{\mathrm{d}i}{\mathrm{d}t}$，电流变得越快，电压越高。
+- **电容**（capacitor）：$i=C\dfrac{\mathrm{d}v}{\mathrm{d}t}$，电压变得越快，电流越大。
+
+**基尔霍夫电压定律**（Kirchhoff's voltage law，KVL）：沿回路走一圈，电源的电压等于各个元件的电压之和。
 
 ### 2024 卷 Q2(b)(i)(ii)：LRC 电路（9 分）
 
@@ -255,39 +361,66 @@ Tutorial B 的 Figure Q2b：
 > Clearly state any assumptions made during the derivation. [6]
 > ii.) Derive the transfer function for the circuit presented in Figure 2. [3]
 
-按原卷 Figure 2 重画的电路，另外标出了回路电流和电感、电阻上的电压：
+按原卷 Figure 2 重画的电路，标出了回路电流和各元件的电压：
 ![[答案 B 2024 卷 Q2b 电路图.png]]
 
-**考场答案**：
-(i) 微分方程（6 分）：
-- **Assumptions**: $L$, $R$ and $C$ are **ideal, linear and constant**; the voltage source is ideal; the **output is open-circuit (no load current)**, so the **same current $i(t)$** flows through $L$, $R$ and $C$.
-- **Kirchhoff's voltage law**: $V_i(t)=L\dfrac{\mathrm{d}i}{\mathrm{d}t}+R\,i+V_o(t)$.
-- **Capacitor current**: $i=C\dfrac{\mathrm{d}V_o}{\mathrm{d}t}$, so $\dfrac{\mathrm{d}i}{\mathrm{d}t}=C\dfrac{\mathrm{d}^{2}V_o}{\mathrm{d}t^{2}}$.
-- **Substitute to eliminate $i$**: $\boxed{LC\dfrac{\mathrm{d}^{2}V_o}{\mathrm{d}t^{2}}+RC\dfrac{\mathrm{d}V_o}{\mathrm{d}t}+V_o=V_i(t)}$.
+**(i) 微分方程，6 分**
 
-(ii) 传递函数（3 分）：
-- **Laplace transform with zero initial conditions** (no initial capacitor voltage and no initial inductor current): $(LCs^{2}+RCs+1)\,V_o(s)=V_i(s)$.
-- $\boxed{\dfrac{V_o(s)}{V_i(s)}=\dfrac{1}{LCs^{2}+RCs+1}}$
-- **Check with impedances** (voltage divider): $\dfrac{1/(Cs)}{Ls+R+1/(Cs)}=\dfrac{1}{LCs^{2}+RCs+1}$.
+**先写假设。** 题目点名要写。最要紧的一条是输出端不接负载：没有电流从输出端流走，同一个电流 $i$ 才会依次流过 $L$、$R$、$C$。
+再写元件是理想的，数值不变。
 
-**说明**：
-- (i) 点名要假设，假设单独成一行；"输出端不接负载"最关键：接了负载，流过 $L$、$R$ 的电流有一部分流进负载，电容那一行 $i=C\dfrac{\mathrm{d}V_o}{\mathrm{d}t}$ 就不成立。
-- 零初始条件是取拉普拉斯变换时才用的，写在 (ii)，不写在 (i)。
+**再写 KVL。** 输入电压等于三个元件的电压相加，电容的电压就是输出 $V_o$：$V_i=L\dfrac{\mathrm{d}i}{\mathrm{d}t}+Ri+V_o$。
+
+**最后消去电流。** 题目要的是 $V_o$ 和 $V_i$ 的关系，方程里不能有 $i$。
+用电容的关系，$i=C\dfrac{\mathrm{d}V_o}{\mathrm{d}t}$，再求一次导，$\dfrac{\mathrm{d}i}{\mathrm{d}t}=C\dfrac{\mathrm{d}^{2}V_o}{\mathrm{d}t^{2}}$，代进去就只剩 $V_i$ 和 $V_o$。
+
+**(ii) 传递函数，3 分**
+
+写一句零初始条件，求导换成乘 $s$，提出 $V_o$，再相除。
+
+有一个很快的核对办法。做过变换以后，电感相当于大小是 $Ls$ 的电阻，电容相当于大小是 $\dfrac{1}{Cs}$ 的电阻，这叫**阻抗**（impedance）：
+![[B-II RLC 分压.png|560]]
+这个电路就是分压：输出占的比例，是电容的阻抗除以总阻抗。分子、分母同乘 $Cs$，结果和上面一样。
+
+> [!success] 考场答案
+> (i) 微分方程（6 分）：
+> - **Assumptions**: $L$, $R$ and $C$ are **ideal, linear and constant**; the voltage source is ideal; the **output is open-circuit (no load current)**, so the **same current $i(t)$** flows through $L$, $R$ and $C$.
+> - **Kirchhoff's voltage law**: $V_i(t)=L\dfrac{\mathrm{d}i}{\mathrm{d}t}+R\,i+V_o(t)$.
+> - **Capacitor current**: $i=C\dfrac{\mathrm{d}V_o}{\mathrm{d}t}$, so $\dfrac{\mathrm{d}i}{\mathrm{d}t}=C\dfrac{\mathrm{d}^{2}V_o}{\mathrm{d}t^{2}}$.
+> - **Substitute to eliminate $i$**: $\boxed{LC\dfrac{\mathrm{d}^{2}V_o}{\mathrm{d}t^{2}}+RC\dfrac{\mathrm{d}V_o}{\mathrm{d}t}+V_o=V_i(t)}$.
+>
+> (ii) 传递函数（3 分）：
+> - **Laplace transform with zero initial conditions** (no initial capacitor voltage and no initial inductor current): $(LCs^{2}+RCs+1)\,V_o(s)=V_i(s)$.
+> - $\boxed{\dfrac{V_o(s)}{V_i(s)}=\dfrac{1}{LCs^{2}+RCs+1}}$
+> - **Check with impedances** (voltage divider): $\dfrac{1/(Cs)}{Ls+R+1/(Cs)}=\dfrac{1}{LCs^{2}+RCs+1}$.
+
+> 这道题的 (iii) 问求频率响应，在 [[题目 A 反馈与稳定性#A6 频率响应|题目 A 的频率响应]]。讲义里的详细版：[[B-II 电路与机电系统的数学模型#1.2 例：RLC 串联电路|例：RLC 串联电路]]。
 
 ## B3 运放电路
 
-考过 5 问 17 分，都在 2023 卷 Q2(b) 一道大题里。Tutorial B Q1 中间多一个节点。
-讲解：[[B-II 电路与机电系统的数学模型#3.2 反相接法|反相接法]]、[[B-II 电路与机电系统的数学模型#3.4 用运放搭 PID 控制器|用运放搭 PID 控制器]]、[[B-II 电路与机电系统的数学模型#3.5 去掉一个电容|去掉一个电容]]、[[B-II 电路与机电系统的数学模型#3.6 温度变了会怎样|温度变了会怎样]]、[[B-II 电路与机电系统的数学模型#2.1 一条规则|节点法]]。
+2023 卷一道大题考了 5 问，共 17 分。Tutorial B 还有一道中间多一个节点的。
 
-**怎么答**：
-1. 先写理想运放（ideal op-amp）的两条：输入端不取电流（no input current）；有负反馈时两个输入端电压相等（virtual short），同相端接地时反相端就是 0 V（虚地，virtual earth，也叫 virtual ground）。
-2. 每条支路写成阻抗：电阻是 $R$，电容是 $\dfrac{1}{Cs}$，串联相加。
-3. 只有一条输入支路 $Z_1$ 和一条反馈支路 $Z_2$（讲义里记作 $Z_i$、$Z_f$）时，$\dfrac{E_o}{E_i}=-\dfrac{Z_2}{Z_1}$；答案里补一行来历：流过 $Z_1$ 的电流等于流过 $Z_2$ 的电流。
-4. 两级相连时，两级的传递函数相乘。
-5. 中间多出节点时，对每个节点写一个方程：流进的电流之和等于流出的电流之和。再消去中间节点的电压。
-6. 求时间响应：写出输入的变换（冲激 $1$，阶跃 $\dfrac{1}{s}$，斜坡 $\dfrac{1}{s^{2}}$），乘上传递函数，拆成卷末变换表里有的项，逐项反变换。
-7. 核对：$s\to0$ 时电容相当于断开，算出剩下的电阻电路的增益，与传递函数在 $s=0$ 的值比较。
-	反馈支路被电容断开时增益趋于无穷，对应传递函数在 $s=0$ 有极点。
+### 理想运放的两条规则
+
+**运算放大器**（operational amplifier，op-amp，简称运放）有两个输入端，标 + 的叫同相端，标 − 的叫反相端。它把两个输入端的电压差放大极多倍，再送到输出端。
+
+理想运放接成负反馈时，用两条规则就能算：
+- **输入端不取电流**（no input current）。
+- **两个输入端的电压相等**（virtual short）。同相端接地时，反相端也是 0 V，叫**虚地**（virtual earth）。
+	原因：放大倍数极大，输出却只有几伏，两个输入端的差就只能几乎是零。
+
+### 反相接法，一个公式
+
+输入经过 $Z_i$ 接到反相端，输出经过 $Z_f$ 接回反相端，同相端接地，叫**反相接法**（inverting）：
+![[B-II 反相接法.png]]
+1. 反相端是 0 V，所以流过 $Z_i$ 的电流是 $\dfrac{V_i-0}{Z_i}$。
+2. 反相端不取电流，这个电流只能全部流过 $Z_f$，所以它也等于 $\dfrac{0-V_o}{Z_f}$。
+3. 两个相等，移项得：
+$$
+\frac{V_o}{V_i}=-\frac{Z_f}{Z_i}
+$$
+
+$Z$ 是阻抗：电阻是 $R$，电容是 $\dfrac{1}{Cs}$，串联就相加。
 
 ### 2023 卷 Q2(b)：两级运放电路（17 分）
 
@@ -298,70 +431,97 @@ Tutorial B 的 Figure Q2b：
 卷面上的 Figure Q2a：
 ![[真题 2023 卷 Figure Q2a.png]]
 
+**(i) 第一级的传递函数，3 分**
+![[答案 B 2023 卷 Q2b 第一级.png]]
+就是反相接法。
+输入支路只有 $R_1$，$Z_1=R_1$。
+反馈支路是 $R_2$ 串 $C_2$，$Z_2=R_2+\dfrac{1}{C_2s}$，通分得 $\dfrac{R_2C_2s+1}{C_2s}$。
+代进公式 $-\dfrac{Z_2}{Z_1}$。答案里把两条规则和"电流相等"各写一行，不要直接甩出公式。
+
+> [!success] 考场答案 (i)，3 分
+> - **Ideal op-amp**: **no current enters its inputs**, and the inverting input is a **virtual earth (0 V)** because the non-inverting input is grounded.
+> - **Impedances**: $Z_1=R_1$ and $Z_2=R_2+\dfrac{1}{C_2s}=\dfrac{R_2C_2s+1}{C_2s}$.
+> - The **same current** flows through $Z_1$ and $Z_2$: $\dfrac{E_i(s)-0}{Z_1}=\dfrac{0-E(s)}{Z_2}$.
+> - $\boxed{\dfrac{E(s)}{E_i(s)}=-\dfrac{Z_2}{Z_1}=-\dfrac{R_2C_2s+1}{R_1C_2s}}$
+
 > (ii) Figure Q2a is now expanded as shown in Figure Q2b.
 > Obtain the transfer function for the new circuit.
 > Assume both op-amps are ideal and the overall input/output voltages of the system are $e_i$ and $e_o$. [4]
-> (iii) Obtain the time response of the system to a unit impulse input.
-> Take $R_1$ = $R_4$ = 1 Ω; $R_2$ = $R_3$ = 2 Ω and $C_2$ = 1 F. [5]
-> (iv) What conclusions can you make regarding the system's output for a unit ramp input, if you eliminate capacitor $C_2$ in part (iii). [3]
-> (v) Evalaute how well the circuit shown in Figure Q2b performs in terms of temperature compensation when it operates over a range of temperatures. [2]
 
 卷面上的 Figure Q2b：
 ![[真题 2023 卷 Figure Q2b.png]]
 
-**考场答案**：
-(i) 第一级的传递函数（3 分）：
-![[答案 B 2023 卷 Q2b 第一级.png]]
-橙色底是输入支路，蓝色底是反馈支路；两支红箭头是同一个电流 $i$，因为反相端不取电流。
-- **Ideal op-amp**: **no current enters its inputs**, and the inverting input is a **virtual earth (0 V)** because the non-inverting input is grounded.
-- **Impedances**: $Z_1=R_1$ and $Z_2=R_2+\dfrac{1}{C_2s}=\dfrac{R_2C_2s+1}{C_2s}$.
-- The **same current** flows through $Z_1$ and $Z_2$: $\dfrac{E_i(s)-0}{Z_1}=\dfrac{0-E(s)}{Z_2}$.
-- $\boxed{\dfrac{E(s)}{E_i(s)}=-\dfrac{Z_2}{Z_1}=-\dfrac{R_2C_2s+1}{R_1C_2s}}$
-
-(ii) 两级合起来的传递函数（4 分）：
+**(ii) 两级合起来，4 分**
 ![[答案 B 2023 卷 Q2b 两级.png]]
-橙色框是第一级，与 (i) 相同；蓝色框是新加的第二级。
-- **Second stage** (inverting amplifier): $\dfrac{E_o(s)}{E(s)}=-\dfrac{R_4}{R_3}$.
-- An ideal op-amp has **zero output impedance**, so the second stage does not load the first one and the **two transfer functions multiply**: $\dfrac{E_o}{E_i}=\dfrac{E_o}{E}\cdot\dfrac{E}{E_i}$.
-- $\boxed{\dfrac{E_o(s)}{E_i(s)}=\dfrac{R_4\,(R_2C_2s+1)}{R_1R_3C_2s}}$ (the two minus signs cancel).
-- It can be written as $\dfrac{R_2R_4}{R_1R_3}+\dfrac{R_4}{R_1R_3C_2}\cdot\dfrac{1}{s}$, i.e. a **proportional-plus-integral (PI) controller**.
+第二级也是反相接法，输入支路 $R_3$，反馈支路 $R_4$，传递函数是 $-\dfrac{R_4}{R_3}$。
+两级首尾相接，传递函数相乘，两个负号抵消。
+	能直接相乘，是因为理想运放的输出电压不受后面接什么东西影响。
 
-(iii) 单位冲激响应（5 分）：
-- **Substitute the values**: $\dfrac{E_o(s)}{E_i(s)}=\dfrac{1\times(2s+1)}{1\times2\times1\times s}=\dfrac{2s+1}{2s}=1+\dfrac{0.5}{s}$.
-- **Unit impulse input**: $E_i(s)=1$, so $E_o(s)=1+\dfrac{0.5}{s}$.
-- **Inverse Laplace transform**, term by term: $1\to\delta(t)$ and $\dfrac{0.5}{s}\to0.5\,u(t)$, where $u(t)$ is the unit step.
-- $\boxed{e_o(t)=\delta(t)+0.5\,u(t)}$
-- **Meaning**: an impulse at $t=0$, followed by a **constant 0.5 V** for $t>0$, because the **integral term holds** its value after the impulse has gone.
+把结果拆成两项，$\dfrac{R_2R_4}{R_1R_3}+\dfrac{R_4}{R_1R_3C_2}\cdot\dfrac{1}{s}$。第一项是一个常数，叫比例；第二项乘 $\dfrac{1}{s}$，就是积分。所以这个电路是一个 **PI 控制器**。
 
-输入和输出画在下图，带箭头的竖线是冲激：
+> [!success] 考场答案 (ii)，4 分
+> - **Second stage** (inverting amplifier): $\dfrac{E_o(s)}{E(s)}=-\dfrac{R_4}{R_3}$.
+> - An ideal op-amp has **zero output impedance**, so the second stage does not load the first one and the **two transfer functions multiply**: $\dfrac{E_o}{E_i}=\dfrac{E_o}{E}\cdot\dfrac{E}{E_i}$.
+> - $\boxed{\dfrac{E_o(s)}{E_i(s)}=\dfrac{R_4\,(R_2C_2s+1)}{R_1R_3C_2s}}$ (the two minus signs cancel).
+> - It can be written as $\dfrac{R_2R_4}{R_1R_3}+\dfrac{R_4}{R_1R_3C_2}\cdot\dfrac{1}{s}$, i.e. a **proportional-plus-integral (PI) controller**.
+
+> (iii) Obtain the time response of the system to a unit impulse input.
+> Take $R_1$ = $R_4$ = 1 Ω; $R_2$ = $R_3$ = 2 Ω and $C_2$ = 1 F. [5]
+
+**(iii) 单位冲激响应，5 分**
+1. 代入数值：$\dfrac{1\times(2s+1)}{1\times2\times1\times s}=\dfrac{2s+1}{2s}=1+\dfrac{0.5}{s}$。
+2. **单位冲激**（unit impulse）的变换是 1，所以输出的变换就是传递函数自己。
+3. 逐项变回时间：常数 1 对应冲激 $\delta(t)$；$\dfrac{0.5}{s}$ 对应 0.5，从 $t=0$ 起一直保持。
+	最容易漏的是 $\delta(t)$：$s$ 的式子里的常数 1，变回来是一个冲激，不是数值 1。
+
+画出来是这样：
 ![[答案 B 2023 卷 Q2b 冲激响应.png]]
+$t=0$ 时跳一下，是比例作用把输入照搬到输出。以后停在 0.5 V，是积分作用把冲激的面积记住了。
 
-(iv) 去掉 $C_2$ 以后的斜坡响应（3 分）：
+> [!success] 考场答案 (iii)，5 分
+> - **Substitute the values**: $\dfrac{E_o(s)}{E_i(s)}=\dfrac{1\times(2s+1)}{1\times2\times1\times s}=\dfrac{2s+1}{2s}=1+\dfrac{0.5}{s}$.
+> - **Unit impulse input**: $E_i(s)=1$, so $E_o(s)=1+\dfrac{0.5}{s}$.
+> - **Inverse Laplace transform**, term by term: $1\to\delta(t)$ and $\dfrac{0.5}{s}\to0.5\,u(t)$, where $u(t)$ is the unit step.
+> - $\boxed{e_o(t)=\delta(t)+0.5\,u(t)}$
+> - **Meaning**: an impulse at $t=0$, followed by a **constant 0.5 V** for $t>0$, because the **integral term holds** its value after the impulse has gone.
+
+> (iv) What conclusions can you make regarding the system's output for a unit ramp input, if you eliminate capacitor $C_2$ in part (iii). [3]
+
+**(iv) 去掉 $C_2$，输入单位斜坡，3 分**
 ![[答案 B 2023 卷 Q2b 去掉 C2.png]]
-红色导线的位置原来是 $C_2$。
-- **Eliminating $C_2$** is taken as replacing it by a wire (short circuit), so $Z_2=R_2$.
-	The circuit becomes a **pure gain**: $\dfrac{E_o(s)}{E_i(s)}=\dfrac{R_2R_4}{R_1R_3}=\dfrac{2\times1}{1\times2}=1$.
-- **Unit ramp input**: $E_i(s)=\dfrac{1}{s^{2}}$, so $E_o(s)=\dfrac{1}{s^{2}}$ and $\boxed{e_o(t)=t}$.
-- **Conclusion**: the output is **also a unit ramp, identical to the input**; there is **no integral action**, only proportional gain.
-- **With $C_2$** (for comparison): $E_o(s)=\left(1+\dfrac{0.5}{s}\right)\dfrac{1}{s^{2}}=\dfrac{1}{s^{2}}+\dfrac{0.5}{s^{3}}$ and $\dfrac{1}{s^{3}}\to\dfrac{t^{2}}{2}$, so $e_o(t)=t+0.25t^{2}$.
-	This output **grows quadratically** and moves away from the input.
-	In practice both outputs stop growing when the op-amp **saturates** at its supply voltage.
+去掉 $C_2$，按"换成一根导线"理解，反馈支路只剩 $R_2$。答案第一行写明这个理解。
+	如果理解成断开，运放就没有反馈了，输出一直停在电源电压上，题目没有意义。
 
-两种情形的输出画在一起：
+这时传递函数是 $\dfrac{R_2R_4}{R_1R_3}=\dfrac{2\times1}{1\times2}=1$，输出和输入一模一样，也是单位斜坡，$e_o=t$。
+**单位斜坡**（unit ramp）就是 $t$，变换是 $\dfrac{1}{s^{2}}$。
+
+题目问的是结论，所以和有 $C_2$ 时对比：有 $C_2$ 时多一项 $\dfrac{0.5}{s}\cdot\dfrac{1}{s^{2}}=\dfrac{0.5}{s^{3}}$，变回来是 $0.25t^{2}$，输出越跑越快，离输入越来越远。
 ![[答案 B 2023 卷 Q2b 斜坡响应.png|520]]
-$t=4$ s 时，没有 $C_2$ 的输出是 4 V，有 $C_2$ 的输出是 8 V。
+结论：去掉电容，积分作用就没有了，只剩比例。
 
-(v) 温度补偿（2 分）：
-![[真题 2023 卷 Figure Q2b.png|420]]
-- **Good for the gain**: the proportional gain $\dfrac{R_2}{R_1}\cdot\dfrac{R_4}{R_3}$ contains only **resistor ratios**; if the resistors have the **same temperature coefficient**, their changes **cancel**.
-- **Poor for the terms with $C_2$**: the integral gain $\dfrac{R_4}{R_3}\cdot\dfrac{1}{R_1C_2}$ and the zero $s=-\dfrac{1}{R_2C_2}$ depend on an **$RC$ product**, not a ratio, so they **drift with temperature**.
-- **Overall**: the circuit is only **partly temperature-compensated**; matched resistors and a low-drift capacitor would improve it.
+> [!success] 考场答案 (iv)，3 分
+> - **Eliminating $C_2$** is taken as replacing it by a wire (short circuit), so $Z_2=R_2$.
+> 	The circuit becomes a **pure gain**: $\dfrac{E_o(s)}{E_i(s)}=\dfrac{R_2R_4}{R_1R_3}=\dfrac{2\times1}{1\times2}=1$.
+> - **Unit ramp input**: $E_i(s)=\dfrac{1}{s^{2}}$, so $E_o(s)=\dfrac{1}{s^{2}}$ and $\boxed{e_o(t)=t}$.
+> - **Conclusion**: the output is **also a unit ramp, identical to the input**; there is **no integral action**, only proportional gain.
+> - **With $C_2$** (for comparison): $E_o(s)=\left(1+\dfrac{0.5}{s}\right)\dfrac{1}{s^{2}}=\dfrac{1}{s^{2}}+\dfrac{0.5}{s^{3}}$ and $\dfrac{1}{s^{3}}\to\dfrac{t^{2}}{2}$, so $e_o(t)=t+0.25t^{2}$.
+> 	This output **grows quadratically** and moves away from the input.
+> 	In practice both outputs stop growing when the op-amp **saturates** at its supply voltage.
 
-**说明**：
-- (iii) 最容易漏 $\delta(t)$：$s$ 域的常数 1 反变换是冲激 $\delta(t)$，不是数值 1。
-- (iv) 的 eliminate 按短接理解，答案开头要写明。
-	如果理解成把 $C_2$ 拆掉、留下断口，第一级运放就没有反馈，输出会一直停在电源电压上，题目就没有意义。
-- (v) 的动词是 Evaluate，要有好的一面、差的一面和一句总评；只写"电阻之比抵消"是一半答案。
+> (v) Evalaute how well the circuit shown in Figure Q2b performs in terms of temperature compensation when it operates over a range of temperatures. [2]
+
+**(v) 温度补偿，2 分**
+![[B-II 温度与电阻之比.png]]
+温度一变，电阻和电容的数值都会漂移。看传递函数的每一项怕不怕：
+- 比例增益 $\dfrac{R_2}{R_1}\cdot\dfrac{R_4}{R_3}$ 只有电阻之比。同样材料的两个电阻，升温以后变大同样的倍数，一除就抵消。这是好的一面。
+- 积分增益里有 $R_1C_2$，是乘积，不会抵消，会随温度漂移。这是差的一面。
+
+题目的动词是 evaluate，好的、差的都写，最后一句总评。
+
+> [!success] 考场答案 (v)，2 分
+> - **Good for the gain**: the proportional gain $\dfrac{R_2}{R_1}\cdot\dfrac{R_4}{R_3}$ contains only **resistor ratios**; if the resistors have the **same temperature coefficient**, their changes **cancel**.
+> - **Poor for the terms with $C_2$**: the integral gain $\dfrac{R_4}{R_3}\cdot\dfrac{1}{R_1C_2}$ and the zero $s=-\dfrac{1}{R_2C_2}$ depend on an **$RC$ product**, not a ratio, so they **drift with temperature**.
+> - **Overall**: the circuit is only **partly temperature-compensated**; matched resistors and a low-drift capacitor would improve it.
 
 ### Tutorial B Q1(a)：两个节点的运放电路
 
@@ -374,48 +534,60 @@ $t=4$ s 时，没有 $C_2$ 的输出是 4 V，有 $C_2$ 的输出是 8 V。
 > (iv) Derive the transfer function, $E_o(s)/E_i(s)$ of the operational-amplifier circuit shown in Figure Q1. [5]
 > (v) Determine the transfer function when R1 = R2 = 100 kΩ, R3 = 1 MΩ, C1 = 10 μF and C2 = 5 μF. [1]
 
-Tutorial B 的 Figure Q1：
+Tutorial B 的 Figure Q1（题干写 both op-amps，图里只有一个运放，按一个作答）：
 ![[Tutorial B Figure Q1.png]]
-题干写 both op-amps，图里只有一个运放，按一个运放作答。
 
-**考场答案**：
-(i) 理想运放的两条特性（1 分）：
-- **Infinite open-loop gain**: with negative feedback the two inputs are at the **same voltage**, so here $e_B=0$ (**virtual earth**).
-- **Infinite input impedance**: **no current flows into the inputs**, so all of $i_4$ continues as $i_5$.
+反相端前面多了一个节点 A，不能直接套公式。办法是**节点法**（node analysis），只用两句话：
+- 流进一个节点的电流，等于流出这个节点的电流，这是**基尔霍夫电流定律**（Kirchhoff's current law，KCL）。
+- 一条支路的电流，等于（箭尾的电压 − 箭头的电压）÷ 阻抗。
 
-(ii) 五个电流（7 分）：
 ![[答案 B Tutorial B Q1 两个节点.png]]
-橙色是节点 A 的四个电流，一个流进、三个流出；蓝色是节点 B，$i_4$ 流进、$i_5$ 流出。
-- In the $s$-domain each current equals (**voltage at the tail of the arrow − voltage at its head**) divided by the **impedance**; here $e_B=0$.
-- $i_1=\dfrac{e_i-e_A}{R_1}$
-- $i_2=\dfrac{e_A-e_o}{R_3}$
-- $i_3=C_1\dfrac{\mathrm{d}e_A}{\mathrm{d}t}$, in the $s$-domain $I_3=C_1s\,E_A$
-- $i_4=\dfrac{e_A-e_B}{R_2}=\dfrac{e_A}{R_2}$
-- $i_5=C_2\dfrac{\mathrm{d}(e_B-e_o)}{\mathrm{d}t}=-C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}$, in the $s$-domain $I_5=-C_2s\,E_o$
+橙色是节点 A 的四个电流，$i_1$ 流进，$i_2$、$i_3$、$i_4$ 流出。蓝色是节点 B，$i_4$ 流进，$i_5$ 流出。
 
-(iii) 用输出表示 $e_A$（1 分）：
-- At **node B**, $i_4=i_5$: $\dfrac{e_A}{R_2}=-C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}$, so $\boxed{e_A=-R_2C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}}$, i.e. $E_A(s)=-R_2C_2s\,E_o(s)$.
+**(i)** 就写理想运放的两条规则。
 
-(iv) 传递函数（5 分）：
-- **Kirchhoff's current law at node A**, $i_1=i_2+i_3+i_4$, with **zero initial conditions**:
-	$\dfrac{E_i-E_A}{R_1}=\dfrac{E_A-E_o}{R_3}+C_1s\,E_A+\dfrac{E_A}{R_2}$.
-- Collect the terms in $E_A$: $\dfrac{E_i}{R_1}=\left(C_1s+\dfrac{1}{R_1}+\dfrac{1}{R_2}+\dfrac{1}{R_3}\right)E_A-\dfrac{E_o}{R_3}$.
-- **Substitute** $E_A=-R_2C_2s\,E_o$:
-	$\dfrac{E_i}{R_1}=-\left[R_2C_1C_2s^{2}+R_2C_2\left(\dfrac{1}{R_1}+\dfrac{1}{R_2}+\dfrac{1}{R_3}\right)s+\dfrac{1}{R_3}\right]E_o$.
-- Multiply both sides by $R_1R_3$:
-	$R_3E_i=-\left[R_1R_2R_3C_1C_2s^{2}+C_2(R_1R_2+R_1R_3+R_2R_3)s+R_1\right]E_o$.
-- $\boxed{\dfrac{E_o(s)}{E_i(s)}=-\dfrac{R_3}{R_1R_2R_3C_1C_2s^{2}+C_2(R_1R_2+R_1R_3+R_2R_3)s+R_1}}$
+**(ii)** 五个电流逐条套"箭尾减箭头，再除以阻抗"。节点 B 是虚地，$e_B=0$。
+$i_5$ 的箭尾是 0 V，箭头是 $e_o$，所以带负号。漏掉这个负号，后面全错。
 
-(v) 代入数值（1 分）：
-- $R_1R_2R_3C_1C_2=10^{5}\times10^{5}\times10^{6}\times10^{-5}\times5\times10^{-6}=5\times10^{5}$.
-- $C_2(R_1R_2+R_1R_3+R_2R_3)=5\times10^{-6}\times(10^{10}+10^{11}+10^{11})=1.05\times10^{6}$.
-- $\dfrac{E_o(s)}{E_i(s)}=-\dfrac{10^{6}}{5\times10^{5}s^{2}+1.05\times10^{6}s+10^{5}}$; divide by $5\times10^{5}$:
-	$\boxed{\dfrac{E_o(s)}{E_i(s)}=-\dfrac{2}{s^{2}+2.1s+0.2}=-\dfrac{2}{(s+0.1)(s+2)}}$.
+**(iii)** 节点 B 上 $i_4=i_5$，$\dfrac{e_A}{R_2}=-C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}$，乘 $R_2$ 就得到 $e_A$。
 
-**说明**：
-- (ii) 的电流方向按题图的箭头，一律写"箭尾电压 − 箭头电压"；$i_5$ 的箭尾是 0 V 的节点 B，所以带负号，漏掉负号后面全错。
-- (iii) 只有 1 分，(iv) 却要靠 (iii) 的结果消元：节点 A 的方程里有 $E_i$、$E_A$、$E_o$ 三个量，代入 (iii) 以后只剩输入和输出。
-- 核对 (iv)、(v)：$s=0$ 时两个电容都断开，$R_2$ 上没有电流，节点 A 也是 0 V，电路就是 $R_1$、$R_3$ 组成的反相放大器，增益 $-\dfrac{R_3}{R_1}=-10$；式子在 $s=0$ 的值是 $-\dfrac{2}{0.2}=-10$，两个数一致。
+**(iv)** 节点 A 上 $i_1=i_2+i_3+i_4$，里面有 $E_i$、$E_A$、$E_o$ 三个量。用 (iii) 的结果换掉 $E_A$，就只剩输入和输出。
+最后两边同乘 $R_1R_3$，去掉小分式，再相除。
+
+**(v)** 代入数值，分母的首项系数化成 1，再因式分解。
+核对：$s=0$ 时电容都断开，电路只剩 $R_1$ 和 $R_3$，增益应该是 $-\dfrac{R_3}{R_1}=-10$；式子给出 $-\dfrac{2}{0.2}=-10$，对得上。
+
+> [!success] 考场答案
+> (i) 理想运放的两条特性（1 分）：
+> - **Infinite open-loop gain**: with negative feedback the two inputs are at the **same voltage**, so here $e_B=0$ (**virtual earth**).
+> - **Infinite input impedance**: **no current flows into the inputs**, so all of $i_4$ continues as $i_5$.
+>
+> (ii) 五个电流（7 分）：
+> - In the $s$-domain each current equals (**voltage at the tail of the arrow − voltage at its head**) divided by the **impedance**; here $e_B=0$.
+> - $i_1=\dfrac{e_i-e_A}{R_1}$
+> - $i_2=\dfrac{e_A-e_o}{R_3}$
+> - $i_3=C_1\dfrac{\mathrm{d}e_A}{\mathrm{d}t}$, in the $s$-domain $I_3=C_1s\,E_A$
+> - $i_4=\dfrac{e_A-e_B}{R_2}=\dfrac{e_A}{R_2}$
+> - $i_5=C_2\dfrac{\mathrm{d}(e_B-e_o)}{\mathrm{d}t}=-C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}$, in the $s$-domain $I_5=-C_2s\,E_o$
+>
+> (iii) 用输出表示 $e_A$（1 分）：
+> - At **node B**, $i_4=i_5$: $\dfrac{e_A}{R_2}=-C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}$, so $\boxed{e_A=-R_2C_2\dfrac{\mathrm{d}e_o}{\mathrm{d}t}}$, i.e. $E_A(s)=-R_2C_2s\,E_o(s)$.
+>
+> (iv) 传递函数（5 分）：
+> - **Kirchhoff's current law at node A**, $i_1=i_2+i_3+i_4$, with **zero initial conditions**:
+> 	$\dfrac{E_i-E_A}{R_1}=\dfrac{E_A-E_o}{R_3}+C_1s\,E_A+\dfrac{E_A}{R_2}$.
+> - Collect the terms in $E_A$: $\dfrac{E_i}{R_1}=\left(C_1s+\dfrac{1}{R_1}+\dfrac{1}{R_2}+\dfrac{1}{R_3}\right)E_A-\dfrac{E_o}{R_3}$.
+> - **Substitute** $E_A=-R_2C_2s\,E_o$:
+> 	$\dfrac{E_i}{R_1}=-\left[R_2C_1C_2s^{2}+R_2C_2\left(\dfrac{1}{R_1}+\dfrac{1}{R_2}+\dfrac{1}{R_3}\right)s+\dfrac{1}{R_3}\right]E_o$.
+> - Multiply both sides by $R_1R_3$:
+> 	$R_3E_i=-\left[R_1R_2R_3C_1C_2s^{2}+C_2(R_1R_2+R_1R_3+R_2R_3)s+R_1\right]E_o$.
+> - $\boxed{\dfrac{E_o(s)}{E_i(s)}=-\dfrac{R_3}{R_1R_2R_3C_1C_2s^{2}+C_2(R_1R_2+R_1R_3+R_2R_3)s+R_1}}$
+>
+> (v) 代入数值（1 分）：
+> - $R_1R_2R_3C_1C_2=10^{5}\times10^{5}\times10^{6}\times10^{-5}\times5\times10^{-6}=5\times10^{5}$.
+> - $C_2(R_1R_2+R_1R_3+R_2R_3)=5\times10^{-6}\times(10^{10}+10^{11}+10^{11})=1.05\times10^{6}$.
+> - $\dfrac{E_o(s)}{E_i(s)}=-\dfrac{10^{6}}{5\times10^{5}s^{2}+1.05\times10^{6}s+10^{5}}$; divide by $5\times10^{5}$:
+> 	$\boxed{\dfrac{E_o(s)}{E_i(s)}=-\dfrac{2}{s^{2}+2.1s+0.2}=-\dfrac{2}{(s+0.1)(s+2)}}$.
 
 ### Tutorial B Q1(b)(c)：实现时要考虑什么，电容是不是越大越好
 
@@ -424,114 +596,146 @@ Tutorial B 的 Figure Q1：
 > "Increasing capacitor values always improves system performance because it filters out more noise."
 > Critically evaluate this statement using engineering reasoning. [2]
 
-(b)(c) 说的是 (a) 的电路，数值是 $R_1=R_2=100$ kΩ、$R_3=1$ MΩ、$C_1=10$ μF、$C_2=5$ μF：
-![[Tutorial B Figure Q1.png|420]]
+**(b)** 三条，每条都落在这个电路的数值上：
+- 电容 5–10 μF 偏大，多半是电解电容，误差大，数值还随温度变。
+- 电阻 1 MΩ 很大，运放输入端实际上有一点点电流，会在大电阻上产生误差电压。
+- 增益是 10 倍，输入大一点，输出就碰到电源电压，再也上不去，叫**饱和**（saturation）。
 
-**考场答案**：
-(b) 三条，各 1 分：
-- **Component tolerance and temperature drift**: the poles are set by $RC$ products, and 5–10 μF capacitors are often electrolytic (about ±20 %, polarised, leaky), so the real poles **move away from the design values**; use close-tolerance resistors and film capacitors.
-- **Non-ideal op-amp**: **input bias current and offset voltage** give a DC error at the output, which is larger with resistors as high as 1 MΩ; the **finite bandwidth and slew rate** limit fast signals.
-- **Output saturation**: the DC gain is $-10$, so the input must stay below about **one tenth of the supply voltage**; the supply should also be decoupled to keep noise out of the circuit.
+**(c)** 那句话对一半。电容大，确实滤掉更多高频噪声；可是电路也变慢了，放在反馈回路里还会多出滞后，更容易振荡。
+critically evaluate 就是两面都写，最后下结论：要在滤噪声和速度之间折中。
 
-(c) 先承认对的一半，再指出错的一半，最后下结论：
-- **Partly true**: larger capacitors **lower the cut-off frequency**, so more high-frequency noise is removed.
-- **Not always better**: the poles move towards the origin (doubling both $C_1$ and $C_2$ moves them from $-0.1$, $-2$ to $-0.05$, $-1$), so the **bandwidth falls and the response becomes slower**; inside a feedback loop the **extra phase lag reduces the stability margin**.
-- **Conclusion**: the statement is **not valid in general**; the capacitor value is a **trade-off between noise rejection and speed**, chosen so that the cut-off frequency lies just above the signal bandwidth.
+> [!success] 考场答案
+> (b) 三条，各 1 分：
+> - **Component tolerance and temperature drift**: the poles are set by $RC$ products, and 5–10 μF capacitors are often electrolytic (about ±20 %, polarised, leaky), so the real poles **move away from the design values**; use close-tolerance resistors and film capacitors.
+> - **Non-ideal op-amp**: **input bias current and offset voltage** give a DC error at the output, which is larger with resistors as high as 1 MΩ; the **finite bandwidth and slew rate** limit fast signals.
+> - **Output saturation**: the DC gain is $-10$, so the input must stay below about **one tenth of the supply voltage**; the supply should also be decoupled to keep noise out of the circuit.
+>
+> (c) 先承认对的一半，再指出错的一半，最后下结论：
+> - **Partly true**: larger capacitors **lower the cut-off frequency**, so more high-frequency noise is removed.
+> - **Not always better**: the poles move towards the origin (doubling both $C_1$ and $C_2$ moves them from $-0.1$, $-2$ to $-0.05$, $-1$), so the **bandwidth falls and the response becomes slower**; inside a feedback loop the **extra phase lag reduces the stability margin**.
+> - **Conclusion**: the statement is **not valid in general**; the capacitor value is a **trade-off between noise rejection and speed**, chosen so that the cut-off frequency lies just above the signal bandwidth.
 
-**说明**：
-- (b) 的三条各落在本题的一个数值上：电容 5–10 μF、电阻 1 MΩ、增益 $-10$；只写泛泛的"注意噪声和精度"拿不满。
-- (c) 的 critically evaluate 要写两面再下结论；极点离原点越近，响应越慢。
+> 讲义里的详细版：[[B-II 电路与机电系统的数学模型#3.2 反相接法|反相接法]]、[[B-II 电路与机电系统的数学模型#3.4 用运放搭 PID 控制器|用运放搭 PID 控制器]]、[[B-II 电路与机电系统的数学模型#3.5 去掉一个电容|去掉一个电容]]、[[B-II 电路与机电系统的数学模型#3.6 温度变了会怎样|温度变了会怎样]]、[[B-II 电路与机电系统的数学模型#2.1 一条规则|节点法]]。
 
 ## B4 线性化
 
-考过 1 问 5 分：解释线性化的含义，列出步骤。课件还有一道按同样步骤求传递函数的例题。
-讲解：[[B-III 流体系统、齿轮与线性化#3.2 六个步骤：以单摆为例|六个步骤：以单摆为例]]、[[B-III 流体系统、齿轮与线性化#3.3 例：含非线性电阻的电路|例：含非线性电阻的电路]]。
+2025 卷考过 1 问，5 分：解释线性化的含义，列出步骤。
 
-**怎么答**：
-1. 含义写一句完整的话：在工作点（operating point）附近，用切线代替曲线，得到只在小偏差内成立的线性模型。
-2. 写式子 $\delta f\approx m\,\delta x$，$m$ 是曲线在工作点处的斜率；旁边画一张曲线加切线的小图。
-3. 步骤按顺序写六条，顺序不能换：斜率要在工作点上算，所以找工作点排在线性化之前。
-4. 计算题照六条逐条做：
-	- 列非线性方程。
-	- 令小信号为零、导数为零，求工作点。
-	- 写成工作点加小偏差。
-	- 非线性项换成斜率乘小偏差，两边的常数项抵消。
-	- 取拉普拉斯变换。
-	- 整理成输出比输入。
+### 用切线代替曲线
+
+传递函数只能用在线性系统上，也就是方程的每一项都是"系数 × 变量"。真实的元件大多不是这样，力和位移、电压和电流的关系是一条弯的曲线。
+
+好在系统平时只在某个位置附近小幅变化。把曲线的一小段放大看，几乎就是直线：
+![[B-III 放大镜.png]]
+三格是同一条曲线，每一格把上一格的方框放大。放大到 25 倍，黑色的曲线和蓝色的切线已经分不开。
+
+所以办法是用**切线**代替曲线：
+![[B-III 切线与偏差坐标.png]]
+- 系统平时停在的位置叫**工作点**（operating point），图中的 A，横坐标是 $x_0$。
+- 以后只看离工作点差多少，叫**小偏差**：$\delta x=x-x_0$，$\delta f=f(x)-f(x_0)$。
+- 切线的斜率是 $m$，$\delta f\approx m\,\delta x$，又变回了"系数 × 变量"。
+
+红色的一小段是误差，离工作点越远越大，所以线性化只在小偏差时才准。
 
 ### 2025 卷 Q2(b)：线性化的含义与步骤（5 分）
 
 > (b) Explain what is meant by linearisation of a non-linear system, summarising the steps, which need to be taken to linearise a nonlinear system. [5]
 
-**考场答案**：
-先写含义，旁边画一张小图：
-![[答案 B 线性化 切线.png|480]]
-黑线是非线性曲线，蓝线是工作点 A 处的切线；离 A 近的地方，两条线几乎重合。
-- **Linearisation** is the **approximation of a nonlinear system by a linear model** that is valid for **small deviations about an operating point**: the nonlinear curve is **replaced by its tangent** at that point.
-- $\delta f=f(x)-f(x_0)\approx m\,\delta x$, where $m=\left.\dfrac{\mathrm{d}f}{\mathrm{d}x}\right|_{x=x_0}$ is the **slope at the operating point** and $\delta x=x-x_0$.
-- It is needed because **transfer functions** and the other linear methods apply only to **linear systems**.
+题目要两样：含义和步骤。
 
-**Steps**:
-1. Write the **nonlinear differential equation** of the system.
-2. Find the **steady-state operating point** (set all derivatives to zero).
-3. Introduce **small deviations** about the operating point: $x=x_0+\delta x$.
-4. **Linearise** the nonlinear terms: Taylor series about $x_0$, keeping only the **first-order term** (the slope).
-5. Take the **Laplace transform** of the linearised equation with zero initial conditions.
-6. **Rearrange** to obtain the **transfer function**.
+**含义**写一句完整的话：在工作点附近、偏差很小时，用切线代替曲线，得到一个线性模型。operating point 和 small deviations 两个短语都要出现。再写式子 $\delta f\approx m\,\delta x$，旁边画一张小图。
 
-**说明**：
-- 含义那句话里 small deviations 和 operating point 两个短语都要出现，只写"把非线性变成线性"没有答到点上。
-- 换一个工作点，斜率 $m$ 就变，要重新线性化；时间够时在答案末尾补一句限制：the model is only valid near $x_0$。
+**步骤**是六步，按先后记：
+1. 列出非线性方程。
+2. 令所有导数为零，求工作点。系统停住不动，导数就是零。
+3. 写成工作点加小偏差，$x=x_0+\delta x$。
+4. 用切线换掉弯的那一项，斜率在工作点上算。所以要先有工作点，才能做这一步。
+5. 做拉普拉斯变换。
+6. 整理成传递函数。
+
+> [!success] 考场答案
+> 先写含义，旁边画一张小图：
+> ![[答案 B 线性化 切线.png|480]]
+> - **Linearisation** is the **approximation of a nonlinear system by a linear model** that is valid for **small deviations about an operating point**: the nonlinear curve is **replaced by its tangent** at that point.
+> - $\delta f=f(x)-f(x_0)\approx m\,\delta x$, where $m=\left.\dfrac{\mathrm{d}f}{\mathrm{d}x}\right|_{x=x_0}$ is the **slope at the operating point** and $\delta x=x-x_0$.
+> - It is needed because **transfer functions** and the other linear methods apply only to **linear systems**.
+>
+> **Steps**:
+> 1. Write the **nonlinear differential equation** of the system.
+> 2. Find the **steady-state operating point** (set all derivatives to zero).
+> 3. Introduce **small deviations** about the operating point: $x=x_0+\delta x$.
+> 4. **Linearise** the nonlinear terms: Taylor series about $x_0$, keeping only the **first-order term** (the slope).
+> 5. Take the **Laplace transform** of the linearised equation with zero initial conditions.
+> 6. **Rearrange** to obtain the **transfer function**.
 
 ### 课件例题：含非线性电阻的电路
 
 > Find the transfer function, $V_L(s)/V(s)$.
 > Note, $v(t)$ is a small-signal source and nonlinear resistor $v-i$ relationship as $i_r=2e^{0.1v_r}$.
 
-按课件的图重画的电路，右边是非线性电阻的电压-电流曲线：
 ![[答案 B 非线性电阻电路.png]]
-1 H 的电感、非线性电阻 $r$、20 V 电池和小信号源 $v(t)$ 串成一个回路，电池推动电流的方向与 $i(t)$ 一致。
-红点是工作点，蓝线是工作点处的切线。
+电感 1 H、非线性电阻、20 V 电池、小信号源 $v(t)$ 串成一圈。右边是电阻的曲线，红点是工作点，蓝线是切线。
 
-**考场答案**：
-1. **Nonlinear equation**: from $i=2e^{0.1v_r}$, $v_r=10\ln\dfrac{i}{2}$.
-	**Kirchhoff's voltage law** with $L=1$ H: $v(t)+20=\dfrac{\mathrm{d}i}{\mathrm{d}t}+10\ln\dfrac{i}{2}$.
-2. **Operating point**: set $v(t)=0$ and $\dfrac{\mathrm{d}i}{\mathrm{d}t}=0$, so $v_r=20$ V and $i_0=2e^{0.1\times20}=2e^{2}=14.78$ A.
-3. **Small deviation**: $i=i_0+\delta i$, so $\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$.
-4. **Linearise the resistor**: the slope at $i_0$ is $\left.\dfrac{\mathrm{d}v_r}{\mathrm{d}i}\right|_{i_0}=\dfrac{10}{i_0}=\dfrac{10}{14.78}=0.677$ V/A, so $v_r\approx20+0.677\,\delta i$.
-	The 20 V terms cancel: $\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}+0.677\,\delta i=v(t)$.
-5. **Laplace transform** with zero initial conditions: $(s+0.677)\,\delta I(s)=V(s)$.
-6. **Output**: $v_L=L\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$, so $V_L(s)=s\,\delta I(s)$ and $\boxed{\dfrac{V_L(s)}{V(s)}=\dfrac{s}{s+0.677}}$.
-	The result is valid only for **small $v(t)$**, i.e. for currents close to 14.78 A.
+照六步做一遍：
 
-**说明**：
-- 20 V 只用来定工作点，第 4 步两边抵消；最后的传递函数里还出现 20，就是漏了抵消。
-- 核对斜率：直接对 $i=2e^{0.1v_r}$ 求导，$\dfrac{\mathrm{d}i}{\mathrm{d}v_r}=0.1\,i_0=1.478$ A/V，倒数是 0.677 V/A，与第 4 步一致。
+**第 1 步，列方程。** 电阻的关系是 $i=2e^{0.1v_r}$，反过来写成电压：两边除以 2 取对数，$0.1v_r=\ln\dfrac{i}{2}$，$v_r=10\ln\dfrac{i}{2}$。
+沿回路一圈，$v+20=L\dfrac{\mathrm{d}i}{\mathrm{d}t}+v_r$，$L=1$。
+
+**第 2 步，求工作点。** 没有小信号，$v=0$；电流不变，导数是零。剩下 $v_r=20$ V，电流是 $i_0=2e^{0.1\times20}=2e^{2}=14.78$ A。
+
+**第 3 步，写成小偏差。** $i=i_0+\delta i$。$i_0$ 是常数，求导以后没有了，所以 $\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$。
+
+**第 4 步，换成切线。** $v_r=10\ln\dfrac{i}{2}$ 对 $i$ 求导是 $\dfrac{10}{i}$，在工作点上是 $\dfrac{10}{14.78}=0.677$，所以 $v_r\approx20+0.677\,\delta i$。
+代回方程，两边的 20 正好抵消，剩下 $v=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}+0.677\,\delta i$。
+
+**第 5 步，变换。** $(s+0.677)\,\delta I=V$。
+
+**第 6 步，写传递函数。** 输出是电感的电压，$v_L=L\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$，变换是 $s\,\delta I$，所以 $\dfrac{V_L}{V}=\dfrac{s}{s+0.677}$。
+
+最后的式子里如果还有 20，就是第 4 步忘了抵消。
+
+> [!success] 考场答案
+> 1. **Nonlinear equation**: from $i=2e^{0.1v_r}$, $v_r=10\ln\dfrac{i}{2}$.
+> 	**Kirchhoff's voltage law** with $L=1$ H: $v(t)+20=\dfrac{\mathrm{d}i}{\mathrm{d}t}+10\ln\dfrac{i}{2}$.
+> 2. **Operating point**: set $v(t)=0$ and $\dfrac{\mathrm{d}i}{\mathrm{d}t}=0$, so $v_r=20$ V and $i_0=2e^{0.1\times20}=2e^{2}=14.78$ A.
+> 3. **Small deviation**: $i=i_0+\delta i$, so $\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$.
+> 4. **Linearise the resistor**: the slope at $i_0$ is $\left.\dfrac{\mathrm{d}v_r}{\mathrm{d}i}\right|_{i_0}=\dfrac{10}{i_0}=\dfrac{10}{14.78}=0.677$ V/A, so $v_r\approx20+0.677\,\delta i$.
+> 	The 20 V terms cancel: $\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}+0.677\,\delta i=v(t)$.
+> 5. **Laplace transform** with zero initial conditions: $(s+0.677)\,\delta I(s)=V(s)$.
+> 6. **Output**: $v_L=L\dfrac{\mathrm{d}i}{\mathrm{d}t}=\dfrac{\mathrm{d}(\delta i)}{\mathrm{d}t}$, so $V_L(s)=s\,\delta I(s)$ and $\boxed{\dfrac{V_L(s)}{V(s)}=\dfrac{s}{s+0.677}}$.
+> 	The result is valid only for **small $v(t)$**, i.e. for currents close to 14.78 A.
+
+> 讲义里的详细版：[[B-III 流体系统、齿轮与线性化#3.2 六个步骤：以单摆为例|六个步骤：以单摆为例]]、[[B-III 流体系统、齿轮与线性化#3.3 例：含非线性电阻的电路|例：含非线性电阻的电路]]。
 
 ## B5 建模的目的与系统辨识
 
-考过 1 问 3 分：解释系统辨识。课件还有一道讨论题，问便携呼吸机里哪两个子系统应当建模。
-讲解：[[B-I 机械系统的数学模型#6 系统辨识：用实验数据反推模型|系统辨识：用实验数据反推模型]]、[[B-III 流体系统、齿轮与线性化#1.4 呼吸机给肺充气|呼吸机给肺充气]]。
+2023 卷考过 1 问，3 分：解释系统辨识。
 
-**怎么答**：
-1. 解释系统辨识，写三件事：
-	- 是什么：由测得的输入输出数据建模型。
-	- 怎么做：加输入，记输出，选结构，调参数，验证。
-	- 什么时候用：机理太复杂，或参数未知。
-2. "指出两个子系统并说明为什么"的题，每个子系统写三句：模型的输入和输出是什么，控制器设计拿模型做什么，对整机性能有什么好处。
+### 得到模型的两条路
+
+![[B-I 建模的两条路.png]]
+- 上面一条，由物理定律推。知道装置由哪些部件组成，逐个写方程。B1 到 B4 都是这样做的。
+- 下面一条，由实验数据反推。给装置一个输入，记下输出，找一个传递函数，让算出来的曲线和测到的对得上。
+
+第二条路就叫**系统辨识**（system identification）。机理太复杂，或者参数查不到时，就用它。
 
 ### 2023 卷 Q2(a)：什么是系统辨识（3 分）
 
 > (a) Briefly explain the term system identification. [3]
 
-**考场答案**：
-- **System identification** is the process of **building a mathematical model of a system from measured input–output data**, instead of deriving it from physical laws.
-- **Procedure**: apply a **known test input** (for example a step), **record the output**, choose a **model structure** (for example first order), **estimate the parameters** that best fit the data, and **validate** the model with a second set of data.
-- It is used when the **physics is too complex** or the **parameters are unknown**; the model is then used for simulation and controller design.
+3 分写三句：是什么，怎么做，什么时候用。
 
-**说明**：
-- 3 分对应三条：含义、步骤、用途；含义里最要紧的四个词是 measured input–output data。
-- 步骤里最容易漏 validate：拿同一组数据拟合又拿同一组数据检验，看不出换一种输入以后模型还准不准。
+怎么做，看这个例子：
+![[B-I 系统辨识.png]]
+左边：给车加 500 N 的力（橙线），记下车速（黑点）。曲线像一阶系统，就选一阶的传递函数，调参数，直到蓝线穿过黑点。
+右边：换一种没用过的输入再试一次，参数不改，蓝线仍然穿过黑点，说明模型可用。
+
+最后这一步叫**验证**（validate），最容易漏写。用同一组数据拟合，又用同一组数据检验，看不出模型换一种输入还准不准。
+
+> [!success] 考场答案
+> - **System identification** is the process of **building a mathematical model of a system from measured input–output data**, instead of deriving it from physical laws.
+> - **Procedure**: apply a **known test input** (for example a step), **record the output**, choose a **model structure** (for example first order), **estimate the parameters** that best fit the data, and **validate** the model with a second set of data.
+> - It is used when the **physics is too complex** or the **parameters are unknown**; the model is then used for simulation and controller design.
 
 ### 课件讨论题：便携呼吸机里哪两个子系统应当建模
 
@@ -540,19 +744,23 @@ Tutorial B 的 Figure Q1：
 > Before developing a control system for the ventilator, engineers must create mathematical models of the system.
 > Identify two subsystems that should be modelled mathematically and explain why modelling each subsystem is important for controller design and overall system performance.
 
-**考场答案**：
-![[答案 B 呼吸机的两个子系统.png]]
-电池给电动机供电，电动机带动风机，把气流送进病人的气道和肺；电动机取用的电流反过来影响电池电压。
-- **Subsystem 1: the electric motor and blower.**
-	The model relates the **applied voltage** (input) to the **motor speed and airflow** (output).
-	**Controller design**: this **transfer function** is needed to **choose the controller gains**, so that the airflow follows the required breathing pattern quickly, **without overshoot**, and the loop is **stable**.
-	**Performance**: the response can be **simulated before hardware is built**, including disturbances such as a change in the patient's airway.
-- **Subsystem 2: the battery.**
-	The model relates the **current drawn** (input) to the **terminal voltage and state of charge** (outputs).
-	**Controller design**: the battery voltage **falls as the battery discharges** and when the motor draws a large current, which **changes the loop gain**; the controller must compensate to keep the airflow accurate.
-	**Performance**: the model **predicts the operating time**, so the power consumption can be reduced and a low-battery warning given in time.
-- The two models are **coupled** (the motor current loads the battery, and the battery voltage drives the motor), so they should be simulated **together**.
+题干给了两个要求，正好对应两个子系统：
+- 气流要准（precise airflow）→ 电动机和风机。
+- 电池要省（efficient battery usage）→ 电池。
 
-**说明**：
-- 题干的两个要求正好对应两个子系统：precise airflow 对应电动机和风机，efficient battery usage 对应电池。
-- 换成"病人的气道和肺"也可以：模型的输入是气流，输出是肺内压力；气道阻力和肺的顺应性因人而异，控制器要按模型留出余量。
+![[答案 B 呼吸机的两个子系统.png]]
+每个子系统写三句：模型的输入、输出是什么；设计控制器时拿它做什么；对整台机器有什么好处。
+最后补一句两个子系统互相影响：电动机用的电流让电池电压下降，电池电压又决定电动机转多快，所以要放在一起仿真。
+
+> [!success] 考场答案
+> - **Subsystem 1: the electric motor and blower.**
+> 	The model relates the **applied voltage** (input) to the **motor speed and airflow** (output).
+> 	**Controller design**: this **transfer function** is needed to **choose the controller gains**, so that the airflow follows the required breathing pattern quickly, **without overshoot**, and the loop is **stable**.
+> 	**Performance**: the response can be **simulated before hardware is built**, including disturbances such as a change in the patient's airway.
+> - **Subsystem 2: the battery.**
+> 	The model relates the **current drawn** (input) to the **terminal voltage and state of charge** (outputs).
+> 	**Controller design**: the battery voltage **falls as the battery discharges** and when the motor draws a large current, which **changes the loop gain**; the controller must compensate to keep the airflow accurate.
+> 	**Performance**: the model **predicts the operating time**, so the power consumption can be reduced and a low-battery warning given in time.
+> - The two models are **coupled** (the motor current loads the battery, and the battery voltage drives the motor), so they should be simulated **together**.
+
+> 讲义里的详细版：[[B-I 机械系统的数学模型#6 系统辨识：用实验数据反推模型|系统辨识：用实验数据反推模型]]、[[B-III 流体系统、齿轮与线性化#1.4 呼吸机给肺充气|呼吸机给肺充气]]。
