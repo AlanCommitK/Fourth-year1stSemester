@@ -426,7 +426,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 > Describe two characteristics of linear time-invariant (LTI) systems with appropriate examples or/and equations. [6]
 
 两条特性就写线性和时不变。
-6 分分给两条，每一条都写全三样：说法、式子、例子。
+两条特性，每一条都写全三样：说法、式子、例子。
 课件讲 LTI 系统时，列的两条是叠加原理和卷积；最后再补一句卷积，两种理解都照顾到。
 
 卷积的例子用 $\dot{y}+3y=x$，先求它的冲激响应 $h(t)$。
@@ -587,7 +587,7 @@ $$
 - 什么会改变电热丝的功率？
 	电源电压忽高忽低，功率跟着变。
 
-一个扰动 3 分，写三件事：扰动是什么；底板的温度往哪边偏，衣服会怎样；温控器怎样纠正。
+每个扰动写三件事：扰动是什么；底板的温度往哪边偏，衣服会怎样；温控器怎样纠正。
 - 冷衣服：底板降到设定值以下，衣服熨不平；温控器让电热丝通电更久或加大功率，补回散失的热量。
 - 电压波动：功率跟着变，温度偏高或偏低；太高会烫坏衣服，太低熨不平；温控器调节功率或通电时间，把温度拉回来。
 
@@ -909,21 +909,16 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 > A linear mechanical system is shown in Figure Q3.
 > An external force of $u(t)$ is applied to the system (i.e. on mass, $m$), where the corresponding displacement of the mass from the equilibrium position is $y(t)$.
 > Note, the spring constant is $k$ and the viscous friction coefficient is $b$.
-> (a) Draw a free body diagram and write down the equations of motion for the mass. [5]
-> (b) Write down the state equations and the output equation of the system. [5]
-> (c) Starting from the state-space equations obtained in part (b), derive the transfer function for the system.
-> Note, that the transfer function is $C(sI-A)^{-1}B+D$, where A, B, C, D and I are the system, input, output, feed-forward and identity matrices, respectively. [7]
 > (d) Provide recommendations for designing the system shown in Figure Q3 with desired stability and response characteristics. [3]
 
 卷面上的 Figure Q3：
 ![[真题 2023 卷 Figure Q3.png|220]]
 
-**审题。** 要的是"设计建议"，管两样：稳定（stability）和响应（response characteristics）。3 分，写三条建议就够。
-能改的只有 $m$、$b$、$k$，所以看它们在传递函数的分母里各管什么。
-(a) 在 [[题目 B 物理系统建模]] 的 B1 里做，(b)(c) 在 [[题目 C 状态空间]] 的 C1、C3 里做；(c) 求出的就是上面推过的 $G(s)=\dfrac{1}{ms^{2}+bs+k}$。
-对照 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，$\omega_n=\sqrt{k/m}$，$\zeta=\dfrac{b}{2\sqrt{mk}}$。
+题目要**设计建议**（recommendations），让系统**稳定**、**响应好**（desired stability and response characteristics）。
+翻译过来就是：$m$、$b$、$k$ 怎样取，极点才在左半平面（稳定），$\omega_n$、$\zeta$ 才合适（快、冲得少）；写三条建议，一条管稳定，两条管响应的快慢和超调。
+同一道大题前几问求出的传递函数，就是上面推过的 $G(s)=\dfrac{1}{ms^{2}+bs+k}$（[[题目 C 状态空间]] 的 C3）；对照 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，$\omega_n=\sqrt{k/m}$，$\zeta=\dfrac{b}{2\sqrt{mk}}$。
 
-**三条建议，各对一个采分点：**
+**三条建议：**
 1. **稳定**：$m$、$b$、$k$ 都取正数，两个极点就都在左半平面。
 	理由：分母除以 $m$ 后，两根之积 $\dfrac{k}{m}>0$、之和 $-\dfrac{b}{m}<0$，所以两根的实部都是负的。
 	阻尼不能没有：$b=0$ 时极点是 $\pm j\sqrt{k/m}$，在虚轴上，质量块一直晃。
@@ -945,20 +940,16 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 ### 2025 卷 Q3(b)(iii)：增益 k 从 0 增到 10 时的稳定性（5 分）
 
 > (b) Given the tuneable control system shown in Figure 3b,
-> (i) For tunning control gain $k=2$, write out the state-equations [5]
-> (ii) Starting from the state-space equations obtained in part b(i), derive the transfer function for the system.
-> Note, that the transfer function is $C(sI-A)^{-1}B+D$, where A, B, C, D and I are the system, input, output, feed-forward and identity matrices, respectively. [5]
 > (iii) Comment on the stability of the system for tuneable control system as the control gain $k$ is increased from 0 to 10. [5]
 
 按原卷 Figure 3b 重画的方框图：
 ![[A-II 2025 卷 Q3b 方框图.png]]
 
-(i)(ii) 两问在 [[题目 C 状态空间]]（C1、C3）里做，这里直接用它们的结果：
-- (i) $\dot{x}_1=-3x_1-x_2+u$，$\dot{x}_2=x_1+2x_2$，$y=x_1+k\,x_2$，所以 $A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}$，$C=\begin{bmatrix}1&k\end{bmatrix}$。
+前两问在 [[题目 C 状态空间]]（C1、C3）里做：(i) 写 $k=2$ 时的状态方程，(ii) 由状态方程求传递函数；这里直接用结果：
+- (i)（$k$ 先不代数）$\dot{x}_1=-3x_1-x_2+u$，$\dot{x}_2=x_1+2x_2$，$y=x_1+k\,x_2$，所以 $A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}$，$C=\begin{bmatrix}1&k\end{bmatrix}$。
 - (ii) $\det(sI-A)=s^{2}+s-5$，传递函数 $\dfrac{Y}{U}=\dfrac{s+k-2}{s^{2}+s-5}$（$k=2$ 时就是 $\dfrac{s}{s^{2}+s-5}$）。
 
-**审题。** 问 $k$ 从 0 调到 10 时稳不稳。稳不稳只看极点：极点全在左半平面才稳定（A4）。
-所以只要答两件事：极点随不随 $k$ 变；极点在哪里。
+题目问 **$k$ 从 0 调到 10 的过程中系统稳不稳**（comment on the stability）。稳不稳只看极点（极点全在左半平面才稳定，A4），所以要答两件事：极点随不随 $k$ 变；极点在哪里。
 
 **第 1 步，极点和 $k$ 无关。** 极点是分母 $\det(sI-A)=s^{2}+s-5$ 的根；$k$ 不在 $A$ 里，只在 $C$ 里，所以分母里没有 $k$。
 	$k$ 只出现在分子里，只移动零点 $s=2-k$：$k$ 从 0 到 10，零点从 2 移到 $-8$。
@@ -1008,10 +999,9 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 
 > Describe the key difference between regulators and servo systems, giving an example for each. [4]
 
-**审题。** 要两样：区别（key difference）和各一个例子（an example for each）；4 分，估计区别 2 分、例子各 1 分。
+题目要两样：调节器和伺服系统的**关键区别**（key difference），再**各举一个例子**（an example for each）。
 区别就一句话：参考输入变不变。由它带出各自的主要任务：参考不变的主要是抗扰，一直变的主要是跟踪。
 例子挑任务单一的，并在例子里点明参考输入变不变。
-	巡航控制两种任务都有（平时抗扰，改设定车速时跟踪），拿它举例反而说不清。
 
 > [!success] 考场答案
 > - **Regulator**: the **reference input is constant** (or rarely changed); its main task is **disturbance rejection**, keeping the output at the set value.
@@ -1025,9 +1015,8 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 > (i) Identify the control objective in this system and explain how the system achieves this objective using feedback control. [3]
 > (ii) Describe how the concept of "tracking" applies to this system, and provide an example of how the system might respond if the vehicle in front suddenly slows down. [3]
 
-**审题。** 控制目标题干里已经写了：adjusts the car's speed to maintain a safe following distance，目的是**保持安全车距**，调车速只是手段。
-	写成"保持设定车速"，(i) 第一分就丢了。
-两问各 3 分，按要求的个数估：(i) 目标 1 分、反馈怎样实现目标 2 分；(ii) 跟踪在这里指什么 2 分、前车减速的例子 1 分。
+(i) 问**控制目标**是什么、**反馈怎样实现它**；(ii) 问**跟踪**在这个系统里指什么，再举**前车突然减速**时系统怎样反应的例子。
+控制目标题干里已经写了：adjusts the car's speed to maintain a safe following distance，目的是**保持安全车距**，调车速只是手段。
 
 回路画出来是这样：
 ![[答案 A 自适应巡航.png]]
@@ -1116,19 +1105,16 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 ### 2024 卷 Q2(b)(iii)：LRC 电路的频率响应（6 分）
 
 > (b) Figure 2 illustrates an inductor-resistor-capacitor (LRC) circuit driven by a voltage input $V_i(t)$.
-> i.) For the electrical circuit illustrated in Figure 2, derive an ordinary differential equation that relates the output voltage to the inductance $L$, resistance $R$, capacitance $C$, and the applied voltage $V_i(t)$.
-> Clearly state any assumptions made during the derivation. [6]
-> ii.) Derive the transfer function for the circuit presented in Figure 2. [3]
 > iii.) Determine the frequency response of the system in terms of magnitude and phase. [6]
 
 卷面上的 Figure 2，$V_o(t)$ 是电容两端的电压：
 ![[真题 2024 卷 Figure 2.png]]
-(i)(ii) 在 [[题目 B 物理系统建模#2024 卷 Q2(b)(i)(ii)：LRC 电路（9 分）|题目 B 的 B2]] 里做，这里直接用 (ii) 的结果：
+前两问（列微分方程、求传递函数）在 [[题目 B 物理系统建模#2024 卷 Q2(b)(i)(ii)：LRC 电路（9 分）|题目 B 的 B2]] 里做，这里直接用 (ii) 的结果：
 $$
 H(s)=\frac{V_o(s)}{V_i(s)}=\frac{1}{LCs^{2}+RCs+1}
 $$
 
-**审题。** 要频率响应的两样：幅值和相位；6 分，估计两样各占一半。
+题目要这个电路的**频率响应**，点名用**幅值和相位**（in terms of magnitude and phase）表示：答出 $\lvert H(j\omega)\rvert$ 和 $\varphi(\omega)$ 两个式子。
 做法就是上面那一句：把 $s$ 换成 $j\omega$，分母整理成"实部 + j 虚部"，幅值取模，相位取角。
 这题的坑在相位：分母的实部 $1-LC\omega^{2}$ 会变号，相位要分段写。
 
@@ -1153,7 +1139,7 @@ $$
 | $\omega>\dfrac{1}{\sqrt{LC}}$ | 负 | $-180^{\circ}+\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$ |
 
 第三段：实部为负时，分母的角是 $180^{\circ}-\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$，取负号就是表里的式子。
-最容易错的就是这一段：实部变负以后还套第一段的 $-\arctan\dfrac{RC\omega}{1-LC\omega^{2}}$，算出来是正角，和正确值差 $180^{\circ}$。
+关键在这一段：分母实部为负，它的角在 $90^{\circ}$ 到 $180^{\circ}$ 之间，所以相位落在 $-90^{\circ}$ 到 $-180^{\circ}$ 之间。
 
 **第 4 步，两头的值。** 题目没点名要，答案末尾补一行，说明它是低通：
 - $\omega\to0$：幅值 1，相位 $0^{\circ}$，信号原样通过。
@@ -1220,7 +1206,7 @@ $$
 ![[A-II 2024 卷 Q1c 方框图.png]]
 $r$ 是设定值，$e$ 是误差，$y$ 是输出；$k_ds$ 是微分作用（D），$k_p$ 是比例作用（P），两样加起来叫 PD 控制器；下半张的 $u$ 是控制信号。
 
-**审题。** 题目把两个词都解释了：open-loop 是不算单位反馈，closed-loop 是算上；4 分，估计开环、闭环各 2 分。
+题目要两个式子：**开环传递函数**（题目注明不算单位反馈）和由它得出的**闭环传递函数**（算上单位反馈）。
 hence 是说闭环要由开环得出：单位负反馈，直接套 $T=\dfrac{L}{1+L}$。
 所以先看图认结构：$k_ds$、$k_p$ 接在同一个误差上、出来再相加，是并联；后面接被控对象，是串联。
 
@@ -1256,7 +1242,7 @@ $$
 Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 ![[Tutorial A Figure Q2a.png]]
 
-**审题。** (a) 要两样：在图上标六个名字，再写控制算法（control algorithm，控制器怎样由误差算出控制信号）。
+(a) 要在图上**标六个名字**，再写**控制算法**（control algorithm，控制器怎样由误差算出控制信号）。
 (b) 和 2024 卷 Q1(c) 一字不差，直接写上面的结果。
 
 **(a) 标注**：六个名字按信号走的顺序找。
@@ -1289,11 +1275,11 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 题目描述的回路画出来是这样：
 ![[答案 A 单位反馈回路.png|520]]
 
-**审题。** 各 1 分，写出式子就行。题干只说 unity feedback，按负反馈理解（控制系统里的反馈默认是负反馈）。
+题目要**开环**、**闭环**两个传递函数，写出式子就行。题干只说 unity feedback，按负反馈理解（控制系统里的反馈默认是负反馈）。
 控制器只乘一个增益 $K$，和被控对象串联，相乘就是开环：$L(s)=K\,G_P(s)$。
 闭环代入 $\dfrac{L}{1+L}$，分子、分母同乘 $s(s^{2}+5s-6)$。
 分母展开时看清 $s$ 的系数：$s(s^{2}+5s-6)=s^{3}+5s^{2}-6s$，加上 $K(s+1)=Ks+K$，合起来是 $s^{3}+5s^{2}+(K-6)s+K$。
-	这个分母 A8 判稳还要用，$s$ 的系数抄错，判稳就跟着错。
+	这个分母 A8 判稳还要用，$s$ 的系数是 $K-6$。
 
 > [!success] 考场答案
 > - (i) $L(s)=K\,G_P(s)=\dfrac{K(s+1)}{s\,(s^{2}+5s-6)}$.
@@ -1330,17 +1316,15 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 > - a plant with transfer function $G_P(s)=\dfrac{s+1}{(s^{2}+5s-6)s}$
 >
 > For this system, determine:
-> (i) The open loop transfer function. [1]
-> (ii) The closed loop transfer function. [1]
 > (iii) The characteristics equation for the system. [1]
 > (iv) The Routh array. [2]
 > (v) The range of values of K for which the system is stable. [1]
 > (vi) Predict how increasing K beyond the stability limit would affect the transient response of the system.
 > Justify your answer by referring to pole locations and system behaviour. [1]
 
-(i)(ii) 在 A7 里做，(ii) 的结果是 $T(s)=\dfrac{K(s+1)}{s^{3}+5s^{2}+(K-6)\,s+K}$，这里直接用它的分母。
+前两问（开环、闭环传递函数）在 A7 里做，闭环的结果是 $T(s)=\dfrac{K(s+1)}{s^{3}+5s^{2}+(K-6)\,s+K}$，这里直接用它的分母。
 
-**审题。** 四问一共 5 分，一步接一步：(iii) 写特征方程 → (iv) 列阵列 → (v) 让第一列全为正，解出 $K$ 的范围 → (vi) 说 $K$ 越过界限时极点怎么走、响应怎么变。
+四问一步接一步：(iii) 写**特征方程** → (iv) 列 **Routh 阵列** → (v) 求**稳定时 $K$ 的范围** → (vi) **预测 $K$ 越过稳定界限后暂态响应怎么变**，用极点位置说明理由。
 (vi) 有个坑：题目默认界限是上限（increasing K beyond the stability limit），这题算出来却是下限，答案先点明这一点。
 
 **(iii)** 令闭环分母等于零：$s^{3}+5s^{2}+(K-6)s+K=0$。
@@ -1397,7 +1381,7 @@ $K$ 当成普通的数，按"左下乘右上，减去左上乘右下，再除以
 > (i) A design engineer proposes selecting K as minimum 100 times the value obtained in part (b).
 > Critically evaluate whether this is a sensible design choice. [2]
 
-**审题。** critically evaluate 要正反两面都说，最后给结论；2 分，估计"好处一句、坏处一句加结论"。
+题目问把 **$K$ 取成 (b) 结果的 100 倍以上**合不合理，要 **critically evaluate**：好处一句、坏处一句，再下结论。
 题干的关键条件是 sustained oscillations are unacceptable，所以要看 $K=100\times7.5=750$ 时振不振。
 再看一次极点和阶跃响应，右图红线是 $K=750$（蓝线 PD 是 (d)(ii) 要用的）：
 ![[答案 A 极点位置与阶跃响应.png]]
@@ -1460,10 +1444,10 @@ $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathr
 > Explain how the controller structure can be modified to eliminate this effect. [2]
 > (iii) Briefly explain the impact of this modification on disturbance rejection performance. [1]
 
-**审题。** 三问都是上面讲过的内容，按分值写：
-- (i) 2 分，两个缺点各 1 分：放大噪声；纯微分做不出来，要加滤波极点。
-- (ii) 2 分：一分给"尖峰从哪来"（$\dfrac{\mathrm{d}r}{\mathrm{d}t}$ 是冲激），一分给改法（只对输出求导）。
-- (iii) 1 分：没有影响，理由一句。
+题目问三件事，都是上面讲过的：(i) 微分控制在实际系统里的**两个缺点**；(ii) 怎样改控制器结构**消除微分冲击**；(iii) 这个改动对**抗扰**的影响。要答的：
+- (i) 两个缺点：放大噪声；纯微分做不出来，要加滤波极点。
+- (ii) 先说尖峰从哪来（$\dfrac{\mathrm{d}r}{\mathrm{d}t}$ 是冲激），再写改法（只对输出求导）。
+- (iii) 没有影响，理由一句。
 
 (iii) 的理由这样来：扰动从被控对象那里进入回路，抗扰时设定值不变，$\dfrac{\mathrm{d}r}{\mathrm{d}t}=0$。
 所以改之前的 $k_d\dfrac{\mathrm{d}e}{\mathrm{d}t}=k_d\Big(\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathrm{d}y}{\mathrm{d}t}\Big)=-k_d\dfrac{\mathrm{d}y}{\mathrm{d}t}$，和改之后一样，控制信号完全相同。
@@ -1487,7 +1471,7 @@ $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathr
 > (d) The system is required to operate safely in an industrial process where sustained oscillations are unacceptable.
 > (ii) Without performing additional calculations, propose and justify one modification to the controller or plant that would improve both stability robustness and disturbance rejection. [1]
 
-**审题。** 1 分，不要计算（without performing additional calculations）：说一个改动，再用一句理由同时管两样。
+题目要**一项改动**（改控制器或对象都行），同时改善**稳定鲁棒性**和**抗扰**，并说明理由，不用计算（without performing additional calculations）：说一个改动，再用一句理由同时管两样。
 接着 (d)(i)：只靠加大比例增益 $K$ 会振；要的改动是**加微分作用**，把比例控制 $K$ 换成 PD 控制 $K(1+T_ds)$（$T_d$ 叫微分时间）。
 - **稳定鲁棒性**（stability robustness，模型有误差、回路里多了模型没写进去的滞后，仍然稳定）：微分作用按输出变化的速度往回拉，相当于加阻尼（同 A4 阻尼器 $b$ 让 $\zeta$ 变大）；多出的零点 $s=-\dfrac{1}{T_d}$ 把闭环极点往左拉，离虚轴远了，就不容易被推过去。
 - **抗扰**：阻尼够了，增益可以开得更大而不振荡；增益越大，扰动造成的偏差越小，输出也不再来回摆。
@@ -1548,7 +1532,7 @@ $\angle GH$ 这样算：$GH$ 写成一个正的常数乘 $\dfrac{(s-z_1)(s-z_2)\
 > (c) What is meant by a root locus?
 > Briefly explain key characteristics of the root locus. [4]
 
-**审题。** 4 分：定义一句，再写几条性质，每条一句（briefly）。
+题目问根轨迹**是什么**，再**简要说明关键性质**（briefly explain key characteristics）：定义一句，性质每条一句。
 性质都由上面两节得出：开环写成 $K\dfrac{N}{D}$（开环极点 $n$ 个，是 $D$ 的根；开环零点 $m$ 个，是 $N$ 的根），闭环的分母是 $D+KN$。
 - **起点和终点**：$K=0$ 时只剩 $D$，从开环极点出发；$K\to\infty$ 时除以 $K$ 只剩 $N$，走到开环零点；多出的 $n-m$ 条走向无穷远。
 - **分支数**：$D+KN$ 是 $n$ 次，有 $n$ 个闭环极点，就有 $n$ 条分支（branch，一个闭环极点走出的一条线）。
@@ -1584,7 +1568,7 @@ Tutorial A 的 Figure Q2d：
 单位负反馈，$H=1$，开环就是方框里的式子：$\dfrac{K(s+1)(s+2)}{(s+3)(s+4)}$。
 $K$ 提出来以后 $G=\dfrac{(s+1)(s+2)}{(s+3)(s+4)}$：开环零点 $-1$、$-2$，开环极点 $-3$、$-4$。
 
-**(i) 审题。** "在不在根轨迹上"就是查相角条件：$\angle GH$ 是不是 $180^{\circ}$ 的奇数倍；4 分，写出四个箭头的角和总角、下结论。
+**(i)** 问点 $s=-1+j1$ **在不在根轨迹上**，就是查相角条件：$\angle GH$ 是不是 $180^{\circ}$ 的奇数倍；写出四个箭头的角和总角，再下结论。
 因子 $s+3=s-(-3)$ 就是从极点 $-3$ 画到 $s$ 的箭头，它的角就是箭头和正实轴的夹角。
 下图红色箭头从极点 × 出发，绿色箭头从零点 ○ 出发：
 ![[答案 A 判点的四个向量.png]]
@@ -1599,7 +1583,7 @@ $K$ 提出来以后 $G=\dfrac{(s+1)(s+2)}{(s+3)(s+4)}$：开环零点 $-1$、$-2
 零点的角相加，再减去极点的角：$90^{\circ}+45^{\circ}-26.57^{\circ}-18.43^{\circ}=90^{\circ}$，不是 $180^{\circ}$ 的奇数倍，所以不在根轨迹上。
 不在就到此为止，幅值条件用不上。
 
-**(ii) 审题。** 要实轴上的分离点和会合点，限定 without using differentiation（不用求导）。
+**(ii)** 要实轴上的**分离点和会合点**，限定**不用求导**（without using differentiation）。
 先用实轴规则定它们在哪一段，再用一条现成的规则列方程，代数解出来。
 
 整条根轨迹是下图的蓝线，两个黑色菱形就是要求的点（橙色方块是 (i) 的 $-1+j1$，不在蓝线上）：
