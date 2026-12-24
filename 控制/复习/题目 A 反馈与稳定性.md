@@ -834,8 +834,8 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 > Draw the pole-zero diagram for the following transfer function.
 > Also, determine the stability of the system. [6]
 > $$
-> H(s)=\frac{(s+1)(s+3)}{(s+2)(s^2+2s+2)}
-> $$
+ H(s)=\frac{(s+1)(s+3)}{(s+2)(s^2+2s+2)}
+ $$
 
 **第 1 步，求零点。** 分子等于零：$(s+1)(s+3)=0$，零点是 $-1$ 和 $-3$。
 
