@@ -98,6 +98,7 @@ status: 已完成
 卷面上的 Figure Q1b：
 ![[真题 2022 卷 Figure Q1b.png]]
 
+题目要把图抄进答题本，在图上标出题干列的八个名字（设定值、实际输出、过程、反馈、误差信号、传感器、执行器、控制信号）。
 方框里写的是东西的名字，没有写它是哪种部件，要自己认。
 下面加粗的是题目要求标的八个名字；控制器题目没有要求，不加粗。
 从"控制的是什么量"找起：
@@ -112,23 +113,15 @@ status: 已完成
 	进去的线是**误差信号**，出来的线是**控制信号**。
 5. 最左边进圆圈、标 + 的线，是**设定值**，题目叫它 desired output。
 
-容易犯的错是把 feedback 写进方框里。
 反馈是一条线，标在传感器后面、回到圆圈的那一段旁边。
 原卷的圆圈画成带叉的圆，下面答案图画成 Σ，两种画法都是求和点。
+
+**要记住**：认部件问四个问题——控制的量是谁的（过程）、谁直接改变它（执行器）、谁量它（传感器）、谁按误差决定（控制器）；线按位置标：进圆圈、标 + 的是设定值，圆圈出来的是误差信号，控制器出来的是控制信号，过程出来的是实际输出，传感器回到圆圈的是反馈。
 
 > [!success] 考场答案
 > 先把 Figure Q1b 抄进答题本，再按下图标出八个名字：
 > ![[A-I 2022 卷 Q1b 标注答案.png]]
 > 图里加粗的八个名字是题目要求标的，灰色的 controller 题目没有要求，顺带标出。
-> 八个名字各标在哪里（标注题只要在图上标，这几行不用写在卷上）：
-> - **desired output**: the input arrow on the left, entering the summing junction with + (the set temperature).
-> - **error signal**: the signal leaving the summing junction.
-> - **control signal**: the signal from the correction element (the switch) to the heating element.
-> - **actuator**: the heating element.
-> - **process**: the room.
-> - **actual output**: the output arrow on the right (the room temperature).
-> - **sensor**: the temperature measurement block.
-> - **feedback**: the measured temperature returned from the sensor to the summing junction.
 
 ### 2025 卷 Q1(a)(b)：电熨斗，抄图标注与闭环运行（10 分）
 
@@ -139,7 +132,9 @@ status: 已完成
 卷面上的 Figure Q1a：
 ![[真题 2025 卷 Figure Q1a.png]]
 
-**(a) 标四个名字**，认法和上一题一样：先找控制的量，再找谁改变它、谁量它、谁决定。
+题目要两样：(a) 把图抄下来，标出控制信号、设定值、过程、执行器四个名字；(b) 说明闭环怎样运行。
+
+**(a) 标四个名字**：先找控制的量，再找谁改变它、谁量它、谁决定。
 - 控制的是底板的温度，sole plate of iron 就是底板，所以它是**过程**（要控制的量是谁的，谁就是过程）。
 - electric coil 就是电热丝，通电发热，直接改变底板的温度，是**执行器**。
 - Temperature regulator 就是温控器，看误差决定电热丝通断或通多少电，是控制器。
@@ -157,18 +152,15 @@ status: 已完成
 	碰到冷衣服，底板变凉，误差又出现，温控器就多通电，把温度补回来。
 	冷衣服这种不受控制器支配、却会改变输出的东西，叫**扰动**（disturbance）。
 
-考场答案照这六步各写一条英文，第六条带一句扰动的例子；最后加一条"这是负反馈"，一共七条。
+考场答案照这六步各写一条英文，第六条带一句扰动的例子，最后加一条"这是负反馈"。
 写到部件时，写这个系统里的具体名字（regulator、coil、sole plate），再在括号里写通用的名字（controller、actuator、process）。
+
+**要记住**：闭环运行沿回路走六步——给定 → 测量 → 比较 → 决策 → 执行 → 重复，每步一句"谁对哪个量做了什么"；重复那一步带一个扰动的例子，最后点明是负反馈。
 
 > [!success] 考场答案
 > (a) 先把 Figure Q1a 抄进答题本，再按下图标出四个名字：
 > ![[A-I 2025 卷 Q1a 标注答案.png]]
 > 图里加粗的四个名字是题目要求标的，灰色的是顺带标出的。
-> 四个名字各标在哪里（标注题只要在图上标，这几行不用写在卷上）：
-> - **desired output**: the input arrow on the left, entering the summing junction with + (the set temperature).
-> - **control signal**: the signal from the temperature regulator to the electric coil.
-> - **actuator**: the electric coil.
-> - **process**: the sole plate of the iron.
 >
 > (b) 沿回路走一圈，每一步写成一句：
 > - The **desired temperature** is set (for example with the temperature dial) and enters the **summing junction** as the **desired output (reference input)**.
@@ -187,7 +179,8 @@ status: 已完成
 > Identify the controller, actuator, process and sensor for this system. [4]
 > (ii) Draw a block diagram for the control system described and explain its closed-loop operation. [6]
 
-这次没有图，只有一句话，部件要自己找。
+题目要两样：(i) 指出控制器、执行器、过程、传感器各是什么；(ii) 画方框图，再说明闭环怎样运行。
+题干只有一句话，没有图，部件要自己找。
 依次问四个问题：
 1. 控制的是什么量？题干没说，按玩游戏的目的，控制的是屏幕上角色的位置。
 	位置是角色的，所以**过程**是游戏里的角色。
@@ -215,6 +208,8 @@ status: 已完成
 判断的标准是方框的定义：执行器直接改变被控的量，传感器量它，控制器看还差多少、决定怎么动。
 答案里写清每个部件做了什么就行。
 
+**要记住**：方框图是固定的样子——上面一排从左到右是圆圈、控制器、执行器、过程，传感器在下面、接在回到圆圈的路上；五条线标名字，设定值标 +，反馈标 −；闭环运行照六步写，部件换成题里的东西。
+
 > [!success] 考场答案
 > (i) 四个部件：
 > - **Controller**: the player's **brain**, which compares where the character is with where it should be and decides which arrow key to press.
@@ -241,7 +236,8 @@ status: 已完成
 > (ii) Describe its closed-loop operation.
 > Support your answer with a block diagram. [6]
 
-做法还是那四个问题（控制什么量、谁直接改变它、谁量它、谁决定），但题干少说了两件事：谁量房间的亮度，谁来比较。
+题目要两样：(i) 认出控制器、执行器、过程、传感器；(ii) 说明闭环怎样运行，配方框图。
+做法是问四个问题（控制什么量、谁直接改变它、谁量它、谁决定），但题干少说了两件事：谁量房间的亮度，谁来比较。
 少了的东西，答案第一行用一句**假设**（assumption）补上：系统里有一个光线传感器，App 和家里的中枢会自动把亮度调到设定的值。
 	中枢（hub）是管着家里各个智能设备的小盒子，手机 App 通过它给灯发命令，所以假设里要有它。
 
@@ -265,6 +261,8 @@ status: 已完成
 亮度被量出来、送回去决定下一步，所以是闭环。
 
 日光照进来时：传感器量到的亮度比设定的大，误差为负，中枢就把灯调暗，亮度又回到设定值。
+
+**要记住**：题干缺的部件（这里是传感器和比较）先用一句假设补上，再按四问认部件、按六步写闭环运行。
 
 > [!success] 考场答案
 > 先写假设：
@@ -408,13 +406,13 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 敲的这一下叫**单位冲激**（unit impulse）：时间极短，总量（输入对时间的积分）是 1。
 得到的输出叫**冲激响应**（impulse response），记作 $h(t)$。
 
-换成别的输入，也能用 $h(t)$ 拼出输出（图里的输入写作 $u$，就是这里的 $x$）：
+换成别的输入 $x(t)$，也能用 $h(t)$ 拼出输出（图里把输入写作 $u$）：
 ![[A-II 卷积的三步.png]]
 1. 图 ①：把输入切成很窄的小段，每一小段都当成敲一下，只是这一下的总量不是 1，而是这一小段的面积。
-	$\tau$ 时刻的一小段宽 $\Delta\tau$、高 $u(\tau)$，相当于总量为 $u(\tau)\Delta\tau$ 的一下。
+	$\tau$ 时刻的一小段宽 $\Delta\tau$、高 $x(\tau)$，相当于总量为 $x(\tau)\Delta\tau$ 的一下。
 2. 图 ②：每一下引起的响应，形状都是 $h(t)$，只是晚一些、大一些或小一些。
-	$\tau$ 时刻那一下引起的是 $u(\tau)\Delta\tau\,h(t-\tau)$：形状是 $h$，晚了 $\tau$，大小乘 $u(\tau)\Delta\tau$。
-3. 图 ③：全部加起来，就是总的输出，$y(t)=\sum u(\tau)\Delta\tau\,h(t-\tau)$。
+	$\tau$ 时刻那一下引起的是 $x(\tau)\Delta\tau\,h(t-\tau)$：形状是 $h$，晚了 $\tau$，大小乘 $x(\tau)\Delta\tau$。
+3. 图 ③：全部加起来，就是总的输出，$y(t)=\sum x(\tau)\Delta\tau\,h(t-\tau)$。
 
 "晚一些"用的是时不变，"大一些""加起来"用的是线性，所以时不变和线性缺一不可。
 
@@ -425,8 +423,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 
 > Describe two characteristics of linear time-invariant (LTI) systems with appropriate examples or/and equations. [6]
 
-两条特性就写线性和时不变。
-两条特性，每一条都写全三样：说法、式子、例子。
+题目要 LTI 系统的**两条特性**，配例子或式子：写线性和时不变，每一条写全三样：说法、式子、例子。
 课件讲 LTI 系统时，列的两条是叠加原理和卷积；最后再补一句卷积，两种理解都照顾到。
 
 卷积的例子用 $\dot{y}+3y=x$，先求它的冲激响应 $h(t)$。
@@ -435,9 +432,10 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 两边的积分相等：$y$ 跳了多少 $+\,0=1$，所以 $y$ 跳了 1。
 敲之前系统静止，$y=0$；所以敲完这一瞬间，$y$ 从 0 跳到 1。
 此后没有输入，$x=0$，方程变成 $\dot{y}=-3y$：变化率和自己成正比、方向相反，解是 $y=Ce^{-3t}$。
-	代回验证：$\dot{y}=-3Ce^{-3t}=-3y$。
 敲完时 $y=1$，把这一刻记作 $t=0$：代入 $y=Ce^{-3t}$，$y(0)=Ce^{0}=C=1$。
 所以 $h(t)=e^{-3t}$（$t\ge0$；敲之前 $h(t)=0$）。
+
+**要记住**：两条特性写线性（叠加：可加性加齐次性）和时不变（输入晚多久，输出也晚多久），每条写说法、式子、例子；最后补一句卷积 $y(t)=\int x(\tau)\,h(t-\tau)\,\mathrm{d}\tau$。
 
 > [!success] 考场答案
 > - **Characteristic 1: linearity (superposition).**
@@ -459,6 +457,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 > Show that the system is non-linear.
 > Also, check the homogeneity of the system. [6]
 
+题目要两件事：证明系统**非线性**（show），再单独**检验齐次性**（check the homogeneity）。
 先认输入和输出：$x$ 是外面给的，是输入；$y$ 是算出来的，是输出；$a$ 是常数。
 $\dot{x}$ 就是题目的 $\dfrac{\mathrm{d}x}{\mathrm{d}t}$（字母上一个点表示求一次导）。
 
@@ -494,11 +493,7 @@ $$
 - $x\dot{x}$ 是输入乘输入的导数，输入变成 $c$ 倍，这一项变成 $c^{2}$ 倍。
 - 常数 $a\neq0$ 时，输入为零还有输出。
 
-最后代一组数验证，也可以写进答案：拿"输入变成 3 倍以后的输出"和"原输出的 3 倍"比。
-取 $a=4$，$x=t$（所以 $\dot{x}=1$），$c=3$：
-- 输入换成 $3t$，它的导数是 3，输出是 $3t\times3+4=9t+4$，$t=1$ 时是 13。
-- 原输出是 $t\times1+4=t+4$，$t=1$ 时是 5，3 倍是 15。
-- $13\ne15$，齐次性确实不成立。
+**要记住**：把 $cx$、$x_1+x_2$ 代进去，和 $c\,y$、$y_1+y_2$ 比；输入乘输入（$x\dot{x}$）会变成 $c^{2}$ 倍，常数项 $a$ 让零输入也有输出，两样都破坏线性。
 
 > [!success] 考场答案
 > - Writing the output for an input $x$ as $T[x]$, a linear system must satisfy **superposition**: **homogeneity** $T[cx]=c\,T[x]$ and **additivity** $T[x_1+x_2]=T[x_1]+T[x_2]$.
@@ -508,33 +503,26 @@ $$
 > - **Additivity**: for the input $x_1+x_2$ the output is $x_1\dot{x}_1+x_2\dot{x}_2+x_1\dot{x}_2+x_2\dot{x}_1+a$, with the **cross terms** $x_1\dot{x}_2+x_2\dot{x}_1$ and a single $a$.
 > 	But $T[x_1]+T[x_2]=x_1\dot{x}_1+x_2\dot{x}_2+2a$, so the system is **not additive**.
 > - Therefore the system is **non-linear**: the **product term** $x\,dx/dt$ is quadratic in the input, and the **constant** $a$ (when $a\neq0$) gives a non-zero output for zero input.
-> - **Numerical check**: with $a=4$, $x=t$ and $c=3$, the output for $cx=3t$ is $9t+4=13$ at $t=1$, but $c\,y=3(t+4)=15$ at $t=1$; $13\neq15$, confirming that **homogeneity fails**.
 
 ### 2024 卷 Q2(a)：用 y = dx/dt 说明线性关系（5 分）
 
 > Describe what it means for a system to have a linear relationship between its input and output.
 > Illustrate your explanation using the example function $y=\dot{x}$. [5]
 
-这次的 $y=\dot{x}$ 是线性的，要做的是验证两条都成立：
-- 可加性 $T[x_1+x_2]=T[x_1]+T[x_2]$：和的导数等于导数的和，成立。
-- 齐次性 $T[cx]=c\,T[x]$：常数可以提到导数外面，成立。
-
 题目要两件事：说明线性关系是什么意思（describe），再用 $y=\dot{x}$ 举例说明（illustrate）。
-所以分三步写，前两步各答一件，第三步用一组数验算：
+所以分两步写，各答一件：
 1. 写线性的定义，也就是可加性、齐次性两条式子。
-2. 把 $y=\dot{x}$ 代进去，逐条验证。
-3. 用一组数验算：取 $x_1=t^{2}$、$x_2=3t$。
-	可加性：分开求导，$\dot{x}_1=2t$，$\dot{x}_2=3$，导数的和是 $2t+3$；先加再求导，$\dfrac{\mathrm{d}}{\mathrm{d}t}(t^{2}+3t)=2t+3$；两者相等。
-	齐次性：$x_1$ 乘 4 以后的导数 $\dfrac{\mathrm{d}}{\mathrm{d}t}(4t^{2})=8t$，导数乘 4 是 $4\times2t=8t$，相等。
+2. 把 $y=\dot{x}$ 代进去逐条验证，两条都成立，所以 $y=\dot{x}$ 是线性的：
+	可加性 $T[x_1+x_2]=T[x_1]+T[x_2]$：和的导数等于导数的和。
+	齐次性 $T[cx]=c\,T[x]$：常数可以提到导数外面。
 
-只写一句"求导是线性运算"，既没有写定义，也没有验证，答不到 describe 和 illustrate 两个要求。
+**要记住**：线性的定义写两条式子（可加性、齐次性）；$y=\dot{x}$ 两条都成立，因为和的导数等于导数的和、常数能提到导数外面。
 
 > [!success] 考场答案
 > - Writing the output for an input $x$ as $T[x]$, a system is **linear** if it satisfies the **principle of superposition**: **additivity**, $T[x_1+x_2]=T[x_1]+T[x_2]$, and **homogeneity (scaling)**, $T[cx]=c\,T[x]$ for any constant $c$.
 > 	Together: $T[c_1x_1+c_2x_2]=c_1T[x_1]+c_2T[x_2]$.
 > - For $y=\dot{x}$: **additivity** holds because $\dfrac{d}{dt}(x_1+x_2)=\dot{x}_1+\dot{x}_2$, and **homogeneity** holds because $\dfrac{d}{dt}(cx)=c\,\dot{x}$.
 > 	Hence $y=\dot{x}$ is **linear**.
-> - **Numerical check**: $x_1=t^{2}$ and $x_2=3t$ give $\dot{x}_1+\dot{x}_2=2t+3$, and $\dfrac{d}{dt}(t^{2}+3t)=2t+3$; scaling $x_1$ by 4 gives $\dfrac{d}{dt}(4t^{2})=8t=4\times2t$.
 
 > 讲义里的详细版：[[A-II 系统响应与稳定性#2.1 线性：叠加原理|线性：叠加原理]]、[[A-II 系统响应与稳定性#2.2 检验一个方程是不是线性|检验一个方程是不是线性]]、[[A-II 系统响应与稳定性#2.3 时不变|时不变]]。
 
@@ -565,9 +553,10 @@ $$
 > Explain what is meant by disturbance rejection in a control system.
 > Illustrate your answer with an appropriate example. [4]
 
-先写定义，再举一个例子，各占一半。
-例子要把整条链写出来：开窗（扰动）→ 室温下降 → 传感器量到 → 误差变大（设定值减量到的值，室温降了，误差变成正的）→ 控制器加大暖气 → 室温回到设定值。
-题目要用例子说明抗扰，所以例子要一直写到室温回到设定值；只写"开窗是扰动"，没有说明系统怎样抵抗它。
+题目要两样：**解释抗扰是什么**（explain what is meant by），再**举一个例子**说明（illustrate）。
+例子要把整条链写出来，一直写到室温回到设定值，才说明了系统怎样抵抗扰动：开窗（扰动）→ 室温下降 → 传感器量到 → 误差变大（设定值减量到的值，室温降了，误差变成正的）→ 控制器加大暖气 → 室温回到设定值。
+
+**要记住**：抗扰 = 扰动来了，输出仍留在设定值附近；例子写整条链：扰动 → 输出偏离 → 传感器量到 → 误差 → 控制器纠正 → 回到设定值。
 
 > [!success] 考场答案
 > - **Disturbance rejection** is the ability of a control system to **keep the output at (or close to) the desired value despite disturbances**, which are unwanted internal or external influences, not chosen by the controller, that push the output away from that value.
@@ -581,6 +570,8 @@ $$
 > What potential disturbances can affect the temperature control performance of an automatic electric iron?
 > State two such disturbances and explain how they might impact its operation? [6]
 
+题目要**两个扰动**，并说明各自怎样影响熨烫（state two… and explain how they might impact）。
+
 找扰动，问两个问题：
 - 什么会多带走或多送来热量？
 	冷的、湿的衣服会吸走热量，底板变凉。
@@ -592,6 +583,8 @@ $$
 - 电压波动：功率跟着变，温度偏高或偏低；太高会烫坏衣服，太低熨不平；温控器调节功率或通电时间，把温度拉回来。
 
 别的扰动也可以答：房间冷或者有风（low ambient temperature or draughts），散热变快；喷蒸汽（steam），带走热量。
+
+**要记住**：找扰动问两个问题（什么会多带走或多送来热量；什么会改变电热丝的功率），每个扰动写三件事：是什么、温度往哪边偏有什么后果、温控器怎样纠正。
 
 > [!success] 考场答案
 > - **Disturbance 1: cold or damp fabric.**
@@ -605,6 +598,7 @@ $$
 
 > Suggest a suitable control system design approach to minimise the impact of disturbances affecting the temperature control performance of an electric iron, and briefly explain how it compensates for them. [4]
 
+题目要一种**减小扰动影响的控制设计方法**（suggest a design approach）。
 电熨斗本来就是闭环，所以要写的是怎样让闭环更好地抵抗扰动。
 思路：任何扰动都会让温度偏离、出现误差，控制器照着误差改变电热丝的功率，把温度往回拉。
 拉回多少、多快，看控制器怎样设计。
@@ -651,13 +645,16 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 电源电压能直接测到，电压一变就马上补偿，不等底板变凉。
 	图里扰动 $w$ 进的是过程（底板）；电压波动改变的其实是执行器（电热丝）的功率，补偿的道理一样：量到扰动，提前补上。
 
-控制器按它用了哪几种作用，有三个名字。① 调的是比例作用的增益，② 就是下面的 I，③ 前馈是控制器以外另加的一条路，不算在这三个名字里：
+控制器按它用了哪几种作用，有三个名字：
 - 只按误差的大小决定控制信号，叫**比例作用**（proportional action，P），这样的控制器叫 **P 控制器**。
 - 加上积分作用（I），叫 **PI 控制器**。
 - 再加**微分作用**（derivative action，D），叫 **PID 控制器**。
 	微分作用按误差变化的快慢决定控制信号：误差减小得快时，提前减小纠正，免得冲过头，用来压住振荡。
 
+① 调的就是比例作用的增益，② 就是 I；③ 前馈是控制器以外另加的一条路，不算在这三个名字里。
 答案里先写反馈加 PI 或 PID，再说增益和积分各起什么作用，最后补一句前馈。
+
+**要记住**：三种办法——加大控制器增益（停稳后的偏差缩小到 $\dfrac{d}{1+L}$，太大会振荡）、加积分作用（消掉稳态误差）、加前馈（量到扰动直接补偿）。
 
 > [!success] 考场答案
 > - Use **feedback (closed-loop) control with a PI or PID controller** acting on the **error** between the set and the measured sole-plate temperature.
@@ -673,7 +670,8 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 > (ii) A thermostat that perfectly rejects disturbances may still be considered unsatisfactory by occupants.
 > Explain why this might occur and suggest one improvement to the control strategy. [2]
 
-(i) 和 2023 卷 Q1(b) 一样，只是要两个扰动：先写抗扰的定义（扰动来了，输出仍能留在设定值附近），再举例写出整条链。
+题目要两问：(i) 结合恒温器**解释抗扰**，举**两个扰动**，说明系统怎样响应；(ii) 抗扰做得完美，住户为什么还**不满意**，再提**一项改进**。
+(i) 先写抗扰的定义（扰动来了，输出仍能留在设定值附近），再举例写出整条链。
 	整条链是：扰动 → 室温变化 → 传感器量到 → 误差出现 → 控制器纠正 → 回到设定值。
 两个扰动挑方向相反的：一个让室温下降（室外降温），一个让室温上升（屋里人变多，或者阳光照进来）。
 这样正好说明误差可正可负，纠正也有两个方向。
@@ -684,7 +682,7 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 	这是 2025 卷 Q1(d) 推出的：$L$ 是回路增益（沿回路各方框的增益相乘），没有反馈时偏 $d$，有反馈时只偏 $\dfrac{d}{1+L}$。
 	一开一关的控制器只有全开、全关两档，不是一个固定的倍数，这个式子用不上。
 
-(ii) 问：抗扰做得很完美，住户为什么还不满意？
+(ii) 问两件事：抗扰做得很完美，住户为什么还不满意；再提一项改进。
 抗扰只管一个数，就是传感器量到的室温。
 人觉得舒不舒服，不只看这个数。
 
@@ -701,7 +699,9 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 改进只要写一项：把开关式换成连续调节的 PI 控制，就是图里黑线那种功率能连续调的暖气。
 暖气的功率平滑地变，就没有一开一关的摆动和响声。
 用 PI 而不是只用 P：只按误差大小调，室温会停在比设定值低一点的地方（A3 的稳态误差），积分作用把这一点消掉。
-代价是扰动来时室温会先掉一截再回来：图上黑线开窗后掉了约 1.2 °C，约 20 分钟才回到 22 °C；增益调大一些掉得少一些（A3 的 ①），但不能大到来回振荡。
+代价是扰动来时室温会先掉一截再回来：图上黑线开窗后掉了约 1.2 °C，约 20 分钟才回到 22 °C；增益调大一些掉得少一些（A3 的 ①：加大控制器的增益），但不能大到来回振荡。
+
+**要记住**：(i) 抗扰的定义加整条链，两个扰动挑方向相反的；(ii) 抗扰只管量到的室温，舒不舒服还看开关式带来的摆动、量不到的湿度和冷墙；改进写一项：换成连续调节的 PI 控制。
 
 > [!success] 考场答案
 > (i) 抗扰的含义、两个扰动和系统的响应：
@@ -788,6 +788,8 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 > Also, determine the stability of the system. [6]
 > $$H(s)=\frac{(s+1)(s+3)}{(s+2)(s^2+2s+2)}$$
 
+题目要两样：**零极点图**（pole-zero diagram：实轴、虚轴带刻度，零点画 ○，极点画 ×），和系统**稳不稳**加理由。
+
 **第 1 步，求零点。** 分子等于零：$(s+1)(s+3)=0$，零点是 $-1$ 和 $-3$。
 
 **第 2 步，求极点。** 分母等于零，分两个因子看：
@@ -803,7 +805,9 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 **第 4 步，判稳。** 判据是所有极点都在左半平面（实部小于零）才稳定。
 三个极点的实部是 $-2$、$-1$、$-1$，都小于零，都在左半平面，所以稳定。
 零点不影响稳不稳：零点只改变每一项的系数，不改变 $e^{pt}$。
-结论里要写出每个极点的实部，只写一个 stable 不够。
+结论里写出每个极点的实部。
+
+**要记住**：分子为零得零点，分母为零得极点（二次因子配方）；图上两根轴带刻度，○ 是零点，× 是极点；极点的实部全小于零才稳定。
 
 > [!success] 考场答案
 > - **Zeros** (roots of the numerator): $s=-1$ and $s=-3$.
@@ -897,7 +901,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 左图是极点，虚线圆的半径就是 $\omega_n$；两对极点的实部都是 $-\zeta\omega_n$：$5\times0.7=3.5$，$10\times0.35=3.5$，都是 $-3.5$。
 右图是对阶跃输入的输出（除以终值）。
 两条灰虚线是 $1\pm e^{-3.5t}$，画的是衰减的快慢：两条曲线离 1 的偏差都按 $e^{-3.5t}$ 缩小，所以收拢得一样快。
-	真正夹住曲线的线是 $1\pm\dfrac{e^{-\zeta\omega_nt}}{\sqrt{1-\zeta^{2}}}$：阶跃响应里那个正弦的振幅是 $\dfrac{1}{\sqrt{1-\zeta^{2}}}$，比 1 大。所以曲线可以稍微越出灰虚线，黑线开头一段就在下面那条虚线 $1-e^{-3.5t}$ 的下方。
+	灰虚线只表示衰减的快慢，不是严格夹住曲线的线，所以黑线开头一段越出了下面那条。
 	$t_p$ 是到达第一个峰的时间；$t_s$ 是进入终值 ±2 % 的绿色带、不再出来的时间，叫停稳时间。
 
 黑线 $\zeta=0.7$，几乎不冲过头。
@@ -924,7 +928,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 	阻尼不能没有：$b=0$ 时极点是 $\pm j\sqrt{k/m}$，在虚轴上，质量块一直晃。
 2. **快慢**：$\omega_n=\sqrt{k/m}$ 管快慢，弹簧硬一点、质量轻一点，响应就快。
 3. **超调**：$\zeta$ 管冲过头多少，取 $\zeta\approx0.7$（超调约 4.6 %）。
-	弹簧变硬时 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 变小、冲得更高，所以 $b$ 要跟着 $\sqrt{k}$ 加大。这一点最容易漏。
+	弹簧变硬时 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 变小、冲得更高，所以 $b$ 要跟着 $\sqrt{k}$ 加大。
 
 **要记住**：$\omega_n=\sqrt{k/m}$ 管快，$\zeta=\dfrac{b}{2\sqrt{mk}}$ 管冲；加硬弹簧会让 $\zeta$ 变小，阻尼要一起加。
 
@@ -951,10 +955,11 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 
 题目问 **$k$ 从 0 调到 10 的过程中系统稳不稳**（comment on the stability）。稳不稳只看极点（极点全在左半平面才稳定，A4），所以要答两件事：极点随不随 $k$ 变；极点在哪里。
 
-**第 1 步，极点和 $k$ 无关。** 极点是分母 $\det(sI-A)=s^{2}+s-5$ 的根；$k$ 不在 $A$ 里，只在 $C$ 里，所以分母里没有 $k$。
+**第 1 步，极点和 $k$ 无关。** 状态方程 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$、$y=C\mathbf{x}$ 里，$A$ 管两个状态怎样互相推动，$C$ 只管输出怎样从状态读出来；传递函数的分母是 $\det(sI-A)$（题目 C 的 C3），极点是它的根。
+$k$ 不在 $A$ 里，只在 $C$ 里，所以分母 $s^{2}+s-5$ 里没有 $k$。
 	$k$ 只出现在分子里，只移动零点 $s=2-k$：$k$ 从 0 到 10，零点从 2 移到 $-8$。
 	图上看：$k$ 接在那一圈负反馈的外面，信号过了 $k$ 就去输出，不再绕回来。
-	(ii) 没做出来也能直接由图算分母：那一圈负反馈去路 $\dfrac{1}{s+3}$、回路 $\dfrac{1}{s-2}$，分母是 $(s+3)(s-2)+1=s^{2}+s-5$。
+	(ii) 没做出来也能直接由图算分母：负反馈的一圈，去路 $G$、回路 $H$，合起来是 $\dfrac{G}{1+GH}$；这里 $G=\dfrac{1}{s+3}$，$H=\dfrac{1}{s-2}$，分母 $1+GH$ 通分得 $(s+3)(s-2)+1=s^{2}+s-5$。
 
 **第 2 步，求极点。** $s^{2}+s-5=0$，$s=\dfrac{-1\pm\sqrt{1+20}}{2}=\dfrac{-1\pm4.58}{2}$，即 $1.79$ 和 $-2.79$。
 
@@ -970,6 +975,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 > - From (i), $A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}$ does **not depend on $k$**; $k$ appears only in $C=\begin{bmatrix}1&k\end{bmatrix}$, so $\dfrac{Y}{U}=\dfrac{s+k-2}{s^{2}+s-5}$.
 > - The poles are the roots of $\det(sI-A)=s^{2}+s-5=0$: $s=\dfrac{-1\pm\sqrt{21}}{2}$, i.e. $1.79$ and $-2.79$, **the same for every $k$**.
 > - One pole is in the **right half-plane**, so the system is **unstable for all $k$ from 0 to 10**: $k$ lies outside the feedback loop and only moves the **zero** $s=2-k$ (from 2 to $-8$), so it cannot stabilise the system.
+> 	At $k\approx0.21$ the zero $2-k$ cancels the pole 1.79 in $Y/U$, but the states still contain $e^{1.79t}$: the system is still **internally unstable**.
 
 ## A5 控制目标、跟踪、调节器与伺服系统
 
@@ -1003,6 +1009,8 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 区别就一句话：参考输入变不变。由它带出各自的主要任务：参考不变的主要是抗扰，一直变的主要是跟踪。
 例子挑任务单一的，并在例子里点明参考输入变不变。
 
+**要记住**：区别只看参考输入变不变：不变的是调节器，主要任务是抗扰；一直变的是伺服系统，主要任务是跟踪。
+
 > [!success] 考场答案
 > - **Regulator**: the **reference input is constant** (or rarely changed); its main task is **disturbance rejection**, keeping the output at the set value.
 > - **Servo system**: the **reference input changes with time**; its main task is **tracking**, making the output follow the reference.
@@ -1027,6 +1035,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 距离太小就减速，太大就加速。
 
 **(ii)** 跟踪就是输出一直贴住参考输入，这里要点出"要跟的东西在变"：前车速度一直在变，本车车速得跟着它变，车距才能保持在安全值上。
+	从车距回路看，前车速度是扰动；把本车车速当成要控制的量，前车速度就是它要跟的参考。
 	安全车距一般还随车速增大，所以参考输入本身也在变。
 例子按因果先后写成一条链：前车减速 → 距离变小 → 雷达量到 → 减油门或刹车 → 本车减速 → 距离回到安全值，之后按前车的新速度走。
 
@@ -1098,6 +1107,7 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 | --- | --- |
 | $a>0$（右半边） | $\arctan\dfrac{b}{a}$（$b$ 为负时角也为负） |
 | $a=0$，$b>0$ 或 $b<0$（虚轴上） | $90^{\circ}$ 或 $-90^{\circ}$ |
+| $a<0$，$b=0$（负实轴上） | $180^{\circ}$ |
 | $a<0$，$b>0$（第二象限） | $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$ |
 | $a<0$，$b<0$（第三象限） | $-180^{\circ}+\arctan\dfrac{\lvert b\rvert}{\lvert a\rvert}$ |
 
@@ -1195,7 +1205,7 @@ $$
 
 下面几道题回来的路上都没有方框，输出直接送回来减掉，相当于 $H=1$，叫**单位负反馈**（unity negative feedback）：
 ![[A-II 单位负反馈.png|640]]
-这时开环传递函数就是去的路上的方框（几个方框时相乘），记作 $L(s)$，和 A3 的回路增益是同一个意思。
+这时开环传递函数就是去的路上的方框（几个方框时相乘），记作 $L(s)$；A3 的回路增益 $L$ 是停稳以后的倍数，就是 $L(s)$ 在 $s=0$ 时的值。
 把 $G$ 换成 $L$、$H=1$ 代进 $\dfrac{G}{1+GH}$，闭环传递函数就是 $T(s)=\dfrac{L(s)}{1+L(s)}$。
 
 ### 2024 卷 Q1(c)：PD 控制回路的开环与闭环传递函数（4 分）
@@ -1208,7 +1218,7 @@ $r$ 是设定值，$e$ 是误差，$y$ 是输出；$k_ds$ 是微分作用（D）
 
 题目要两个式子：**开环传递函数**（题目注明不算单位反馈）和由它得出的**闭环传递函数**（算上单位反馈）。
 hence 是说闭环要由开环得出：单位负反馈，直接套 $T=\dfrac{L}{1+L}$。
-所以先看图认结构：$k_ds$、$k_p$ 接在同一个误差上、出来再相加，是并联；后面接被控对象，是串联。
+所以先看图认结构：$k_ds$、$k_p$ 接在同一个误差上、出来再相加，是并联；后面接被控对象（plant，就是 A1 的过程，图里的 $\dfrac{s+1}{s^{3}+s^{2}+1}$），是串联。
 
 **第 1 步，开环。** 并联相加，得 $k_ds+k_p$；再和被控对象串联，相乘：
 $$
@@ -1253,6 +1263,8 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 
 **(a) 控制算法**：比例作用是误差乘 $k_p$，微分作用是误差的导数乘 $k_d$（乘 $s$ 就是求导），两项相加。
 
+**要记住**：六个名字顺着信号找（设定值 → 误差 → 微分作用、比例作用两路 → 控制信号 → 被控对象 → 实际输出）；PD 的控制算法是 $u=k_pe+k_d\dfrac{\mathrm{d}e}{\mathrm{d}t}$。
+
 > [!success] 考场答案
 > (a) 把 Figure Q2a 抄进答题本，按下图标出六个名字，再写控制算法：
 > ![[Tutorial A Q2a 标注答案.png]]
@@ -1279,6 +1291,8 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 控制器只乘一个增益 $K$，和被控对象串联，相乘就是开环：$L(s)=K\,G_P(s)$。
 闭环代入 $\dfrac{L}{1+L}$，分子、分母同乘 $s(s^{2}+5s-6)$。
 分母展开时看清 $s$ 的系数：$s(s^{2}+5s-6)=s^{3}+5s^{2}-6s$，加上 $K(s+1)=Ks+K$，合起来是 $s^{3}+5s^{2}+(K-6)s+K$。
+
+**要记住**：控制器和对象串联，相乘得开环 $L$；单位负反馈的闭环是 $\dfrac{L}{1+L}$，同乘开环的分母以后，闭环的分母就是"开环的分母 + 开环的分子"。
 
 > [!success] 考场答案
 > - (i) $L(s)=K\,G_P(s)=\dfrac{K(s+1)}{s\,(s^{2}+5s-6)}$.
@@ -1323,7 +1337,7 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 
 前两问 (i)(ii)（开环、闭环传递函数）在 A7 的 Tutorial A Q1(b)(i)(ii) 里做，闭环的结果是 $T(s)=\dfrac{K(s+1)}{s^{3}+5s^{2}+(K-6)\,s+K}$，这里直接用它的分母。
 
-四问一步接一步：(iii) 写**特征方程** → (iv) 列 **Routh 阵列** → (v) 求**稳定时 $K$ 的范围** → (vi) **预测 $K$ 越过稳定界限后暂态响应怎么变**，用极点位置说明理由。
+四问一步接一步：(iii) 写**特征方程** → (iv) 列 **Routh 阵列** → (v) 求**稳定时 $K$ 的范围** → (vi) **预测 $K$ 越过稳定界限后暂态响应怎么变**，用极点位置说明理由（暂态响应，transient response：输出从开始变化到停稳之前的这一段，快慢和振荡说的都是它）。
 (vi) 有个坑：题目默认界限是上限（increasing K beyond the stability limit），这题算出来却是下限，答案先点明这一点。
 
 **(iii)** 令闭环分母等于零：$s^{3}+5s^{2}+(K-6)s+K=0$。
@@ -1335,7 +1349,7 @@ $K$ 当成普通的数，按"左下乘右上，减去左上乘右下，再除以
 - $s^{0}$ 行：$\dfrac{\frac{4K-30}{5}\times K-5\times0}{\frac{4K-30}{5}}=K$。
 
 **(v)** 第一列 $1,\ 5,\ \dfrac{4K-30}{5},\ K$ 全部大于零：$\dfrac{4K-30}{5}>0$ 得 $K>7.5$；$K>0$ 已经包含在里面。
-所以 $K>7.5$ 时稳定，$K$ 越大越稳，没有上限。
+所以 $K>7.5$ 时稳定，没有上限。
 	增益太小反而不稳定，是因为被控对象自己不稳定：它的分母 $s(s+6)(s-1)$ 有一个根 $s=1$ 在右半平面，要靠足够大的 $K$ 把闭环极点拉回左半平面。
 
 **(vi)** 先看界限 $K=7.5$ 上极点在哪。
@@ -1347,7 +1361,8 @@ $K$ 当成普通的数，按"左下乘右上，减去左上乘右下，再除以
 再看极点怎样随 $K$ 走：
 ![[答案 A 极点位置与阶跃响应.png]]
 左图：× 是 $K=0$ 时的闭环极点（就是开环极点 0、$-6$、1），○ 是零点 $-1$，蓝线是 $K$ 增大时闭环极点走的路线，橙色的两个点是 $K=7.5$ 时的 $\pm j1.225$（右图的阶跃响应这一问不用）。
-- $K$ 比 7.5 小（$K=7$ 时这对极点是 $0.037\pm j1.174$）：进入右半平面，振荡越摆越大。
+- $K$ 比 7.5 小（$K=7$ 时这对极点是 $0.037\pm j1.174$）：进入右半平面，振荡越摆越大，不稳定。
+	$K$ 再小到约 1.1 以下，这对极点回到实轴上，两个都在右半平面，输出不振荡、一直变大，仍然不稳定。
 - $K$ 比 7.5 大（$K=8$ 时 $-0.038\pm j1.274$，$K=20$ 时 $-1.21\pm j2.51$）：进入左半平面，离虚轴越远，振荡衰减得越快。
 - $K$ 非常大（$K=750$ 时 $-1.99\pm j27.1$）：实部停在 $-2$ 附近，虚部一直变大，阻尼比变小，摆得更多，停稳却快不了多少。
 
@@ -1373,7 +1388,7 @@ $K$ 当成普通的数，按"左下乘右上，减去左上乘右下，再除以
 > - (v) Stable when **all first-column elements are positive**: $\dfrac{4K-30}{5}>0$ and $K>0$, so **$K>7.5$** (no upper limit; the plant itself is unstable, pole at $s=+1$).
 > - (vi) Here the limit $K=7.5$ is a **lower** bound: at $K=7.5$ the auxiliary polynomial $5s^{2}+7.5=0$ gives **poles on the imaginary axis** at $\pm j1.22$, a **sustained oscillation**.
 > 	**Increasing $K$** above 7.5 moves this pair into the **left half-plane**, so the oscillation **decays** (faster as $K$ grows); for very large $K$ the real part levels off near $-2$ while the imaginary part grows, so the **damping falls** and the response rings more.
-> 	Below 7.5 the pair is in the **right half-plane** and the oscillation **grows** (unstable).
+> 	Below 7.5 the system is **unstable**: the pair is in the **right half-plane** (for $1.1<K<7.5$ it is complex and the oscillation **grows**).
 
 ### Tutorial A Q1(d)(i)：把 K 取成 100 倍是否明智
 
@@ -1389,7 +1404,7 @@ The system 是 (b) 的那个：比例控制器 $K$ 加单位负反馈，被控�
 看极点和阶跃响应，右图红线是 $K=750$（蓝线是加了微分作用的 PD 控制，这一问不用）：
 ![[答案 A 极点位置与阶跃响应.png]]
 - 好处：(b) 求出 $K>7.5$ 都稳定，750 当然稳定（按模型算是稳定的，叫名义上稳定，nominally stable）。
-- 坏处：极点 $-1.99\pm j27.1$ 离虚轴很近、离原点很远，阻尼比 $\zeta=\dfrac{1.99}{\sqrt{1.99^{2}+27.1^{2}}}\approx0.07$，很小。
+- 坏处：$K=750$ 时三个闭环极点是 $-1.99\pm j27.1$ 和 $-1.01$，输出主要由那对复数极点决定，叫主导极点（dominant poles）；它离虚轴很近、离原点很远，阻尼比 $\zeta=\dfrac{1.99}{\sqrt{1.99^{2}+27.1^{2}}}\approx0.07$，很小。
 	右图红线：冲过头约 82 %，来回摆九次左右才停，已经很接近持续振荡；停稳时间 2.0 s，比 $K=20$（绿线）的 3.9 s 只短了一半。
 - 再加实际装置的问题：增益大会放大传感器的噪声（noise），执行器的出力很快到上限，叫饱和（saturation）。
 	饱和以后执行器出力不再涨，相当于回路里等效的 $K$ 变小，往不稳定的 $K<7.5$ 那边靠。
@@ -1433,7 +1448,7 @@ $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathr
 所以微分那一项换成 $-k_d\,\dfrac{\mathrm{d}y}{\mathrm{d}t}$，尖峰就没有了：
 ![[答案 A 微分冲击.png]]
 左图对误差求导（derivative on error），设定值在 0.5 s 从 0 跳到 1，$u$ 冲出一个尖峰，超出了图的上边；右图只对输出求导（derivative on output），尖峰没有了。
-	右图的 $u$ 在 0.5 s 仍然跳到 4，那是比例作用 $4e$；代价是 $y$ 升得慢一些（升到 0.9，左边约 1.2 s，右边约 1.9 s）。
+	右图的 $u$ 在 0.5 s 仍然跳到 4，那是比例作用 $4e$；代价是 $y$ 升得慢一些：从 0.5 s 跳变算起，升到 0.9 左边约用 0.7 s，右边约用 1.4 s。
 
 > [!example]- 图里的控制器和尖峰的高度
 > 被控对象 $\dfrac{1}{s(s+1)}$；左图 $u=4e+2\dfrac{\mathrm{d}e}{\mathrm{d}t}$，微分那一项乘了滤波 $\dfrac{1}{1+0.02s}$；右图把微分那一项换成 $-2\dfrac{\mathrm{d}y}{\mathrm{d}t}$，其余不变。
@@ -1478,10 +1493,10 @@ $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathr
 The system 还是 (b) 的那个：比例控制器 $K$ 加单位负反馈，被控对象 $G_P(s)=\dfrac{s+1}{(s^{2}+5s-6)s}$。
 (d)(i) 在 A8 的 Tutorial A Q1(d)(i) 里做，得出：只靠加大比例增益不行，$K=750$ 时闭环极点 $-1.99\pm j27.1$，阻尼比约 0.07，振个不停。
 所以要的改动是**加微分作用**，把比例控制 $K$ 换成 PD 控制 $K(1+T_ds)$（$T_d$ 叫微分时间）。
-- **稳定鲁棒性**（stability robustness，模型有误差、回路里多了模型没写进去的滞后，仍然稳定）：微分作用按输出变化的速度往回拉，相当于加阻尼（同 A4 阻尼器 $b$ 让 $\zeta$ 变大）；多出的零点 $s=-\dfrac{1}{T_d}$ 把闭环极点往左拉，离虚轴远了，就不容易被推过去。
+- **稳定鲁棒性**（stability robustness，模型有误差、回路里多了模型没写进去的滞后，仍然稳定）：微分作用按输出变化的速度往回拉，相当于加阻尼（同 A4 阻尼器 $b$ 让 $\zeta$ 变大），振荡被压住；回路里多了一点模型没写进去的滞后，闭环极点也不容易被推进右半平面。
 - **抗扰**：阻尼够了，增益可以开得更大而不振荡；增益越大，扰动造成的偏差越小，输出也不再来回摆。
 
-**要记住**：一项改动同时改善稳定和抗扰，答"加微分作用（PD 或超前补偿）"：加阻尼 → 更稳 → 可用更大增益 → 抗扰更好。
+**要记住**：一项改动同时改善稳定和抗扰，答"加微分作用（PD 控制）"：加阻尼 → 更稳 → 可用更大增益 → 抗扰更好。
 
 > [!example]- 拿 K = 750、Td = 0.5 算一下（理解用，考场不写）
 > - 闭环的分母是开环的分母加开环的分子：$s(s^{2}+5s-6)+750(1+0.5s)(s+1)=s^{3}+380s^{2}+1119s+750$，极点 $-377$、$-1.93$、$-1.03$，全是实数，不振荡；只用比例控制时是 $-1.99\pm j27.1$ 和 $-1.01$。
@@ -1492,8 +1507,8 @@ The system 还是 (b) 的那个：比例控制器 $K$ 加单位负反馈，被�
 > ![[答案 A 极点位置与阶跃响应.png]]
 
 > [!success] 考场答案
-> - **Modification**: add **derivative (phase-lead) action**, i.e. use a **PD controller** $K(1+T_d s)$ or a **lead compensator**.
-> - **Justification**: the derivative term adds **damping** (its zero pulls the closed-loop poles left), so the loop tolerates **model errors and unmodelled lag** (**better stability robustness**); with the extra damping a **higher gain** can be used **without oscillation**, so disturbances are corrected more strongly (**better disturbance rejection**).
+> - **Modification**: add **derivative (phase-lead) action**, i.e. use a **PD controller** $K(1+T_d s)$.
+> - **Justification**: the derivative term adds **damping**, so the loop tolerates **model errors and unmodelled lag** (**better stability robustness**); with the extra damping a **higher gain** can be used **without oscillation**, so disturbances are corrected more strongly (**better disturbance rejection**).
 
 > 讲义里的详细版：[[A-II 系统响应与稳定性#5.2 例：带 PD 控制器的回路|例：带 PD 控制器的回路]]、[[A-III 增益、根轨迹与系统特性#6 加一个零点，把根轨迹往左拉|加一个零点，把根轨迹往左拉]]。
 
@@ -1556,7 +1571,7 @@ $\angle GH$ 这样算：$GH$ 写成一个正的常数乘 $\dfrac{(s-z_1)(s-z_2)\
 > $K$ 很大时，$m$ 个闭环极点靠近开环零点，和约是 $\sum z_i$；剩下 $n-m$ 个沿均匀分布的方向往外走，位移加起来约是零，它们的平均位置 $\dfrac{\sum p_j-\sum z_i}{n-m}$ 就是渐近线的公共起点。
 
 > [!success] 考场答案
-> - **Definition**: the root locus is the **path of the closed-loop poles** in the $s$-plane, i.e. the roots of $1+KG(s)H(s)=0$, as the **gain $K$ varies from 0 to $\infty$**; it shows how stability and the transient response change with $K$.
+> - **Definition**: the root locus is the **path of the closed-loop poles** in the $s$-plane, i.e. the roots of $1+KG(s)H(s)=0$, as the **gain $K$ varies from 0 to $\infty$**; it shows how stability and the transient response change with $K$ (the open loop $KGH$ has $n$ poles $p_j$ and $m$ zeros $z_i$).
 > - **Start and end**: there are $n$ branches (one per **open-loop pole**); each **starts at an open-loop pole** ($K=0$) and **ends at an open-loop zero or at infinity** ($K\to\infty$).
 > - **Symmetry**: the locus is **symmetric about the real axis** (complex poles occur in conjugate pairs).
 > - **Real axis**: a real-axis point is on the locus if the **number of real poles and zeros to its right is odd**.

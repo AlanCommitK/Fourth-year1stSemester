@@ -23,7 +23,7 @@ status: 已完成
 | C5 观测器与状态空间设计思路 | 2022 卷 Q2(c) 4 分；2024 卷 Q3(c) 5 分；Tutorial C Q1(b)；课件例题无人机导航 | 9 |
 | C6 根轨迹与 Nyquist 判据 | Tutorial C Q2(d) | 0 |
 
-Tutorial C 是课程的练习题，课件例题是讲课时用的例子，都没有分。
+Tutorial C 是课程的练习题，课件例题是讲课时用的例子，都不计入成绩。
 同一道大题里，有几问放在别的题目篇：2023 卷 Q3(a) 画受力图在 [[题目 B 物理系统建模]]；2023 卷 Q3(d) 设计建议、2025 卷 Q3(b)(iii) 稳定性在 [[题目 A 反馈与稳定性]]。
 
 ## C1 写状态方程
@@ -59,6 +59,7 @@ $$
 $A$、$B$、$C$、$D$ 是四个矩阵，里面填的是这两条方程的系数。
 有 $n$ 个状态变量、一个输入 $u$、一个输出 $y$ 时，$A$ 是 $n\times n$（$n$ 行 $n$ 列），$B$ 是一列 $n$ 个数，$C$ 是一行 $n$ 个数，$D$ 是一个数。
 	$A$ 也叫状态矩阵（state matrix），$C$ 也叫输出矩阵（output matrix），考题会用这两个名字。
+	本篇的计算题 $D$ 都是 0；写全四个矩阵时，$D=0$ 也写上。
 
 ### 2023 卷 Q3(b)：质量-弹簧-阻尼系统，由运动方程写状态方程（5 分）
 
@@ -78,11 +79,11 @@ $$
 做法是四步：选状态 → 写每个状态的导数 → 写输出 → 填矩阵。
 
 **第 1 步，选状态。** 一个质量取两个状态变量，位移和速度（知道这两个，以后的运动就定了）：$x_1=y$，$x_2=\dot{y}$。
-$x_1$、$x_2$ 就是状态那一列 $\mathbf{x}$ 的两格；受力图里的 $kx_1$、$bx_2$，用的就是这样取的 $x_1$、$x_2$。
+$x_1$、$x_2$ 就是状态那一列 $\mathbf{x}$ 的两格。
 
 **第 2 步，写每个状态的导数。**
 - 位移的导数就是速度：$\dot{x}_1=\dot{y}=x_2$。
-	这一条没有任何参数，最容易漏写。
+	这一条没有参数，也要写进答案。
 - 速度的导数是加速度 $\ddot{y}$，由运动方程 $m\ddot{y}=u-ky-b\dot{y}$ 得到。
 	两边除以 $m$：$\ddot{y}=-\dfrac{k}{m}y-\dfrac{b}{m}\dot{y}+\dfrac{1}{m}u$。
 	再把 $y$ 写成 $x_1$，$\dot{y}$ 写成 $x_2$：$\dot{x}_2=-\dfrac{k}{m}x_1-\dfrac{b}{m}x_2+\dfrac{1}{m}u$。
@@ -122,20 +123,18 @@ $$
 - 圆圈是**求和点**（画成 $\Sigma$，或者带叉的圆），把进来的几路信号相加；每一路旁边标的 $+$、$-$，表示这一路加进去还是减进去。
 - 一条线分出两支，两支上是同一个信号；分叉的地方画一个黑点。
 
-方框里写的是 $s$ 的式子，要先说 $s$。
-**拉普拉斯变换**（Laplace transform）把时间的函数变成复数 $s$ 的函数，题目 B 的 B1 讲过定义：$Y(s)=\int_0^\infty y(t)\,e^{-st}\,\mathrm{d}t$。
-变换以后的量用大写字母，例如 $x$ 的变换是 $X$。
-零初始条件下（开始时各量都是零），**求导就变成乘 $s$**，积分就变成除以 $s$（题目 B 的 B1、B3 推过）。
-方框里写的是这个方框的**传递函数**（transfer function）：零初始条件下，方框输出的变换除以输入的变换。
-所以方框输出的变换 = 方框里的式子 × 输入的变换。
+方框里写的是这个方框的**传递函数**（transfer function）：零初始条件下（开始时各量都是零），方框输出的拉普拉斯变换除以输入的变换；变换以后的量用大写字母，例如 $x$ 的变换是 $X$。
+所以方框输出的变换 = 方框里的式子 × 输入的变换；零初始条件下，**乘 $s$ 就是求导**，除以 $s$ 就是积分（题目 B 的 B1）。
 
 方框图上有三种方框：
-- **增益**（方框里只有一个常数，例如 $\dfrac{b}{m}$、$k$）：信号乘上这个数。
-	状态是知道了此刻的值、再知道以后的输入，就能算出以后的量（开头的定义）；要算出以后，就得把过去累积下来的东西记住。
-	增益的输出只由这一刻的输入算出，不用记住过去，所以不是状态。
-- **积分器**（画成 $\int$ 或 $\dfrac{1}{s}$）：输出是输入的积分，也就是说，进入方框的信号是输出的导数。
-	积分器要记住一直累积到现在的值，所以**积分器的输出是一个状态**。
-- **一阶方框** $\dfrac{K}{s+a}$（$K$、$a$ 是常数，分母是 $s$ 的一次式，所以叫一阶）：它可以拆成：输入先乘 $K$，进一个积分器，积分器的输出再乘 $a$ 送回去减掉（推导就在下面），**它的输出也是一个状态**。
+- **增益**（方框里只有一个常数，例如 $\dfrac{b}{m}$、$k$）：信号乘上这个数，它的输出**不是状态**。
+- **积分器**（画成 $\int$ 或 $\dfrac{1}{s}$）：进入方框的信号是输出的导数，**积分器的输出是一个状态**。
+- **一阶方框** $\dfrac{K}{s+a}$（$K$、$a$ 是常数，分母是 $s$ 的一次式，所以叫一阶）：**它的输出也是一个状态**。
+
+> [!example]- 为什么积分器、一阶方框的输出是状态，增益的不是（理解用，考场不写）
+> 状态是知道了此刻的值、再知道以后的输入，就能算出以后的量；要算出以后，就得把过去累积下来的东西记住。
+> 增益的输出只由这一刻的输入算出，不用记住过去；积分器要记住一直累积到现在的值。
+> 一阶方框可以拆成：输入先乘 $K$，进一个积分器，积分器的输出再乘 $a$ 送回去减掉（就是下面的 $\dot{x}=-a\,x+K\,v$）。
 
 一阶方框怎样写成状态方程：把进入方框的信号记作 $v$，输出记作 $x$（它是一个状态变量，不是整列 $\mathbf{x}$）。
 1. 方框的意思是 $X=\dfrac{K}{s+a}V$。
@@ -145,23 +144,26 @@ $$
 $$
 \dot{x}=-a\,x+K\,v
 $$
+
 记成一句话：**状态的导数，等于 $-a$ 乘自己，加上 $K$ 乘进来的信号。**
 
-把这条式子画出来，就是下图中间的画法，和左边的方框是同一个东西：
-![[C-II 一阶方框拆开.png]]
-- 中间：求和点收到两路，$Kv$ 带加号，$a\,x$ 带减号，加起来是 $\dot{x}$；$\dot{x}$ 经过积分器 $\dfrac{1}{s}$ 得到 $x$。
-- 右边是同一张图的另一种画法，叫信号流图：圆点是信号，线旁边写的是乘的系数（$\dfrac{1}{s}$ 也算），进同一个点的几条线相加。
-	中间图里带减号进求和点的 $a\,x$，在这里把负号并进系数，写成 $-a$。
+> [!example]- 把这条式子画成图（理解用，考场不写）
+> 把这条式子画出来，就是下图中间的画法，和左边的方框是同一个东西：
+> ![[C-II 一阶方框拆开.png]]
+> - 中间：求和点收到两路，$Kv$ 带加号，$a\,x$ 带减号，加起来是 $\dot{x}$；$\dot{x}$ 经过积分器 $\dfrac{1}{s}$ 得到 $x$。
+> - 右边是同一张图的另一种画法，叫信号流图：圆点是信号，线旁边写的是乘的系数（$\dfrac{1}{s}$ 也算），进同一个点的几条线相加。
+> 	中间图里带减号进求和点的 $a\,x$，在这里把负号并进系数，写成 $-a$。
 
 进入方框的信号来自求和点时，每一路都带着正负号写进 $v$。
 
-回头看状态空间的两条式子，画成方框图是这样，四个矩阵各管一条路：
-![[C-I 状态空间结构图.png]]
-- $A$（蓝）：现在的状态乘上 $A$，决定状态接下来怎样变。
-- $B$（橙）：输入推动状态。
-- $C$（绿）：状态变成输出。
-- $D$（紫）：输入直接到输出。
-	本篇的题都没有这条路，$D=0$；写全四个矩阵时，$D=0$ 也写上。
+> [!example]- 四个矩阵各管一条路（理解用，考场不写）
+> 回头看状态空间的两条式子，画成方框图是这样，四个矩阵各管一条路：
+> ![[C-I 状态空间结构图.png]]
+> - $A$（蓝）：现在的状态乘上 $A$，决定状态接下来怎样变。
+> - $B$（橙）：输入推动状态。
+> - $C$（绿）：状态变成输出。
+> - $D$（紫）：输入直接到输出。
+> 	本篇的计算题都没有这条路，$D=0$；写全四个矩阵时，$D=0$ 也写上。
 
 ### 2024 卷 Q3(a)：由方框图写状态方程和输出方程（7 分）
 
@@ -184,7 +186,7 @@ $$
 	带着括号减进去，两项的符号就不会写错；展开是 $\dot{x}_2=-\dfrac{k}{m}x_1-\dfrac{b}{m}x_2+\dfrac{1}{m}u$。
 3. 输出：图上输出 $y$ 就是右边积分器的输出，$y=x_1$。
 
-照 2023 卷那题第 4 步的规则填矩阵：第几条方程填 $A$ 的第几行，$x_1$、$x_2$ 的系数依次放第一、二列，$u$ 的系数进 $B$；输出方程的系数进 $C$ 和 $D$。
+填矩阵：第几条方程填 $A$ 的第几行，$x_1$、$x_2$ 的系数依次放第一、二列，$u$ 的系数进 $B$；输出方程的系数进 $C$ 和 $D$。
 - $\dot{x}_1=0\,x_1+1\,x_2+0\,u$：$A$ 的第一行 $0,\ 1$，$B$ 的第一格 0。
 - $\dot{x}_2=-\dfrac{k}{m}x_1-\dfrac{b}{m}x_2+\dfrac{1}{m}u$：$A$ 的第二行 $-\dfrac{k}{m},\ -\dfrac{b}{m}$，$B$ 的第二格 $\dfrac{1}{m}$。
 - $y=1\,x_1+0\,x_2$：$C=\begin{bmatrix}1&0\end{bmatrix}$，$D=0$。
@@ -222,7 +224,7 @@ $$
 
 题目要由方框图写状态方程，点名要**状态矩阵**（state-matrix，$A$）和**输出矩阵**（output matrix，$C$），$B$、$D$ 顺手写上。
 每个一阶方框（$\dfrac{0.5}{s}$ 也算，它是 $a=0$、$K=0.5$ 的一阶方框）的输出是一个状态；三个方框，三个状态，卷面上已经标好 $x_1$、$x_2$、$x_3$。
-逐个方框写，每个方框都用上面"看着方框图写"推出的 $\dot{x}=-a\,x+K\,v$（$\dfrac{K}{s+a}$ 方框，$v$ 是进入方框的信号）。
+逐个方框写：$\dfrac{K}{s+a}$ 方框（$v$ 是进入方框的信号）一律写成 $\dot{x}=-a\,x+K\,v$。
 分母写成 $s+a$ 才读得出 $a$：$s+3$ 是 $a=3$；$s-2$ 是 $a=-2$，所以 $-a=+2$。
 ![[答案 C 2025 卷 Q3a 逐个方框写方程.png]]
 蓝色是正在写的方框，橙色是送进它的信号。
@@ -233,7 +235,6 @@ $$
 | $\dfrac{0.5}{s}$，输出 $x_2$ | $x_1$ | $0$，$0.5$ | $\dot{x}_2=0.5x_1$ |
 | $\dfrac{1}{s-2}$，输出 $x_3$ | $x_1+x_2$ | $+2$，$1$ | $\dot{x}_3=2x_3+x_1+x_2$ |
 
-第三行注意：分母是 $s-2$，$-a=+2$，所以是 $+2x_3$。
 
 输出的求和点收到两路，都是加号：$y=x_2+x_3$。
 
@@ -285,6 +286,8 @@ A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix},\quad B=\begin{bmatrix}1\\0\end{bmatrix
 $$
 有两个 2，来源不同：$A$ 里的 2 来自方框 $\dfrac{1}{s-2}$，$C$ 里的 2 是增益 $k$。
 $k$ 只在输出那一路上，不进任何方框的输入，所以只出现在 $C$ 里、不进 $A$。
+
+**要记住**：增益不产生状态，只有带 $s$ 的方框的输出是状态；$\dfrac{K}{s+a}$ 方框写成 $\dot{x}=-a\,x+K\,v$；只在输出那一路上的增益只进 $C$。
 
 > [!success] 考场答案
 > - **States**: $x_1$ is the **output of $\dfrac{1}{s+3}$** and $x_2$ is the **output of $\dfrac{1}{s-2}$**, as marked in Figure 3b; the gain $k$ adds no state.
@@ -403,6 +406,7 @@ $$
 > (ii) Write down the state equations and the output equation of the system from (i). [3]
 > (iii) Obtain a signal flow diagram corresponding to the phase-variable form from (i). [3]
 
+卷面的 $\underline{x}$ 就是状态那一列 $\mathbf{x}$。
 三问一条线：(i) 把能控标准形**改写成相变量形** → (ii) 由 (i) **写出状态方程和输出方程** → (iii) 照方程**画信号流图**。
 (i) 是关键：两种写法用的是同一组状态，只是编号的方向相反，所以把行、列都倒过来就行。
 
@@ -422,7 +426,7 @@ $$
 - 绿色的第二行是 $\dot{x}_2=x_1$，改名后是 $\dot{x}_2=x_3$，还在第二行，1 从第一列挪到第三列：$0,0,1$。
 - 橙色的第三行是 $\dot{x}_3=x_2$，改名后是 $\dot{x}_1=x_2$，挪到第一行：$0,1,0$。
 
-最容易漏的是 $C$：$\begin{bmatrix}1&4&6\end{bmatrix}$ 要变成 $\begin{bmatrix}6&4&1\end{bmatrix}$。
+$C$ 也跟着列左右倒：$\begin{bmatrix}1&4&6\end{bmatrix}$ 变成 $\begin{bmatrix}6&4&1\end{bmatrix}$。
 题目没有写 $D$，输出方程里没有 $u$，所以 $D=0$。
 结果是：
 $$
@@ -462,18 +466,16 @@ $$
 ![[答案 C 2022 卷 Q2b 信号流图.png]]
 - 第 1 格：从左到右排好节点 $u$、$\dot{x}_3$、$x_3$、$x_2$、$x_1$、$y$。
 	$u$ 到 $\dot{x}_3$ 画增益 1 的支路（$\dot{x}_3$ 的方程里 $u$ 的系数是 1）。
-	$\dot{x}_3$ 积一次是 $x_3$，再积是 $x_2$（因为 $\dot{x}_2=x_3$），再积是 $x_1$（因为 $\dot{x}_1=x_2$），所以三条 $\dfrac{1}{s}$ 连成一串；$\dot{x}_1$、$\dot{x}_2$ 不用另画节点。
+	$\dot{x}_3$ 积一次是 $x_3$，再积是 $x_2$（因为 $\dot{x}_2=x_3$），再积是 $x_1$（因为 $\dot{x}_1=x_2$），所以三条 $\dfrac{1}{s}$ 连成一串。
 - 第 2 格：$\dot{x}_3$ 的方程除了 $u$，还有三项，再画从 $x_3$、$x_2$、$x_1$ 回到 $\dot{x}_3$ 的三条支路，增益依次是 $-6$、$-4$、$-2$。
 	按 $x_1$、$x_2$、$x_3$ 的次序读，就是 $A$ 最后一行的 $-2,-4,-6$（图上蓝字标的 last row of $A$）；图上从左往右是 $x_3$、$x_2$、$x_1$，次序正好反过来。
 - 第 3 格：$y$ 的方程有三项，画从 $x_3$、$x_2$、$x_1$ 到 $y$ 的三条支路，增益依次是 1、4、6；按 $x_1$、$x_2$、$x_3$ 的次序读，就是 $C=\begin{bmatrix}6&4&1\end{bmatrix}$（图上绿字标的 row of $C$）。
 
+**要记住**：能控标准形和相变量形是同一组状态、编号方向相反：$A$ 的行、列都倒过来，$B$ 上下倒，$C$ 左右倒；信号流图是三个 $\dfrac{1}{s}$ 串成一串，$A$ 最后一行的系数画回 $\dot{x}_3$，$C$ 的系数画到 $y$。
+
 > [!success] 考场答案 (iii)
 > (iii) **Signal flow diagram** (to be drawn in the answer):
 > ![[答案 C 2022 卷 Q2b 信号流图 完成.png]]
->
-> - **Integrators**: three $1/s$ branches in a row, $\dot{x}_3\to x_3\to x_2\to x_1$, with the input branch of gain $1$ from $u$ to $\dot{x}_3$.
-> - **Feedback branches into $\dot{x}_3$**: $-6$ from $x_3$, $-4$ from $x_2$ and $-2$ from $x_1$ (the last row of $A$).
-> - **Output branches** into $y$: $1$ from $x_3$, $4$ from $x_2$, $6$ from $x_1$ (the elements of $C$).
 
 ### Tutorial C Q2(a)(b)(c)：PD 控制闭环的相变量形与信号流图
 
@@ -486,10 +488,12 @@ Tutorial C 的 Figure Q2：
 ![[Tutorial C Figure Q2.png]]
 
 三问一条线：(a) **开环、闭环传递函数** → (b) 代数后写成**相变量形的状态空间** → (c) 画**信号流图**。
-(a) 和 [[题目 A 反馈与稳定性]] A7 的 2024 卷 Q1(c) 是同一张图、同一问：PD 控制器 $k_ds+k_p$ 和被控对象串联，单位负反馈，结果直接用：
+(a) 和 [[题目 A 反馈与稳定性]] A7 的 2024 卷 Q1(c) 是同一张图、同一问，做法是：
+- PD 控制器（比例-微分，proportional–derivative）$k_ds+k_p$ 和被控对象（plant，图里的 $\dfrac{s+1}{s^{3}+s^{2}+1}$）串联，相乘；在求和点剪断反馈线，沿这一路相乘就是开环传递函数 $L$：
 $$
 L(s)=\frac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1}
 $$
+- 单位负反馈是 $Y=L\,(R-Y)$，所以闭环传递函数 $T=\dfrac{L}{1+L}$；分子、分母同乘 $s^{3}+s^{2}+1$，再把 $(k_ds+k_p)(s+1)=k_ds^{2}+(k_d+k_p)s+k_p$ 加到分母上：
 $$
 T(s)=\frac{L}{1+L}=\frac{k_ds^{2}+(k_d+k_p)s+k_p}{s^{3}+(1+k_d)s^{2}+(k_d+k_p)s+(1+k_p)}
 $$
@@ -501,7 +505,7 @@ $$
 T(s)=\frac{Y}{R}=\frac{s^{2}+3s+2}{s^{3}+2s^{2}+3s+3}
 $$
 要写过程，办法和 C2 开头写相变量形一样，拆成两级：先过分母，得到中间量 $X_1$；再过分子，得到 $Y$。
-这里的输入是设定值 $R$，它顶替了状态方程里 $u$ 的位置。
+这里的输入是设定值 $R$（希望输出达到的值），它顶替了状态方程里 $u$ 的位置。
 - 分母那一级：$X_1=\dfrac{1}{s^{3}+2s^{2}+3s+3}\,R$，即 $(s^{3}+2s^{2}+3s+3)X_1=R$。
 	零初始条件下乘 $s$ 就是求导，换回时间的函数：$\dddot{x}_1+2\ddot{x}_1+3\dot{x}_1+3x_1=r$。
 - 取相变量 $x_1$，$x_2=\dot{x}_1$，$x_3=\ddot{x}_1$，三条状态方程：
@@ -512,7 +516,6 @@ $$
 $$
 A=\begin{bmatrix}0&1&0\\0&0&1\\-3&-3&-2\end{bmatrix},\quad B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad C=\begin{bmatrix}2&3&1\end{bmatrix},\quad D=0
 $$
-$C$ 从常数项写起，是 $\begin{bmatrix}2&3&1\end{bmatrix}$。
 
 **要记住**：相变量形——分母系数从常数项抄起、全部变号，填 $A$ 最后一行；分子系数从常数项抄起、不变号，填 $C$；能控标准形就是行、列全倒过来。
 
@@ -554,17 +557,15 @@ $C$ 从常数项写起，是 $\begin{bmatrix}2&3&1\end{bmatrix}$。
 >
 > (c) **Signal flow diagram** (to be drawn in the answer):
 > ![[答案 C Tutorial C Q2c 信号流图.png]]
->
-> Three $1/s$ branches in a row, $\dot{x}_3\to x_3\to x_2\to x_1$; an input branch of gain $1$ from $r$ to $\dot{x}_3$; **feedback branches** $-2$, $-3$, $-3$ from $x_3$, $x_2$, $x_1$ into $\dot{x}_3$ (the last row of $A$, which reads $-3$, $-3$, $-2$ from $x_1$ to $x_3$); **output branches** $1$, $3$, $2$ from $x_3$, $x_2$, $x_1$ into $y$ (the elements of $C$).
 
 > 讲义里的详细版：[[C-II 信号流图与标准形#3.2 相变量形|相变量形]]、[[C-II 信号流图与标准形#3.3 能控标准形|能控标准形]]、[[C-II 信号流图与标准形#1.2 由状态方程画信号流图|由状态方程画信号流图]]。
 
 ## C3 由状态空间求传递函数
 
 2023、2024、2025 三份卷都考过，共 20 分。
-题干都给了公式 $G(s)=C(sI-A)^{-1}B+D$，要写的是每一步矩阵运算；公式里的单位矩阵 $I$、逆矩阵（右上角的 $-1$）和公式的来历，下面依次讲。
+题干都给了公式 $G(s)=C(sI-A)^{-1}B+D$，要写的是每一步矩阵运算。
 题干把 $A$、$B$、$C$、$D$、$I$ 依次叫 system matrix（就是 C1 的状态矩阵）、input matrix（输入矩阵）、output matrix（输出矩阵）、feed-forward matrix（前馈矩阵）、identity matrix（单位矩阵）。
-下面依次讲：矩阵怎样相乘，公式从哪里来，二阶矩阵怎样求逆。
+下面依次讲：矩阵怎样相乘，公式从哪里来（单位矩阵 $I$、逆矩阵也在这里讲），二阶矩阵怎样求逆。
 
 ### 矩阵怎样相乘
 
@@ -583,32 +584,36 @@ $$
 
 ### 公式从哪里来
 
-从 C1 的两条式子出发：状态方程 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，输出方程 $y=C\mathbf{x}+Du$。
-零初始条件下做拉普拉斯变换（C1：求导变成乘 $s$，变换以后用大写字母）。
-一列量的变换，就是每一格各自变换；常数乘上去的、几项相加的，可以逐项变换（拉普拉斯变换是线性的）。
-所以 $\mathbf{x}$ 的变换 $\mathbf{X}$ 也是一列，$A$、$B$、$C$、$D$ 是常数，原样留着：
-$$
-s\mathbf{X}=A\mathbf{X}+BU,\qquad Y=C\mathbf{X}+DU
-$$
-由第一条解出 $\mathbf{X}$，分四步：
-1. 移项：$s\mathbf{X}-A\mathbf{X}=BU$。
-2. 想把 $\mathbf{X}$ 提出来写成 $(s-A)\mathbf{X}$，可是 $s$ 是一个数，$A$ 是矩阵，不能相减。
-	**单位矩阵**（identity matrix）$I$ 对角线上是 1，其余是 0；按矩阵乘法，它乘任何一列都不变，$I\mathbf{X}=\mathbf{X}$。
-	例如二阶：$\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}p_1\\p_2\end{bmatrix}=\begin{bmatrix}1\cdot p_1+0\cdot p_2\\0\cdot p_1+1\cdot p_2\end{bmatrix}=\begin{bmatrix}p_1\\p_2\end{bmatrix}$。
-	所以把 $s\mathbf{X}$ 写成 $sI\mathbf{X}$；$sI$ 是每一格都乘 $s$，对角线上是 $s$，和 $A$ 一样大，可以相减。
-3. 现在是 $sI\mathbf{X}-A\mathbf{X}=BU$；两项右边都是 $\mathbf{X}$，矩阵也满足分配律 $P\mathbf{X}-Q\mathbf{X}=(P-Q)\mathbf{X}$，所以可以像数一样提出来：$(sI-A)\,\mathbf{X}=BU$。
-4. 一个方阵 $M$ 的**逆矩阵**（inverse）写作 $M^{-1}$，它和 $M$ 相乘得 $I$，乘在左边、右边都一样：$M^{-1}M=MM^{-1}=I$。
-	两边都从左边乘 $(sI-A)^{-1}$：左边是 $(sI-A)^{-1}(sI-A)\mathbf{X}=I\mathbf{X}=\mathbf{X}$，右边是 $(sI-A)^{-1}BU$，所以 $\mathbf{X}=(sI-A)^{-1}BU$。
-	一定要乘在左边：$\mathbf{X}$ 在 $(sI-A)$ 的右边，逆矩阵从左边乘进来，才能和 $(sI-A)$ 挨在一起相乘得 $I$；矩阵相乘的左右不能交换。
+公式题干都给了，考场上照用；答案开头写一行来历：零初始条件下，状态方程变换成 $s\mathbf{X}=A\mathbf{X}+BU$，解出 $\mathbf{X}=(sI-A)^{-1}BU$，代入 $Y=C\mathbf{X}+DU$。
+其中 $I$ 是**单位矩阵**（identity matrix，对角线上是 1，其余是 0，乘任何一列都不变），$(sI-A)^{-1}$ 是 $sI-A$ 的**逆矩阵**（inverse，和 $sI-A$ 相乘得 $I$），要从左边乘。
 
-再代进第二条：
-$$
-Y=C(sI-A)^{-1}BU+DU=\left[C(sI-A)^{-1}B+D\right]U
-$$
-$(sI-A)^{-1}$ 乘一列 $B$ 还是一列，一行 $C$ 再乘这一列是一个数，所以方括号里是一个数；两边除以 $U$，得到传递函数：
-$$
-G(s)=\frac{Y(s)}{U(s)}=C(sI-A)^{-1}B+D
-$$
+> [!example]- 一步步推出来（理解用，考场不写）
+> 从 C1 的两条式子出发：状态方程 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，输出方程 $y=C\mathbf{x}+Du$。
+> 零初始条件下做拉普拉斯变换（C1：求导变成乘 $s$，变换以后用大写字母）。
+> 一列量的变换，就是每一格各自变换；常数乘上去的、几项相加的，可以逐项变换（拉普拉斯变换是线性的）。
+> 所以 $\mathbf{x}$ 的变换 $\mathbf{X}$ 也是一列，$A$、$B$、$C$、$D$ 是常数，原样留着：
+> $$
+> s\mathbf{X}=A\mathbf{X}+BU,\qquad Y=C\mathbf{X}+DU
+> $$
+> 由第一条解出 $\mathbf{X}$，分四步：
+> 1. 移项：$s\mathbf{X}-A\mathbf{X}=BU$。
+> 2. 想把 $\mathbf{X}$ 提出来写成 $(s-A)\mathbf{X}$，可是 $s$ 是一个数，$A$ 是矩阵，不能相减。
+> 	**单位矩阵**（identity matrix）$I$ 对角线上是 1，其余是 0；按矩阵乘法，它乘任何一列都不变，$I\mathbf{X}=\mathbf{X}$。
+> 	例如二阶：$\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}p_1\\p_2\end{bmatrix}=\begin{bmatrix}1\cdot p_1+0\cdot p_2\\0\cdot p_1+1\cdot p_2\end{bmatrix}=\begin{bmatrix}p_1\\p_2\end{bmatrix}$。
+> 	所以把 $s\mathbf{X}$ 写成 $sI\mathbf{X}$；$sI$ 是每一格都乘 $s$，对角线上是 $s$，和 $A$ 一样大，可以相减。
+> 3. 现在是 $sI\mathbf{X}-A\mathbf{X}=BU$；两项右边都是 $\mathbf{X}$，矩阵也满足分配律 $P\mathbf{X}-Q\mathbf{X}=(P-Q)\mathbf{X}$，所以可以像数一样提出来：$(sI-A)\,\mathbf{X}=BU$。
+> 4. 一个方阵 $M$ 的**逆矩阵**（inverse）写作 $M^{-1}$，它和 $M$ 相乘得 $I$，乘在左边、右边都一样：$M^{-1}M=MM^{-1}=I$。
+> 	两边都从左边乘 $(sI-A)^{-1}$：左边是 $(sI-A)^{-1}(sI-A)\mathbf{X}=I\mathbf{X}=\mathbf{X}$，右边是 $(sI-A)^{-1}BU$，所以 $\mathbf{X}=(sI-A)^{-1}BU$。
+> 	一定要乘在左边：$\mathbf{X}$ 在 $(sI-A)$ 的右边，逆矩阵从左边乘进来，才能和 $(sI-A)$ 挨在一起相乘得 $I$；矩阵相乘的左右不能交换。
+>
+> 再代进第二条：
+> $$
+> Y=C(sI-A)^{-1}BU+DU=\left[C(sI-A)^{-1}B+D\right]U
+> $$
+> $(sI-A)^{-1}$ 乘一列 $B$ 还是一列，一行 $C$ 再乘这一列是一个数，所以方括号里是一个数；两边除以 $U$，得到传递函数：
+> $$
+> G(s)=\frac{Y(s)}{U(s)}=C(sI-A)^{-1}B+D
+> $$
 
 ### 二阶矩阵怎样求逆
 
@@ -735,11 +740,12 @@ $$
 > (c) Starting from the state-space equations obtained in part (b), derive the transfer function for the system.
 > Note, that the transfer function is $C(sI-A)^{-1}B+D$, where A, B, C, D and I are the system, input, output, feed-forward and identity matrices, respectively. [7]
 
-C1 里 (b) 问求出的四个矩阵是：
+题目要从 (b) 的状态方程出发，用题干给的公式 $C(sI-A)^{-1}B+D$ **推出传递函数** $Y(s)/U(s)$，每一步矩阵运算写一行。
+(b) 问在 C1 里做，求出的四个矩阵是：
 $$
 A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
 $$
-还是 2025 卷那题的六步，只是数字换成了字母：
+答案开头先写一行公式的来历（零初始条件下 $s\mathbf{X}=A\mathbf{X}+BU$，解出 $\mathbf{X}=(sI-A)^{-1}BU$，代入 $Y=C\mathbf{X}+DU$），再按六步算，字母当数字用：
 1. **写 $sI-A$。** 逐格相减：$sI-A=\begin{bmatrix}s-0&0-1\\0-\left(-\frac{k}{m}\right)&s-\left(-\frac{b}{m}\right)\end{bmatrix}=\begin{bmatrix}s&-1\\\frac{k}{m}&s+\frac{b}{m}\end{bmatrix}$。
 2. **求行列式。** 左上乘右下，减去右上乘左下：$s\left(s+\dfrac{b}{m}\right)-(-1)\left(\dfrac{k}{m}\right)=s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，又是减去负数变成加。
 3. **写伴随矩阵。** $s$ 和 $s+\dfrac{b}{m}$ 对调，$-1$ 和 $\dfrac{k}{m}$ 变号：$\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$。
@@ -749,11 +755,14 @@ $$
 
 所以 $G(s)=\dfrac{Y(s)}{U(s)}=\dfrac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}$，分子、分母同乘 $m$，得 $\dfrac{1}{ms^{2}+bs+k}$。
 
+**要记住**：六步——$sI-A$ → 行列式（就是分母）→ 伴随矩阵（主对角线对调，另外两个变号）→ 逆矩阵 → 乘 $B$ → 乘 $C$、加 $D$；字母和数字一样算，最后分子、分母同乘 $m$ 整理。
+
 > [!success] 考场答案
 > From part (b), with $x_1=y$ and $x_2=\dot{y}$:
 > $$
 > A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
 > $$
+> With zero initial conditions, $s\mathbf{X}=A\mathbf{X}+BU$ gives $\mathbf{X}=(sI-A)^{-1}BU$, and $Y=C\mathbf{X}+DU$, so $G(s)=C(sI-A)^{-1}B+D$.
 > **Step 1**: form $sI-A$:
 > $$
 > sI-A=\begin{bmatrix}s&0\\0&s\end{bmatrix}-\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}=\begin{bmatrix}s&-1\\[6pt]\dfrac{k}{m}&s+\dfrac{b}{m}\end{bmatrix}
@@ -788,21 +797,14 @@ $$
 > (b) Starting from the state-space equations obtained in part (a), derive the transfer function for the system.
 > Note, that the transfer function is $C(sI-A)^{-1}B+D$, where A, B, C, D and I are the system, input, output, feed-forward and identity matrices, respectively. [8]
 
-C1 里 (a) 问由 Figure 3 求出的四个矩阵，和 2023 卷的一样：
+题目要从 (a) 的状态方程出发（Starting from the state-space equations），用题干给的公式 $C(sI-A)^{-1}B+D$ **推出传递函数**，每一步矩阵运算写一行。
+(a) 问在 C1 里做，由 Figure 3 求出的四个矩阵和 2023 卷 Q3(b) 完全相同：
 $$
 A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
 $$
-所以六步和 2023 卷 Q3(c) 一样：
-1. $sI-A=\begin{bmatrix}s&-1\\\frac{k}{m}&s+\frac{b}{m}\end{bmatrix}$（对角线上是 $s$ 减原来的数，另外两个变号）。
-2. 行列式（左上乘右下，减去右上乘左下）：$s\left(s+\dfrac{b}{m}\right)-(-1)\left(\dfrac{k}{m}\right)=s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$。
-3. 伴随矩阵：$s$ 和 $s+\dfrac{b}{m}$ 对调，$-1$ 和 $\dfrac{k}{m}$ 变号，得 $\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$。
-4. 逆矩阵（伴随矩阵除以行列式）：$(sI-A)^{-1}=\dfrac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$。
-5. 乘 $B$：先放下分母，伴随矩阵乘 $B=\begin{bmatrix}0\\\frac{1}{m}\end{bmatrix}$，得 $\begin{bmatrix}\left(s+\frac{b}{m}\right)\times0+1\times\frac{1}{m}\\-\frac{k}{m}\times0+s\times\frac{1}{m}\end{bmatrix}=\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}$。
-6. 乘 $C$，加 $D$：$\begin{bmatrix}1&0\end{bmatrix}$ 乘这一列，得 $1\times\dfrac{1}{m}+0\times\dfrac{s}{m}=\dfrac{1}{m}$；$D=0$。
-	把放下的分母放回来，$G(s)=\dfrac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}$；分子、分母同乘 $m$，得 $\dfrac{1}{ms^{2}+bs+k}$。
+所以答案和 2023 卷 Q3(c) 一样写：开头一行公式的来历，再写六步，每步的结果也相同（行列式 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，乘 $B$ 得 $\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}$，乘 $C$ 得 $\dfrac{1}{m}$），最后 $G(s)=\dfrac{1}{ms^{2}+bs+k}$。
 
-题目要由 (a) 的状态方程**求传递函数**，和 2023 卷 Q3(c) 同一问；答案开头多写一行公式的来历（由 $s\mathbf{X}=A\mathbf{X}+BU$ 解出 $\mathbf{X}=(sI-A)^{-1}BU$，代入 $Y=C\mathbf{X}+DU$），把推导写全。
-题干写着 Starting from the state-space equations，必须走公式，不能沿方框图直接推。
+**要记住**：同一种质量-弹簧-阻尼系统，不管由运动方程还是由方框图写出状态方程，矩阵都一样，传递函数都是 $\dfrac{1}{ms^{2}+bs+k}$。
 
 > [!success] 考场答案
 > From part (a):
@@ -845,27 +847,20 @@ Tutorial C 和课件各有一道完整的计算题。
 
 ### 极点决定响应
 
-**极点**（pole）是让传递函数分母等于零的 $s$，**零点**（zero）是让分子等于零的 $s$。
-$s$ 可以是复数 $\sigma+j\omega$（$j^{2}=-1$），所以极点也可以是复数。
-极点画在 $s$ 平面上：横轴是实部，纵轴是虚部；纵轴也叫虚轴。
-
-每个极点 $p$ 在输出里对应一项 $e^{pt}$（拆成部分分式，$\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，题目 A 的 A4），所以极点的位置决定了响应（输入变化以后输出的样子）：
-- $p=\sigma+j\omega$ 时，$e^{pt}=e^{\sigma t}(\cos\omega t+j\sin\omega t)$：大小只由实部 $\sigma$ 决定，虚部 $\omega$ 带来正弦、余弦，也就是振荡。
-- 实部是负的，这一项越来越小；实部越负，也就是离虚轴越远，衰减得越快。
-- 实部是正的，这一项越来越大，输出停不下来，系统**不稳定**。
-- 实部是零（极点正好在虚轴上），这一项不衰减。
-	**稳定**指不加输入时，响应里每一项最后都衰减到零（题目 A 的 A4）。
-	所以稳定要求极点都在虚轴左边（左半平面）。
-- 有虚部，这一项会振荡；传递函数的系数都是实数，所以复数极点总是共轭成对（$\sigma\pm j\omega$）。
-	衰减快慢看实部的大小 $\lvert\sigma\rvert$，振荡快慢看虚部 $\omega$：$\omega$ 比 $\lvert\sigma\rvert$ 大得越多，衰减掉之前振荡的次数越多，冲过终值也越多（题目 A 的 A4）。
+**极点**（pole）是让传递函数分母等于零的 $s$，**零点**（zero）是让分子等于零的 $s$；极点可以是复数 $\sigma+j\omega$（$j^{2}=-1$），画在 $s$ 平面上：横轴是实部，纵轴是虚部，纵轴也叫虚轴。
+每个极点 $p$ 在输出里对应一项 $e^{pt}$（题目 A 的 A4），所以：
+- 实部是负的，这一项越来越小；离虚轴越远，衰减得越快。
+- 极点都在虚轴左边（左半平面），系统才**稳定**；实部为正的那一项越来越大，不稳定。
+- 有虚部就振荡，复数极点共轭成对（$\sigma\pm j\omega$）：衰减快慢看实部的大小 $\lvert\sigma\rvert$，振荡快慢看虚部 $\omega$；$\omega$ 比 $\lvert\sigma\rvert$ 大得越多，冲过终值（输出最后停住的值）越多。
 
 把输出或状态送回输入端，和设定值（希望输出达到的值，记作 $r$）比较，叫**反馈**；接了反馈以后的整个系统叫**闭环**，它的极点叫**闭环极点**。
-控制器是根据比较的结果算出控制信号 $u$ 的部分；设计控制器的一个基本办法，是把闭环极点放到想要的位置，这叫**极点配置**（pole placement）。
+把闭环极点放到想要的位置，叫**极点配置**（pole placement）。
 
-只把输出 $y$ 送回来（$u=k(r-y)$），只有一个增益 $k$ 可以调。
-闭环传递函数是 $\dfrac{kG}{1+kG}$（题目 A 的 A7）；$G$ 写成 $\dfrac{N}{M}$（分子、分母都是 $s$ 的多项式），闭环的分母是 $M+kN$。
-$k$ 一变，分母的好几个系数一起变，所有闭环极点都跟着移动：$k$ 从 0 变大时，各个闭环极点沿一组固定的曲线走（这组曲线叫根轨迹，题目 A 的 A10）。
-一个数只能挑曲线上的一处，不能把好几个极点分别放到想要的位置。
+> [!example]- 只送回输出为什么不够（理解用，考场不写）
+> 只把输出 $y$ 送回来（$u=k(r-y)$），只有一个增益 $k$ 可以调。
+> 闭环传递函数是 $\dfrac{kG}{1+kG}$（题目 A 的 A7）；$G$ 写成 $\dfrac{N}{M}$，闭环的分母是 $M+kN$。
+> $k$ 一变，分母的好几个系数一起变，所有闭环极点都跟着移动：$k$ 从 0 变大时，各个闭环极点沿一组固定的曲线走（根轨迹，题目 A 的 A10）。
+> 一个数只能挑曲线上的一处，不能把好几个极点分别放到想要的位置。
 
 ### 把每个状态都送回输入端
 
@@ -886,9 +881,7 @@ $B(K\mathbf{x})$ 可以先算 $BK$ 再乘 $\mathbf{x}$（连乘先乘哪两个�
 $BK$ 是一列乘一行，得到一个方阵：第 $i$ 行第 $j$ 格是 $B$ 的第 $i$ 个数乘 $K$ 的第 $j$ 个数。
 例如三阶、$B=\begin{bmatrix}0\\0\\1\end{bmatrix}$ 时，$BK=\begin{bmatrix}0&0&0\\0&0&0\\k_1&k_2&k_3\end{bmatrix}$，只有最后一行不是零。
 
-C3 的传递函数是 $G(s)=C(sI-A)^{-1}B+D$，逆矩阵是伴随矩阵除以行列式，所以分母是 $\det(sI-A)$，极点是 $\det(sI-A)=0$ 的根。
-	有时伴随矩阵乘上 $B$、$C$ 以后，分子和 $\det(sI-A)$ 会约掉一个因子，约掉的根就不出现在传递函数里，从传递函数上看不见它。
-	下面说的极点，都指 $\det(sI-A)=0$ 的根；没有约掉时，它们就是传递函数的极点。
+C3 的传递函数 $G(s)=C(sI-A)^{-1}B+D$ 的分母是 $\det(sI-A)$，极点是 $\det(sI-A)=0$ 的根（分子和分母约掉因子时，约掉的根在传递函数里看不见）。
 现在 $A$ 换成了 $A-BK$，$sI-(A-BK)=sI-A+BK$，所以闭环极点是 $\det(sI-A+BK)=0$ 的根，这些根也叫 $A-BK$ 的**特征值**（eigenvalue）。
 $\det(sI-A+BK)$ 叫闭环的**特征多项式**（characteristic polynomial），令它等于零叫**特征方程**（characteristic equation）。
 系统有 $n$ 个状态，这个行列式是 $s$ 的 $n$ 次多项式，有 $n$ 个根，就是 $n$ 个闭环极点。
@@ -943,25 +936,28 @@ $n$ 阶也一样：特征多项式是 $s^{n}+(a_{n-1}+k_n)s^{n-1}+\dots+(a_1+k_2
 三阶以上的系统，如果其余的极点离虚轴远得多，或者紧挨着零点、被零点抵消，响应主要由离虚轴最近的一对极点决定。
 所以想要的极点先照二阶系统的公式定这一对。
 没有零点的二阶系统，分母统一写成 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$：$\zeta$ 叫阻尼比，$\omega_n$ 叫自然频率，单位 rad/s（弧度每秒）。
-$\zeta<1$ 时，由求根公式，两个根是：
-$$
-\begin{aligned}
-s&=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=\frac{-2\zeta\omega_n\pm\sqrt{4\omega_n^{2}(\zeta^{2}-1)}}{2}\\
-&=\frac{-2\zeta\omega_n\pm2\omega_n\sqrt{\zeta^{2}-1}}{2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}
-\end{aligned}
-$$
-最后一步：$\zeta<1$ 时 $\zeta^{2}-1$ 是负数，$\sqrt{\zeta^{2}-1}=j\sqrt{1-\zeta^{2}}$。
-由这对根看两个参数的意思：
-- $\zeta=0$ 时根是 $\pm j\omega_n$，只振荡、不衰减，振荡的角频率就是 $\omega_n$。
-- 虚部和实部的大小之比是 $\dfrac{\sqrt{1-\zeta^{2}}}{\zeta}$，$\zeta$ 越大，这个比越小，衰减掉之前振荡得越少，越不振荡。
+$\zeta<1$ 时，两个根是 $s=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}$；$\zeta$ 越大越不振荡。
+
+> [!example]- 两个根怎样求，两个参数各管什么（理解用，考场不写）
+> $\zeta<1$ 时，由求根公式，两个根是：
+> $$
+> \begin{aligned}
+> s&=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=\frac{-2\zeta\omega_n\pm\sqrt{4\omega_n^{2}(\zeta^{2}-1)}}{2}\\
+> &=\frac{-2\zeta\omega_n\pm2\omega_n\sqrt{\zeta^{2}-1}}{2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}
+> \end{aligned}
+> $$
+> 最后一步：$\zeta<1$ 时 $\zeta^{2}-1$ 是负数，$\sqrt{\zeta^{2}-1}=j\sqrt{1-\zeta^{2}}$。
+> 由这对根看两个参数的意思：
+> - $\zeta=0$ 时根是 $\pm j\omega_n$，只振荡、不衰减，振荡的角频率就是 $\omega_n$。
+> - 虚部和实部的大小之比是 $\dfrac{\sqrt{1-\zeta^{2}}}{\zeta}$，$\zeta$ 越大，这个比越小，衰减掉之前振荡得越少，越不振荡。
 
 超调和调节时间各对应一条公式，题目常把反过来用的形式直接给出：
 - 超调写成小数 $OS$（例如 10 % 写成 0.1）：$\zeta=\dfrac{-\ln OS}{\sqrt{\pi^{2}+\ln^{2}OS}}$。
-	它是题目 A 的 A4 的超调公式 $OS=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$ 反过来解出 $\zeta$。
-- 调节时间：$\omega_n=\dfrac{4}{\zeta T_s}$。
-	振荡那一项的振幅按 $e^{-\zeta\omega_nt}$ 衰减，$e^{-4}\approx0.018$，所以 $t=\dfrac{4}{\zeta\omega_n}$ 时降到 2 % 附近，取 $T_s\approx\dfrac{4}{\zeta\omega_n}$（近似公式）。
+- 调节时间：$\omega_n=\dfrac{4}{\zeta T_s}$（近似公式）。
 
-> [!example]- 由超调公式反解 ζ
+> [!example]- 两条公式怎样来（理解用，考场不写）
+> 调节时间：振荡那一项的振幅按 $e^{-\zeta\omega_nt}$ 衰减，$e^{-4}\approx0.018$，所以 $t=\dfrac{4}{\zeta\omega_n}$ 时降到 2 % 附近，取 $T_s\approx\dfrac{4}{\zeta\omega_n}$。
+> 超调：由题目 A 的 A4 的超调公式反解。
 > $OS=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$ 两边取对数再平方：$\ln^{2}OS=\dfrac{\pi^{2}\zeta^{2}}{1-\zeta^{2}}$；去分母、提出 $\zeta^{2}$：$\ln^{2}OS=\zeta^{2}(\pi^{2}+\ln^{2}OS)$。
 > 开方；$\ln OS$ 是负数，取 $\zeta=\dfrac{-\ln OS}{\sqrt{\pi^{2}+\ln^{2}OS}}$，保证 $\zeta$ 为正。
 
@@ -980,10 +976,10 @@ $$
 
 题目要**用图说明**（appropriate diagram）**状态空间里配置闭环极点的一般做法**（general design approach）：一张图，加上步骤。
 图上要有四样东西：参考输入 $r$；被控对象里的 $A$、$B$、$C$ 和积分器；从状态 $\mathbf{x}$ 引出的反馈线；增益 $K$。
-反馈线要从 $\mathbf{x}$ 引出，从 $y$ 引出就不是状态反馈了。
+反馈线从状态 $\mathbf{x}$ 引出，每个状态各乘一个增益。
 ![[答案 C 2022 卷 Q2a 状态反馈结构图.png]]
 
-步骤按上面"增益怎样求"那一小节的做法，分五步写：
+步骤分五步写：
 1. 把被控对象写成相变量形。
 2. 每个状态（相变量）乘一个增益，送回输入端：$u=r-K\mathbf{x}$。
 3. 写出闭环的特征方程 $\det(sI-A+BK)=0$，即 $s^{n}+(a_{n-1}+k_n)s^{n-1}+\dots+(a_0+k_1)=0$。
@@ -992,11 +988,12 @@ $$
 
 最后补一句前提：系统要**能控**，也就是输入能把每一个状态变量都推到想要的值；否则有的极点 $K$ 改不了。
 
+**要记住**：图上四样——$r$、对象（$A$、$B$、$C$ 和积分器）、从 $\mathbf{x}$ 引出的反馈线、增益 $K$；步骤五步：相变量形 → $u=r-K\mathbf{x}$ → 闭环特征方程 $\det(sI-A+BK)=0$ → 由要求定极点、乘开 → 对系数 $k_{i+1}=d_i-a_i$；前提是能控。
+
 > [!success] 考场答案
 > **Diagram** (state feedback around the plant; the feedback is taken from the states $\mathbf{x}$, not from $y$):
 > ![[答案 C 2022 卷 Q2a 状态反馈结构图.png]]
 >
-> The design steps:
 > - **State feedback**: **every state variable is fed back to the input through its own gain**, $u=r-K\mathbf{x}$ with $K=[k_1\ k_2\ \cdots\ k_n]$.
 > - **Closed loop**: substituting $u$ into $\dot{\mathbf{x}}=A\mathbf{x}+Bu$ gives $\dot{\mathbf{x}}=(A-BK)\mathbf{x}+Br$, so the closed-loop poles are the **eigenvalues of $A-BK$**.
 > - **Design steps**:
@@ -1025,7 +1022,7 @@ $$
 > iv) Hence estimate the gain values for the design. [2]
 
 四问就是"增益怎样求"那几步拆开问：(i) 每个状态都反馈以后的**特征多项式** → (ii) 由超调、调节时间定**主导极点** → (iii) 放第三个极点、乘开得**想要的特征方程** → (iv) 两边对系数求**增益**。
-(ii) 公式题目给了，要写计算过程，中间结果多留几位。
+(ii) 公式题目给了，要写计算过程。
 
 **(i) 加状态反馈以后的特征多项式**
 
@@ -1129,9 +1126,9 @@ $$
 > - Desired pole locations are selected from the performance requirements
 > - Assume one of the pole to be −5.1 along with the open loop poles
 
-题目要**状态反馈的增益** $K$，照 2022 卷 Q2(a) 列的五步做；和 Tutorial 那道题比，只有两处不一样：
+题目要**状态反馈的增益** $K$，按极点配置的五步做；和 Tutorial C Q1(a) 比，只有两处不一样：
 - 分母 $s(s+1)(s+4)$ 没有常数项，$a_0=0$，所以 $k_1$ 就等于想要的常数项。
-- 第三个极点题目指定为 $-5.1$，不是放远：零点是 $20(s+5)=0$ 的根 $-5$，$-5.1$ 紧挨着它，两者抵消。
+- 第三个极点题目指定为 $-5.1$，不是放远：零点是 $20(s+5)=0$ 的根 $-5$，$-5.1$ 紧挨着它，两者几乎抵消。
 
 逐步算：
 1. **写相变量形。** 分母 $s(s+1)(s+4)=s(s^{2}+5s+4)=s^{3}+5s^{2}+4s$，$a_2=5$，$a_1=4$，$a_0=0$；分子 $20(s+5)=20s+100$。
@@ -1144,6 +1141,8 @@ $$
 	因子是 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$：$2\times0.6\times9=10.8$，$9^{2}=81$，所以是 $s^{2}+10.8s+81$。
 4. **乘开。** 再乘 $(s+5.1)$：$s^{3}+10.8s^{2}+81s+5.1s^{2}+55.08s+413.1=s^{3}+15.9s^{2}+136.08s+413.1$。
 5. **对系数。** $k_3=15.9-5=10.9$，$k_2=136.08-4=132.08$，$k_1=413.1-0=413.1$。
+
+**要记住**：分母没有常数项时 $a_0=0$，$k_1$ 就等于想要的常数项；第三个极点题目指定在零点旁边，是为了和零点几乎抵消，响应仍像二阶。
 
 > [!example]- 闭环的阶跃响应（理解用，考场不写）
 > ![[答案 C 无人机降落 极点与阶跃响应.png]]
@@ -1191,7 +1190,7 @@ Tutorial C 还问过状态空间设计的完整过程。
 模型和真实系统（被控对象本身）收到同样的输入 $u$，同时运行；模型里的状态随时读得到，写作 $\hat{\mathbf{x}}$，叫估计值。
 
 真实的初始状态不知道，模型只能从猜的值出发，一开始就会错。
-所以还要比较两边的输出：$y$ 是真的；$\hat{y}=C\hat{\mathbf{x}}$ 是模型算的（C5 的题 $D$ 都是 0）。
+所以还要比较两边的输出：$y$ 是真的；$\hat{y}=C\hat{\mathbf{x}}$ 是模型算的（这里取 $D=0$，计算题都是这样）。
 两者的差 $y-\hat{y}$ 乘增益 $L$，送回模型去调整 $\hat{\mathbf{x}}$；这里的 $L$ 是一列增益，和 C2 里开环传递函数 $L(s)$ 不是一回事：
 ![[C-III 观测器 3 加上 L.png]]
 绿框是真实系统（plant）；紫框里是一份同样的模型（$B$、积分器、$A$、$C$），再加上红线这一路纠正。
@@ -1204,56 +1203,64 @@ $y-\hat{y}$ 是一个数，要加到 $n$ 个状态的导数上，所以 $L=\begi
 
 ### 误差为什么会消失
 
-**估计误差**是 $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$，也是一列；这里粗体的 $\mathbf{e}$ 是估计误差，不是 C2 里的 $e=r-y$，也不是指数的底。
-它的导数是 $\dot{\mathbf{e}}=\dot{\mathbf{x}}-\dot{\hat{\mathbf{x}}}$。
-真实系统是 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，观测器是 $\dot{\hat{\mathbf{x}}}=A\hat{\mathbf{x}}+Bu+L(y-\hat{y})$，两条方程相减，$Bu$ 抵消：
+**估计误差**是 $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$，也是一列（粗体的 $\mathbf{e}$ 是估计误差，不是指数的底 $e$）。
+真实系统和观测器的方程相减，得到误差满足
 $$
-\dot{\mathbf{e}}=A\mathbf{x}-A\hat{\mathbf{x}}-L(y-\hat{y})=A(\mathbf{x}-\hat{\mathbf{x}})-L(y-\hat{y})=A\mathbf{e}-L(y-\hat{y})
+\dot{\mathbf{e}}=(A-LC)\,\mathbf{e}
 $$
-输出的差是 $y-\hat{y}=C\mathbf{x}-C\hat{\mathbf{x}}=C\mathbf{e}$，代进去：
-$$
-\dot{\mathbf{e}}=A\mathbf{e}-LC\,\mathbf{e}=(A-LC)\,\mathbf{e}
-$$
-$LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相减。
-这条方程没有输入，样子和 C4 里去掉 $r$ 的 $\dot{\mathbf{x}}=(A-BK)\mathbf{x}$ 一样，$A-LC$ 顶替了 $A-BK$。
-误差怎样变，照 C3 的办法算：
-- 变换：$s\mathbf{E}-\mathbf{e}(0)=(A-LC)\mathbf{E}$，这里 $\mathbf{e}(0)$ 是开始时的误差。
-	初始值不为零，求导变成"乘 $s$ 再减初始值"：题目 B 的 B1 用分部积分推过，$\dot{y}$ 的变换是 $sY(s)-y(0)$。
-- 移项：$s\mathbf{E}-(A-LC)\mathbf{E}=\mathbf{e}(0)$；把 $s\mathbf{E}$ 写成 $sI\mathbf{E}$，提出 $\mathbf{E}$：$\left[sI-(A-LC)\right]\mathbf{E}=\mathbf{e}(0)$。
-	两边左乘逆矩阵，$\mathbf{E}=\left[sI-(A-LC)\right]^{-1}\mathbf{e}(0)$，逆矩阵的分母是 $\det(sI-A+LC)$。
-- 所以误差里的每一项是 $e^{pt}$（重根时还有 $t\,e^{pt}$），$p$ 是 $\det(sI-A+LC)=0$ 的根（C4：每个极点对应一项 $e^{pt}$）。
+这条方程没有输入；误差里的每一项是 $e^{pt}$，$p$ 是 $\det(sI-A+LC)=0$ 的根。
+
+> [!example]- 这条误差方程怎样推出来（理解用，考场不写）
+> **估计误差**是 $\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}$，也是一列；这里粗体的 $\mathbf{e}$ 是估计误差，不是指数的底 $e$。
+> 它的导数是 $\dot{\mathbf{e}}=\dot{\mathbf{x}}-\dot{\hat{\mathbf{x}}}$。
+> 真实系统是 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，观测器是 $\dot{\hat{\mathbf{x}}}=A\hat{\mathbf{x}}+Bu+L(y-\hat{y})$，两条方程相减，$Bu$ 抵消：
+> $$
+> \dot{\mathbf{e}}=A\mathbf{x}-A\hat{\mathbf{x}}-L(y-\hat{y})=A(\mathbf{x}-\hat{\mathbf{x}})-L(y-\hat{y})=A\mathbf{e}-L(y-\hat{y})
+> $$
+> 输出的差是 $y-\hat{y}=C\mathbf{x}-C\hat{\mathbf{x}}=C\mathbf{e}$，代进去：
+> $$
+> \dot{\mathbf{e}}=A\mathbf{e}-LC\,\mathbf{e}=(A-LC)\,\mathbf{e}
+> $$
+> $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相减。
+> 这条方程没有输入，样子和 C4 里去掉 $r$ 的 $\dot{\mathbf{x}}=(A-BK)\mathbf{x}$ 一样，$A-LC$ 顶替了 $A-BK$。
+> 误差怎样变，照 C3 的办法算：
+> - 变换：$s\mathbf{E}-\mathbf{e}(0)=(A-LC)\mathbf{E}$，这里 $\mathbf{e}(0)$ 是开始时的误差。
+> 	初始值不为零，求导变成"乘 $s$ 再减初始值"：题目 B 的 B1 用分部积分推过，$\dot{y}$ 的变换是 $sY(s)-y(0)$。
+> - 移项：$s\mathbf{E}-(A-LC)\mathbf{E}=\mathbf{e}(0)$；把 $s\mathbf{E}$ 写成 $sI\mathbf{E}$，提出 $\mathbf{E}$：$\left[sI-(A-LC)\right]\mathbf{E}=\mathbf{e}(0)$。
+> 	两边左乘逆矩阵，$\mathbf{E}=\left[sI-(A-LC)\right]^{-1}\mathbf{e}(0)$，逆矩阵的分母是 $\det(sI-A+LC)$。
+> - 所以误差里的每一项是 $e^{pt}$（重根时还有 $t\,e^{pt}$），$p$ 是 $\det(sI-A+LC)=0$ 的根（C4：每个极点对应一项 $e^{pt}$）。
 
 这些根叫 $A-LC$ 的特征值，也叫**观测器极点**。
 它们都在左半平面（实部为负）时，每一项都衰减到零，误差就自己变成零，和输入 $u$ 无关。
 所以设计观测器，就是选 $L$，让 $\det(sI-A+LC)=0$ 的根落在左半平面里想要的位置。
 
-### 例：轨道上的小车
+### 观测器极点放多快
 
-用一个例子算一次 $L$。
-一辆 1 kg 的小车，推力是 $u$，摩擦力是速度的 0.5 倍；状态是位置 $x_1$、速度 $x_2$。
-牛顿第二定律：$1\times\dot{x}_2=u-0.5x_2$；再加上 $\dot{x}_1=x_2$。
-只有位置能测到，$y=x_1$。
-把两个观测器极点都放在 $-5$，求 $L$：
-1. 写矩阵：两条方程排成 $\dot{x}_1=0\,x_1+1\,x_2+0\,u$、$\dot{x}_2=0\,x_1-0.5x_2+1\,u$，所以 $A=\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，$C=\begin{bmatrix}1&0\end{bmatrix}$，$L=\begin{bmatrix}l_1\\l_2\end{bmatrix}$。
-2. $sI-A=\begin{bmatrix}s&-1\\0&s+0.5\end{bmatrix}$。
-	$LC=\begin{bmatrix}l_1\\l_2\end{bmatrix}\begin{bmatrix}1&0\end{bmatrix}=\begin{bmatrix}l_1&0\\l_2&0\end{bmatrix}$（第 $i$ 行第 $j$ 格是 $l_i$ 乘 $C$ 的第 $j$ 个数）。
-	两者相加：$sI-A+LC=\begin{bmatrix}s+l_1&-1\\l_2&s+0.5\end{bmatrix}$。
-3. 行列式（左上乘右下，减去右上乘左下）：$(s+l_1)(s+0.5)-(-1)\times l_2=s^{2}+0.5s+l_1s+0.5l_1+l_2=s^{2}+(l_1+0.5)\,s+(0.5l_1+l_2)$。
-4. 想要的多项式：$(s+5)^{2}=s^{2}+10s+25$。
-5. 对系数：$l_1+0.5=10$，$l_1=9.5$；$0.5l_1+l_2=25$，$l_2=25-0.5\times9.5=20.25$。
-
-用这组 $L=\begin{bmatrix}9.5\\20.25\end{bmatrix}$ 试一次：小车从 2 m 处以 1 m/s 出发，模型从零开始猜；推力 $u$ 是一段事先给定、随时间变化的力，真实小车和模型用同一个 $u$。
-黑线是真值，紫色虚线是估计值；上排是位置，下排是速度；左边不加 $L$，右边加 $L$：
-![[C-III 估计值追上真值.png]]
-左边没有 $L$，模型自己跑，位置一直差几米，对不上；右边有 $L$，1.5 s 以内两条线就重合了。
-
-**观测器极点放多快。**
 装了观测器以后，控制器（状态反馈）用的是估计值 $\hat{\mathbf{x}}$，估计值要先准。
 所以观测器极点一般比控制器的极点（C4 的 $A-BK$ 的特征值）快 5～10 倍，也就是离虚轴的距离是控制器极点的 5～10 倍；这是经验上的取法。
 再快就不好了：极点越远，$L$ 越大，$y$ 里的测量噪声也乘上 $L$，估计值跟着抖。
 
+> [!example]- 例子：给轨道上的小车算一次 L（理解用，考场不写）
+> 用一个例子算一次 $L$。
+> 一辆 1 kg 的小车，推力是 $u$，摩擦力是速度的 0.5 倍；状态是位置 $x_1$、速度 $x_2$。
+> 牛顿第二定律：$1\times\dot{x}_2=u-0.5x_2$；再加上 $\dot{x}_1=x_2$。
+> 只有位置能测到，$y=x_1$。
+> 把两个观测器极点都放在 $-5$，求 $L$：
+> 1. 写矩阵：两条方程排成 $\dot{x}_1=0\,x_1+1\,x_2+0\,u$、$\dot{x}_2=0\,x_1-0.5x_2+1\,u$，所以 $A=\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，$C=\begin{bmatrix}1&0\end{bmatrix}$，$L=\begin{bmatrix}l_1\\l_2\end{bmatrix}$。
+> 2. $sI-A=\begin{bmatrix}s&-1\\0&s+0.5\end{bmatrix}$。
+> 	$LC=\begin{bmatrix}l_1\\l_2\end{bmatrix}\begin{bmatrix}1&0\end{bmatrix}=\begin{bmatrix}l_1&0\\l_2&0\end{bmatrix}$（第 $i$ 行第 $j$ 格是 $l_i$ 乘 $C$ 的第 $j$ 个数）。
+> 	两者相加：$sI-A+LC=\begin{bmatrix}s+l_1&-1\\l_2&s+0.5\end{bmatrix}$。
+> 3. 行列式（左上乘右下，减去右上乘左下）：$(s+l_1)(s+0.5)-(-1)\times l_2=s^{2}+0.5s+l_1s+0.5l_1+l_2=s^{2}+(l_1+0.5)\,s+(0.5l_1+l_2)$。
+> 4. 想要的多项式：$(s+5)^{2}=s^{2}+10s+25$。
+> 5. 对系数：$l_1+0.5=10$，$l_1=9.5$；$0.5l_1+l_2=25$，$l_2=25-0.5\times9.5=20.25$。
+>
+> 用这组 $L=\begin{bmatrix}9.5\\20.25\end{bmatrix}$ 试一次：小车从 2 m 处以 1 m/s 出发，模型从零开始猜；推力 $u$ 是一段事先给定、随时间变化的力，真实小车和模型用同一个 $u$。
+> 黑线是真值，紫色虚线是估计值；上排是位置，下排是速度；左边不加 $L$，右边加 $L$：
+> ![[C-III 估计值追上真值.png]]
+> 左边没有 $L$，模型自己跑，位置一直差几米，对不上；右边有 $L$，1.5 s 以内两条线就重合了。
+
 > [!example]- 极点放得太远，L 有多大
-> 小车的特征多项式是 $s^{2}+(l_1+0.5)\,s+(0.5l_1+l_2)$；把两个极点放到 $-60$：$(s+60)^{2}=s^{2}+120s+3600$，对系数得 $l_1=119.5$，$l_2=3600-0.5\times119.5=3540.25$，比极点放在 $-5$ 时大一百多倍。
+> 小车的特征多项式是 $s^{2}+(l_1+0.5)\,s+(0.5l_1+l_2)$；把两个极点放到 $-60$：$(s+60)^{2}=s^{2}+120s+3600$，对系数得 $l_1=119.5$，$l_2=3600-0.5\times119.5=3540.25$；极点放在 $-5$ 时是 $l_1=9.5$、$l_2=20.25$，$l_1$ 大了约 12.6 倍，$l_2$ 大了约 175 倍。
 > 位置读数里混进幅值 1 cm 的快速抖动，计算机算出最坏时速度估计值跟着抖约 0.3 m/s；极点在 $-5$ 时只抖约 0.02 m/s。
 
 ### 可观测性
@@ -1266,18 +1273,21 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 能，就是可观测的。
 	知道了初始状态和输入，状态方程就能推出以后每一刻的状态，所以只问初始状态。
 
-检验的办法：未知数是 $\mathbf{x}$ 的 $n$ 个数，要 $n$ 条方程才解得出；$y$ 只给一条，就再求导，每求一次导多一条。
-1. $y=C\mathbf{x}$ 是一条方程。
-2. 求一次导：$\dot{y}=C\dot{\mathbf{x}}=C(A\mathbf{x}+Bu)=CA\mathbf{x}+CBu$；$u$ 是已知的，移到左边，$\mathbf{x}$ 的系数是 $CA$。
-3. 再求一次导：$\ddot{y}=CA\dot{\mathbf{x}}+CB\dot{u}=CA(A\mathbf{x}+Bu)+CB\dot{u}=CA^{2}\mathbf{x}+CABu+CB\dot{u}$（$A^{2}$ 是 $A$ 乘 $A$）；$u$ 和它的导数已知，移到左边，$\mathbf{x}$ 的系数是 $CA^{2}$。
-	一直求到 $CA^{n-1}$，共 $n$ 条方程，正好够 $n$ 个未知数；再往下求导得到的行，能由前面 $n$ 行各乘一个系数再相加得到，不会多出新信息（线性代数可以证明，考试直接用）。
-4. 要解出 $n$ 个状态变量，这 $n$ 条方程要互相独立（没有一条能由别的几条各乘一个系数再相加得到）。
-	把 $C$、$CA$、…、$CA^{n-1}$ 一行一行叠成**可观测性矩阵**，互相独立的行数叫它的秩（rank）；秩等于 $n$，叫满秩（full rank），就可观测。
-	二阶时，可观测性矩阵是 $2\times2$：两行互相独立（一行不是另一行的倍数），就是它的行列式不为零；反过来，行列式是零，两行就成倍数。
+检验的办法：把 $C$、$CA$、…、$CA^{n-1}$ 一行一行叠成**可观测性矩阵**，它满秩（full rank，互相独立的行数等于状态个数 $n$）就可观测；二阶时就是这个 $2\times2$ 矩阵的行列式不为零。
 
-用小车试：$A=\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，一行乘矩阵，是这一行分别去乘矩阵的每一列。
-- 只测位置，$C=\begin{bmatrix}1&0\end{bmatrix}$：$CA=\begin{bmatrix}1\times0+0\times0&1\times1+0\times(-0.5)\end{bmatrix}=\begin{bmatrix}0&1\end{bmatrix}$；叠起来是 $\begin{bmatrix}1&0\\0&1\end{bmatrix}$，行列式是 1，可观测。
-- 只测速度，$C=\begin{bmatrix}0&1\end{bmatrix}$：$CA=\begin{bmatrix}0\times0+1\times0&0\times1+1\times(-0.5)\end{bmatrix}=\begin{bmatrix}0&-0.5\end{bmatrix}$；叠起来是 $\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，行列式是 $0\times(-0.5)-1\times0=0$，不可观测。
+> [!example]- 检验办法怎样来，用小车试一次（理解用，考场不写）
+> 检验的办法：未知数是 $\mathbf{x}$ 的 $n$ 个数，要 $n$ 条方程才解得出；$y$ 只给一条，就再求导，每求一次导多一条。
+> 1. $y=C\mathbf{x}$ 是一条方程。
+> 2. 求一次导：$\dot{y}=C\dot{\mathbf{x}}=C(A\mathbf{x}+Bu)=CA\mathbf{x}+CBu$；$u$ 是已知的，移到左边，$\mathbf{x}$ 的系数是 $CA$。
+> 3. 再求一次导：$\ddot{y}=CA\dot{\mathbf{x}}+CB\dot{u}=CA(A\mathbf{x}+Bu)+CB\dot{u}=CA^{2}\mathbf{x}+CABu+CB\dot{u}$（$A^{2}$ 是 $A$ 乘 $A$）；$u$ 和它的导数已知，移到左边，$\mathbf{x}$ 的系数是 $CA^{2}$。
+> 	一直求到 $CA^{n-1}$，共 $n$ 条方程，正好够 $n$ 个未知数；再往下求导得到的行，能由前面 $n$ 行各乘一个系数再相加得到，不会多出新信息（线性代数可以证明，考试直接用）。
+> 4. 要解出 $n$ 个状态变量，这 $n$ 条方程要互相独立（没有一条能由别的几条各乘一个系数再相加得到）。
+> 	把 $C$、$CA$、…、$CA^{n-1}$ 一行一行叠成**可观测性矩阵**，互相独立的行数叫它的秩（rank）；秩等于 $n$，叫满秩（full rank），就可观测。
+> 	二阶时，可观测性矩阵是 $2\times2$：两行互相独立（一行不是另一行的倍数），就是它的行列式不为零；反过来，行列式是零，两行就成倍数。
+>
+> 用小车试：$A=\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，一行乘矩阵，是这一行分别去乘矩阵的每一列。
+> - 只测位置，$C=\begin{bmatrix}1&0\end{bmatrix}$：$CA=\begin{bmatrix}1\times0+0\times0&1\times1+0\times(-0.5)\end{bmatrix}=\begin{bmatrix}0&1\end{bmatrix}$；叠起来是 $\begin{bmatrix}1&0\\0&1\end{bmatrix}$，行列式是 1，可观测。
+> - 只测速度，$C=\begin{bmatrix}0&1\end{bmatrix}$：$CA=\begin{bmatrix}0\times0+1\times0&0\times1+1\times(-0.5)\end{bmatrix}=\begin{bmatrix}0&-0.5\end{bmatrix}$；叠起来是 $\begin{bmatrix}0&1\\0&-0.5\end{bmatrix}$，行列式是 $0\times(-0.5)-1\times0=0$，不可观测。
 
 可观测时，$L$ 能把 $A-LC$ 的特征值放到任意位置；这和 C4 里"能控时，$K$ 能把 $A-BK$ 的特征值放到任意位置"正好对应（线性代数可以证明，考试里直接用）。
 所以要按要求设计观测器，系统必须可观测。
@@ -1286,16 +1296,18 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 
 > Define the concept of observability and explain how observers are used in the context of control system design. [4]
 
-题目要两样：**定义可观测性**（define），**说明观测器怎样用在控制系统设计里**（explain how）；写四条，先写可观测性，再写观测器：
+题目要两样：**定义可观测性**（define），**说明观测器怎样用在控制系统设计里**（explain how）；先写可观测性，再写观测器：
 1. 可观测性的定义。
 	三个短语不能少：有限时间，由输入和输出，唯一求出初始状态。
 	再补一句检验的办法：可观测性矩阵（$C$、$CA$、…、$CA^{n-1}$ 叠成）满秩（full rank），即秩等于状态变量的个数 $n$。
-2. 为什么需要观测器：状态反馈要用每个状态，有的测不到（没有传感器、太贵、太吵）。
+2. 为什么需要观测器：状态反馈要用每个状态，有的测不到（没有传感器、传感器太贵、噪声太大）。
 3. 观测器怎样工作：模型和真实系统并排运行，收到同样的 $u$；输出的差值乘 $L$ 送回来纠正；误差满足 $\dot{\mathbf{e}}=(A-LC)\mathbf{e}$，观测器极点在左半平面时误差衰减到零。
 4. 用在哪里：控制器改用估计值，$u=r-K\hat{\mathbf{x}}$；观测器极点比控制器快 5～10 倍；要能这样放极点，系统必须可观测。
 
 整个结构可以画这张图：上面是真实系统，中间紫色是观测器，下面蓝色是用估计值的状态反馈：
 ![[答案 C 2022 卷 Q2c 观测器与状态反馈.png]]
+
+**要记住**：可观测性的三个短语——有限时间、由输入和输出、唯一求出初始状态；观测器是和对象并排跑的模型，用 $L(y-\hat{y})$ 纠正，误差按 $A-LC$ 的极点衰减，控制器改用 $\hat{\mathbf{x}}$。
 
 > [!success] 考场答案
 > - **Observability**: a system is **observable** if its **initial state** $\mathbf{x}(t_0)$ **can be determined uniquely from the input $u(t)$ and the output $y(t)$ measured over a finite time interval**.
@@ -1309,11 +1321,11 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 
 > (b) How can state-space methods be used for control system design? [6]
 
-题目问**怎样用状态空间方法设计控制系统**：写六条，次序就是一次设计从头到尾的次序：
+题目问**怎样用状态空间方法设计控制系统**：按一次设计从头到尾的次序写：
 1. **建模**：由物理方程或传递函数写出 $A$、$B$、$C$、$D$。
 	状态方程直接是时间的微分方程，不用变换到 $s$，所以叫时域模型（time-domain model），内部的状态也看得见。
 	$u$、$y$ 还可以各是一列，也就是几个输入、几个输出（multiple-input multiple-output，MIMO），这时 $B$、$C$、$D$ 也变成多列、多行的矩阵。
-	传递函数一次只描述一个输入到一个输出。本篇的计算题都是一个输入、一个输出；2024 卷 Q3(c) 的电动车有车速、功率两个输出，只问思路。
+	传递函数一次只描述一个输入到一个输出。本篇的计算题都是一个输入、一个输出；2024 卷 Q3(c) 的电动车有几个输出，只问思路。
 2. **分析**：$A$ 的特征值（$\det(sI-A)=0$ 的根，C3、C4）就是对象的极点，都在左半平面才稳定；再查能控（输入能把每个状态变量推到想要的值）、可观测（由输入和输出能求出初始状态）。
 3. **把要求换成极点**：由超调、调节时间定出想要的闭环极点（C4）。
 4. **设计状态反馈 $K$**：$u=r-K\mathbf{x}$，系统矩阵（system matrix，就是状态矩阵 $A$）变成 $A-BK$，对系数求出 $K$，所有极点都能放到想要的位置。
@@ -1321,9 +1333,11 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 6. **仿真，再调整**：在计算机上算出响应，看三样：
 	- 响应满不满足要求。
 	- 稳态误差（steady-state error）：输出最后停住的值和设定值的差。
-		状态反馈只管极点，停稳后 $y$ 是 $r$ 乘闭环传递函数在 $s=0$ 的值，一般不是 1（Tutorial C Q1(a) 那道只有 0.0044）；补法是给 $r$ 乘一个系数，或者在控制器里加积分作用（integral action），把误差 $r-y$ 积起来送回去，误差为零才停。
+		状态反馈只管极点，停稳后 $y$ 是 $r$ 乘闭环传递函数在 $s=0$ 的值，一般不是 1（Tutorial C Q1(a) 的闭环 $\dfrac{8}{s^{3}+48s^{2}+365.8s+1831.4}$ 在 $s=0$ 只有 $\dfrac{8}{1831.4}\approx0.0044$）；补法是给 $r$ 乘一个系数，或者在控制器里加积分作用（integral action），把误差 $r-y$ 积起来送回去，误差为零才停。
 	- 控制量（control effort）：$u$ 有多大；电机给不出无限大的力，$u$ 越大也越费电。
 	不满足，就回去调整极点。
+
+**要记住**：按设计次序写——建模 → 分析（极点、能控、可观测）→ 要求换成极点 → 设计 $K$ → 加观测器 → 仿真调整。
 
 > [!success] 考场答案
 > - **Model the plant**: write it as $\dot{\mathbf{x}}=A\mathbf{x}+Bu$, $y=C\mathbf{x}+Du$, from the physical equations or from the transfer function.
@@ -1340,16 +1354,16 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 > Explain your approach to solving this. [5]
 
 题目要**给电动车设计状态空间控制、同时调车速和电池能耗的思路**（explain your approach），没有给数据；关键词是 simultaneously regulate both：两个输出、两个互相冲突的目标。
-写五步，按一次设计的次序，每一步都落到电动车上。
-和 Tutorial C Q1(b) 那六条比：开头多一步"选状态"，"把要求换成极点"并进第 4 步，"加观测器"和"仿真"并成第 5 步。
+按一次设计的次序写，每一步都落到电动车上。
 1. **选状态、输入、输出。**
 	状态取车速 $v$、电机电流 $i$、电池电量 $q$（state of charge，电池里还剩多少电）。
-	输入 $u$ 是控制器送给电机驱动器的命令，驱动器照它给电机加电压；不计驱动器自己的动态，电机电压就等于 $u$。
+	输入 $u$ 是控制器送给电机驱动器的命令，驱动器照它给电机加电压；不计驱动器自己的延迟和过渡过程，电机电压就等于 $u$。
 	$u$ 正的是驱动；负的是再生制动（regenerative braking），电机反过来发电给电池充电。
-	输出取车速 $v$ 和能耗：能耗用电池输出的功率 $P$ 衡量，$P$ = 电池电压 × 电流，电池电压和电流都有传感器，相乘就是 $P$。
-	驱动器把电池的电压变成电机电压 $u$；忽略它的损耗，两边功率相等：$V_b\,i_b=u\,i$（$V_b$、$i_b$ 是电池的电压、电流）。
-	所以电池电流 $i_b=\dfrac{u\,i}{V_b}$，一般不等于电机电流 $i$；电池功率 $P=V_b\,i_b=u\,i$。
+	输出取车速 $v$ 和能耗：能耗用电池输出的功率 $P=V_b\,i_b$ 衡量（$V_b$、$i_b$ 是电池的电压、电流，都有传感器，相乘就是 $P$）。
+	驱动器把电池的电压变成电机电压 $u$；忽略它的损耗，两边功率相等：$V_b\,i_b=u\,i$。
+	所以电池电流 $i_b=\dfrac{u\,i}{V_b}$，一般不等于电机电流 $i$；电池功率 $P=u\,i$。
 	电量 $q$ 是还剩多少电，功率 $P$ 是每秒用掉多少能量，两者不是一回事。
+	测得的电池电压 $V_b$ 也当作一个输出：它随电量变，电量越少，电压越低；第 3 步要靠它看出 $q$。
 	一个模型有几个输出，正是状态空间适合这道题的原因。
 2. **建模。**
 	- 车身用牛顿第二定律：电机的推力和电流成正比（$k_t\,i$），推力减去风阻、坡道的阻力，等于质量乘加速度，$m\dot{v}=k_t\,i-F_{\text{风阻}}-F_{\text{坡道}}$。
@@ -1359,14 +1373,14 @@ $LC$ 是一列乘一行，和 C4 的 $BK$ 一样是方阵，所以能和 $A$ 相
 	- 电池写放电方程：电量减少的快慢等于电池电流，$\dot{q}=-i_b=-\dfrac{u\,i}{V_b}$（这里 $q$ 按电荷量算；换成百分比只差一个比例系数）；电池电压 $V_b$ 随电量变，电量越少，电压越低。
 	- 状态方程、输出方程的右边只能是状态和输入的一次式（线性）；风阻（在状态方程里）和车速的平方成正比，$\dot{q}$ 里有 $u$ 乘 $i$，$P=u\,i$（在输出方程里）也是乘积，都不是一次式。
 		所以在平时的工作点（平时的车速、电流、电量）附近把它们**线性化**（linearise）：用切线代替曲线（两个变量时是切平面），状态、输入、输出都改成离工作点的偏差（题目 B 的 B4）。
-	- 最后写成 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，$y=C\mathbf{x}+Du$；这里 $y$ 是车速、功率两个输出排成的一列，$C$ 有两行；坡道阻力是扰动，另外写成一项加在状态方程里。
+	- 最后写成 $\dot{\mathbf{x}}=A\mathbf{x}+Bu$，$y=C\mathbf{x}+Du$；这里 $y$ 是车速、功率、电池电压三个输出排成的一列，$C$ 有三行；坡道阻力是扰动（从外面闯进来、没人想要的输入），另外写成一项加在状态方程里。
 3. **查能控、可观测。**
 	能控：输入能把每个状态变量推到想要的值。
-	可观测：由测得的车速、功率和输入，能唯一求出所有状态。
-	电量 $q$ 不影响车速和电流，只影响电池电压；输出里有功率 $P$（含电池电压），$q$ 才看得出来。要是只测车速和电流，就估计不出电量。
+	可观测：由测得的输出和输入，能唯一求出所有状态。
+	电量 $q$ 不影响车速和电流，功率 $P=u\,i$ 里也没有 $q$；$q$ 只影响电池电压 $V_b$。所以 $V_b$ 要当作输出，$q$ 才看得出来；只测车速和功率，估计不出电量。
 4. **设计 $K$。** 这一步是关键，因为两个目标互相冲突：车速跟得越紧，电流越大，越耗电。
 5. **补观测器，仿真，调整。**
-	电量没有传感器能直接测，用观测器由 $u$、$v$、$P$ 估计；控制器用估计值，$u=r-K\hat{\mathbf{x}}$。
+	电量没有传感器能直接测，用观测器由 $u$ 和测得的 $v$、$P$、$V_b$ 估计；控制器用估计值，$u=r-K\hat{\mathbf{x}}$。
 	用一段有上坡、有风的行驶过程仿真，看电流有没有超过电机允许的最大值、电池功率有没有超过电池能给的最大值，再调整。
 
 第 4 步的两个目标怎样兼顾？
@@ -1386,15 +1400,17 @@ $$
 ![[答案 C 2024 卷 Q3c 电动车控制结构.png]]
 - 绿框是车身、电机、电池合成的被控对象，状态是 $v$、$i$、$q$；橙框 motor drive 是电机驱动器，照控制器送来的命令 $u$ 给电机加电压。
 - 红箭头是坡道和风，属于扰动：从外面闯进来、没人想要的输入。
-- 右边两个输出是测得的车速 speed 和能耗 energy use（电池功率 $P$）。
-- 紫框是观测器，由 $u$ 和这两个输出估计 $v$、$i$、$q$（车速虽然测得到，观测器也一起给出它的估计值，$K$ 直接用三个估计值）；蓝框 $K$ 用估计值算出 $K\hat{\mathbf{x}}$，从设定车速里减掉。
+- 右边两个输出是测得的车速 speed 和能耗 energy use（电池功率 $P$，由测得的电池电压 $V_b$、电流 $i_b$ 相乘）。
+- 紫框是观测器，由 $u$ 和测量（车速，电池的 $V_b$、$i_b$；$V_b$ 随 $q$ 变）估计 $v$、$i$、$q$（车速虽然测得到，观测器也一起给出它的估计值，$K$ 直接用三个估计值）；蓝框 $K$ 用估计值算出 $K\hat{\mathbf{x}}$，从设定车速里减掉。
+
+**要记住**：按设计次序写，每步落到电动车上——选状态和输出（车速、电流、电量；输出是车速、功率，加上随电量变的电池电压）→ 建模（牛顿第二定律、电机电路、电池放电，乘积和平方项在工作点线性化）→ 查能控、可观测 → 设计 $K$（LQR 用权重在车速和耗电之间折中）→ 观测器估计电量，仿真调整。
 
 > [!success] 考场答案
 > 1. **Define the states, input and outputs.**
-> 	States: vehicle **speed** $v$, motor **current** $i$ and battery **state of charge** $q$; input $u$: the **motor drive command** (driving or regenerative braking); outputs: the **speed** and the **energy use** (battery power $P$ = battery voltage × current).
+> 	States: vehicle **speed** $v$, motor **current** $i$ and battery **state of charge** $q$; input $u$: the **motor drive command** (driving or regenerative braking); outputs: the **speed** and the **energy use** (battery power $P=V_bi_b$); the **battery voltage $V_b$**, which falls as $q$ falls, is also measured.
 > 	One model with **several outputs** is why state space suits this problem.
 > 2. **Build the model**: Newton's second law for the vehicle ($m\dot{v}=k_ti-F_{\text{drag}}-F_{\text{slope}}$), the motor circuit equation ($u=L_m\,\mathrm{d}i/\mathrm{d}t+Ri+k_ev$) and the battery discharge equation ($\dot{q}=-i_b$, where the battery current is $i_b=ui/V_b$ if the drive losses are ignored, and the battery voltage $V_b$ depends on $q$); **linearise** the drag and the power about the cruising point, and write $\dot{\mathbf{x}}=A\mathbf{x}+Bu$, $y=C\mathbf{x}+Du$.
-> 3. **Check controllability and observability**: the input must be able to drive every state, and every state must be found from the measurements; $q$ affects the measured power through the battery voltage, so it can be estimated.
+> 3. **Check controllability and observability**: the input must be able to drive every state, and every state must be found from the measurements; $q$ does not affect $v$, $i$ or $P=ui$, but it changes the **measured battery voltage $V_b$**, so with $V_b$ as an output $q$ is observable and can be estimated.
 > 4. **Design the state feedback** $u=r-K\mathbf{x}$ (in practice with the estimate $\hat{\mathbf{x}}$ from step 5): use **pole placement** to meet the speed specification, or **LQR (optimal control)** to **balance speed and energy**.
 > 	LQR chooses $K$ to minimise $J=\int\left[w_1(v-v_{ref})^{2}+w_2i^{2}+\rho u^{2}\right]dt$: a larger $w_1$ gives tighter speed control, while a larger $w_2$ or $\rho$ saves battery energy.
 > 5. **Estimate, simulate and tune**: use an **observer** to estimate the states that are not measured directly (e.g. the state of charge), **simulate a driving cycle** with hills and wind, check the current and battery limits, and **adjust the weights** until both targets are met.
@@ -1416,7 +1432,7 @@ C4 先写相变量形，让 $K$ 的每个数各管一个系数；求 $L$ 时要�
 
 **第 1 步，写成能观标准形**（observer canonical form，"能观"就是可观测）。
 能观标准形是 C2 能控标准形的转置（行变成列）：$A$ 转置，$B$ 和 $C$ 互换并转置。
-转置不改变传递函数：$C(sI-A)^{-1}B$ 是一个数，一个数转置还是它自己，转置以后正好是新的 $C$、$A$、$B$ 按同样的公式相乘。
+转置不改变传递函数：$C(sI-A)^{-1}B$ 是一个数，一个数转置还是它自己；转置以后是 $B^{T}(sI-A^{T})^{-1}C^{T}$（乘积转置要倒过来排，逆矩阵的转置等于转置的逆），正好是新的 $C=B^{T}$、新的 $A=A^{T}$、新的 $B=C^{T}$ 按同样的公式相乘。
 所以照能控标准形的规则转过来填：
 - 分母乘开：$(s+1)(s+2)=s^{2}+3s+2$，再乘 $(s+5)$：$s^{3}+5s^{2}+3s^{2}+15s+2s+10=s^{3}+8s^{2}+17s+10$。
 - 能控标准形里，变了号的分母系数在 $A$ 的第一行；转置以后在第一列：从 $s^{2}$ 项抄起，$-8$、$-17$、$-10$。
@@ -1436,7 +1452,7 @@ $LC$ 是一列乘一行，$C$ 只有第一个数是 1，所以 $LC$ 只有第一
 $$
 A-LC=\begin{bmatrix}-8&1&0\\-17&0&1\\-10&0&0\end{bmatrix}-\begin{bmatrix}l_1&0&0\\l_2&0&0\\l_3&0&0\end{bmatrix}=\begin{bmatrix}-(8+l_1)&1&0\\-(17+l_2)&0&1\\-(10+l_3)&0&0\end{bmatrix}
 $$
-$sI-(A-LC)=\begin{bmatrix}s+8+l_1&-1&0\\17+l_2&s&-1\\10+l_3&0&s\end{bmatrix}$，沿第一行求行列式（每个元素乘划掉它所在行、列剩下的 $2\times2$ 行列式，符号依次 $+$、$-$、$+$）：
+$sI-(A-LC)=\begin{bmatrix}s+8+l_1&-1&0\\17+l_2&s&-1\\10+l_3&0&s\end{bmatrix}$，沿第一行求行列式（矩阵里的每个数叫元素；每个元素乘划掉它所在行、列剩下的 $2\times2$ 行列式，符号依次 $+$、$-$、$+$）：
 - 第 1 个元素 $s+8+l_1$，剩下 $s\cdot s-(-1)\times0=s^{2}$。
 - 第 2 个元素 $-1$，剩下 $(17+l_2)s-(-1)(10+l_3)=(17+l_2)s+(10+l_3)$；$-1$ 再乘符号 $-$ 得 $+1$。
 - 第 3 个元素是 0。
@@ -1449,9 +1465,7 @@ $A-LC$ 的第一列变号，正好是特征多项式从 $s^{2}$ 项往下的系�
 快 10 倍：实部、虚部都乘 10，得 $-10\pm j20$（沿着和原点的连线拉远 10 倍，阻尼比不变，$\omega_n$ 变成 10 倍）。
 $s=-10\pm j20$ 时 $s+10=\pm j20$，$(s+10)^{2}=(\pm j20)^{2}=-400$，即 $(s+10)^{2}+400=0$。
 所以这一对的因子是 $(s+10)^{2}+400=s^{2}+20s+100+400=s^{2}+20s+500$。
-	两个极点 $p_1$、$p_2$ 的因子乘开：$(s-p_1)(s-p_2)=s^{2}-(p_1+p_2)s+p_1p_2$。
-	一次项是两个极点相加再变号：$(-10+j20)+(-10-j20)=-20$，虚部抵消，变号得 20，是原来 2 的 10 倍。
-	常数项是两个极点相乘：$(-10+j20)(-10-j20)=(-10)^{2}-(j20)^{2}=100+400=500$，是原来 5 的 100 倍。
+	和控制回路的 $s^{2}+2s+5$ 比：一次项 20 是 2 的 10 倍，常数项 500 是 5 的 100 倍。
 
 第三个极点：题目要求取主导极点实部的 10 倍；这里的主导极点是观测器的这一对 $-10\pm j20$，所以是 $10\times(-10)=-100$。
 
@@ -1504,59 +1518,60 @@ $$
 
 ### 两张图各画什么
 
-这一节的 $K$ 是回路里的一个可调增益，只是一个数，就是 C4 开头只反馈输出时的那个 $k$，不是状态反馈的那一行 $K$。
-回路是这样的：误差 $E$ 经过增益 $K$ 和方框 $G(s)$ 得到输出 $Y$，$Y$ 经过反馈通道的方框 $H(s)$ 送回求和点，从设定值 $R$ 里减掉。
-这一节的 $G(s)$ 只是回路里的一个方框，$E$ 是求和点出来的信号 $R-HY$。
-
-两种方法都想知道：增益 $K$ 调大，闭环会不会失去稳定。
+这一节的 $K$ 是回路里的一个可调增益（一个数，不是状态反馈的那一行 $K$）。
+回路：误差 $E$ 经过增益 $K$ 和方框 $G(s)$ 得到输出 $Y$，$Y$ 经过反馈通道的方框 $H(s)$ 送回求和点，从设定值 $R$ 里减掉。
 - **开环传递函数**：把回路在求和点处剪断，沿回路走一圈，经过的方框全部相乘，是 $KG(s)H(s)$。
-	单位反馈时 $H=1$，它就是 C2 里"从误差走到输出"的开环传递函数 $L(s)$。
-- **闭环传递函数**：$Y=KG\,E$，$E=R-HY$，代进去 $Y=KG(R-HY)$，移项得 $Y(1+KGH)=KG\,R$，所以 $\dfrac{Y}{R}=\dfrac{KG}{1+KGH}$（A-II 5.1 的负反馈规则）。
-- 闭环极点是闭环传递函数分母等于零的 $s$。
-	把 $KGH$ 写成 $\dfrac{N}{M}$（分子、分母都是 $s$ 的多项式），分子、分母同乘 $M$，闭环的分母变成 $M+N=M\,(1+KGH)$；所以闭环极点就是让 $1+KGH=0$ 的 $s$，即 $KGH=-1$。
-	$1+KGH=0$ 叫特征方程，和 C4 的 $\det(sI-A+BK)=0$ 说的是同一件事：都是闭环传递函数的分母等于零。
-- C4 说过，极点都在左半平面才稳定，所以虚轴是稳定的边界：闭环极点正好在虚轴上，叫临界稳定，再往右就不稳定。
+- **闭环传递函数**是 $\dfrac{KG}{1+KGH}$，闭环极点就是让 $1+KGH=0$ 的 $s$，即 $KGH=-1$；$1+KGH=0$ 叫特征方程。
+- 闭环极点都在左半平面才稳定，所以虚轴是稳定的边界。
 
-下图的例子是 $KG(s)H(s)=\dfrac{K}{(s+1)^{4}}$；开环传递函数分母等于零的 $s$ 叫开环极点，这里分母在 $-1$ 有四重根，所以四个开环极点都在 $-1$：
-![[答案 C Tutorial C Q2d 根轨迹与 Nyquist 图.png]]
-- **根轨迹**（root locus，左图）：画闭环极点随 $K$ 走过的路线，彩色的点是 $K=2$、$4$、$8$ 时的位置。
-	闭环极点满足 $1+\dfrac{K}{(s+1)^{4}}=0$，两边乘 $(s+1)^{4}$、移项，得 $(s+1)^{4}=-K$。
-	所以 $s+1$ 是 $-K$ 的四个四次方根：$-K$ 的大小是 $K$、角度是 $180^{\circ}$，四次方根的大小都是 $K^{1/4}$，角度是 $\dfrac{180^{\circ}+360^{\circ}\times\text{整数}}{4}$，即 $45^{\circ}$、$135^{\circ}$、$-45^{\circ}$、$-135^{\circ}$。
-	所以四个极点从 $-1$ 出发，沿四条 $45^{\circ}$ 的斜线往外走，就是图上的两条交叉直线。
-- **Nyquist 图**（右图）：把 $s=j\omega$ 代进开环传递函数，$\omega$ 从 0 增大到无穷，算出来的复数连成一条曲线（实线）。
-	虚线是 $\omega$ 取负数的那一半，和实线关于实轴对称；两段合起来是一条闭合曲线，才谈得上"圈住"某个点。
+两种方法都从开环 $KGH$ 出发，看增益 $K$ 调大时闭环会不会失去稳定：
+- **根轨迹**（root locus）：画闭环极点随 $K$ 走过的路线；路线穿过虚轴时的 $K$ 是稳定的边界。
+- **Nyquist 图**：把 $s=j\omega$ 代进开环 $KGH$，$\omega$ 从 0 增大到无穷，算出来的复数连成一条曲线。
+	开环极点都在左半平面时，曲线不把 $-1$ 圈在里面，闭环就稳定；曲线正好穿过 $-1$，是稳定的边界；这条规则叫 Nyquist 判据（Nyquist criterion），课程只要求会用。
+- 两者对得上：曲线穿过 $-1$，说明有一个 $s=j\omega$ 满足 $KGH=-1$，也就是闭环极点正好在虚轴上。
 
-闭环极点在虚轴上的 $K$ 可以算出来：令 $s=j\omega$，$KGH=-1$ 要求幅值是 1、角度是 $\pm180^{\circ}$。
-1. 角度：分母 $(j\omega+1)^{4}$ 的角度是 $4\arctan\omega$，$KGH$ 的角度是它的相反数 $-4\arctan\omega$，要等于 $-180^{\circ}$，所以 $\arctan\omega=45^{\circ}$，$\omega=1$ rad/s。
-	$-4\arctan\omega$ 也可以等于 $-540^{\circ}$ 吗？$\omega>0$ 时 $\arctan\omega<90^{\circ}$，$4\arctan\omega<360^{\circ}$，所以 $4\arctan\omega$ 只能是 $180^{\circ}$，不可能是 $540^{\circ}$。
-2. 幅值：$\omega=1$ 时 $\lvert j+1\rvert^{4}=(\sqrt{2})^{4}=4$，$\dfrac{K}{4}=1$，所以 $K=4$。
-
-所以 $K=4$ 时，根轨迹碰到虚轴（左图橙点在 $\pm j$ 上）；$0<K<4$ 时闭环稳定。
-
-开环极点都在左半平面时（这个例子就是），Nyquist 图这样判断稳不稳：
-![[答案 C Tutorial C Q2d 根轨迹与 Nyquist 图.png]]
-- 右图的曲线没有把 $-1$ 圈在里面，闭环稳定，图中 $K=2$ 是这样。
-- 曲线正好穿过 $-1$，到了稳定的边界，这里也是 $K=4$。
-- 曲线把 $-1$ 圈在里面，闭环不稳定，图中 $K=8$ 是这样。
-
-这条规则叫 Nyquist 判据（Nyquist criterion），来自复变函数里的辐角原理，课程只要求会用，不要求推导。
-它和根轨迹的结论对得上：曲线穿过 $-1$，说明有一个 $s=j\omega$ 满足 $KGH=-1$，也就是闭环极点正好在虚轴上。
-前面 1、2 两步算出，两件事都发生在 $K=4$、$\omega=1$ rad/s。
+> [!example]- 用 K/(s+1)⁴ 把两张图都画一次（理解用，考场不写）
+> 下图的例子是 $KG(s)H(s)=\dfrac{K}{(s+1)^{4}}$；开环传递函数分母等于零的 $s$ 叫开环极点，这里分母在 $-1$ 有四重根，所以四个开环极点都在 $-1$：
+> ![[答案 C Tutorial C Q2d 根轨迹与 Nyquist 图.png]]
+> - **根轨迹**（root locus，左图）：画闭环极点随 $K$ 走过的路线，彩色的点是 $K=2$、$4$、$8$ 时的位置。
+> 	闭环极点满足 $1+\dfrac{K}{(s+1)^{4}}=0$，两边乘 $(s+1)^{4}$、移项，得 $(s+1)^{4}=-K$。
+> 	所以 $s+1$ 是 $-K$ 的四个四次方根：$-K$ 的大小是 $K$、角度是 $180^{\circ}$，四次方根的大小都是 $K^{1/4}$，角度是 $\dfrac{180^{\circ}+360^{\circ}\times\text{整数}}{4}$，即 $45^{\circ}$、$135^{\circ}$、$-45^{\circ}$、$-135^{\circ}$。
+> 	所以四个极点从 $-1$ 出发，沿四条 $45^{\circ}$ 的斜线往外走，就是图上的两条交叉直线。
+> - **Nyquist 图**（右图）：把 $s=j\omega$ 代进开环传递函数，$\omega$ 从 0 增大到无穷，算出来的复数连成一条曲线（实线）。
+> 	虚线是 $\omega$ 取负数的那一半，和实线关于实轴对称；两段合起来是一条闭合曲线，才谈得上"圈住"某个点。
+>
+> 闭环极点在虚轴上的 $K$ 可以算出来：令 $s=j\omega$，$KGH=-1$ 要求幅值是 1、角度是 $\pm180^{\circ}$。
+> 1. 角度：分母 $(j\omega+1)^{4}$ 的角度是 $4\arctan\omega$，$KGH$ 的角度是它的相反数 $-4\arctan\omega$，要等于 $-180^{\circ}$，所以 $\arctan\omega=45^{\circ}$，$\omega=1$ rad/s。
+> 2. 幅值：$\omega=1$ 时 $\lvert j+1\rvert^{4}=(\sqrt{2})^{4}=4$，$\dfrac{K}{4}=1$，所以 $K=4$。
+>
+> 所以 $K=4$ 时，根轨迹碰到虚轴（左图橙点在 $\pm j$ 上）；$0<K<4$ 时闭环稳定。
+>
+> 开环极点都在左半平面时（这个例子就是），Nyquist 图这样判断稳不稳：
+> ![[答案 C Tutorial C Q2d 根轨迹与 Nyquist 图.png]]
+> - 右图的曲线没有把 $-1$ 圈在里面，闭环稳定，图中 $K=2$ 是这样。
+> - 曲线正好穿过 $-1$，到了稳定的边界，这里也是 $K=4$。
+> - 曲线把 $-1$ 圈在里面，闭环不稳定，图中 $K=8$ 是这样。
+>
+> 这条规则叫 Nyquist 判据（Nyquist criterion），来自复变函数里的辐角原理，课程只要求会用，不要求推导。
+> 它和根轨迹的结论对得上：曲线穿过 $-1$，说明有一个 $s=j\omega$ 满足 $KGH=-1$，也就是闭环极点正好在虚轴上。
+> 前面 1、2 两步算出，两件事都发生在 $K=4$、$\omega=1$ rad/s。
 
 ### Tutorial C Q2(d)：根轨迹与 Nyquist 判据的相同点
 
 > (d) Explain briefly the similarities between the Root locus technique and Nyquist criterion. [4]
 
-题目只问根轨迹和 Nyquist 判据的**相同点**（similarities）：写四条：
+题目只问根轨迹和 Nyquist 判据的**相同点**（similarities）：
 - 都从开环传递函数 $KGH$ 出发，判断闭环稳不稳定，不用把闭环的特征多项式分解。
 - 都用同一个特征方程 $1+KGH=0$，即 $KGH=-1$：幅值是 1，角度是 $180^{\circ}$ 的奇数倍，写成 $180^{\circ}(2n+1)$（$n$ 是整数，和状态的个数无关）。
 - 都是作图的办法，看增益 $K$ 的影响，能给出稳定的范围。
-	上面 $\dfrac{K}{(s+1)^{4}}$ 的例子里，根轨迹在 $K=4$、$\omega=1$ rad/s 穿过虚轴，Nyquist 图也在同样的 $K$、$\omega$ 穿过 $-1$；$K>0$ 时，稳定的范围是 $0<K<4$。
+	以 $\dfrac{K}{(s+1)^{4}}$ 为例，根轨迹在 $K=4$、$\omega=1$ rad/s 穿过虚轴，Nyquist 图也在同样的 $K$、$\omega$ 穿过 $-1$；$K>0$ 时，稳定的范围是 $0<K<4$。
 - 都能看出离不稳定还有多远，叫相对稳定性（relative stability），所以都用来选 $K$，或者设计补偿器（compensator，加进回路里改善性能的环节，例如 PD 控制器）。
 	根轨迹看极点离虚轴多远。
 	Nyquist 图看曲线离 $-1$ 多远，量出来就是两个裕度。
 	增益裕度（gain margin）：增益再放大几倍，曲线就穿过 $-1$；例如 $K=2$ 时还能放大 $4\div2=2$ 倍。
 	相位裕度（phase margin）：曲线在幅值为 1 的地方，角度离 $-180^{\circ}$ 还差多少。
+
+**要记住**：相同点——都从开环 $KGH$ 出发判闭环；都基于 $1+KGH=0$（幅值 1、角度 $180^{\circ}$ 的奇数倍）；都是作图看 $K$ 的影响、给出稳定范围；都能看相对稳定性，用来选 $K$、设计补偿器。
 
 > [!success] 考场答案
 > - **Same information**: both use the **open-loop transfer function** $KG(s)H(s)$ to find the **stability of the closed loop**, without factorising the closed-loop characteristic polynomial.

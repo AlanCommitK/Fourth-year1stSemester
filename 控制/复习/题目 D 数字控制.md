@@ -42,7 +42,8 @@ Tutorial D 是课程的练习题，没有分。
 - **数模转换器**（digital-to-analog converter，DAC）：把数变回电压，送给电机。
 
 ![[D-I 数字控制回路.png]]
-- 浅蓝底里面是计算机：$\Sigma$ 是求和点，用设定值 $r(kT)$ 减去读到的输出 $y(kT)$；program 是程序，由这个差（误差）算出控制信号 $u(kT)$。
+- 浅蓝底里面是计算机：$\Sigma$ 是求和点，用设定值 $r(kT)$ 减去读到的输出 $y(kT)$（$kT$ 是第 $k$ 次采样的时刻）；program 是程序，由这个差（误差）算出控制信号 $u(kT)$。
+	输出读回来、和设定值比较，这样的回路叫**闭环**（closed loop）。
 - 浅蓝底外面是被控的装置：actuator 是执行器（这里是电机），process 是关节的转动，sensor 是传感器，量出转角。
 - 蓝色虚线上走的是一个个数，隔一段时间才有一个，叫**数字信号**（digital signal）；灰色实线上走的是电压和角度，每一刻都有值，叫**模拟信号**（analog signal）。
 
@@ -61,7 +62,7 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 > In modern control systems, digital computers are often used in the loop instead of traditional analog systems.
 > Consider the case of an industrial robot used in a manufacturing plant, and discuss 3 key advantages of using digital computer in the control loop. [6]
 
-题目要结合**工业机器人**，**讨论**（discuss）计算机进回路的**三个主要优点**：每条写优点和理由，再落到机器人上一句，只列名词不够。
+题目要结合**工业机器人**，**讨论**（discuss）计算机进回路的**三个主要优点**：每条写优点和理由，再落到机器人上一句。
 课件列了五条优点，任选三条：
 
 | 优点 | 理由 | 落到机器人上 |
@@ -77,6 +78,8 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 > 左图用电压的大小表示信号，原来是 3.2 V；叠上噪声以后，只看红线分不清原来是多少伏。
 > 右图只分高、低两档：高于黄线（threshold，门限）读成 1，低于读成 0；噪声没有大到越过黄线，读出来的每一位都对。
 > 模拟控制器的增益由电阻、电容的值决定，会随温度、年月漂移；计算机里的增益是存在内存里的数，不会变。
+
+**要记住**：每条优点写三样：名字、理由、落到机器人上一句；最好写的三条是改起来容易（改程序）、成本低（一台计算机管多个回路）、抗噪声（信号是二进制的数）。
 
 > [!success] 考场答案
 > - **Advantage 1: flexibility.**
@@ -95,13 +98,15 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 > Explain it briefly and show where the computer is typically placed in the control loop using a block diagram. [3]
 
 题目要两样：**简要说明数字控制的优点**，再用**框图**画出**计算机放在回路的哪里**。
-优点写三条，每条一句（理由见上一题的表）：改起来容易；一台计算机管很多回路，成本低；信号是数，不怕噪声、漂移和老化。
+优点写三条，每条一句：改起来容易；一台计算机管很多回路，成本低；信号是数，不怕噪声、漂移和老化。
 框图里计算机代替原来的控制器，放在被控对象前面：
 ![[答案 D Tutorial D Q1a 计算机在回路里的位置.png]]
 - $R$ 是设定值，$C$ 是输出；蓝色虚线框是计算机，里面的求和点和 control algorithm（控制算法）都由程序完成，蓝线上走的是数。
 - 计算机外面：DAC 加保持（hold）把数变回电压，经过执行器推动被控对象；传感器量出输出，ADC 把它变成数送回计算机。
 
 框图要画出 ADC、DAC 各一个，求和点画在计算机里面（比较设定值和输出也由程序做）。
+
+**要记住**：框图里计算机（求和点加控制算法）代替原来的控制器，放在被控对象前面；计算机两头各一个转换器：DAC 加保持送出，ADC 读回。
 
 > [!success] 考场答案
 > - **Flexibility**: the control law is **software**, so it can be changed or upgraded **without changing the hardware**.
@@ -123,6 +128,8 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 
 零阶保持器把这个值一直保持到下一次采样，转换时间又总比 $T$ 短，所以转换期间它一定不变。
 
+**要记住**：三句因果——ADC 转换要时间 → 转换期间电压在变，得到的数说不清是哪一刻的 → 先保持成常数，转换完再放开。
+
 > [!success] 考场答案
 > - The **analog-to-digital converter (ADC) needs a finite time** to turn a voltage into a binary number.
 > - If the **input kept changing during the conversion**, the number obtained would **not be the value at any definite instant**, so it would be in error.
@@ -138,8 +145,9 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 2. 保持让控制信号成了一级一级的阶梯，比每一刻都重新算的信号平均晚 $\dfrac{T}{2}$：
 ![[答案 D 2023 卷 Q4a 保持带来的滞后.png]]
 	黑线是每一刻都重新算的控制信号，橙线是保持住的阶梯；把各级的中点连起来（蓝虚线），就是黑线往右移了 $\dfrac{T}{2}$。
-3. 信号晚到，回路里多了**相位滞后**（phase lag）：误差已经变小，控制信号还停在大值上照旧推，就推过头；晚得越多，稳定裕度（stability margin，离失稳还有多远）越小，超调、振荡变大，$T$ 太大时越摆越大（失稳）。
+3. 信号晚到，回路里多了**相位滞后**（phase lag）：误差已经变小，控制信号还停在大值上照旧推，就推过头；晚得越多，稳定裕度（stability margin，离失稳还有多远）越小，超调（冲过目标值的部分）、振荡变大，$T$ 太大时越摆越大（失稳）。
 4. 所以闭环的性能和稳定性都随 $T$ 变，不只由被控对象和增益决定。
+	数字回路里，偏差每拍乘一个倍数，这个倍数就是数字回路的**极点**（closed-loop pole）；它随 $T$ 变，一阶对象时是 $p=e^{-aT}-\dfrac{K}{a}(1-e^{-aT})$。
 
 > [!example]- 一个关节的仿真，和一阶对象的推导（理解用，考场不写）
 > 关节的传递函数取 $\dfrac{1}{s(s+3)}$，控制信号取误差的 9 倍，要它转到 1 rad，只改采样周期 $T$：
@@ -148,6 +156,8 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 > 一阶对象 $\dfrac{K}{s+a}$（$a>0$、$K>0$）加单位反馈：连续时偏差按 $e^{-(a+K)t}$ 衰减，增益多大都稳定。
 > 采样保持以后，一拍内 $u$ 不变，$y$ 离终值 $\dfrac{K}{a}u$ 的距离每拍乘 $e^{-aT}$，整理得偏差每拍乘 $p=e^{-aT}-\dfrac{K}{a}\bigl(1-e^{-aT}\bigr)$。
 > $K$ 越大 $p$ 越往负的方向走，$p<-1$ 时每拍变号、越摆越大，所以采样以后增益有上限；这个每拍乘的倍数就是数字回路的**极点**，它随 $T$ 变。
+
+**要记住**：四环因果——只在采样时刻有反馈 → 保持带来平均 $\dfrac{T}{2}$ 的延迟 → 相位滞后、稳定裕度变小 → 闭环极点随 $T$ 变。
 
 > [!success] 考场答案
 > - **Feedback acts only at the sampling instants** $t=kT$: between two samples the controller has **no new information**, so errors and disturbances are **not corrected until the next sample**.
@@ -162,32 +172,36 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 题目点名三样：**响应**（performance）、**准确度**（accuracy）、**稳定性**（stability），每样都写采样率高、低两边；evaluate 要给判断，最后再写一条取舍。
 - **响应**：采样率高，$T$ 短，保持带来的延迟 $\dfrac{T}{2}$ 很小，回路几乎和连续控制一样；采样率低，延迟大，超调和振荡变大，扰动也要等很久才纠正。
 - **准确度**：采样率高，快的变化也跟得上；采样率低，两次采样之间的事看不到，低于信号最高频率的两倍时还会**混叠**（aliasing）：快的信号被看成慢的信号。
-- **稳定性**：数字回路的极点模都小于 1，也就是落在 $z$ 平面的**单位圆**（unit circle，以原点为圆心、半径为 1 的圆）里面，才稳定；采样率低，滞后大，极点会被推到圆外。
-- **取舍**：采样率越高，一个周期里留给转换、运算、送出的时间越短，转换器和处理器就要更快、更贵；所以够用就好：高于信号最高频率的两倍，再满足响应和稳定性的要求。
+	采样率太高也有代价：ADC 的读数只有有限位，每次都要取整，取整误差的大小不变；采得越密，相邻两次读数差得越少，取整误差在这个差里占的比例就越大。
+- **稳定性**：数字回路的极点就是偏差每拍乘的倍数（2023 卷 Q4(a) 的 $p$），大小（复数时是模，即离原点的距离）小于 1，偏差才越乘越小、稳定。
+	大小小于 1 的点都落在以原点为圆心、半径为 1 的圆里，这个圆叫**单位圆**（unit circle），它所在的平面叫 $z$ 平面；采样率低，滞后大，极点会被推到圆外。
+- **取舍**：采样率越高，一个周期里留给转换、运算、送出的时间越短，转换器和处理器就要更快、更贵，取整误差的影响也更大；所以够用就好：高于信号最高频率的两倍，再满足响应和稳定性的要求。
 
-同一个回路只改 $T$ 的样子（被控对象 $\dfrac{4}{s+2}$，单位反馈）：
+同一个回路只改 $T$ 的样子（被控对象 $\dfrac{4}{s+2}$，单位反馈：输出原样送回去和设定值相减）：
 ![[答案 D 采样周期不同的响应.png]]
 圆点是每次采样读到的输出，灰虚线是连续控制的输出：$T=0.1$ s 时两者很接近，$T=0.4$ s 时来回振荡，$T=0.6$ s 时越振越大。
 
 > [!example]- 极点怎样随 T 走出单位圆，混叠怎样发生（理解用，考场不写）
-> 上图的回路代进上一题的 $p$（$K=4$、$a=2$）：$p=3e^{-2T}-2$。
+> 一阶对象 $\dfrac{K}{s+a}$ 加单位反馈，采样以后偏差每拍乘 $p=e^{-aT}-\dfrac{K}{a}(1-e^{-aT})$（2023 卷 Q4(a) 的折叠框推出）；上图 $K=4$、$a=2$，$p=3e^{-2T}-2$。
 > $T=0.1$ s 时 $p=0.46$，偏差同号变小；$T=0.4$ s 时 $p=-0.65$，每拍变号、慢慢变小，来回振荡；$T=0.6$ s 时 $p=-1.10$，在圆外，越振越大。
-> 三格的输出停在 $\dfrac{2}{3}$ 而不是 1，和采样无关：连续控制也一样（$\dot{c}+2c=4e$ 停稳后 $c=2e=2(1-c)$）。
+> 三格的输出停在 $\dfrac{2}{3}$，和采样无关：连续控制也一样（输出 $y$、误差 $e=1-y$，$\dot{y}+2y=4e$ 停稳后 $y=2e=2(1-y)$）。
 > ![[D-I 混叠.png]]
 > 4 Hz 的正弦每秒只采 5 次：两次采样隔 0.2 s，正弦走了 0.8 圈，和倒退 0.2 圈采到的点一样，蓝点全落在一条 1 Hz 的慢正弦上；所以采样率要高于信号最高频率的两倍。
 
+**要记住**：响应、准确度、稳定性三样各写采样率高、低两边；最后写取舍：采样率越高，硬件越快越贵、取整误差占比越大，所以高于信号最高频率的两倍、满足要求就够。
+
 > [!success] 考场答案
 > - **Performance**: a **higher rate** (smaller $T$) makes the loop behave **almost like the continuous one**, because the hold delay $T/2$ is short; a **lower rate** gives a longer delay, so the response has **more overshoot and oscillation** and reacts late to disturbances.
-> - **Accuracy**: a **higher rate follows fast changes** of the signal; a **lower rate loses what happens between samples**, and below **twice the highest signal frequency, aliasing** makes a fast signal look like a slow one.
+> - **Accuracy**: a **higher rate follows fast changes** of the signal; a **lower rate loses what happens between samples**, and below **twice the highest signal frequency, aliasing** makes a fast signal look like a slow one; a very high rate makes the **rounding (quantization) error** relatively larger.
 > - **Stability**: a **higher rate** adds little phase lag, so the closed-loop poles stay **inside the unit circle**; a **lower rate** can push them **outside, so the loop becomes unstable**.
-> - **Overall**: a higher rate improves all three **but costs more** (shorter time for computation, faster converters and processors), so the rate should be **high enough to meet the specification, not as high as possible**.
+> - **Overall**: a higher rate improves the response and stability **but costs more** (shorter time for computation, faster converters and processors, relatively larger rounding errors), so the rate should be **high enough to meet the specification, not as high as possible**.
 
 ### 2025 卷 Q4(d)：实现数字控制器的两个实际约束（2 分）
 
 > State two practical constraints you must consider when implementing this digital controller in real hardware. [2]
 
 题目要**两个实际约束**（state，写出来就行）：每条一句，约束的名字加上它限制了什么。
-this digital controller 指同一道大题 (a) 问的系统（被控对象 $\dfrac{5}{s+2}$，零阶保持器，$T=0.1$ s），答案带上 $T=0.1$ s 更贴题。
+this digital controller 指同一道大题 (a)–(c) 问的回路（被控对象 $\dfrac{5}{s+2}$，零阶保持器，$T=0.1$ s，(c) 加上的比例增益 $K_P=2$），答案带上 $T=0.1$ s 更贴题。
 一个采样周期里，计算机要做完三件事：转换（ADC）、运算（compute）、送出（DAC）：
 ![[D-I 一个采样周期.png]]
 课件列了四条约束，任选两条：
@@ -195,6 +209,8 @@ this digital controller 指同一道大题 (a) 问的系统（被控对象 $\dfr
 - **字长有限**（finite word length，quantization）：ADC、DAC 和处理器的数都只有有限位，读数、控制信号、增益都要取整，带来误差。
 - **输出有上限**（actuator saturation）：算出来的控制信号再大，DAC 和电机也只能给到最大值。
 - **抗混叠滤波**（anti-aliasing filter）：采样之前要先滤掉太快的信号，防止混叠。
+
+**要记住**：四条约束——运算时间、字长有限、输出有上限、抗混叠滤波；写两条，每条说它限制了什么。
 
 > [!success] 考场答案
 > - **Computation time**: the ADC conversion, the control calculation and the DAC output must all be **finished within one sampling period** ($T=0.1$ s); any delay reduces the stability margin.
@@ -215,10 +231,9 @@ this digital controller 指同一道大题 (a) 问的系统（被控对象 $\dfr
 - **拉普拉斯变换**（Laplace transform）把时间函数 $f(t)$ 变成复数 $s$ 的函数 $F(s)$，定义是 $F(s)=\displaystyle\int_{0}^{\infty}f(t)\,e^{-st}\,\mathrm{d}t$。
 	小写字母是时间函数，对应的大写字母是它的变换：$y(t)$ 的变换是 $Y(s)$。
 - 初始值为零时，时间函数求一次导，它的变换就乘一个 $s$。
-	分部积分：$\displaystyle\int_0^\infty\dot f\,e^{-st}\,\mathrm{d}t=\bigl[f\,e^{-st}\bigr]_0^\infty+s\int_0^\infty f\,e^{-st}\,\mathrm{d}t=sF(s)-f(0)$，$f(0)=0$ 时就是 $sF(s)$。
 - **传递函数**（transfer function）是输出的变换除以输入的变换，初始值（输出和它的各阶导数在 $t=0$ 的值）都取零。
 	例：对象 $\dfrac{5}{s+2}$ 的输入是 $u$、输出是 $y$，$\dfrac{Y}{U}=\dfrac{5}{s+2}$；交叉相乘得 $(s+2)Y=5U$，即 $sY+2Y=5U$，换回时间就是微分方程 $\dot y+2y=5u$。
-- 传递函数的分母是 $s$ 的一次式，叫**一阶**（first-order）。
+- 传递函数的分母是 $s$ 的一次式时，叫**一阶**（first-order）。
 	三道题的对象都写成 $\dfrac{K}{s+a}$，$K$ 和 $a$ 是常数。
 - 方框图里一个方框代表一个传递函数。
 	两个方框一个接一个，前一个的输出直接是后一个的输入，叫**串联**（cascade）。
@@ -247,7 +262,6 @@ $z$ 本身是一个复数变量，也可以代数值进去算。
 
 从这个定义直接看得出三条：
 - **乘 $z^{-1}$ 就是晚一拍。** $f(kT)\,z^{-k}$ 乘 $z^{-1}$ 变成 $f(kT)\,z^{-(k+1)}$：原来标在第 $k$ 个采样时刻的值，改标在第 $k+1$ 个。
-	反过来，乘 $z$ 就是早一拍；$t=0$ 的值早一拍会落到 $t=-T$，用的时候要先确认它是 0。
 - 两串数逐个相加，z 变换也相加；一串数都乘同一个常数，z 变换也乘这个常数。
 - 只在 $t=0$ 有一个 1、以后都是 0 的一串数，z 变换就是 1。
 
@@ -260,7 +274,7 @@ $z$ 本身是一个复数变量，也可以代数值进去算。
 - $F(s)$：它的拉普拉斯变换。
 - $F(z)$：每隔 $T$ 采一个值（$t=kT$），这串数的 z 变换。
 
-求 $G(z)$ 主要用到其中四行，是原表的第 1、2、3、6 行（下面按内容称呼，比如"$e^{-at}$ 那一行"，考场上照内容去找；2023 卷 $a=0$ 的特殊情形还要用第 4 行）：
+求 $G(z)$ 主要用到其中四行，是原表的第 1、2、3、6 行（下面按内容称呼，比如"$e^{-at}$ 那一行"，考场上照内容去找）：
 
 | $f(t)$ | $F(s)$ | $F(z)$ | $f(t)$ 是什么 |
 | --- | --- | --- | --- |
@@ -290,6 +304,7 @@ $$
 G(z)=\frac{Y(z)}{R(z)}
 $$
 上图紫色虚线框里的保持器、对象和右边的采样开关，合起来就用这一个 $G(z)$ 表示；$G(z)$ 只描述读回来的那串数，不管两次采样之间的输出。
+
 > [!example]- 为什么这个比值和送什么数无关
 > 保持器和对象都是线性、时不变的：线性是输入相加，输出也相加（题目 A 的 A2 叠加原理）；时不变是输入晚多久，输出也晚多久，形状不变。
 > 	对象的微分方程系数是常数，所以它线性、时不变；保持器只是把每个数保持一个周期，也是。
@@ -315,7 +330,9 @@ $$
 
 ### 求 G(z) 的公式
 
-计算机读回来的数的 z 变换就是 $G(z)$，公式是：
+记号 $\mathcal{Z}\{F(s)\}$ 的意思是：先找出变换是 $F(s)$ 的时间函数，每隔 $T$ 采一个值，再求这串数的 z 变换。
+变换表的一行，从 $F(s)$ 栏读到 $F(z)$ 栏，做的就是这件事。
+$G(z)$ 的公式是：
 $$
 \begin{aligned}
 G(z)&=\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}-z^{-1}\,\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}=(1-z^{-1})\,\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}\\[6pt]
@@ -323,9 +340,6 @@ G(z)&=\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}-z^{-1}\,\mathcal{Z}\left\{\frac
 \end{aligned}
 $$
 最后一步用的是 $1-z^{-1}=1-\dfrac{1}{z}=\dfrac{z-1}{z}$。
-
-记号 $\mathcal{Z}\{F(s)\}$ 的意思是：先找出变换是 $F(s)$ 的时间函数，每隔 $T$ 采一个值，再求这串数的 z 变换。
-变换表的一行，从 $F(s)$ 栏读到 $F(z)$ 栏，做的就是这件事。
 
 > [!example]- 公式怎样来：阶跃响应减去晚一拍的阶跃响应
 > 还是只在 $t=0$ 送一个 1，以后都送 0：
@@ -341,6 +355,9 @@ $$
 > - 晚 $T$ 秒的那一条，采样值整串晚一拍，z 变换再乘 $z^{-1}$。
 >
 > 两串采样值相减，就是读回来的数；它的 z 变换就是 $G(z)$：
+> $$
+> G(z)=\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}-z^{-1}\,\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}=(1-z^{-1})\,\mathcal{Z}\left\{\frac{G_1(s)}{s}\right\}
+> $$
 >
 > 以 $\dfrac{6}{s+3}$、$T=0.2$ s 为例，看这三条曲线：
 > ![[D-II 一拍方波激起的响应.png]]
@@ -382,13 +399,14 @@ $$
 > Using a Zero-Order Hold (ZOH) with a sampling period $T=0.1$ s, derive the discrete-time transfer function $G(z)$.
 > Note that the transfer function of a ZOH is $(1-e^{-Ts})/s$. [12]
 
+题目要保持器加对象的**数字传递函数** $G(z)$（derive，$T=0.1$ s）：按求 $G(z)$ 的五步做（相乘、提出、拆开、查表、合并），每一步写出结果，最后代入 $T$。
+
 卷面上的 Figure Q4a：
 ![[真题 2025 卷 Figure Q4a.png]]
 $R(s)$ 是输入，带叉的圆圈是求和点，开关旁的 $T$ 是采样周期，z.o.h 是零阶保持器，$G_P(s)$ 是对象，$C(s)$ 是输出。
 	进求和点的是连续信号 $r(t)$，图上写成它的变换 $R(s)$。
 	开关把 $r(t)$ 采成一串数，就是 $G(z)$ 定义里送出去的那串数。
 求和点只有 $R$ 一条线进来，没有画反馈线，所以这一问求的是从开关到输出这一段的 $G(z)$；输出 $C$ 按每隔 $T$ 读一次来算，和 $G(z)$ 的定义一样。
-题目要保持器加对象的**数字传递函数** $G(z)$（derive，$T=0.1$ s）：按求 $G(z)$ 的五步做（相乘、提出、拆开、查表、合并），每一步写出结果，最后代入 $T$。
 
 **第 1 步，相乘。** 保持器和对象之间没有采样开关，是串联，传递函数相乘：
 $$
@@ -421,6 +439,8 @@ $$
 
 **第 6 步，代入 $T=0.1$ s。** $e^{-2T}=e^{-0.2}=0.818731$，$1-0.818731=0.181269$，$2.5\times0.181269=0.453173$。
 都取四位小数：$G(z)=\dfrac{0.4532}{z-0.8187}$。
+
+**要记住**：求 $G(z)$ 五步——相乘（保持器乘对象）→ 提出（$1-e^{-Ts}$ 换成 $\dfrac{z-1}{z}$）→ 拆开（遮盖法）→ 查表（$\dfrac{1}{s}\to\dfrac{z}{z-1}$，$\dfrac{1}{s+a}\to\dfrac{z}{z-e^{-aT}}$）→ 合并（乘回 $\dfrac{z-1}{z}$、通分）；给了 $T$ 再代数。
 
 > [!success] 考场答案
 > **Step 1: cascade.** There is no sampler between the ZOH and the plant, so their transfer functions are multiplied in the $s$-domain:
@@ -469,13 +489,13 @@ $$
 > (i) For the cascade system of Z.O.H and $(s+1)^{-1}$, find the sampled-data transfer function, $G(z)$.
 > Make sure that you show intermediate steps. [6]
 
+题目要保持器加 $\dfrac{1}{s+1}$ 的**采样数据传递函数** $G(z)$：没有给 $T$ 的数值，答案里留着 $T$；要写中间步骤（show intermediate steps），$A$、$B$ 怎样求出来也要写。
+
 卷面上的 Figure Q4a：
 ![[真题 2022 卷 Figure Q4a.png]]
 这张图画了反馈线：输出 $C$ 从右边绕回求和点，前面是减号。
 (i) 只问保持器和 $(s+1)^{-1}$ 串成的这一段（cascade system），反馈不参与；输出 $C$ 按每隔 $T$ 读一次来算。
 $(s+1)^{-1}$ 就是 $\dfrac{1}{s+1}$。
-题目没有给 $T$ 的数值，答案里留着 $T$。
-题目要求写出中间步骤（show intermediate steps），所以 $A$、$B$ 怎样求出来也要写。
 
 照五步做：
 1. **相乘：** 保持器和对象之间没有采样开关，是串联，传递函数相乘：$\dfrac{1-e^{-Ts}}{s}\cdot\dfrac{1}{s+1}=(1-e^{-Ts})\cdot\dfrac{1}{s(s+1)}$。
@@ -486,6 +506,8 @@ $(s+1)^{-1}$ 就是 $\dfrac{1}{s+1}$。
 5. **合并：** 乘 $\dfrac{z-1}{z}$：第一项约成 1，第二项约掉 $z$，得 $1-\dfrac{z-1}{z-e^{-T}}$。
 	把 1 写成 $\dfrac{z-e^{-T}}{z-e^{-T}}$ 通分，分子是 $(z-e^{-T})-(z-1)=z-e^{-T}-z+1=1-e^{-T}$。
 	所以 $G(z)=\dfrac{1-e^{-T}}{z-e^{-T}}$。
+
+**要记住**：没给 $T$ 就带着 $T$ 做完；题目要中间步骤，遮盖法求 $A$、$B$ 的式子要写出来。
 
 > [!success] 考场答案
 > **Step 1: cascade of the hold and the plant.**
@@ -536,9 +558,8 @@ $(s+1)^{-1}$ 就是 $\dfrac{1}{s+1}$。
 	题目把对象记作 $G(s)$；这里的 $G(z)$ 是保持器加对象的采样数据传递函数，不是把 $G(s)$ 里的 $s$ 换掉。
 3. **拆开：** 设 $\dfrac{2}{s(s+a)}=\dfrac{A}{s}+\dfrac{B}{s+a}$。
 	遮住 $s$、代入 $s=0$，$A=\dfrac{2}{0+a}=\dfrac{2}{a}$；遮住 $s+a$、代入 $s=-a$，$B=\dfrac{2}{-a}=-\dfrac{2}{a}$。
-	这里要求 $a\neq0$：$a=0$ 时 $A$ 的分母是零，对象变成 $\dfrac{2}{s}$，花括号里是 $\dfrac{2}{s^{2}}$，不用拆。
-	这时直接查原表第 4 行 $\dfrac{1}{s^{2}}\to\dfrac{Tz}{(z-1)^{2}}$，再乘 $\dfrac{z-1}{z}$，得 $G(z)=\dfrac{2T}{z-1}$。
-	回到 $a\neq0$：两个系数只差一个负号，把 $\dfrac{2}{a}$ 提到外面：$\dfrac{2}{s(s+a)}=\dfrac{2}{a}\left(\dfrac{1}{s}-\dfrac{1}{s+a}\right)$。
+	这里要求 $a\neq0$（$a=0$ 时分母是零，对象就成了 $\dfrac{2}{s}$，题目没有问这种情形）。
+	两个系数只差一个负号，把 $\dfrac{2}{a}$ 提到外面：$\dfrac{2}{s(s+a)}=\dfrac{2}{a}\left(\dfrac{1}{s}-\dfrac{1}{s+a}\right)$。
 4. **查表：** $u(t)$ 那一行 $\dfrac{1}{s}\to\dfrac{z}{z-1}$，$e^{-at}$ 那一行 $\dfrac{1}{s+a}\to\dfrac{z}{z-e^{-aT}}$，常数 $\dfrac{2}{a}$ 留在外面：$\mathcal{Z}\left\{\dfrac{2}{s(s+a)}\right\}=\dfrac{2}{a}\left(\dfrac{z}{z-1}-\dfrac{z}{z-e^{-aT}}\right)$。
 5. **合并：** 乘 $\dfrac{z-1}{z}$：第一项约成 1，第二项约掉 $z$，得 $\dfrac{2}{a}\left(1-\dfrac{z-1}{z-e^{-aT}}\right)$。
 	通分（公分母是 $z-e^{-aT}$，1 写成 $\dfrac{z-e^{-aT}}{z-e^{-aT}}$），分子是 $(z-e^{-aT})-(z-1)=z-e^{-aT}-z+1=1-e^{-aT}$。
@@ -613,6 +634,8 @@ Tutorial D 的 Figure Q1：
 **(ii)** 代入 $T=0.4$ s：$2T=0.8$，$e^{-2T}=e^{-0.8}=0.449329$，$1-0.449329=0.550671$，分子是 $2\times0.550671=1.101342$。
 取四位有效数字，$G(z)=\dfrac{1.101}{z-0.4493}$。
 
+**要记住**：先看给的式子里有没有 $1-e^{-Ts}$：有，保持器已经乘好了，从"提出"做起。
+
 > [!success] 考场答案
 > (i) $G(s)$ already contains the hold: $G(s)=\frac{1-e^{-Ts}}{s}\cdot G_1(s)$ with $G_1(s)=\frac{4}{s+2}$. Hence
 > $$
@@ -632,7 +655,7 @@ Tutorial D 的 Figure Q1：
 > \boxed{G(z)=\frac{1.101}{z-0.4493}}
 > $$
 
-> 讲义里的详细版：[[D-II 数字传递函数与稳定性#2.1 公式与五个步骤|公式与五个步骤]]、[[D-II 数字传递函数与稳定性#2.2 例：一阶对象|例：一阶对象]]、[[D-II 数字传递函数与稳定性#2.3 算完核对两处|算完核对两处]]。
+> 讲义里的详细版：[[D-II 数字传递函数与稳定性#2.1 公式与五个步骤|公式与五个步骤]]、[[D-II 数字传递函数与稳定性#2.2 例：一阶对象|例：一阶对象]]。
 
 ## D3 幂级数法求采样时间函数
 
@@ -714,8 +737,9 @@ g^{*}(t)={}&0.393\,\delta(t-0.5)+0.239\,\delta(t-1)+0.145\,\delta(t-1.5)\\
 &+0.088\,\delta(t-2)+0.053\,\delta(t-2.5)+\cdots
 \end{aligned}
 $$
-冲激的位置是 $0.5k$ 秒（$T=0.5$ s）。
 写出前五项，再写通式，后面的每一项就都确定了。
+
+**要记住**：幂级数法就是长除：每轮商的一项、乘分母、相减；$z^{-k}$ 的系数就是 $t=kT$ 的值，换成 $\delta(t-kT)$；一个极点时，下一项总是上一项乘这个极点，写出前几项再写通式。
 
 > [!success] 考场答案
 > **Step 1: numbers.** From part (i), $G(z)=\frac{1-e^{-T}}{z-e^{-T}}$. For $T=0.5$ s, $e^{-0.5}=0.607$, so
@@ -775,6 +799,8 @@ g^{*}(t)={}&1.101\,\delta(t-0.4)+0.495\,\delta(t-0.8)+0.222\,\delta(t-1.2)\\
 &+0.100\,\delta(t-1.6)+0.045\,\delta(t-2)+\cdots
 \end{aligned}
 $$
+
+**要记住**：长除的做法和 $T=0.5$ s 那题一样，只换了数：首项 1.101，每项乘 0.4493，冲激在 $0.4k$ 秒。
 
 > [!success] 考场答案
 > From part (ii), $G(z)=\frac{1.101}{z-0.4493}$. Long division:
@@ -862,19 +888,17 @@ $1+K_PG(z)=0$ 叫闭环的**特征方程**（characteristic equation）。
 - 闭环分母：$D+K_PN=z-0.8187+0.9063=z+0.0876$。
 
 所以 $G_{cl}(z)=\dfrac{0.9063}{z+0.0876}$。
-$K_P$ 在分子、分母里都出现。
+
+**要记住**：闭环分子是 $K_P$ 乘开环分子，闭环分母是开环分母加 $K_P$ 乘开环分子：$G_{cl}=\dfrac{K_PN}{D+K_PN}$。
 
 > [!success] 考场答案
 > From part (a), $G(z)=\frac{0.4532}{z-0.8187}$. With the proportional gain and **unity negative feedback**, $E=R-C$ and $C=K_PG\,E$ ($R$, $E$, $C$ are the $z$-transforms of the setpoint, the error and the output). Substituting, $C=K_PG\,(R-C)$, so $C\,(1+K_PG)=K_PG\,R$ and
 > $$
 > G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{K_PG(z)}{1+K_PG(z)}
 > $$
-> Multiply the numerator and the denominator by $(z-0.8187)$:
+> With $K_PG(z)=\frac{2\times0.45317}{z-0.8187}=\frac{0.9063}{z-0.8187}$, multiply the numerator and the denominator by $(z-0.8187)$:
 > $$
-> \begin{aligned}
-> K_PG(z)&=\frac{2\times0.45317}{z-0.8187}=\frac{0.9063}{z-0.8187}\\[6pt]
-> G_{cl}(z)&=\frac{0.9063}{(z-0.8187)+0.9063}
-> \end{aligned}
+> G_{cl}(z)=\frac{0.9063}{(z-0.8187)+0.9063}
 > $$
 > $$
 > \boxed{G_{cl}(z)=\frac{0.9063}{z+0.0876}}
@@ -893,9 +917,10 @@ $K_P$ 在分子、分母里都出现。
 - 闭环分母：$D+N=a(z-e^{-a})+2(1-e^{-a})$。
 	乘开是 $az-ae^{-a}+2-2e^{-a}$；含 $e^{-a}$ 的两项合并，得 $az+2-(a+2)e^{-a}$。
 
-$a$ 没有数值，答案就留着 $a$。
 答案里画的回路如下，$G(z)$ 方框里是代入 $T=1$ 后的式子，送回来的路上没有方框：
 ![[答案 D 2023 卷 Q4c 闭环方框图.png]]
+
+**要记住**：先代 $T$，再套"闭环分母 = 开环分母 + 开环分子"；没有比例增益时 $K_P=1$，字母照样留着。
 
 > [!success] 考场答案
 > From part (b) with $T=1$ s:
@@ -1007,7 +1032,7 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 > Show how the stable region in the s-plane is mapped to the z-plane, and discuss how this relates to digital system stability. [5]（2024 卷为 [4]）
 
 题目要两样：show，写出映射并画图；discuss，说清它和数字系统稳定性的关系。
-按五条写：
+按这几条写：
 1. 写出 $z=e^{sT}$，代入 $s=\sigma+j\omega$，得 $\lvert z\rvert=e^{\sigma T}$，$z$ 的角是 $\omega T$。
 2. 画两个平面，涂出稳定区；在 s 平面上取几个点，标出它们映到哪里。
 3. 左半平面、虚轴、右半平面各写一句，分别对应圆内、圆上、圆外。
@@ -1021,6 +1046,8 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 - B 是左半平面的一对共轭极点，映到圆内的一对。
 - C 在虚轴上，映到圆上。
 - D 在正实轴上（$s=\sigma$，$\sigma>0$），映到圆外的正实轴上：$e^{\sigma T}>1$。
+
+**要记住**：$z=e^{sT}$，$\lvert z\rvert=e^{\sigma T}$：左半平面（$\sigma<0$）映到圆内，虚轴映到圆上，右半平面映到圆外；所以数字系统稳定要求所有极点在单位圆里面，$T$ 也会移动闭环极点。
 
 > [!success] 考场答案
 > - **Mapping**: $z=e^{sT}$, where $T$ is the sampling period.
@@ -1039,6 +1066,7 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 
 > Determine the system's poles and zeros, and comment on its stability. [3]
 
+题目要这个系统的**极点、零点**，再说**稳不稳**。
 the system 指 (a) 问求出的 $G(z)=\dfrac{0.4532}{z-0.8187}$（D2），这时还没有接反馈，所以看它自己的极点。
 题目问三样：
 - **极点**：令分母 $z-0.8187=0$，得 $z=0.8187$。
@@ -1051,6 +1079,8 @@ the system 指 (a) 问求出的 $G(z)=\dfrac{0.4532}{z-0.8187}$（D2），这时
 ![[答案 D 2025 卷 Q4b 极点与响应.png]]
 左图是 z 平面，叉是极点，在单位圆里面、靠近 1 的地方。
 右图是只在 $t=0$ 送一个 1 时读回来的数：$k=0$ 读到 0，$k=1$ 读到分子 0.4532，以后每拍乘一次 0.8187（一个极点 $\dfrac{b}{z-p}$ 长除出来是 $0,\ b,\ bp,\ bp^{2},\dots$），即 $g(kT)=0.4532\times0.8187^{\,k-1}$（$k\ge1$），慢慢变成零。
+
+**要记住**：分母为零得极点，分子为零得零点（分子是常数就没有有限零点）；极点的模小于 1 就稳定，正的实数极点不振荡。
 
 > [!success] 考场答案
 > - From part (a), $G(z)=\dfrac{0.4532}{z-0.8187}$.
@@ -1080,6 +1110,9 @@ $$
 $T$ 越小，$\dfrac{sT}{2}$ 越小，近似越准。
 $T=1$ 时，就是 2024 卷给的 $z=\dfrac{1+s/2}{1-s/2}$。
 
+把双线性变换代进 $G(z)$，换出来的 s 的传递函数记作 $G(s)$，叫**等效连续传递函数**（equivalent continuous-time transfer function）：它只是一个近似的连续模型，不对应哪一个真实的被控对象。
+	这里的 $G(s)$ 和 D2 那几道题里的 $G(s)$（对象，或者保持器乘对象）不是一回事。
+
 双线性变换**不改变稳不稳**：$G(z)$ 在单位圆里面的极点，换过去正好在 s 的左半平面；所以换成 $G(s)$ 以后，照连续系统判稳，结论不变。
 
 > [!example]- 为什么单位圆里面正好换到左半平面
@@ -1095,9 +1128,6 @@ $T=1$ 时，就是 2024 卷给的 $z=\dfrac{1+s/2}{1-s/2}$。
 > 	所以 $G(s)$ 的极点一个对一个地来自 $G(z)$ 的极点，不会多出别的。
 > 	分母比分子高几次，通分后分子上就多出几个 $\beta-s$，在 $s=\beta$ 处多出零点；零点不影响稳不稳。
 > 所以 $G(z)$ 在单位圆里面的极点，换过去正好在左半平面，判稳的结论不变。
-
-把双线性变换代进 $G(z)$ 换出来的 $G(s)$ 叫**等效连续传递函数**（equivalent continuous-time transfer function）：它只是一个近似的连续模型，不对应哪一个真实的被控对象。
-	这里的 $G(s)$ 和 D2 那几道题里的 $G(s)$（对象，或者保持器乘对象）不是一回事。
 
 ### 2024 卷 Q4(b)：用给定的变换把 G(z) 换成 G(s)（7 分）
 
@@ -1147,15 +1177,17 @@ $$
 G(s)=\frac{-1.5s^{2}+2s+2}{2.9s^{2}+1.2s+2}
 $$
 
-变换前后的零点、极点放在一起看：
-![[答案 D 2024 卷 Q4 两个平面上的零极点.png]]
-叉是极点，圈是零点；绿底是稳定区，红底是不稳定区。
-- 左图 z 平面：两个极点是 $z^{2}-1.2z+0.7=0$ 的根，$z=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=\dfrac{1.2\pm j1.166}{2}=0.6\pm j0.583$。
-	蓝线是它们离原点的距离 $\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.36+0.34}=\sqrt{0.7}=0.837$，在单位圆里面。
-	零点是分子 $z-0.5$ 等于零的 $z=0.5$。
-- 右图 s 平面：两个极点是 $2.9s^{2}+1.2s+2=0$ 的根，$s=\dfrac{-1.2\pm\sqrt{1.44-23.2}}{5.8}=\dfrac{-1.2\pm j4.665}{5.8}=-0.207\pm j0.804$，在左半平面。
-- 右图有两个零点：$1+1.5s=0$ 得 $s=-0.667$，就是 $z=0.5$ 换过来的（代进 $z=\dfrac{2+s}{2-s}$：$\dfrac{4/3}{8/3}=0.5$）；$2-s=0$ 得 $s=2$，是第 4 步约分后留在分子上的那个 $2-s$ 带来的。
-	零点 $s=2$ 落在右半平面，但零点不影响稳不稳（题目 A 的 A4），稳不稳只看极点。
+> [!example]- 变换前后的零点、极点（理解用，考场不写）
+> ![[答案 D 2024 卷 Q4 两个平面上的零极点.png]]
+> 叉是极点，圈是零点；绿底是稳定区，红底是不稳定区。
+> - 左图 z 平面：两个极点是 $z^{2}-1.2z+0.7=0$ 的根，$z=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=\dfrac{1.2\pm j1.166}{2}=0.6\pm j0.583$。
+> 	蓝线是它们离原点的距离 $\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.36+0.34}=\sqrt{0.7}=0.837$，在单位圆里面。
+> 	零点是分子 $z-0.5$ 等于零的 $z=0.5$。
+> - 右图 s 平面：两个极点是 $2.9s^{2}+1.2s+2=0$ 的根，$s=\dfrac{-1.2\pm\sqrt{1.44-23.2}}{5.8}=\dfrac{-1.2\pm j4.665}{5.8}=-0.207\pm j0.804$，在左半平面。
+> - 右图有两个零点：$1+1.5s=0$ 得 $s=-0.667$，就是 $z=0.5$ 换过来的；$2-s=0$ 得 $s=2$，是第 4 步约分后留在分子上的那个 $2-s$ 带来的。
+> 	零点 $s=2$ 落在右半平面，但零点不影响稳不稳（题目 A 的 A4），稳不稳只看极点。
+
+**要记住**：给的式子已经是"$z$ 等于多少"，直接代进 $G(z)$；分子、分母各自通分（有 $z^{2}$ 的公分母是 $(2-s)^{2}$），相除时约掉公共的 $2-s$，再展开。
 
 > [!success] 考场答案
 > **Step 1: simplify the substitution** (multiply top and bottom by 2).
@@ -1195,18 +1227,20 @@ $$
 
 > (d) Find the stability of the system discussed in part (b). [3]
 
-题目问 (b) 那个系统**稳不稳**：$G(z)=\dfrac{z-0.5}{z^{2}-1.2z+0.7}$ 没有接反馈，看它自己的极点在不在单位圆里面。
-直接看 $G(z)$ 的极点在不在单位圆里面（双线性变换不改变稳不稳，拿 (b) 换出来的 $G(s)$ 到 s 平面判，结论相同）。
+题目问 (b) 那个系统**稳不稳**：$G(z)=\dfrac{z-0.5}{z^{2}-1.2z+0.7}$ 没有接反馈，看它自己的极点在不在单位圆里面（双线性变换不改变稳不稳，拿 (b) 换出来的 $G(s)$ 到 s 平面判，结论相同）。
 
 1. 令分母 $z^{2}-1.2z+0.7=0$，用求根公式：$z=\dfrac{1.2\pm\sqrt{1.2^{2}-4\times0.7}}{2}=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=\dfrac{1.2\pm\sqrt{-1.36}}{2}$。
 	$\sqrt{-1.36}=j\sqrt{1.36}=j1.166$，所以 $z=\dfrac{1.2\pm j1.166}{2}=0.6\pm j0.583$。
 2. 离原点的距离：$\lvert z\rvert=\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.36+0.34}=\sqrt{0.7}=0.837$。
 3. $0.837<1$，两个极点都在单位圆里面，稳定。
 
+**要记住**：判稳直接求 $G(z)$ 的极点（求根公式），复数极点算它离原点的距离，小于 1 就稳定。
+
 > [!success] 考场答案
 > - **Poles of $G(z)$**: $z^{2}-1.2z+0.7=0$, so $z=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=0.6\pm j0.583$.
 > - **Magnitude**: $\lvert z\rvert=\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.7}=0.837<1$.
 > - **Both poles lie inside the unit circle, so the system is stable.**
+> 	Equivalently, the poles of $G(s)$ from (b) are $-0.207\pm j0.804$, in the left half-plane.
 
 > 讲义里的详细版：[[D-II 数字传递函数与稳定性#5.3 把 G(z) 换回 G(s)|把 G(z) 换回 G(s)]]、[[D-II 数字传递函数与稳定性#4.2 判稳：看极点离原点多远|判稳：看极点离原点多远]]。
 
@@ -1218,7 +1252,7 @@ Tutorial D 练习过两问：$T$ 在什么范围内闭环稳定，阶跃输入�
 ### 采样周期有上限
 
 D4 的单位负反馈回路（误差乘比例增益 $K_P$ 再送进 $G(z)$），闭环的极点是特征方程 $1+K_PG(z)=0$ 的根。
-$G(z)$ 里有 $T$，所以极点随 $T$ 移动；D5 的例子（2025 卷的 $G(z)$，$K_P=2$）里，$T$ 从 0.1 s 增大到 0.25 s，极点从 $-0.088$ 走到了 $-1.361$，出了圆。
+$G(z)$ 里有 $T$，所以极点随 $T$ 移动；D5 的例子（2025 卷的 $G(z)$，$K_P=2$）里，$T$ 从 0.1 s 增大到 0.25 s，极点从 $-0.0876$ 走到了 $-1.361$，出了圆。
 所以先把闭环极点写成 $T$ 的式子，再要求它在单位圆里面（D5：闭环极点都在单位圆里面才稳定），就得到 $T$ 的范围。
 
 ### 稳态误差
@@ -1236,6 +1270,7 @@ $$
 $$
 e(\infty)=\lim_{z\to1}\,(1-z^{-1})\,E(z)
 $$
+
 > [!example]- 终值定理怎样来
 > 1. $(1-z^{-1})E(z)=E(z)-z^{-1}E(z)$，是误差那串数减去晚一拍的同一串（D2：乘 $z^{-1}$ 是晚一拍）。
 > 	晚一拍的那串在 $t=0$ 是 $e(-T)$，开始以前误差算作 0；所以相减得到的第 $k$ 个数是每拍的变化量 $e(kT)-e\big((k-1)T\big)$，第 0 个是 $e(0)$。
@@ -1291,8 +1326,10 @@ $T$ 从 0 增大时，极点这样走：
 - 两头的空心圈 $z=1$ 和 $z=-2$ 不是零点，是 $T=0$ 和 $T$ 无穷大时的位置，$T$ 取不到这两个值，所以画成空心。
 
 **(v)** 先说前提：闭环要稳定，即 $0<T<0.549$ s。
-$K_p=G(1)=\dfrac{2\,(1-e^{-2T})}{1-e^{-2T}}=2$，所以 $e(\infty)=\dfrac{1}{1+2}=\dfrac{1}{3}$。
+$K_p=G(1)=\dfrac{2\,(1-e^{-2T})}{1-e^{-2T}}=2$（$K_p$ 是位置误差常数，和比例增益 $K_P$ 不是一回事），所以 $e(\infty)=\dfrac{1}{1+2}=\dfrac{1}{3}$。
 $K_p$ 里的 $T$ 约掉了，所以只要闭环稳定，稳态误差和 $T$ 无关；输出最后停在 $1-\dfrac{1}{3}=\dfrac{2}{3}$。
+
+**要记住**：(iv) 闭环极点 $3e^{-2T}-2$ 要落在 $-1$ 和 1 之间，解不等式得 $T$ 的范围；(v) 先确认闭环稳定，再用 $e(\infty)=\dfrac{1}{1+K_p}$，$K_p=G(1)$。
 
 > [!success] 考场答案
 > (iv) From part (i), $G(z)=\frac{2(1-e^{-2T})}{z-e^{-2T}}$. The **characteristic equation** of the closed loop is $1+G(z)=0$; multiplying by $(z-e^{-2T})$:
