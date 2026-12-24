@@ -772,7 +772,7 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 图里每一行是一种位置，stable 是稳定，marginal 是临界，unstable 是不稳定。
 左两列是一个实数极点（real pole），右两列是一对共轭复数极点（complex pair）；灰虚线是包络 $\pm e^{\sigma t}$，振荡被它夹着。
 - 极点的实部小于零，在**左半平面**（left half-plane）：这一项越来越小。
-- 实部等于零，在虚轴上：这一项不变小，也不变大（极点重复时例外：上面的 $t\,e^{pt}$ 越来越大）。
+- 实部等于零，在虚轴上：这一项不变小，也不变大（极点重复时例外：重复的极点还带来 $t\,e^{pt}$ 这一项，越来越大）。
 - 实部大于零，在**右半平面**（right half-plane）：这一项越来越大。
 
 所以**所有极点都在左半平面，系统才稳定**：敲一下以后，输出最后回到零。
@@ -897,7 +897,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 左图是极点，虚线圆的半径就是 $\omega_n$；两对极点的实部都是 $-\zeta\omega_n$：$5\times0.7=3.5$，$10\times0.35=3.5$，都是 $-3.5$。
 右图是对阶跃输入的输出（除以终值）。
 两条灰虚线是 $1\pm e^{-3.5t}$，画的是衰减的快慢：两条曲线离 1 的偏差都按 $e^{-3.5t}$ 缩小，所以收拢得一样快。
-	真正夹住曲线的线，还要乘一个和 $\zeta$ 有关的常数 $\dfrac{1}{\sqrt{1-\zeta^{2}}}$（上面折叠框的第 8 步）。所以曲线可以稍微越出灰虚线，黑线开头一段就在下面那条虚线的下方。
+	真正夹住曲线的线是 $1\pm\dfrac{e^{-\zeta\omega_nt}}{\sqrt{1-\zeta^{2}}}$：阶跃响应里那个正弦的振幅是 $\dfrac{1}{\sqrt{1-\zeta^{2}}}$，比 1 大。所以曲线可以稍微越出灰虚线，黑线开头一段就在下面那条虚线 $1-e^{-3.5t}$ 的下方。
 	$t_p$ 是到达第一个峰的时间；$t_s$ 是进入终值 ±2 % 的绿色带、不再出来的时间，叫停稳时间。
 
 黑线 $\zeta=0.7$，几乎不冲过头。
@@ -916,7 +916,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 
 题目要**设计建议**（recommendations），让系统**稳定**、**响应好**（desired stability and response characteristics）。
 翻译过来就是：$m$、$b$、$k$ 怎样取，极点才在左半平面（稳定），$\omega_n$、$\zeta$ 才合适（快、冲得少）；写三条建议，一条管稳定，两条管响应的快慢和超调。
-同一道大题前几问求出的传递函数，就是上面推过的 $G(s)=\dfrac{1}{ms^{2}+bs+k}$（[[题目 C 状态空间]] 的 C3）；对照 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，$\omega_n=\sqrt{k/m}$，$\zeta=\dfrac{b}{2\sqrt{mk}}$。
+(c) 在 [[题目 C 状态空间#2023 卷 Q3(c)：质量-弹簧-阻尼系统的传递函数（7 分）|题目 C 的 C3]] 里求出传递函数 $G(s)=\dfrac{1}{ms^{2}+bs+k}$；对照 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，$\omega_n=\sqrt{k/m}$，$\zeta=\dfrac{b}{2\sqrt{mk}}$。
 
 **三条建议：**
 1. **稳定**：$m$、$b$、$k$ 都取正数，两个极点就都在左半平面。
@@ -1089,20 +1089,23 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 > **第 3 步，取 $s=j\omega$。** $H(j\omega)$ 是一个复数，写成"模 × $e^{j\cdot\text{角}}$"，即 $\lvert H\rvert e^{j\angle H}$。
 > 输出是 $\lvert H\rvert e^{j\angle H}\,e^{j\omega t}=\lvert H\rvert e^{j(\omega t+\angle H)}$，取实部是 $\lvert H\rvert\cos(\omega t+\angle H)$。
 > 和输入 $\cos\omega t$ 比：振幅乘了 $\lvert H\rvert$，就是幅值；角度多了 $\angle H$，就是相位。
-> 	$\cos(\omega t+\angle H)$ 比 $\cos\omega t$ 提前 $\angle H/\omega$ 秒，占一个周期 $2\pi/\omega$ 的 $\angle H/2\pi$，乘 $360^{\circ}$ 正好是 $\angle H$ 换成度数，和上面相位的定义一致。
+> 	$\cos(\omega t+\angle H)$ 比 $\cos\omega t$ 提前 $\angle H/\omega$ 秒，占一个周期 $2\pi/\omega$ 的 $\angle H/2\pi$，乘 $360^{\circ}$ 正好是 $\angle H$ 换成度数，和相位的定义（错开的时间除以周期，再乘 $360^{\circ}$）一致。
 
-复数 $a+jb$（$a$ 是实部，$b$ 是虚部）画在平面上是一个点，它的角是从正实轴转到这个点的方向：
-- 模是 $\sqrt{a^{2}+b^{2}}$。
+复数 $a+jb$（$a$ 是实部，$b$ 是虚部）画在平面上是一个点：它的**模**是到原点的距离 $\sqrt{a^{2}+b^{2}}$，它的**角**是从正实轴转到这个点的角度。
+角按点落在哪里来算，求相位全靠这张表，**要记住**：
 
-- $a>0$ 时，角是 $\arctan\dfrac{b}{a}$（$b$ 为负时角也为负）。
-- $a=0$ 时，$b>0$ 角是 $90^{\circ}$，$b<0$ 角是 $-90^{\circ}$。
-- $a<0$、$b>0$ 时，角是 $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$；$a<0$、$b=0$ 时，角是 $180^{\circ}$。
+| 点在哪里 | 角 |
+| --- | --- |
+| $a>0$（右半边） | $\arctan\dfrac{b}{a}$（$b$ 为负时角也为负） |
+| $a=0$，$b>0$ 或 $b<0$（虚轴上） | $90^{\circ}$ 或 $-90^{\circ}$ |
+| $a<0$，$b>0$（第二象限） | $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$ |
+| $a<0$，$b<0$（第三象限） | $-180^{\circ}+\arctan\dfrac{\lvert b\rvert}{\lvert a\rvert}$ |
 
 分式的模是分子的模除以分母的模，分式的角是分子的角减去分母的角。
-拿开头那张图的系统 $H(s)=\dfrac{1}{s+1}$ 试一下，取 $\omega=1$：$H(j1)=\dfrac{1}{1+j}$。
-分母 $1+j$ 的模是 $\sqrt{1^{2}+1^{2}}=\sqrt{2}$，角是 $\arctan1=45^{\circ}$；分子 1 的模是 1，角是 $0^{\circ}$。
-所以幅值是 $\dfrac{1}{\sqrt{2}}=0.707$，相位是 $0^{\circ}-45^{\circ}=-45^{\circ}$，正是图里上面一幅的输出。
-	$\omega=10$ 时，幅值 $\dfrac{1}{\sqrt{1+100}}=0.0995$，相位 $-\arctan10=-84.3^{\circ}$，是下面一幅。
+拿 $H(s)=\dfrac{1}{s+1}$ 试一下，取 $\omega=1$：$H(j1)=\dfrac{1}{1+j}$。
+分母 $1+j$：实部 1 为正，模是 $\sqrt{1^{2}+1^{2}}=\sqrt{2}$，角是 $\arctan\dfrac{1}{1}=45^{\circ}$；分子 1 的模是 1，角是 $0^{\circ}$。
+所以幅值是 $\dfrac{1}{\sqrt{2}}=0.707$，相位是 $0^{\circ}-45^{\circ}=-45^{\circ}$：输出的振幅是输入的 0.707 倍，落后 $45^{\circ}$。
+	$\omega=10$ 时，幅值 $\dfrac{1}{\sqrt{1+100}}=0.0995$，相位 $-\arctan10=-84.3^{\circ}$：频率越高，输出越小、落后越多。
 
 ### 2024 卷 Q2(b)(iii)：LRC 电路的频率响应（6 分）
 
@@ -1117,7 +1120,7 @@ H(s)=\frac{V_o(s)}{V_i(s)}=\frac{1}{LCs^{2}+RCs+1}
 $$
 
 题目要这个电路的**频率响应**，点名用**幅值和相位**（in terms of magnitude and phase）表示：答出 $\lvert H(j\omega)\rvert$ 和 $\varphi(\omega)$ 两个式子。
-做法就是上面那一句：把 $s$ 换成 $j\omega$，分母整理成"实部 + j 虚部"，幅值取模，相位取角。
+做法：把 $s$ 换成 $j\omega$，分母整理成"实部 + j 虚部"，幅值取模，相位取角。
 这题的坑在相位：分母的实部 $1-LC\omega^{2}$ 会变号，相位要分段写。
 
 **第 1 步，代入 $s=j\omega$。** $s^{2}=(j\omega)^{2}=-\omega^{2}$，所以 $LCs^{2}+1$ 变成实部 $1-LC\omega^{2}$，$RCs$ 变成虚部 $RC\omega$：
@@ -1130,18 +1133,13 @@ $$
 \lvert H(j\omega)\rvert=\frac{1}{\sqrt{(1-LC\omega^{2})^{2}+(RC\omega)^{2}}}
 $$
 
-**第 3 步，相位。** 分子 1 的角是 $0^{\circ}$，相位就是分母的角取负号。
-分母的虚部 $RC\omega$ 总是正的；实部 $1-LC\omega^{2}$ 在 $LC\omega^{2}=1$，即 $\omega=\dfrac{1}{\sqrt{LC}}$ 处由正变负。
-所以按上面复数的角的三种情形，分三段写：
-
-| 频率 | 分母的实部 | 相位 |
-| --- | --- | --- |
-| $\omega<\dfrac{1}{\sqrt{LC}}$ | 正 | $-\arctan\dfrac{RC\omega}{1-LC\omega^{2}}$ |
-| $\omega=\dfrac{1}{\sqrt{LC}}$ | 0 | $-90^{\circ}$ |
-| $\omega>\dfrac{1}{\sqrt{LC}}$ | 负 | $-180^{\circ}+\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$ |
-
-第三段：实部为负时，分母的角是 $180^{\circ}-\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$，取负号就是表里的式子。
-关键在这一段：分母实部为负，它的角在 $90^{\circ}$ 到 $180^{\circ}$ 之间，所以相位落在 $-90^{\circ}$ 到 $-180^{\circ}$ 之间。
+**第 3 步，相位。** 相位是分子的角减去分母的角；分子是 1，角是 $0^{\circ}$，所以相位就是"分母的角"取负号。
+分母 $(1-LC\omega^{2})+jRC\omega$ 是一个复数：实部 $1-LC\omega^{2}$，虚部 $RC\omega$。
+虚部总是正的，点在上半平面；角取多少要看实部的正负，而实部在 $LC\omega^{2}=1$，即 $\omega=\dfrac{1}{\sqrt{LC}}$ 处由正变负，所以分三段：
+- $\omega<\dfrac{1}{\sqrt{LC}}$：实部为正，角是 $\arctan\dfrac{\text{虚部}}{\text{实部}}=\arctan\dfrac{RC\omega}{1-LC\omega^{2}}$；相位是 $-\arctan\dfrac{RC\omega}{1-LC\omega^{2}}$。
+- $\omega=\dfrac{1}{\sqrt{LC}}$：实部为零、虚部为正，角是 $90^{\circ}$；相位是 $-90^{\circ}$。
+- $\omega>\dfrac{1}{\sqrt{LC}}$：实部为负、虚部为正（第二象限），角是 $180^{\circ}-\arctan\dfrac{\text{虚部}}{\lvert\text{实部}\rvert}=180^{\circ}-\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$；相位是 $-180^{\circ}+\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$。
+	第二象限的角在 $90^{\circ}$ 到 $180^{\circ}$ 之间，所以这一段的相位在 $-90^{\circ}$ 到 $-180^{\circ}$ 之间。
 
 **第 4 步，两头的值。** 题目没点名要，答案末尾补一行，说明它是低通：
 - $\omega\to0$：幅值 1，相位 $0^{\circ}$，信号原样通过。
@@ -1149,7 +1147,7 @@ $$
 
 低频通过、高频通不过，叫**低通**（low-pass）系统。
 
-**要记住**：$s$ 换成 $j\omega$ 以后，先把分母写成"实部 + j 虚部"；实部会变号，相位就分段，实部为负那一段是 $-180^{\circ}+\arctan$。
+**要记住**：$s$ 换成 $j\omega$；幅值是分子的模除以分母的模，相位是分子的角减去分母的角；分母写成"实部 + j 虚部"；实部为正，角是 $\arctan\dfrac{\text{虚部}}{\text{实部}}$，实部为负、虚部为正，角是 $180^{\circ}-\arctan\dfrac{\text{虚部}}{\lvert\text{实部}\rvert}$，所以实部会变号就分段写。
 
 > [!example]- 取一组数画出来：中间鼓起，两头低通
 > ![[A-II RLC 电路的频率响应.png|540]]
@@ -1245,7 +1243,7 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 ![[Tutorial A Figure Q2a.png]]
 
 (a) 要在图上**标六个名字**，再写**控制算法**（control algorithm，控制器怎样由误差算出控制信号）。
-(b) 和 2024 卷 Q1(c) 一字不差，直接写上面的结果。
+(b) 要开环、闭环两个传递函数，和 2024 卷 Q1(c) 一字不差，答案照写那一题的两个式子。
 
 **(a) 标注**：六个名字按信号走的顺序找。
 - 从左边进第一个圆圈、标 + 的是设定值（desired output，$r$）；第一个圆圈出来的是误差 $e=r-y$。
@@ -1281,7 +1279,6 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 控制器只乘一个增益 $K$，和被控对象串联，相乘就是开环：$L(s)=K\,G_P(s)$。
 闭环代入 $\dfrac{L}{1+L}$，分子、分母同乘 $s(s^{2}+5s-6)$。
 分母展开时看清 $s$ 的系数：$s(s^{2}+5s-6)=s^{3}+5s^{2}-6s$，加上 $K(s+1)=Ks+K$，合起来是 $s^{3}+5s^{2}+(K-6)s+K$。
-	这个分母 A8 判稳还要用，$s$ 的系数是 $K-6$。
 
 > [!success] 考场答案
 > - (i) $L(s)=K\,G_P(s)=\dfrac{K(s+1)}{s\,(s^{2}+5s-6)}$.
@@ -1446,7 +1443,7 @@ $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d}t}-\dfrac{\mathr
 > Explain how the controller structure can be modified to eliminate this effect. [2]
 > (iii) Briefly explain the impact of this modification on disturbance rejection performance. [1]
 
-题目问三件事，都是上面讲过的：(i) 微分控制在实际系统里的**两个缺点**；(ii) 怎样改控制器结构**消除微分冲击**；(iii) 这个改动对**抗扰**的影响。要答的：
+题目问三件事：(i) 微分控制在实际系统里的**两个缺点**；(ii) 怎样改控制器结构**消除微分冲击**；(iii) 这个改动对**抗扰**的影响。要答的：
 - (i) 两个缺点：放大噪声；纯微分做不出来，要加滤波极点。
 - (ii) 先说尖峰从哪来（$\dfrac{\mathrm{d}r}{\mathrm{d}t}$ 是冲激），再写改法（只对输出求导）。
 - (iii) 没有影响，理由一句。
@@ -1535,7 +1532,7 @@ $\angle GH$ 这样算：$GH$ 写成一个正的常数乘 $\dfrac{(s-z_1)(s-z_2)\
 > Briefly explain key characteristics of the root locus. [4]
 
 题目问根轨迹**是什么**，再**简要说明关键性质**（briefly explain key characteristics）：定义一句，性质每条一句。
-性质都由上面两节得出：开环写成 $K\dfrac{N}{D}$（开环极点 $n$ 个，是 $D$ 的根；开环零点 $m$ 个，是 $N$ 的根），闭环的分母是 $D+KN$。
+记号：开环写成 $K\dfrac{N}{D}$（开环极点 $n$ 个，是 $D$ 的根；开环零点 $m$ 个，是 $N$ 的根），闭环的分母是 $D+KN$。
 - **起点和终点**：$K=0$ 时只剩 $D$，从开环极点出发；$K\to\infty$ 时除以 $K$ 只剩 $N$，走到开环零点；多出的 $n-m$ 条走向无穷远。
 - **分支数**：$D+KN$ 是 $n$ 次，有 $n$ 个闭环极点，就有 $n$ 条分支（branch，一个闭环极点走出的一条线）。
 - **上下对称**：$D+KN$ 的系数都是实数，复数根成对出现（$a\pm jb$）。
@@ -1601,7 +1598,14 @@ $$
 \qquad\Longrightarrow\qquad
 \frac{1}{\sigma+1}+\frac{1}{\sigma+2}=\frac{1}{\sigma+3}+\frac{1}{\sigma+4}
 $$
-这条规则的来历：分离点是那一段上 $K$ 最大的点，会合点是 $K$ 最小的点，令 $\ln K$ 的导数为零就得到它；考场上直接写这条规则、代数求解，答案里就没有求导，满足题目的限制。
+这条规则里没有求导：考场上直接写出来、代数求解，就满足题目"不用求导"的限制。
+
+> [!example]- 这条规则的来历
+> 实轴上的点 $\sigma$ 在根轨迹上时，$1+K\dfrac{N(\sigma)}{D(\sigma)}=0$，所以 $K=-\dfrac{D(\sigma)}{N(\sigma)}$；这题 $N=(\sigma+1)(\sigma+2)$，$D=(\sigma+3)(\sigma+4)$。
+> $-4$ 到 $-3$ 这段：两头 $D=0$，$K=0$；中间 $K$ 为正，先增大再减小，分离点是这段上 $K$ 最大的点。
+> $-2$ 到 $-1$ 这段：两头 $N=0$，$K$ 趋于无穷；中间 $K$ 先减小再增大，会合点是这段上 $K$ 最小的点。
+> 最大、最小的地方，$K$ 对 $\sigma$ 的导数为零：$\Bigl(-\dfrac{D}{N}\Bigr)'=-\dfrac{D'N-DN'}{N^{2}}=0$，即 $\dfrac{D'}{D}=\dfrac{N'}{N}$。
+> $D'=(\sigma+4)+(\sigma+3)$，所以 $\dfrac{D'}{D}=\dfrac{1}{\sigma+3}+\dfrac{1}{\sigma+4}$；同样 $\dfrac{N'}{N}=\dfrac{1}{\sigma+1}+\dfrac{1}{\sigma+2}$；两者相等，就是第 2 步的方程。
 
 **第 3 步，解方程。** 两边各自通分：$\dfrac{2\sigma+3}{(\sigma+1)(\sigma+2)}=\dfrac{2\sigma+7}{(\sigma+3)(\sigma+4)}$。
 交叉相乘，$(\sigma+3)(\sigma+4)=\sigma^{2}+7\sigma+12$，$(\sigma+1)(\sigma+2)=\sigma^{2}+3\sigma+2$：
