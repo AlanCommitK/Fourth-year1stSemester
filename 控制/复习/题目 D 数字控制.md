@@ -931,7 +931,7 @@ $$
 
 ### 接上单位负反馈
 
-D1 讲过闭环：把输出送回来，和设定值（希望输出达到的值）相减，差叫**误差**（error），再用误差去控制。
+D1 讲过闭环：把输出送回来，和设定值（希望输出达到的值）相减，差叫**误差**（error），再用误差去控制被控对象。
 输出原样送回来相减，送回来的路上没有方框，叫**单位负反馈**（unity negative feedback）。
 下面是 2025 卷 Q4(c) 的回路，图上的 $K_P=2$ 是那一问给的数，$G(z)$ 是 D2 求出的 $\dfrac{0.4532}{z-0.8187}$：
 ![[答案 D 2025 卷 Q4c 闭环方框图.png]]
@@ -953,17 +953,19 @@ $$
 这和题目 A 的 A7 里连续系统的负反馈公式一样：回来的路上没有方框，前向是 $K_PG$，只是换成了 z 变换。
 没有比例增益时，$K_P=1$。
 没接反馈的 $G(z)$ 叫**开环传递函数**（open-loop transfer function）。
+	有比例增益时，也有书把 $K_PG(z)$ 叫开环传递函数；下面说的"开环的分子、分母"指 $G(z)$ 的。
 
 $G(z)$ 自己也是分式，代进去会分式套分式。
 设开环 $G(z)=\dfrac{N}{D}$，$N$ 是分子，$D$ 是分母；分子、分母同乘 $D$：
 $$
 G_{cl}=\frac{K_P\,N/D}{1+K_P\,N/D}=\frac{K_P\,N}{D+K_P\,N}
 $$
-所以：
+分子乘 $D$ 得 $K_PN$；分母乘开，$\left(1+\dfrac{K_PN}{D}\right)D=D+K_PN$。所以：
 - 闭环的分子 = $K_P$ 乘开环的分子。
 - 闭环的分母 = 开环的分母加上闭环的分子。
 
-闭环的极点，就是让 $D+K_PN=0$ 的 $z$，也就是让 $1+K_PG(z)=0$ 的 $z$；这条式子叫闭环的**特征方程**（characteristic equation）。
+闭环的极点，就是让 $D+K_PN=0$ 的 $z$；两边除以 $D$，也就是让 $1+K_PG(z)=0$ 的 $z$。
+$1+K_PG(z)=0$ 叫闭环的**特征方程**（characteristic equation）。
 
 ### 2025 卷 Q4(c)：比例增益 2 加单位反馈（3 分）
 
@@ -982,7 +984,7 @@ $K_P$ 在分子、分母里都要出现，只乘分子是常见的错。
 - 化简前：$G(1)=2.5$（D2 的核对一），$\dfrac{K_PG(1)}{1+K_PG(1)}=\dfrac{2\times2.5}{1+2\times2.5}=\dfrac{5}{6}=0.8333$，一样。
 
 > [!success] 考场答案
-> From part (a), $G(z)=\frac{0.4532}{z-0.8187}$. With the proportional gain and **unity negative feedback**, $E=R-C$ and $C=K_PG\,E$, so
+> From part (a), $G(z)=\frac{0.4532}{z-0.8187}$. With the proportional gain and **unity negative feedback**, $E=R-C$ and $C=K_PG\,E$ ($R$, $E$, $C$ are the $z$-transforms of the setpoint, the error and the output). Substituting, $C=K_PG\,(R-C)$, so $C\,(1+K_PG)=K_PG\,R$ and
 > $$
 > G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{K_PG(z)}{1+K_PG(z)}
 > $$
@@ -1002,8 +1004,8 @@ $K_P$ 在分子、分母里都要出现，只乘分子是常见的错。
 > Find the closed-loop sampled-data transfer function for the system in part (b).
 > Assume a unity feedback configuration and the sample time as 1 s. [4]
 
-(b) 问的结果是 $G(z)=\dfrac{2}{a}\cdot\dfrac{1-e^{-aT}}{z-e^{-aT}}$（D2）。
-代入 $T=1$，再把 $\dfrac{2}{a}$ 并进分式：$G(z)=\dfrac{2(1-e^{-a})}{a\,(z-e^{-a})}$。
+(b) 问的对象是 $\dfrac{2}{s+a}$，结果是 $G(z)=\dfrac{2}{a}\cdot\dfrac{1-e^{-aT}}{z-e^{-aT}}$（D2）。
+代入 $T=1$，得 $\dfrac{2}{a}\cdot\dfrac{1-e^{-a}}{z-e^{-a}}$；再把 $\dfrac{2}{a}$ 并进分式：$G(z)=\dfrac{2(1-e^{-a})}{a\,(z-e^{-a})}$。
 没有比例增益，$K_P=1$；开环分子 $N=2(1-e^{-a})$，分母 $D=a(z-e^{-a})$：
 - 闭环分子：$N=2(1-e^{-a})$。
 - 闭环分母：$D+N=a(z-e^{-a})+2(1-e^{-a})$。
@@ -1013,16 +1015,18 @@ $a$ 没有数值，答案就留着 $a$。
 答案里画的回路如下，$G(z)$ 方框里是代入 $T=1$ 后的式子，送回来的路上没有方框：
 ![[答案 D 2023 卷 Q4c 闭环方框图.png]]
 
-核对乘开、合并这一步：取 $a=1$，$e^{-1}=0.3679$。
-- 直接用数：开环是 $\dfrac{2\times(1-0.3679)}{z-0.3679}=\dfrac{1.2642}{z-0.3679}$，闭环分母是 $z-0.3679+1.2642=z+0.8963$。
-- 用上面的式子：$az+2-(a+2)e^{-a}=z+2-3\times0.3679=z+0.8963$，一样。
+核对乘开、合并这一步：拿"代数以后直接算的闭环分母"和"上面化好的式子"比。取 $a=2$（取 $a=1$ 时 $az$ 和 $z$ 分不开，漏乘 $a$ 也查不出），$e^{-2}=0.1353$。
+- 直接用数：开环分子 $N=2\times(1-0.1353)=1.7293$，分母 $D=2(z-0.1353)=2z-0.2707$，闭环分母 $D+N=2z+1.4587$。
+- 用上面的式子：$az+2-(a+2)e^{-a}=2z+2-4\times0.1353=2z+1.4587$，一样。
 
 > [!success] 考场答案
 > From part (b) with $T=1$ s:
 > $$
 > G(z)=\frac{2}{a}\cdot\frac{1-e^{-a}}{z-e^{-a}}=\frac{2(1-e^{-a})}{a(z-e^{-a})}
 > $$
-> Block diagram with **unity negative feedback** as drawn above. From the diagram, $C(z)=G(z)\,[R(z)-C(z)]$, so
+> **Block diagram** with **unity negative feedback**:
+> ![[答案 D 2023 卷 Q4c 闭环方框图.png]]
+> From the diagram, $C(z)=G(z)\,[R(z)-C(z)]$, so $C(z)\,[1+G(z)]=G(z)\,R(z)$ and
 > $$
 > G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{G(z)}{1+G(z)}
 > $$
@@ -1057,10 +1061,11 @@ $G(z)$ 的分母等于零的 $z$ 叫**极点**（pole），分子等于零的 $z
 	$\lvert p\rvert>1$：越乘越大，**不稳定**（unstable）。
 	$\lvert p\rvert=1$：大小不变，既不消失也不变大，叫**临界稳定**（marginally stable）。
 	$p$ 是正数，每个数同号，不振荡（$0<p<1$ 时一路变小）；$p$ 是负数，每拍变一次号，正负交替，就是振荡。
-- **几个极点**：$G(z)$ 可以拆成部分分式，每一项 $\dfrac{b_i}{z-p_i}$ 各给出一串 $b_i,\ b_ip_i,\ b_ip_i^{2},\dots$，读回来的是这几串的和。
+- **几个极点**：极点不重复、分子次数比分母低时，$G(z)$ 可以拆成部分分式 $\dfrac{b_1}{z-p_1}+\dfrac{b_2}{z-p_2}+\cdots$（拆法和 s 的一样，用遮盖法）。
+	每一项各给出一串 $0,\ b_i,\ b_ip_i,\ b_ip_i^{2},\dots$；z 变换可以逐项相加，所以读回来的是这几串的和。
 	只有每个 $\lvert p_i\rvert$ 都小于 1，和才会变成零。
-	极点是复数时也一样：$\lvert p^{k}\rvert=\lvert p\rvert^{k}$，大小只看 $\lvert p\rvert$；复数每乘一次还转一个角度，所以会振荡。
-	临界稳定还要求圆上的极点不重复（simple poles）：圆上有两个相同的极点时，读回来的数按 $k$ 越来越大。
+	极点是复数时也一样：$\lvert p^{k}\rvert=\lvert p\rvert^{k}$，大小只看 $\lvert p\rvert$；复数极点总是共轭成对，两串相加是实数，每乘一次还转过一个角度，所以会振荡。
+	临界稳定还要求圆上的极点不重复（simple poles）：圆上有两个相同的极点时，读回来的数按 $k$ 越来越大，例如 $\dfrac{1}{(z-1)^{2}}$ 读回来的是 $0,0,1,2,3,\dots$。
 
 离原点的距离为 1 的点连成一个圆，叫**单位圆**（unit circle）。
 **所以数字系统稳定的条件是：所有极点都在单位圆里面。**
@@ -1090,7 +1095,7 @@ $e^{j\omega T}=\cos\omega T+j\sin\omega T$，模是 $\sqrt{\cos^{2}\omega T+\sin
 
 ![[D-II 虚轴绕成单位圆.png]]
 绿色是稳定区，红色是不稳定区。
-左图虚轴上的橙线（$\omega$ 从 $-\pi/T$ 到 $\pi/T$）绕成了右图的单位圆：
+左图虚轴上的橙线（$\omega$ 从 $-\pi/T$ 到 $\pi/T$，角 $\omega T$ 从 $-\pi$ 到 $\pi$，正好一整圈）绕成了右图的单位圆：
 - ① 在原点，$\omega=0$，映到 $z=1$。
 - 往上走，$\omega$ 变大，$z$ 的角 $\omega T$ 跟着变大，$z$ 沿圆逆时针走：② 是 $\omega=\dfrac{\pi}{2T}$，角 90°；③ 是 $\omega=\dfrac{\pi}{T}$，角 180°，即 $z=-1$。
 - ④ 是 $\omega=-\dfrac{\pi}{2T}$，角 $-90°$。
@@ -1103,12 +1108,13 @@ s 平面的稳定区（左半边）正好映到单位圆里面，和上面从响
 $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 拿 D4 的 2025 卷闭环来看，$T$ 先不代数值：
 - 开环 $G(z)=\dfrac{2.5(1-e^{-2T})}{z-e^{-2T}}$（D2 第 5 步），$K_P=2$。
-- 闭环分母 = 开环分母 + $K_P$ 乘开环分子 $=z-e^{-2T}+5(1-e^{-2T})=z+5-6e^{-2T}$，所以闭环极点是 $z=6e^{-2T}-5$。
+- 闭环分母 = 开环分母 + $K_P$ 乘开环分子 $=z-e^{-2T}+5(1-e^{-2T})=z-e^{-2T}+5-5e^{-2T}=z+5-6e^{-2T}$。
+	令它为零，闭环极点是 $z=6e^{-2T}-5$。
 
 取几个 $T$：
-- $T=0.1$ s：$z=6\times0.8187-5=-0.088$，在圆里面，就是 D4 算出的 $z+0.0876$ 的根。
-- $T=0.2$ s：$z=6\times0.6703-5=-0.978$，快到圆上了。
-- $T=0.25$ s：$z=6\times0.6065-5=-1.361$，出了圆，闭环不稳定。
+- $T=0.1$ s：$e^{-0.2}=0.8187$，$z=6\times0.8187-5=-0.088$，在圆里面，就是 D4 算出的 $z+0.0876$ 的根（D4 先把系数取四位再相加，末位差一点）。
+- $T=0.2$ s：$e^{-0.4}=0.6703$，$z=6\times0.6703-5=-0.978$，快到圆上了。
+- $T=0.25$ s：$e^{-0.5}=0.6065$，$z=6\times0.6065-5=-1.361$，出了圆，闭环不稳定。
 
 所以 $T$ 小的时候稳定，$T$ 大了，极点可能被推出单位圆。
 
@@ -1126,11 +1132,13 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 4. 写出数字系统稳定的条件，再写理由：极点 $p$ 让响应每拍乘一次 $p$，$\lvert p\rvert<1$ 才会消失；圆上的极点不重复、圆外没有极点时是临界稳定。
 5. 写出 $T$ 的影响：$G(z)$ 的系数里有 $T$，闭环极点随 $T$ 移动，$T$ 大了可能出圆。
 
-答案里的图，同一个字母的点一一对应：
+答案里的图是这样的（字母只是点的名字，和前面的输出 $C$、分母 $D$ 无关）：
+![[答案 D s 平面稳定区映到 z 平面.png]]
+同一个字母的点一一对应：
 - A 在负实轴上，映到圆内的正实轴上：实数极点 $s=-a$ 映到 $e^{-aT}$，在 0 和 1 之间。
 - B 是左半平面的一对共轭极点，映到圆内的一对。
 - C 在虚轴上，映到圆上。
-- D 在正实轴上，映到圆外的正实轴上：$e^{aT}>1$。
+- D 在正实轴上（$s=a$，$a>0$），映到圆外的正实轴上：$e^{aT}>1$。
 
 > [!success] 考场答案
 > - **Mapping**: $z=e^{sT}$, where $T$ is the sampling period.
@@ -1141,8 +1149,9 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 > - **Left half of the $s$-plane** ($\sigma<0$, stable): $\lvert z\rvert<1$, so it maps to the **inside of the unit circle**.
 > - **Imaginary axis** ($\sigma=0$, marginal): $\lvert z\rvert=1$, so it maps **onto the unit circle**.
 > - **Right half of the $s$-plane** ($\sigma>0$, unstable): $\lvert z\rvert>1$, so it maps to the **outside of the unit circle**.
-> - **Digital stability**: because the stable half-plane becomes the inside of the unit circle, a digital system is **stable if all poles of its closed-loop transfer function lie inside the unit circle**, **unstable if any pole lies outside**, and marginally stable if simple poles lie on the circle and none outside.
-> 	Reason: a pole at $z=p$ gives a term $p^{k}$ in the response, which dies away only if $\lvert p\rvert<1$.
+> - **Digital stability**: because the stable half-plane becomes the inside of the unit circle, a digital system is **stable if all poles of its transfer function (the closed-loop one when feedback is applied) lie inside the unit circle**, **unstable if any pole lies outside**, and marginally stable if simple poles lie on the circle and none outside.
+> 	Reason: a pole at $z=p$ gives a term $p^{k}$ in the response to a single unit pulse, which dies away only if $\lvert p\rvert<1$.
+> - **Points on the sketch**: A on the negative real axis maps inside the circle on the positive real axis; the left-half-plane pair B maps to a pair inside the circle; C on the imaginary axis maps onto the circle; D on the positive real axis maps outside the circle.
 > - **Effect of $T$**: the coefficients of $G(z)$ contain $T$, so the closed-loop poles **move when the sampling period changes**; a loop that is stable for a small $T$ can become unstable for a large $T$.
 
 ### 2025 卷 Q4(b)：求零极点并判稳（3 分）
@@ -1152,7 +1161,7 @@ $G(z)$ 的系数里有 $T$，所以闭环极点会随 $T$ 移动。
 the system 指 (a) 问求出的 $G(z)=\dfrac{0.4532}{z-0.8187}$（D2），这时还没有接反馈，所以看它自己的极点。
 题目问三样：
 - **极点**：令分母 $z-0.8187=0$，得 $z=0.8187$。
-	它是对象的极点 $s=-2$ 映过来的 $e^{-2T}=e^{-0.2}$（D2 的核对二）。
+	它是对象 $\dfrac{5}{s+2}$ 的极点 $s=-2$ 按 $z=e^{sT}$ 映过来的，$T=0.1$ s，$e^{-2T}=e^{-0.2}=0.8187$（D2 的核对二）。
 - **零点**：分子是常数 0.4532，$z$ 取任何有限的数，分子都不等于零，所以没有零点。
 	英文写 no finite zeros：$z$ 趋于无穷大时 $G(z)$ 趋于零，有的书把这算作无穷远处的零点，所以加上 finite（有限的）。
 - **稳定性**：$\lvert0.8187\rvert<1$，极点在单位圆里面，稳定。
@@ -1166,7 +1175,7 @@ the system 指 (a) 问求出的 $G(z)=\dfrac{0.4532}{z-0.8187}$（D2），这时
 > - From part (a), $G(z)=\dfrac{0.4532}{z-0.8187}$.
 > - **Pole**: $z-0.8187=0$ gives **$z=0.8187$** ($=e^{-2T}$, from the plant pole $s=-2$).
 > - **Zeros**: the numerator is a constant, so there are **no finite zeros**.
-> - **Stability**: $\lvert z\rvert=0.8187<1$, so the pole lies **inside the unit circle** and the system is **stable**; the response decays as $0.8187^{k}$ without oscillation, because the pole is positive and real.
+> - **Stability**: $\lvert z\rvert=0.8187<1$, so the pole lies **inside the unit circle** and the system is **stable**; the response to a single unit pulse decays as $0.8187^{k}$ without oscillation, because the pole is positive and real.
 
 > 讲义里的详细版：[[D-II 数字传递函数与稳定性#4.1 s 平面怎样映到 z 平面|s 平面怎样映到 z 平面]]、[[D-II 数字传递函数与稳定性#4.2 判稳：看极点离原点多远|判稳：看极点离原点多远]]。
 
@@ -1181,7 +1190,7 @@ $z$ 和 $s$ 的准确关系是 $z=e^{sT}$（D2）。
 把它代进 $G(z)$，式子里到处是 $e^{sT}$，不是 $s$ 的多项式相除，没法照多项式求根。
 所以用一个 $s$ 的分式来近似 $e^{sT}$。
 
-$x$ 很小时，$e^{x}\approx1+x$。
+$x$ 很小时，$e^{x}\approx1+x$（$e^{x}$ 在 $x=0$ 处的切线；$x$ 是复数时，"很小"指它的模很小）。
 先把 $e^{sT}$ 拆成上下两半，再各用一次，上面 $x=\dfrac{sT}{2}$，下面 $x=-\dfrac{sT}{2}$：
 $$
 z=e^{sT}=\frac{e^{sT/2}}{e^{-sT/2}}\approx\frac{1+sT/2}{1-sT/2}
@@ -1196,12 +1205,13 @@ $T=1$ 时，就是 2024 卷给的 $z=\dfrac{1+s/2}{1-s/2}$。
 $$
 \lvert z\rvert=\frac{\lvert s+c\rvert}{\lvert s-c\rvert}=\frac{s\ \text{到}\ {-c}\ \text{的距离}}{s\ \text{到}\ c\ \text{的距离}}
 $$
-$-c$ 和 $c$ 的中垂线就是虚轴。
+$\lvert z\rvert$ 和 1 比，就是比这两个距离：$\lvert z\rvert=1$ 时 $s$ 到 $-c$、$c$ 一样远，一样远的点连成 $-c$ 和 $c$ 的中垂线，就是虚轴。
 $s$ 在左半平面，离 $-c$ 比离 $c$ 近，所以 $\lvert z\rvert<1$；反过来，$\lvert z\rvert<1$ 说明 $s$ 离 $-c$ 比离 $c$ 近，$s$ 就在左半平面。
 $G(z)$ 的每个极点 $p$，按这个关系换成的 $s$，正好让 $G(s)$ 的分母等于零，就是 $G(s)$ 的一个极点；代换还可能在 $s=c$ 处多出零点，零点不影响稳不稳。
 所以 $G(z)$ 在单位圆里面的极点，换过去正好在左半平面，判稳的结论不变。
 
-这样换出来的 $G(s)$ 叫**等效连续传递函数**（equivalent continuous-time transfer function），只是一个近似的连续模型，不是哪一个真实的对象。
+这样换出来的 $G(s)$ 叫**等效连续传递函数**（equivalent continuous-time transfer function）：它只是一个近似的连续模型，不对应哪一个真实的被控对象。
+	这里的 $G(s)$ 和 D2 那几道题里的 $G(s)$（对象，或者保持器乘对象）不是一回事。
 
 ### 2024 卷 Q4(b)：用给定的变换把 G(z) 换成 G(s)（7 分）
 
@@ -1216,7 +1226,7 @@ $G(z)$ 的每个极点 $p$，按这个关系换成的 $s$，正好让 $G(s)$ 的
 > $$
 > [7]
 
-题目写 inverse，是说从 $z$ 换回 $s$；给的式子已经是"$z$ 等于多少"，直接代进 $G(z)$ 就行，不用先解出 $s$。
+题目写 inverse，是说从 $z$ 换回 $s$（把连续的 $G(s)$ 换成 $G(z)$ 算正向）；给的式子已经是"$z$ 等于多少"，直接代进 $G(z)$ 就行，不用先解出 $s$。
 后面全是通分和展开，分五步。
 
 **第 1 步，化简代换式。** 分子、分母同乘 2，去掉里面的 $\dfrac{s}{2}$：$z=\dfrac{2+s}{2-s}$。
@@ -1251,7 +1261,7 @@ $$
 G(s)=\frac{-1.5s^{2}+2s+2}{2.9s^{2}+1.2s+2}
 $$
 
-核对：同一个点代进两边，值应当相等。
+核对：取一对对应的点，$s$ 和由它算出的 $z=\dfrac{2+s}{2-s}$，分别代进 $G(s)$ 和 $G(z)$，值应当相等（$G(s)$ 就是把这个 $z$ 代进 $G(z)$ 得来的）。
 - $s=0$ 对应 $z=\dfrac{2+0}{2-0}=1$：$G(s)=\dfrac{2}{2}=1$，$G(z)=\dfrac{1-0.5}{1-1.2+0.7}=\dfrac{0.5}{0.5}=1$，相同。
 - $s=0$ 只查得出常数项，再取 $s=1$，对应 $z=\dfrac{3}{1}=3$：$G(s)=\dfrac{-1.5+2+2}{2.9+1.2+2}=\dfrac{2.5}{6.1}$，$G(z)=\dfrac{3-0.5}{9-3.6+0.7}=\dfrac{2.5}{6.1}$，也相同。
 
@@ -1261,7 +1271,7 @@ $$
 - 左图 z 平面：两个极点是 $z^{2}-1.2z+0.7=0$ 的根，$z=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=0.6\pm j0.583$。
 	蓝线是它们离原点的距离 $\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.7}=0.837$，在单位圆里面；零点是 $z=0.5$。
 - 右图 s 平面：两个极点是 $2.9s^{2}+1.2s+2=0$ 的根，$s=\dfrac{-1.2\pm\sqrt{1.44-23.2}}{5.8}=-0.207\pm j0.804$，在左半平面。
-- 右图有两个零点：$1+1.5s=0$ 得 $s=-0.667$，就是 $z=0.5$ 换过来的；$2-s=0$ 得 $s=2$，是第 4 步约分后留在分子上的那个 $2-s$ 带来的。
+- 右图有两个零点：$1+1.5s=0$ 得 $s=-0.667$，就是 $z=0.5$ 换过来的（代进 $z=\dfrac{2+s}{2-s}$：$\dfrac{4/3}{8/3}=0.5$）；$2-s=0$ 得 $s=2$，是第 4 步约分后留在分子上的那个 $2-s$ 带来的。
 	零点 $s=2$ 落在右半平面，但零点不影响稳不稳（题目 A 的 A4），稳不稳只看极点。
 
 > [!success] 考场答案
@@ -1296,7 +1306,7 @@ $$
 > $$
 > \boxed{G(s)=\frac{-1.5s^{2}+2s+2}{2.9s^{2}+1.2s+2}}
 > $$
-> **Check**: $s=0$ corresponds to $z=1$; $G(s)=\frac{2}{2}=1$ at $s=0$ and $G(z)=\frac{0.5}{0.5}=1$ at $z=1$.
+> **Check**: $s=0$ corresponds to $z=1$; $G(s)=\frac{2}{2}=1$ at $s=0$ and $G(z)=\frac{1-0.5}{1-1.2+0.7}=\frac{0.5}{0.5}=1$ at $z=1$. Likewise $s=1$ corresponds to $z=3$, and both give $\frac{2.5}{6.1}$.
 
 ### 2024 卷 Q4(d)：判断 (b) 给的系统是否稳定（3 分）
 
@@ -1306,14 +1316,14 @@ $$
 可以在 z 平面判，也可以拿上一问的 $G(s)$ 到 s 平面判，两种结论一定相同（上面证明过，双线性变换不改变稳不稳）。
 
 **在 z 平面判：**
-1. 令分母 $z^{2}-1.2z+0.7=0$，用求根公式：$z=\dfrac{1.2\pm\sqrt{1.2^{2}-4\times0.7}}{2}=\dfrac{1.2\pm\sqrt{-1.36}}{2}$。
-	$\sqrt{-1.36}=j\sqrt{1.36}=j1.166$，所以 $z=0.6\pm j0.583$。
+1. 令分母 $z^{2}-1.2z+0.7=0$，用求根公式：$z=\dfrac{1.2\pm\sqrt{1.2^{2}-4\times0.7}}{2}=\dfrac{1.2\pm\sqrt{1.44-2.8}}{2}=\dfrac{1.2\pm\sqrt{-1.36}}{2}$。
+	$\sqrt{-1.36}=j\sqrt{1.36}=j1.166$，所以 $z=\dfrac{1.2\pm j1.166}{2}=0.6\pm j0.583$。
 2. 离原点的距离：$\lvert z\rvert=\sqrt{0.6^{2}+0.583^{2}}=\sqrt{0.36+0.34}=\sqrt{0.7}=0.837$。
 3. $0.837<1$，两个极点都在单位圆里面，稳定。
 
-心算核对：一对共轭复数 $z$、$\bar z$ 相乘等于 $\lvert z\rvert^{2}$；两根之积又等于分母的常数项 0.7，所以 $\lvert z\rvert^{2}=0.7$，$\lvert z\rvert=\sqrt{0.7}$，和第 2 步一样。
+心算核对：一对共轭复数 $z$、$\bar z$ 相乘等于 $\lvert z\rvert^{2}$；两根之积又等于分母的常数项 0.7（$z^{2}$ 的系数是 1），所以 $\lvert z\rvert^{2}=0.7$，$\lvert z\rvert=\sqrt{0.7}$，和第 2 步一样。
 
-**在 s 平面判：** $G(s)$ 的分母 $2.9s^{2}+1.2s+2=0$：
+**在 s 平面判：** 令 $G(s)$ 的分母 $2.9s^{2}+1.2s+2=0$，$1.2^{2}-4\times2.9\times2=1.44-23.2=-21.76$：
 $$
 \begin{aligned}
 s&=\frac{-1.2\pm\sqrt{1.2^{2}-4\times2.9\times2}}{2\times2.9}=\frac{-1.2\pm\sqrt{-21.76}}{5.8}\\[6pt]
@@ -1334,20 +1344,20 @@ $$
 ## D7 稳定的采样周期与稳态误差
 
 四份卷没有单独考过。
-Tutorial D 考过两问：$T$ 在什么范围内闭环稳定，阶跃输入的稳态误差是多少。
+Tutorial D 练习过两问：$T$ 在什么范围内闭环稳定，阶跃输入的稳态误差是多少。
 
 ### 采样周期有上限
 
-闭环的极点是特征方程 $1+K_PG(z)=0$ 的根（D4）。
-$G(z)$ 里有 $T$，所以极点随 $T$ 移动；D5 的例子里，$T$ 从 0.1 s 增大到 0.25 s，极点从 $-0.088$ 走到了 $-1.361$，出了圆。
-所以先把闭环极点写成 $T$ 的式子，再要求它在单位圆里面，就得到 $T$ 的范围。
+D4 的单位负反馈回路（误差乘比例增益 $K_P$ 再送进 $G(z)$），闭环的极点是特征方程 $1+K_PG(z)=0$ 的根。
+$G(z)$ 里有 $T$，所以极点随 $T$ 移动；D5 的例子（2025 卷的 $G(z)$，$K_P=2$）里，$T$ 从 0.1 s 增大到 0.25 s，极点从 $-0.088$ 走到了 $-1.361$，出了圆。
+所以先把闭环极点写成 $T$ 的式子，再要求它在单位圆里面（D5：闭环极点都在单位圆里面才稳定），就得到 $T$ 的范围。
 
 ### 稳态误差
 
 输出停稳以后，离设定值还差多少，叫**稳态误差**（steady-state error）。
 
-单位负反馈、$K_P=1$ 的回路里，$E=R-C$，$C=G\,E$（D4）。
-第二句代进第一句：$E=R-G\,E$，即 $E\,(1+G)=R$，所以
+单位负反馈、$K_P=1$ 的回路里，$E=R-C$；送进 $G(z)$ 的就是误差，读回来的数的 z 变换等于 $G(z)$ 乘送进去的数的 z 变换（D2），所以 $C=G\,E$（D4）。
+把 $C=G\,E$ 代进 $E=R-C$：$E=R-G\,E$，移项 $E+G\,E=R$，即 $E\,(1+G)=R$，所以
 $$
 E(z)=\frac{R(z)}{1+G(z)}
 $$
@@ -1369,7 +1379,7 @@ $1-z^{-1}=\dfrac{z-1}{z}$，正好和它约掉：
 $$
 e(\infty)=\lim_{z\to1}\frac{z-1}{z}\cdot\frac{1}{1+G(z)}\cdot\frac{z}{z-1}=\lim_{z\to1}\frac{1}{1+G(z)}=\frac{1}{1+K_p},\qquad K_p=\lim_{z\to1}G(z)
 $$
-$K_p$ 叫**位置误差常数**（position error constant），就是 $G(z)$ 代 $z=1$ 的值。
+$K_p$ 叫**位置误差常数**（position error constant），是 $z\to1$ 时 $G(z)$ 的极限；$G(z)$ 在 $z=1$ 没有极点时，就是 $G(z)$ 代 $z=1$ 的值。
 	它和比例增益 $K_P$ 只差下标的大小写，不是一回事；写的时候注明是哪一个。
 
 用终值定理之前，先确认闭环稳定。
@@ -1392,22 +1402,22 @@ Tutorial D 的 Figure Q1：
 $$
 z-e^{-2T}+2\,(1-e^{-2T})=0
 $$
-也就是"闭环分母 = 开环分母 + 开环分子"等于零（D4）。
-移项合并：$z=e^{-2T}-2+2e^{-2T}=3e^{-2T}-2$。
+也就是"闭环分母 = 开环分母 + $K_P$ 乘开环分子"等于零（D4，这里 $K_P=1$）。
+展开是 $z-e^{-2T}+2-2e^{-2T}=0$，移项合并：$z=e^{-2T}-2+2e^{-2T}=3e^{-2T}-2$。
 极点是实数，在单位圆里面就是 $-1<3e^{-2T}-2<1$：
 - 三边都加 2：$1<3e^{-2T}<3$；再除以 3：$\dfrac{1}{3}<e^{-2T}<1$。
 - 右边 $e^{-2T}<1$：只要 $T>0$。
-- 左边 $e^{-2T}>\dfrac{1}{3}$：两边取自然对数，$-2T>-\ln3$，所以 $T<\dfrac{\ln3}{2}=0.549$ s。
+- 左边 $e^{-2T}>\dfrac{1}{3}$：两边取自然对数，$-2T>\ln\dfrac{1}{3}=-\ln3$；两边除以 $-2$，不等号反过来，所以 $T<\dfrac{\ln3}{2}=0.549$ s。
 
 所以 $0<T<0.549$ s。
 
 $T$ 从 0 增大时，极点这样走：
 ![[答案 D Tutorial D Q1b 极点随采样周期移动.png|600]]
 - $T=0$ 时 $z=3-2=1$；$T$ 增大，$e^{-2T}$ 变小，极点沿实轴往左走（蓝箭头）。
-- 叉是几个 $T$ 的极点，比如 $T=0.1$ s 在 $3\times0.8187-2=0.46$。
-- $T=0.549$ s 时到 $-1$（橙点），再大就出了圆，如 $T=0.7$ s 在 $-1.26$。
+- 叉是几个 $T$ 的极点，比如 $T=0.1$ s 时 $e^{-0.2}=0.8187$，极点在 $3\times0.8187-2=0.46$。
+- $T=0.549$ s 时到 $-1$（橙点），再大就出了圆，如 $T=0.7$ s 时 $3e^{-1.4}-2=3\times0.2466-2=-1.26$。
 - $T$ 趋于无穷大时，$e^{-2T}$ 趋于零，极点趋于 $-2$。
-- 两头的空心圈 $z=1$ 和 $z=-2$ 是 $T=0$ 和 $T$ 无穷大时的位置，$T$ 取不到这两个值，所以画成空心。
+- 两头的空心圈 $z=1$ 和 $z=-2$ 不是零点，是 $T=0$ 和 $T$ 无穷大时的位置，$T$ 取不到这两个值，所以画成空心。
 
 **(v)** 先说前提：闭环要稳定，即 $0<T<0.549$ s。
 $K_p=G(1)=\dfrac{2\,(1-e^{-2T})}{1-e^{-2T}}=2$，所以 $e(\infty)=\dfrac{1}{1+2}=\dfrac{1}{3}$。
@@ -1416,7 +1426,7 @@ $K_p$ 里的 $T$ 约掉了，所以只要闭环稳定，稳态误差和 $T$ 无�
 核对：看三个 $T$ 的阶跃响应。
 ![[答案 D 采样周期不同的闭环响应.png]]
 - 纵轴 $c(t)$ 是输出，圆点是每次采样读到的输出，圆点之间的曲线是两次采样之间对象的输出，灰虚线是连续控制时的输出。
-- 每格标题里是这个 $T$ 的闭环极点 $3e^{-2T}-2$。
+- 每格标题里是这个 $T$ 的闭环极点 $3e^{-2T}-2$：$T=0.4$ s 时 $3e^{-0.8}-2=-0.65$，$T=0.6$ s 时 $3e^{-1.2}-2=-1.10$。
 - $T=0.1$ s 和 $T=0.4$ s 两格稳定，输出都停在 $\dfrac{2}{3}$，离设定值 1 差 $\dfrac{1}{3}$，和 (v) 的结果一致。
 - $T=0.6$ s 超过了 0.549 s，极点 $-1.10$ 在圆外，越振越大。
 
