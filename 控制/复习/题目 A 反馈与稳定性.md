@@ -119,9 +119,7 @@ status: 已完成
 **要记住**：过程是被控制的量所在，执行器直接改变它，传感器量它，控制器按误差决定；进圆圈、标 + 的是设定值，圆圈出来是误差信号，控制器出来是控制信号，过程出来是实际输出，传感器回到圆圈是反馈。
 
 > [!success] 考场答案
-> 先把 Figure Q1b 抄进答题本，再按下图标出八个名字：
 > ![[A-I 2022 卷 Q1b 标注答案.png]]
-> 图里加粗的八个名字是题目要求标的，灰色的 controller 题目没有要求，顺带标出。
 
 ### 2025 卷 Q1(a)(b)：电熨斗，抄图标注与闭环运行（10 分）
 
@@ -157,11 +155,10 @@ status: 已完成
 **要记住**：闭环运行：给定 → 测量 → 比较 → 决策 → 执行 → 重复；负反馈总往偏离的反方向纠正。
 
 > [!success] 考场答案
-> (a) 先把 Figure Q1a 抄进答题本，再按下图标出四个名字：
+> (a)
 > ![[A-I 2025 卷 Q1a 标注答案.png]]
-> 图里加粗的四个名字是题目要求标的，灰色的是顺带标出的。
 >
-> (b) 沿回路走一圈，每一步写成一句：
+> (b)
 > - The **desired temperature** is set (for example with the temperature dial) and enters the **summing junction** as the **desired output (reference input)**.
 > - The **temperature sensor** measures the **actual temperature of the sole plate** and **feeds it back** to the summing junction.
 > - The junction subtracts the measured temperature from the desired temperature to give the **error signal**.
@@ -216,7 +213,7 @@ status: 已完成
 > - **Process**: the **game character on the screen**, whose position the commands change.
 > - **Sensor**: the player's **eyes**, which observe the actual position on the screen.
 >
-> (ii) 方框图照这张画：
+> (ii)
 > ![[A-I 2023 卷 Q1a 游戏的方框图.png|480]]
 > 闭环运行：
 > - The player has a **desired position** for the character, which is the **desired output (reference input)**.
@@ -273,7 +270,7 @@ status: 已完成
 > - **Process**: the **room being lit**, whose brightness is the controlled output.
 > - **Sensor**: the **light sensor**, which measures the actual brightness.
 >
-> (ii) 方框图照这张画：
+> (ii)
 > ![[A-I 2024 卷 Q1a 智能灯的方框图.png|480]]
 > 闭环运行：
 > - The user sets the **desired brightness** in the app, and it is sent to the hub as the **desired output (reference input)**.
@@ -317,7 +314,7 @@ status: 已完成
 > - **Process**: the **room being lit**, whose brightness is the controlled output.
 > - **Sensor**: the person's **eyes**, which observe the actual brightness of the room.
 >
-> (ii) 方框图照这张画：
+> (ii)
 > ![[A-I 2024 卷 Q1a 智能灯 人在回路的方框图.png|480]]
 > 闭环运行：
 > - The person has a **desired brightness** in mind, which is the **desired output (reference input)**.
@@ -368,14 +365,13 @@ status: 已完成
 - **齐次性**（homogeneity）：输入变成 $c$ 倍（$c$ 是任意常数），输出也正好变成 $c$ 倍，$T[cx]=c\,T[x]$。
 
 两条合起来叫**叠加原理**（superposition）。
-两条也可以合成一条式子（$c_1$、$c_2$ 是任意常数）。
-先用可加性拆开：$T[c_1x_1+c_2x_2]=T[c_1x_1]+T[c_2x_2]$。
-再用齐次性提出常数，右边变成 $c_1T[x_1]+c_2T[x_2]$，所以 $T[c_1x_1+c_2x_2]=c_1T[x_1]+c_2T[x_2]$。
-用弹簧看最清楚：
-![[A-II 弹簧的叠加.png|640]]
-第二、三根弹簧分别只挂重物 $x_1$、$x_2$，伸长 $y_1$、$y_2$。
-第四根同时挂 $x_1$ 和 $x_2$，伸长正好是 $y_1+y_2$，这是可加性。
-第五根挂两个 $x_1$，挂的重量是第二根的 2 倍，伸长也是 2 倍（$2y_1$），这是齐次性在 $c=2$ 时的样子；齐次性要求任何倍数都这样，例如只挂半个 $x_1$，伸长就是 $y_1/2$。
+两条也可以合成一条式子：$T[c_1x_1+c_2x_2]=c_1T[x_1]+c_2T[x_2]$（$c_1$、$c_2$ 是任意常数；先用可加性拆开，再用齐次性提出常数）。
+
+> [!example]- 用弹簧看叠加（理解用，考场不写）
+> ![[A-II 弹簧的叠加.png|640]]
+> 第二、三根弹簧分别只挂重物 $x_1$、$x_2$，伸长 $y_1$、$y_2$。
+> 第四根同时挂 $x_1$ 和 $x_2$，伸长正好是 $y_1+y_2$，这是可加性。
+> 第五根挂两个 $x_1$，挂的重量是第二根的 2 倍，伸长也是 2 倍（$2y_1$），这是齐次性在 $c=2$ 时的样子；齐次性要求任何倍数都这样，例如只挂半个 $x_1$，伸长就是 $y_1/2$。
 
 齐次性里取 $c=0$：$T[0\cdot x]=0\cdot T[x]=0$，也就是 $T[0]=0$。
 所以有一个很快的检查：
@@ -405,13 +401,16 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 敲的这一下叫**单位冲激**（unit impulse）：时间极短，总量（输入对时间的积分）是 1。
 得到的输出叫**冲激响应**（impulse response），记作 $h(t)$。
 
-换成别的输入 $x(t)$，也能用 $h(t)$ 拼出输出（图里把输入写作 $u$）：
-![[A-II 卷积的三步.png]]
-1. 图 ①：把输入切成很窄的小段，每一小段都当成敲一下，只是这一下的总量不是 1，而是这一小段的面积。
-	$\tau$ 时刻的一小段宽 $\Delta\tau$、高 $x(\tau)$，相当于总量为 $x(\tau)\Delta\tau$ 的一下。
-2. 图 ②：每一下引起的响应，形状都是 $h(t)$，只是晚一些、大一些或小一些。
-	$\tau$ 时刻那一下引起的是 $x(\tau)\Delta\tau\,h(t-\tau)$：形状是 $h$，晚了 $\tau$，大小乘 $x(\tau)\Delta\tau$。
-3. 图 ③：全部加起来，就是总的输出，$y(t)=\sum x(\tau)\Delta\tau\,h(t-\tau)$。
+换成别的输入 $x(t)$，也能用 $h(t)$ 拼出输出：把输入切成很窄的小段，每一小段当成敲一下，各自引起一个晚一些、大一些或小一些的 $h$，再全部加起来。
+
+> [!example]- 三步拼出输出的图（理解用，考场不写）
+> 图里把输入写作 $u$：
+> ![[A-II 卷积的三步.png]]
+> 1. 图 ①：把输入切成很窄的小段，每一小段都当成敲一下，只是这一下的总量不是 1，而是这一小段的面积。
+> 	$\tau$ 时刻的一小段宽 $\Delta\tau$、高 $x(\tau)$，相当于总量为 $x(\tau)\Delta\tau$ 的一下。
+> 2. 图 ②：每一下引起的响应，形状都是 $h(t)$，只是晚一些、大一些或小一些。
+> 	$\tau$ 时刻那一下引起的是 $x(\tau)\Delta\tau\,h(t-\tau)$：形状是 $h$，晚了 $\tau$，大小乘 $x(\tau)\Delta\tau$。
+> 3. 图 ③：全部加起来，就是总的输出，$y(t)=\sum x(\tau)\Delta\tau\,h(t-\tau)$。
 
 "晚一些"用的是时不变，"大一些""加起来"用的是线性，所以时不变和线性缺一不可。
 
@@ -422,17 +421,18 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 
 > Describe two characteristics of linear time-invariant (LTI) systems with appropriate examples or/and equations. [6]
 
-题目要 LTI 系统的**两条特性**，配例子或式子：写线性和时不变，每一条写全三样：说法、式子、例子。
-课件讲 LTI 系统时，列的两条是叠加原理和卷积；最后再补一句卷积，两种理解都照顾到。
+题目要 LTI 系统的**两条特性**，配例子或式子：线性和时不变，各写说法、式子、例子；最后补一句两条合起来得出的卷积。
 
-卷积的例子用 $\dot{y}+3y=x$，先求它的冲激响应 $h(t)$。
-敲一下，就是 $x$ 取单位冲激。
-方程两边在敲的这一瞬间积分：$\dot{y}$ 的积分是 $y$ 跳了多少；$3y$ 来不及积出东西；$x$ 的积分是 1。
-两边的积分相等：$y$ 跳了多少 $+\,0=1$，所以 $y$ 跳了 1。
-敲之前系统静止，$y=0$；所以敲完这一瞬间，$y$ 从 0 跳到 1。
-此后没有输入，$x=0$，方程变成 $\dot{y}=-3y$：变化率和自己成正比、方向相反，解是 $y=Ce^{-3t}$。
-敲完时 $y=1$，把这一刻记作 $t=0$：代入 $y=Ce^{-3t}$，$y(0)=Ce^{0}=C=1$。
-所以 $h(t)=e^{-3t}$（$t\ge0$；敲之前 $h(t)=0$）。
+卷积的例子用 $\dot{y}+3y=x$：它的冲激响应是 $h(t)=e^{-3t}$（$t\ge0$）。
+
+> [!example]- 冲激响应怎样求（理解用，考场不写）
+> 敲一下，就是 $x$ 取单位冲激。
+> 方程两边在敲的这一瞬间积分：$\dot{y}$ 的积分是 $y$ 跳了多少；$3y$ 来不及积出东西；$x$ 的积分是 1。
+> 两边的积分相等：$y$ 跳了多少 $+\,0=1$，所以 $y$ 跳了 1。
+> 敲之前系统静止，$y=0$；所以敲完这一瞬间，$y$ 从 0 跳到 1。
+> 此后没有输入，$x=0$，方程变成 $\dot{y}=-3y$：变化率和自己成正比、方向相反，解是 $y=Ce^{-3t}$。
+> 敲完时 $y=1$，把这一刻记作 $t=0$：代入 $y=Ce^{-3t}$，$y(0)=Ce^{0}=C=1$。
+> 所以 $h(t)=e^{-3t}$（$t\ge0$；敲之前 $h(t)=0$）。
 
 **要记住**：线性：可加性 $T[x_1+x_2]=T[x_1]+T[x_2]$，齐次性 $T[cx]=c\,T[x]$；时不变：输入 $x(t-t_0)$ 得 $y(t-t_0)$；卷积 $y(t)=\int x(\tau)\,h(t-\tau)\,\mathrm{d}\tau$。
 
@@ -726,44 +726,12 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 
 ### 极点决定系统稳不稳
 
-判断系统稳不稳，要先写出它的传递函数，再看传递函数的极点；写传递函数要用拉普拉斯变换。
-**拉普拉斯变换**（Laplace transform）把随时间变的量 $y(t)$ 换成复数 $s$ 的函数 $Y(s)$，变换以后的量写成大写字母：
-$$
-Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t
-$$
-由这个定义能推出下面要用的三件事：
-- **求导变成乘 $s$**：$\dot{y}$ 的变换是 $sY(s)-y(0)$；初始值为零时就是 $sY(s)$。
-	分部积分：$\displaystyle\int_{0}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0}^{\infty}+s\int_{0}^{\infty}y\,e^{-st}\,\mathrm{d}t=-y(0)+sY(s)$（$t\to\infty$ 时 $y\,e^{-st}\to0$）。
-- **单位冲激的变换是 1**：冲激只在 $t=0$ 那一瞬间有、总量是 1，积分只取到 $e^{-s\cdot0}=1$。
-- **$e^{pt}$ 的变换是 $\dfrac{1}{s-p}$**：$\displaystyle\int_{0}^{\infty}e^{pt}e^{-st}\,\mathrm{d}t=\int_{0}^{\infty}e^{-(s-p)t}\,\mathrm{d}t=\frac{1}{s-p}$（$s$ 的实部大于 $p$ 的实部时积分收敛）。
-	反过来，$\dfrac{1}{s-p}$ 变回时间就是 $e^{pt}$。
-
-**传递函数**（transfer function）$H(s)$ 是初始值为零时，输出的拉普拉斯变换除以输入的拉普拉斯变换。
-常系数的线性微分方程，每一项都是常数乘输出或输入的某一阶导数。
-系统能用这种方程描述时，传递函数是一个分式：
-- 初始值都取零，求 $n$ 次导就把"求导变成乘 $s$"连用 $n$ 次，变成乘 $s^{n}$；所以每一项变换以后都是常数乘 $s$ 的几次方，再乘 $Y$ 或 $X$。
-- 输出的各项合起来是"$s$ 的多项式乘 $Y$"，输入的各项合起来是"$s$ 的多项式乘 $X$"。
-- 两边相除，$H(s)=\dfrac{Y}{X}$ 的分子、分母都是 $s$ 的多项式。
-
-分式有两种特别的 $s$：
+**传递函数**（transfer function）$H(s)$ 是初始值为零时，输出的拉普拉斯变换（Laplace transform）除以输入的变换；系统能用常系数线性微分方程描述时，$H(s)$ 的分子、分母都是 $s$ 的多项式。
 - 让分子等于零的 $s$，叫**零点**（zero）。
 - 让分母等于零的 $s$，叫**极点**（pole）。
 
-判断稳不稳，看系统自己怎样动：系统原来静止，敲它一下（A2 的单位冲激，时间极短、总量是 1），看输出最后回不回到零。
-回到零，叫**稳定**（stable）。
-敲一下的输出，变换以后正好是 $H(s)$：传递函数的定义倒过来用，输出的变换等于 $H(s)$ 乘输入的变换，而冲激的变换是 1。
-把 $H(s)$ 拆成**部分分式**（partial fractions，几个简单的分式相加）：分子的次数比分母低、极点不重复时，每个极点 $p$ 对应一项 $\dfrac{A}{s-p}$，$A$ 是一个常数。
-	例如 $\dfrac{1}{(s+1)(s+2)}=\dfrac{1}{s+1}-\dfrac{1}{s+2}$：右边通分，$\dfrac{(s+2)-(s+1)}{(s+1)(s+2)}=\dfrac{1}{(s+1)(s+2)}$，回到左边。
-	极点重复时，还会多出 $\dfrac{A}{(s-p)^{2}}$ 这样的项，它变回时间是 $t\,e^{pt}$（分部积分可得 $\int_{0}^{\infty}t\,e^{pt}e^{-st}\,\mathrm{d}t=\dfrac{1}{(s-p)^{2}}$）。
-	$p$ 的实部小于零时，$e^{pt}$ 变小得比 $t$ 变大得快，这一项最后仍是零；$p$ 的实部等于零时，$e^{pt}$ 不变小，乘上 $t$ 就越来越大。
-$\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$：
-- 极点是 $-2$，就有一项 $e^{-2t}$，很快变成零。
-- 极点是 $2$，就有一项 $e^{2t}$，越来越大。
-- 极点是一对共轭复数 $\sigma\pm j\omega$：两个极点各出一项，$e^{(\sigma+j\omega)t}=e^{\sigma t}e^{j\omega t}$，而 $e^{j\omega t}=\cos\omega t+j\sin\omega t$。
-	$H(s)$ 的系数都是实数，所以两项的系数也互为共轭，相加以后虚部抵消。
-	剩下 $e^{\sigma t}$ 乘 $\cos\omega t$ 和 $\sin\omega t$ 的组合，这个组合仍是一个角频率为 $\omega$ 的正弦。
-	$\omega$ 是**角频率**（angular frequency），每秒转过的弧度；每秒振荡 $\dfrac{\omega}{2\pi}$ 次。
-	所以输出按 $e^{\sigma t}$ 变小或变大，同时来回振荡。
+系统原来静止，敲它一下（单位冲激：时间极短、总量是 1），输出最后回到零，叫**稳定**（stable）。
+每个极点 $p$ 在输出里带来一项 $e^{pt}$；一对共轭复数极点 $\sigma\pm j\omega$ 带来一项按 $e^{\sigma t}$ 变小或变大、同时以角频率 $\omega$ 振荡的正弦。
 
 把极点画在平面上，横轴是实部，竖轴是虚部，这个平面叫 $s$ 平面。
 极点在哪里，输出就是什么样子：
@@ -771,15 +739,47 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 图里每一行是一种位置，stable 是稳定，marginal 是临界，unstable 是不稳定。
 左两列是一个实数极点（real pole），右两列是一对共轭复数极点（complex pair）；灰虚线是包络 $\pm e^{\sigma t}$，振荡被它夹着。
 - 极点的实部小于零，在**左半平面**（left half-plane）：这一项越来越小。
-- 实部等于零，在虚轴上：这一项不变小，也不变大（极点重复时例外：重复的极点还带来 $t\,e^{pt}$ 这一项，越来越大）。
+- 实部等于零，在虚轴上：这一项不变小，也不变大。
 - 实部大于零，在**右半平面**（right half-plane）：这一项越来越大。
 
 所以**所有极点都在左半平面，系统才稳定**：敲一下以后，输出最后回到零。
 只要有一个极点在右半平面，就不稳定：不管它带来的是一直变大的 $e^{2t}$，还是越摆越大的振荡。
 极点在虚轴上、而且不重复，叫**临界稳定**（marginally stable），不算稳定：极点是 0 时，那一项是一个不变的常数；极点是 $\pm j\omega$ 时，输出一直等幅地晃。
 虚轴上的极点重复时，那一项是 $t\,e^{pt}$，越来越大，就是不稳定。
-零点只改变每一项前面的系数 $A$，不改变 $e^{pt}$ 本身，所以和稳不稳没有关系。
+零点只改变每一项前面的系数，不改变 $e^{pt}$ 本身，所以和稳不稳没有关系。
 零点碰巧和某个极点重合时，分子、分母里的这个因子约掉，那一项从这个输出里消失。
+
+> [!example]- 为什么每个极点带来一项 e^(pt)（理解用，考场不写）
+> **拉普拉斯变换**（Laplace transform）把随时间变的量 $y(t)$ 换成复数 $s$ 的函数 $Y(s)$，变换以后的量写成大写字母：
+> $$
+> Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t
+> $$
+> 由这个定义能推出三件事：
+> - **求导变成乘 $s$**：$\dot{y}$ 的变换是 $sY(s)-y(0)$；初始值为零时就是 $sY(s)$。
+> 	分部积分：$\displaystyle\int_{0}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0}^{\infty}+s\int_{0}^{\infty}y\,e^{-st}\,\mathrm{d}t=-y(0)+sY(s)$（$t\to\infty$ 时 $y\,e^{-st}\to0$）。
+> - **单位冲激的变换是 1**：冲激只在 $t=0$ 那一瞬间有、总量是 1，积分只取到 $e^{-s\cdot0}=1$。
+> - **$e^{pt}$ 的变换是 $\dfrac{1}{s-p}$**：$\displaystyle\int_{0}^{\infty}e^{pt}e^{-st}\,\mathrm{d}t=\int_{0}^{\infty}e^{-(s-p)t}\,\mathrm{d}t=\frac{1}{s-p}$（$s$ 的实部大于 $p$ 的实部时积分收敛）。
+> 	反过来，$\dfrac{1}{s-p}$ 变回时间就是 $e^{pt}$。
+>
+> 常系数的线性微分方程，每一项都是常数乘输出或输入的某一阶导数。
+> 系统能用这种方程描述时，传递函数是一个分式：
+> - 初始值都取零，求 $n$ 次导就把"求导变成乘 $s$"连用 $n$ 次，变成乘 $s^{n}$；所以每一项变换以后都是常数乘 $s$ 的几次方，再乘 $Y$ 或 $X$。
+> - 输出的各项合起来是"$s$ 的多项式乘 $Y$"，输入的各项合起来是"$s$ 的多项式乘 $X$"。
+> - 两边相除，$H(s)=\dfrac{Y}{X}$ 的分子、分母都是 $s$ 的多项式。
+>
+> 敲一下的输出，变换以后正好是 $H(s)$：传递函数的定义倒过来用，输出的变换等于 $H(s)$ 乘输入的变换，而冲激的变换是 1。
+> 把 $H(s)$ 拆成**部分分式**（partial fractions，几个简单的分式相加）：分子的次数比分母低、极点不重复时，每个极点 $p$ 对应一项 $\dfrac{A}{s-p}$，$A$ 是一个常数。
+> 	例如 $\dfrac{1}{(s+1)(s+2)}=\dfrac{1}{s+1}-\dfrac{1}{s+2}$：右边通分，$\dfrac{(s+2)-(s+1)}{(s+1)(s+2)}=\dfrac{1}{(s+1)(s+2)}$，回到左边。
+> 	极点重复时，还会多出 $\dfrac{A}{(s-p)^{2}}$ 这样的项，它变回时间是 $t\,e^{pt}$（分部积分可得 $\int_{0}^{\infty}t\,e^{pt}e^{-st}\,\mathrm{d}t=\dfrac{1}{(s-p)^{2}}$）。
+> 	$p$ 的实部小于零时，$e^{pt}$ 变小得比 $t$ 变大得快，这一项最后仍是零；$p$ 的实部等于零时，$e^{pt}$ 不变小，乘上 $t$ 就越来越大。
+> $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$：
+> - 极点是 $-2$，就有一项 $e^{-2t}$，很快变成零。
+> - 极点是 $2$，就有一项 $e^{2t}$，越来越大。
+> - 极点是一对共轭复数 $\sigma\pm j\omega$：两个极点各出一项，$e^{(\sigma+j\omega)t}=e^{\sigma t}e^{j\omega t}$，而 $e^{j\omega t}=\cos\omega t+j\sin\omega t$。
+> 	$H(s)$ 的系数都是实数，所以两项的系数也互为共轭，相加以后虚部抵消。
+> 	剩下 $e^{\sigma t}$ 乘 $\cos\omega t$ 和 $\sin\omega t$ 的组合，这个组合仍是一个角频率为 $\omega$ 的正弦。
+> 	$\omega$ 是**角频率**（angular frequency），每秒转过的弧度；每秒振荡 $\dfrac{\omega}{2\pi}$ 次。
+> 	所以输出按 $e^{\sigma t}$ 变小或变大，同时来回振荡。
 
 ### 2023 卷 Q1(c)：画零极点图并判稳（6 分）
 
@@ -817,95 +817,111 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 
 ### 质量、弹簧、阻尼各管什么
 
-2023 卷 Q3(d) 的对象，是一个用弹簧和阻尼器连着的质量块，卷面上的 Figure Q3 是这样的：
-![[真题 2023 卷 Figure Q3.png|220]]
-先看这三个零件怎样影响运动。
-
-图里质量块竖着挂，质量记作 $m$，离开平衡位置的距离记作 $y$（向下为正）。
-	质量块还受重力。在平衡位置，弹簧已经伸长了一段，拉力正好托住重力；$y$ 从平衡位置量起，重力和这一段伸长的拉力就抵消了。
-除此以外，它受三个力：
-- 外力 $u$ 向下推。
-- 弹簧往回拉，拉力是 $ky$（胡克定律：拉力和伸长成正比）。
-	$k$ 是弹簧有多硬。
-- 阻尼器往回顶，力是 $b\dot{y}$（$\dot{y}$ 是速度，字母上一个点表示求一次导）。
-	$b$ 是阻尼系数。
-	阻尼器像装满油的打气筒，动得越快，往回顶得越用力。
-
-质量乘加速度等于合力，$m\ddot{y}=u-ky-b\dot{y}$（$\ddot{y}$ 是加速度，两个点表示求两次导），移项得 $m\ddot{y}+b\dot{y}+ky=u$。
-
-求传递函数，两边做拉普拉斯变换。
-初始位置和速度都是零时，每求一次导换成乘一个 $s$：$ms^{2}Y+bsY+kY=U$。
-提出 $Y$，$(ms^{2}+bs+k)\,Y=U$：
+质量块 $m$ 用弹簧（弹簧常数 $k$）和阻尼器（阻尼系数 $b$）连着，外力 $u$ 推它，位移 $y$ 从平衡位置量起（2023 卷 Figure Q3）。
+运动方程是 $m\ddot{y}+b\dot{y}+ky=u$，传递函数是
 $$
 G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}
 $$
 
-看它动得好不好，用**阶跃输入**（step input）来试：推力突然加上，以后不变。
-质量块最后停下来的位置，叫终值。
-冲过终值的部分，叫**超调**（overshoot），常用它占终值的百分比表示。
-	A3 室温图里的 overshoot 是冲过设定值的一段；输出最后停在设定值时，终值就是设定值，两种说法一样。
+分母是 $s$ 的二次式，叫二阶系统。
+分母除以 $m$，和统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$ 逐项对照：
+- $\omega_n=\sqrt{\dfrac{k}{m}}$，叫**无阻尼自然频率**（undamped natural frequency），管快慢：$\omega_n$ 越大，响应越快。
+- $\zeta=\dfrac{b}{2\sqrt{mk}}$，叫**阻尼比**（damping ratio），管**超调**（overshoot）：推力突然加上、以后不变（阶跃输入）时，输出冲过终值的部分，常用占终值的百分比表示；$\zeta$ 越小，冲过头越多。
 
-分母是 $s$ 的二次式，这样的系统叫二阶系统。
-分母各项系数都是正数时，二阶系统的分母都能写成统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，用两个参数 $\zeta$、$\omega_n$ 描述。
-质量块的分母 $ms^{2}+bs+k$ 先除以 $m$（分子也除以 $m$，极点不变），得 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，和统一的样子逐项对照：
-- $\omega_n^{2}=\dfrac{k}{m}$，所以 $\omega_n=\sqrt{\dfrac{k}{m}}$。
-- $2\zeta\omega_n=\dfrac{b}{m}$，所以 $\zeta=\dfrac{b}{2m\omega_n}=\dfrac{b}{2m\sqrt{k/m}}=\dfrac{b}{2\sqrt{mk}}$（因为 $m\sqrt{k/m}=\sqrt{mk}$）。
-
-两个参数各管一件事。
-用求根公式解 $s^{2}+2\zeta\omega_ns+\omega_n^{2}=0$：
+$0<\zeta<1$ 时，两个极点是 $-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^{2}}$，超调是
 $$
-s=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^{2}-1}
+M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}
 $$
-	根号里提出 $4\omega_n^{2}$：$\sqrt{4\omega_n^{2}(\zeta^{2}-1)}=2\omega_n\sqrt{\zeta^{2}-1}$，和前面的 $-2\zeta\omega_n$ 一起除以 2，就是等号右边。
-$0<\zeta<1$ 时根号里是负数，两个极点是一对共轭复数，$s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^{2}}$：
+- 常取 $\zeta\approx0.7$，超调是 4.6 %：升得快和冲得少之间的折中。
+- $\zeta\ge1$ 时两个极点都是实数，不再振荡。
+- 弹簧变硬（$k$ 变成 4 倍）：$\omega_n$ 加倍，升得更快；$\zeta$ 减半，从 0.7 降到 0.35，超调升到 31 %。
 
-- $\omega_n$ 是**无阻尼自然频率**（undamped natural frequency），管快慢。
-	极点到原点的距离是 $\sqrt{(\zeta\omega_n)^{2}+\omega_n^{2}(1-\zeta^{2})}=\sqrt{\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}}=\omega_n$。
-	$\zeta$ 不变时，$\omega_n$ 越大，极点的实部、虚部按同一比例变大，衰减和振荡都越快。
-	叫"无阻尼"，是因为 $\zeta=0$（没有阻尼）时极点是 $\pm j\omega_n$，系统按角频率 $\omega_n$ 一直振荡。
-- $\zeta$ 是**阻尼比**（damping ratio），管冲过头多少。
-	$\omega_n$ 不变时，$\zeta$ 越小，实部 $-\zeta\omega_n$ 的绝对值越小，虚部越大，振荡得多、衰减得慢，冲过头越多。
-
-冲过头多少可以算出来。
-阶跃响应的振荡部分是 $e^{-\zeta\omega_nt}$ 乘一个正弦，正弦的角频率是极点的虚部 $\omega_n\sqrt{1-\zeta^{2}}$。
-从 0 开始，过半个周期，即 $t_p=\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}$，输出到达第一个峰。
-第一个峰冲过终值的比例记作 $M_p$。
-它正好等于 $e^{-\zeta\omega_nt}$ 在 $t_p$ 这一刻的值。
-把 $t_p$ 代进指数，$\omega_n$ 约掉：$\zeta\omega_n\cdot\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}=\dfrac{\pi\zeta}{\sqrt{1-\zeta^{2}}}$，所以
-$$
-M_p=e^{-\zeta\omega_nt_p}=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}\qquad(0<\zeta<1)
-$$
-
-> [!example]- 为什么峰在半个周期处，峰值又正好是 e 的这一次方
-> 1. 把终值当作 1：用统一的样子 $H(s)=\dfrac{\omega_n^{2}}{s^{2}+2\zeta\omega_ns+\omega_n^{2}}$，对应的方程是 $\ddot{y}+2\zeta\omega_n\dot{y}+\omega_n^{2}y=\omega_n^{2}u$。阶跃输入 $u=1$，停稳以后 $\dot{y}$、$\ddot{y}$ 都是零，只剩 $\omega_n^{2}y=\omega_n^{2}$，终值 $y=1$。
-> 2. 记 $a=\zeta\omega_n$，$\omega_d=\omega_n\sqrt{1-\zeta^{2}}$。$a^{2}+\omega_d^{2}=\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}=\omega_n^{2}$，所以 $(s+a)^{2}+\omega_d^{2}=s^{2}+2as+a^{2}+\omega_d^{2}=s^{2}+2\zeta\omega_ns+\omega_n^{2}$，分母可以写成 $(s+a)^{2}+\omega_d^{2}$。
-> 3. 要用两个变换，都由 $e^{pt}$ 的变换 $\dfrac{1}{s-p}$ 取 $p=-a\pm j\omega_d$ 得到（用到 $e^{j\theta}+e^{-j\theta}=2\cos\theta$，$e^{j\theta}-e^{-j\theta}=2j\sin\theta$）：
-> 	两项相加再除以 2，$e^{-at}\cos\omega_dt$ 的变换是 $\dfrac{1}{2}\Bigl(\dfrac{1}{s+a-j\omega_d}+\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}$。
-> 	两项相减再除以 $2j$，$e^{-at}\sin\omega_dt$ 的变换是 $\dfrac{1}{2j}\Bigl(\dfrac{1}{s+a-j\omega_d}-\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
-> 4. 阶跃输入是常数 1，即 $e^{pt}$ 取 $p=0$，变换是 $\dfrac{1}{s}$；输出 $Y=\dfrac{\omega_n^{2}}{s\,[(s+a)^{2}+\omega_d^{2}]}$。拆成部分分式：
-> 	$Y=\dfrac{1}{s}-\dfrac{s+2a}{(s+a)^{2}+\omega_d^{2}}=\dfrac{1}{s}-\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}-\dfrac{a}{\omega_d}\cdot\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
-> 5. 按第 3 步变回时间：$y(t)=1-e^{-at}\Bigl(\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt\Bigr)$。
-> 6. 求导找峰：$\dot{y}=e^{-at}\Bigl(a\cos\omega_dt+\dfrac{a^{2}}{\omega_d}\sin\omega_dt+\omega_d\sin\omega_dt-a\cos\omega_dt\Bigr)=\dfrac{\omega_n^{2}}{\omega_d}e^{-at}\sin\omega_dt$。
-> 	$0<t<\dfrac{\pi}{\omega_d}$ 时 $\dot{y}>0$，输出一直上升；过了 $\dfrac{\pi}{\omega_d}$，$\dot{y}<0$，开始下降。所以第一个峰在 $t_p=\dfrac{\pi}{\omega_d}$，正好是半个周期。
-> 7. 代入 $t_p$：$\cos\pi=-1$，$\sin\pi=0$，$y(t_p)=1+e^{-at_p}$，冲过终值 1 的比例就是 $e^{-at_p}=e^{-\zeta\omega_nt_p}$。
-> 8. 第 5 步括号里的 $\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt$ 可以合成一个正弦，振幅是 $\sqrt{1+\dfrac{a^{2}}{\omega_d^{2}}}=\dfrac{\sqrt{\omega_d^{2}+a^{2}}}{\omega_d}=\dfrac{\omega_n}{\omega_d}=\dfrac{1}{\sqrt{1-\zeta^{2}}}$；所以真正夹住阶跃响应的线是 $1\pm\dfrac{e^{-at}}{\sqrt{1-\zeta^{2}}}$。
-
-常取 $\zeta\approx0.7$：$\sqrt{1-0.49}=0.714$，指数是 $-\pi\times0.7/0.714=-3.08$，$e^{-3.08}=0.046$，超调是终值的 4.6 %。
-超调已经很小，上升又不太慢，是"升得快"和"冲得少"之间的折中。
-$\zeta$ 再大，超调更小，但阻尼器拖得更用力，上升（从 0 升到终值附近）变慢：$\omega_n=5$ 时，升到终值的 90 %，$\zeta=0.7$ 约要 0.53 s，$\zeta=1$ 约要 0.78 s（计算机算的阶跃响应）。
-$\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，响应里没有正弦，不再振荡。
-
-两个系统对比着看：黑线 $\omega_n=5$、$\zeta=0.7$；蓝线 $m$、$b$ 不变，换了更硬的弹簧，$\omega_n=10$、$\zeta=0.35$。
-![[A-II 二阶极点与阶跃响应.png]]
-左图是极点，虚线圆的半径就是 $\omega_n$；两对极点的实部都是 $-\zeta\omega_n$：$5\times0.7=3.5$，$10\times0.35=3.5$，都是 $-3.5$。
-右图是对阶跃输入的输出（除以终值）。
-两条灰虚线是 $1\pm e^{-3.5t}$，画的是衰减的快慢：两条曲线离 1 的偏差都按 $e^{-3.5t}$ 缩小，所以收拢得一样快。
-	灰虚线只表示衰减的快慢，不是严格夹住曲线的线，所以黑线开头一段越出了下面那条。
-	$t_p$ 是到达第一个峰的时间；$t_s$ 是进入终值 ±2 % 的绿色带、不再出来的时间，叫停稳时间。
-
-黑线 $\zeta=0.7$，几乎不冲过头。
-蓝线：$k$ 变成 4 倍，$\sqrt{4}=2$，所以 $\omega_n=\sqrt{k/m}$ 加倍，图上蓝线升得更快；可是 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 变成一半，降到 0.35。
-代进 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$：$\sqrt{1-0.35^{2}}=0.937$，指数是 $-\pi\times0.35/0.937=-1.17$，$e^{-1.17}=0.31$，冲过头 31 %。
+> [!example]- 公式怎样来，两种弹簧的对比图（理解用，考场不写）
+> 图里质量块竖着挂，质量记作 $m$，离开平衡位置的距离记作 $y$（向下为正）。
+> 	质量块还受重力。在平衡位置，弹簧已经伸长了一段，拉力正好托住重力；$y$ 从平衡位置量起，重力和这一段伸长的拉力就抵消了。
+> 除此以外，它受三个力：
+> - 外力 $u$ 向下推。
+> - 弹簧往回拉，拉力是 $ky$（胡克定律：拉力和伸长成正比）。
+> 	$k$ 是弹簧有多硬。
+> - 阻尼器往回顶，力是 $b\dot{y}$（$\dot{y}$ 是速度，字母上一个点表示求一次导）。
+> 	$b$ 是阻尼系数。
+> 	阻尼器像装满油的打气筒，动得越快，往回顶得越用力。
+>
+> 质量乘加速度等于合力，$m\ddot{y}=u-ky-b\dot{y}$（$\ddot{y}$ 是加速度，两个点表示求两次导），移项得 $m\ddot{y}+b\dot{y}+ky=u$。
+>
+> 求传递函数，两边做拉普拉斯变换。
+> 初始位置和速度都是零时，每求一次导换成乘一个 $s$：$ms^{2}Y+bsY+kY=U$。
+> 提出 $Y$，$(ms^{2}+bs+k)\,Y=U$：
+> $$
+> G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}
+> $$
+>
+> 看它动得好不好，用**阶跃输入**（step input）来试：推力突然加上，以后不变。
+> 质量块最后停下来的位置，叫终值。
+> 冲过终值的部分，叫**超调**（overshoot），常用它占终值的百分比表示。
+> 	A3 室温图里的 overshoot 是冲过设定值的一段；输出最后停在设定值时，终值就是设定值，两种说法一样。
+>
+> 分母是 $s$ 的二次式，这样的系统叫二阶系统。
+> 分母各项系数都是正数时，二阶系统的分母都能写成统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，用两个参数 $\zeta$、$\omega_n$ 描述。
+> 质量块的分母 $ms^{2}+bs+k$ 先除以 $m$（分子也除以 $m$，极点不变），得 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，和统一的样子逐项对照：
+> - $\omega_n^{2}=\dfrac{k}{m}$，所以 $\omega_n=\sqrt{\dfrac{k}{m}}$。
+> - $2\zeta\omega_n=\dfrac{b}{m}$，所以 $\zeta=\dfrac{b}{2m\omega_n}=\dfrac{b}{2m\sqrt{k/m}}=\dfrac{b}{2\sqrt{mk}}$（因为 $m\sqrt{k/m}=\sqrt{mk}$）。
+>
+> 两个参数各管一件事。
+> 用求根公式解 $s^{2}+2\zeta\omega_ns+\omega_n^{2}=0$：
+> $$
+> s=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^{2}-1}
+> $$
+> 	根号里提出 $4\omega_n^{2}$：$\sqrt{4\omega_n^{2}(\zeta^{2}-1)}=2\omega_n\sqrt{\zeta^{2}-1}$，和前面的 $-2\zeta\omega_n$ 一起除以 2，就是等号右边。
+> $0<\zeta<1$ 时根号里是负数，两个极点是一对共轭复数，$s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^{2}}$：
+>
+> - $\omega_n$ 是**无阻尼自然频率**（undamped natural frequency），管快慢。
+> 	极点到原点的距离是 $\sqrt{(\zeta\omega_n)^{2}+\omega_n^{2}(1-\zeta^{2})}=\sqrt{\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}}=\omega_n$。
+> 	$\zeta$ 不变时，$\omega_n$ 越大，极点的实部、虚部按同一比例变大，衰减和振荡都越快。
+> 	叫"无阻尼"，是因为 $\zeta=0$（没有阻尼）时极点是 $\pm j\omega_n$，系统按角频率 $\omega_n$ 一直振荡。
+> - $\zeta$ 是**阻尼比**（damping ratio），管冲过头多少。
+> 	$\omega_n$ 不变时，$\zeta$ 越小，实部 $-\zeta\omega_n$ 的绝对值越小，虚部越大，振荡得多、衰减得慢，冲过头越多。
+>
+> 冲过头多少可以算出来。
+> 阶跃响应的振荡部分是 $e^{-\zeta\omega_nt}$ 乘一个正弦，正弦的角频率是极点的虚部 $\omega_n\sqrt{1-\zeta^{2}}$。
+> 从 0 开始，过半个周期，即 $t_p=\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}$，输出到达第一个峰。
+> 第一个峰冲过终值的比例记作 $M_p$。
+> 它正好等于 $e^{-\zeta\omega_nt}$ 在 $t_p$ 这一刻的值。
+> 把 $t_p$ 代进指数，$\omega_n$ 约掉：$\zeta\omega_n\cdot\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}=\dfrac{\pi\zeta}{\sqrt{1-\zeta^{2}}}$，所以
+> $$
+> M_p=e^{-\zeta\omega_nt_p}=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}\qquad(0<\zeta<1)
+> $$
+>
+> > [!example]- 为什么峰在半个周期处，峰值又正好是 e 的这一次方
+> > 1. 把终值当作 1：用统一的样子 $H(s)=\dfrac{\omega_n^{2}}{s^{2}+2\zeta\omega_ns+\omega_n^{2}}$，对应的方程是 $\ddot{y}+2\zeta\omega_n\dot{y}+\omega_n^{2}y=\omega_n^{2}u$。阶跃输入 $u=1$，停稳以后 $\dot{y}$、$\ddot{y}$ 都是零，只剩 $\omega_n^{2}y=\omega_n^{2}$，终值 $y=1$。
+> > 2. 记 $a=\zeta\omega_n$，$\omega_d=\omega_n\sqrt{1-\zeta^{2}}$。$a^{2}+\omega_d^{2}=\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}=\omega_n^{2}$，所以 $(s+a)^{2}+\omega_d^{2}=s^{2}+2as+a^{2}+\omega_d^{2}=s^{2}+2\zeta\omega_ns+\omega_n^{2}$，分母可以写成 $(s+a)^{2}+\omega_d^{2}$。
+> > 3. 要用两个变换，都由 $e^{pt}$ 的变换 $\dfrac{1}{s-p}$ 取 $p=-a\pm j\omega_d$ 得到（用到 $e^{j\theta}+e^{-j\theta}=2\cos\theta$，$e^{j\theta}-e^{-j\theta}=2j\sin\theta$）：
+> > 	两项相加再除以 2，$e^{-at}\cos\omega_dt$ 的变换是 $\dfrac{1}{2}\Bigl(\dfrac{1}{s+a-j\omega_d}+\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}$。
+> > 	两项相减再除以 $2j$，$e^{-at}\sin\omega_dt$ 的变换是 $\dfrac{1}{2j}\Bigl(\dfrac{1}{s+a-j\omega_d}-\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
+> > 4. 阶跃输入是常数 1，即 $e^{pt}$ 取 $p=0$，变换是 $\dfrac{1}{s}$；输出 $Y=\dfrac{\omega_n^{2}}{s\,[(s+a)^{2}+\omega_d^{2}]}$。拆成部分分式：
+> > 	$Y=\dfrac{1}{s}-\dfrac{s+2a}{(s+a)^{2}+\omega_d^{2}}=\dfrac{1}{s}-\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}-\dfrac{a}{\omega_d}\cdot\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
+> > 5. 按第 3 步变回时间：$y(t)=1-e^{-at}\Bigl(\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt\Bigr)$。
+> > 6. 求导找峰：$\dot{y}=e^{-at}\Bigl(a\cos\omega_dt+\dfrac{a^{2}}{\omega_d}\sin\omega_dt+\omega_d\sin\omega_dt-a\cos\omega_dt\Bigr)=\dfrac{\omega_n^{2}}{\omega_d}e^{-at}\sin\omega_dt$。
+> > 	$0<t<\dfrac{\pi}{\omega_d}$ 时 $\dot{y}>0$，输出一直上升；过了 $\dfrac{\pi}{\omega_d}$，$\dot{y}<0$，开始下降。所以第一个峰在 $t_p=\dfrac{\pi}{\omega_d}$，正好是半个周期。
+> > 7. 代入 $t_p$：$\cos\pi=-1$，$\sin\pi=0$，$y(t_p)=1+e^{-at_p}$，冲过终值 1 的比例就是 $e^{-at_p}=e^{-\zeta\omega_nt_p}$。
+> > 8. 第 5 步括号里的 $\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt$ 可以合成一个正弦，振幅是 $\sqrt{1+\dfrac{a^{2}}{\omega_d^{2}}}=\dfrac{\sqrt{\omega_d^{2}+a^{2}}}{\omega_d}=\dfrac{\omega_n}{\omega_d}=\dfrac{1}{\sqrt{1-\zeta^{2}}}$；所以真正夹住阶跃响应的线是 $1\pm\dfrac{e^{-at}}{\sqrt{1-\zeta^{2}}}$。
+>
+> 常取 $\zeta\approx0.7$：$\sqrt{1-0.49}=0.714$，指数是 $-\pi\times0.7/0.714=-3.08$，$e^{-3.08}=0.046$，超调是终值的 4.6 %。
+> 超调已经很小，上升又不太慢，是"升得快"和"冲得少"之间的折中。
+> $\zeta$ 再大，超调更小，但阻尼器拖得更用力，上升（从 0 升到终值附近）变慢：$\omega_n=5$ 时，升到终值的 90 %，$\zeta=0.7$ 约要 0.53 s，$\zeta=1$ 约要 0.78 s（计算机算的阶跃响应）。
+> $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，响应里没有正弦，不再振荡。
+>
+> 两个系统对比着看：黑线 $\omega_n=5$、$\zeta=0.7$；蓝线 $m$、$b$ 不变，换了更硬的弹簧，$\omega_n=10$、$\zeta=0.35$。
+> ![[A-II 二阶极点与阶跃响应.png]]
+> 左图是极点，虚线圆的半径就是 $\omega_n$；两对极点的实部都是 $-\zeta\omega_n$：$5\times0.7=3.5$，$10\times0.35=3.5$，都是 $-3.5$。
+> 右图是对阶跃输入的输出（除以终值）。
+> 两条灰虚线是 $1\pm e^{-3.5t}$，画的是衰减的快慢：两条曲线离 1 的偏差都按 $e^{-3.5t}$ 缩小，所以收拢得一样快。
+> 	灰虚线只表示衰减的快慢，不是严格夹住曲线的线，所以黑线开头一段越出了下面那条。
+> 	$t_p$ 是到达第一个峰的时间；$t_s$ 是进入终值 ±2 % 的绿色带、不再出来的时间，叫停稳时间。
+>
+> 黑线 $\zeta=0.7$，几乎不冲过头。
+> 蓝线：$k$ 变成 4 倍，$\sqrt{4}=2$，所以 $\omega_n=\sqrt{k/m}$ 加倍，图上蓝线升得更快；可是 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 变成一半，降到 0.35。
+> 代进 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$：$\sqrt{1-0.35^{2}}=0.937$，指数是 $-\pi\times0.35/0.937=-1.17$，$e^{-1.17}=0.31$，冲过头 31 %。
 
 ### 2023 卷 Q3(d)：质量-弹簧-阻尼系统的设计建议（3 分）
 
@@ -1188,12 +1204,13 @@ Tutorial A 用和 2024 卷同一张图又问了一遍，另外还有一道比例
 - **负反馈**（negative feedback）：去的路上有方框 $G$，回来的路上有方框 $H$（不是 A6 里整个系统的 $H(s)$），合成 $\dfrac{G}{1+GH}$。
 	分子是走到输出经过的方框，分母是 1 加上"绕一圈经过的方框的乘积"。
 
-第三条是这样来的：设回路输入的变换是 $R$，输出的变换是 $Y$。
-$Y$ 经过 $H$ 回到圆圈被减掉，圆圈出来的是 $R-HY$，乘上 $G$ 就是输出：
-$$
-Y=G\,(R-HY)
-$$
-移项得 $(1+GH)\,Y=GR$，所以 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
+> [!example]- 负反馈公式怎样来（理解用，考场不写）
+> 设回路输入的变换是 $R$，输出的变换是 $Y$。
+> $Y$ 经过 $H$ 回到圆圈被减掉，圆圈出来的是 $R-HY$，乘上 $G$ 就是输出：
+> $$
+> Y=G\,(R-HY)
+> $$
+> 移项得 $(1+GH)\,Y=GR$，所以 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
 
 题目问开环、闭环传递函数，要先分清各走哪一段：
 ![[A-II 剪断回路.png]]
@@ -1202,9 +1219,9 @@ $$
 	开环说的是回路没有接上，$H$ 那段路照样要走，所以 $H$ 也要乘进去。
 - **闭环传递函数**（closed-loop transfer function，右图）：回路接上以后，从 $R$ 到 $Y$，是 $\dfrac{G}{1+GH}$。
 
-下面几道题回来的路上都没有方框，输出直接送回来减掉，相当于 $H=1$，叫**单位负反馈**（unity negative feedback）：
+回来的路上没有方框、输出直接送回来减掉时，相当于 $H=1$，叫**单位负反馈**（unity negative feedback）：
 ![[A-II 单位负反馈.png|640]]
-这时开环传递函数就是去的路上的方框（几个方框时相乘），记作 $L(s)$；A3 的回路增益 $L$ 是停稳以后的倍数，就是 $L(s)$ 在 $s=0$ 时的值。
+这时开环传递函数就是去的路上的方框（几个方框时相乘），记作 $L(s)$。
 把 $G$ 换成 $L$、$H=1$ 代进 $\dfrac{G}{1+GH}$，闭环传递函数就是 $T(s)=\dfrac{L(s)}{1+L(s)}$。
 
 ### 2024 卷 Q1(c)：PD 控制回路的开环与闭环传递函数（4 分）
@@ -1265,7 +1282,7 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 **要记住**：设定值 → 误差 → 微分作用、比例作用 → 控制信号 → 被控对象 → 实际输出；PD 控制算法 $u=k_pe+k_d\dfrac{\mathrm{d}e}{\mathrm{d}t}$。
 
 > [!success] 考场答案
-> (a) 把 Figure Q2a 抄进答题本，按下图标出六个名字，再写控制算法：
+> (a)
 > ![[Tutorial A Q2a 标注答案.png]]
 > - **Control algorithm (PD control)**: $u(t)=k_p\,e(t)+k_d\,\dfrac{\mathrm{d}e(t)}{\mathrm{d}t}$, with $e(t)=r(t)-y(t)$.
 >
@@ -1526,12 +1543,13 @@ The system 还是 (b) 的那个：比例控制器 $K$ 加单位负反馈，被�
 - **开环极点**：让开环的分母等于零的 $s$，图上画 ×，这里是 $0$、$1$、$-6$。
 - **开环零点**：让开环的分子等于零的 $s$，图上画 ○，这里是 $-1$。
 
-下图左边的蓝线就是这个回路的根轨迹，橙点和蓝点是 $K=7.5$、20、50 时那一对复数闭环极点（右图这里不用）：
-![[答案 A 极点位置与阶跃响应.png]]
-蓝线怎样走，看闭环的分母：单位负反馈 $T=\dfrac{L}{1+L}$，分子、分母同乘开环的分母，闭环的分母就是"开环的分母加开环的分子"：$s(s-1)(s+6)+K(s+1)$。
-- $K=0$ 时只剩开环的分母，三个闭环极点从三个 × 出发。
-- $K$ 很大时除以 $K$，剩下的主要是 $s+1$，有一个闭环极点走到 ○：图上是从 $-6$ 出发、沿实轴往右走到 $-1$ 的那一个。
-- 另外两个从 0、1 出发，在两点之间碰头，再分成上下一对，走向无穷远；A8 算过，这一对的实部停在 $-2$ 附近。
+> [!example]- 例：这个回路的根轨迹怎样走（理解用，考场不写）
+> 下图左边的蓝线就是这个回路的根轨迹，橙点和蓝点是 $K=7.5$、20、50 时那一对复数闭环极点（右图这里不用）：
+> ![[答案 A 极点位置与阶跃响应.png]]
+> 蓝线怎样走，看闭环的分母：单位负反馈 $T=\dfrac{L}{1+L}$，分子、分母同乘开环的分母，闭环的分母就是"开环的分母加开环的分子"：$s(s-1)(s+6)+K(s+1)$。
+> - $K=0$ 时只剩开环的分母，三个闭环极点从三个 × 出发。
+> - $K$ 很大时除以 $K$，剩下的主要是 $s+1$，有一个闭环极点走到 ○：图上是从 $-6$ 出发、沿实轴往右走到 $-1$ 的那一个。
+> - 另外两个从 0、1 出发，在两点之间碰头，再分成上下一对，走向无穷远；A8 算过，这一对的实部停在 $-2$ 附近。
 
 ### 哪些点在根轨迹上
 
