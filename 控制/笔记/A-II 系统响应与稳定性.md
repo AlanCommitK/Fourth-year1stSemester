@@ -789,12 +789,21 @@ $$
 Y+GHY=GR\quad\Longrightarrow\quad(1+GH)\,Y=G\,R\quad\Longrightarrow\quad\frac{Y}{R}=\frac{G}{1+GH}
 $$
 
+同一个回路，有三种乘法，各走不同的一段：
+![[A-II 剪断回路.png]]
+- **前向传递函数**（forward transfer function，左图）：从求和点走到输出，经过的方框相乘，是 $G$。
+- **开环传递函数**（open-loop transfer function，中图）：在反馈线回到求和点以前剪断，从求和点走到剪断的地方，经过的方框全部相乘，是 $GH$。
+	开环说的是回路没有接上，不是不算反馈那条路，所以 $H$ 也要乘进去。
+- **闭环传递函数**（closed-loop transfer function，右图）：回路接上以后，从 $R$ 到 $Y$，是 $\dfrac{G}{1+GH}$。
+	分子是前向的，分母是 1 加上开环的。
+
+A-I 里的开环控制，是根本没有反馈线，回路从来没有接上；这里是有反馈线，算的时候在它回到求和点以前剪断。
+两处的"开环"，说的都是回路没有接上。
+
 最常见的情形是回来的路上没有方框，$Y$ 原样送回求和点，等于乘 1，叫**单位负反馈**（unity negative feedback）：
 ![[A-II 单位负反馈.png|640]]
-代入 $H=1$，去的路上的方框记作 $L$，就得到 $\dfrac{L}{1+L}$。
-- $L(s)$ 叫**开环传递函数**（open-loop transfer function）：从求和点到输出，沿途所有方框相乘。
-	A-I 里沿回路走一圈，把增益乘起来得到回路增益，是一个数；这里方框里是传递函数，乘出来是 $s$ 的函数。
-- $T(s)=\dfrac{L(s)}{1+L(s)}$ 叫**闭环传递函数**（closed-loop transfer function）：接上反馈以后，从 $R$ 到 $Y$。
+这时 $H=1$，开环传递函数 $GH$ 就等于 $G$，也就是上面那一排方框相乘，记作 $L(s)$。
+闭环传递函数就是 $T(s)=\dfrac{L(s)}{1+L(s)}$。
 
 ### 5.2 例：带 PD 控制器的回路
 
