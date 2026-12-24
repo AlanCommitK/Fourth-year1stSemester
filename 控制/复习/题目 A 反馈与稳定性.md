@@ -722,35 +722,49 @@ $$
 看到"可调增益"，不要急着说调大就能稳。
 先求传递函数，看 $k$ 出现在哪里。
 
-**第 1 步，沿图写方程。** 方框的输出等于方框乘输入：
-- 上面的方框：$X_1=\dfrac{1}{s+3}(U-X_2)$，两边乘 $s+3$，得 $(s+3)X_1=U-X_2$。
-- 中间的方框：$X_2=\dfrac{1}{s-2}X_1$，两边乘 $s-2$，得 $X_1=(s-2)X_2$。
-- 输出：$Y=X_1+kX_2$。
+下面用 A7 的三条化简规则一步一步合成，每一步都重画一次图。
 
-**第 2 步，消去 $X_1$。** 把 $X_1=(s-2)X_2$ 代进第一个方程，得 $(s+3)(s-2)X_2=U-X_2$。
-把 $X_2$ 移到左边，展开 $(s+3)(s-2)=s^{2}+s-6$，得 $(s^{2}+s-5)X_2=U$。
-
-**第 3 步，写传递函数。** $Y=(s-2)X_2+kX_2=(s-2+k)X_2$，所以：
+**第 1 步，黄色框里是一个负反馈，合成一个方框。**
+![[A-II 2025 卷 Q3b 化简 1.png|620]]
+从 $u$ 走到 $x_1$，经过 $\dfrac{1}{s+3}$；从 $x_1$ 回到求和点，经过 $\dfrac{1}{s-2}$。
+代入 $\dfrac{G}{1+GH}$，$G=\dfrac{1}{s+3}$，$H=\dfrac{1}{s-2}$，分子、分母同乘 $(s+3)(s-2)$：
 $$
-\frac{Y}{U}=\frac{s-2+k}{s^{2}+s-5}
+\frac{X_1}{U}=\frac{\dfrac{1}{s+3}}{1+\dfrac{1}{(s+3)(s-2)}}=\frac{s-2}{(s+3)(s-2)+1}=\frac{s-2}{s^{2}+s-5}
+$$
+这里不能用 $\dfrac{L}{1+L}$，那个公式只用于回来的路上没有方框的情形。
+
+**第 2 步，蓝色框里是并联，相加。**
+![[A-II 2025 卷 Q3b 化简 2.png|620]]
+从 $x_1$ 到 $y$ 有两条路：上面一条直接过去，等于乘 1；下面一条经过 $\dfrac{1}{s-2}$ 和 $k$，乘 $\dfrac{k}{s-2}$。
+两条路相加：
+$$
+1+\frac{k}{s-2}=\frac{s-2+k}{s-2}
+$$
+
+**第 3 步，剩下两个方框串联，相乘。**
+![[A-II 2025 卷 Q3b 化简 3.png|620]]
+$s-2$ 上下约掉：
+$$
+\frac{Y}{U}=\frac{s-2}{s^{2}+s-5}\cdot\frac{s-2+k}{s-2}=\frac{s-2+k}{s^{2}+s-5}
 $$
 
 分母里没有 $k$。
 $k$ 只在分子里，只能移动零点；极点是分母的根，$k$ 怎样调都不动。
-从图上也看得出来：$k$ 接在通往输出的路上，不在反馈的那一圈里。
+第 1 步的图里也看得出来：$k$ 接在黄色框的外面，信号经过 $k$ 就去了输出，不再绕回来。
 
 **第 4 步，求极点。** $s=\dfrac{-1\pm\sqrt{1+20}}{2}$，即 $1.79$ 和 $-2.79$。
 $1.79$ 在右半平面，所以 $k$ 从 0 调到 10，系统一直不稳定。
 
 还有一个陷阱。
 $k\approx0.21$ 时，零点 $2-k$ 正好也是 $1.79$，把不稳定的极点约掉，分式看上去是稳定的。
-可是 $X_2=\dfrac{U}{s^{2}+s-5}$，分母里还有 $1.79$ 这个极点。
+可是 $X_1=\dfrac{s-2}{s^{2}+s-5}\,U$，分母里还有 $1.79$ 这个极点。
 方框里面的 $x_2$、$x_1$ 仍然在变大，只是在输出 $y$ 里正好抵消。
 判断稳不稳，要看约分以前的分母。
 
 > [!success] 考场答案
-> - From the block diagram, $X_1=\dfrac{U-X_2}{s+3}$, $X_2=\dfrac{X_1}{s-2}$ and $Y=X_1+k\,X_2$.
-> 	Substituting $X_1=(s-2)X_2$ gives $(s+3)(s-2)X_2=U-X_2$, i.e. $X_2=\dfrac{U}{s^{2}+s-5}$; then $Y=(s-2+k)X_2$, so the **transfer function** is $H(s)=\dfrac{s+k-2}{s^{2}+s-5}$.
+> - The inner loop is a **negative feedback loop** with forward block $\dfrac{1}{s+3}$ and feedback block $\dfrac{1}{s-2}$:
+> 	$\dfrac{X_1}{U}=\dfrac{\frac{1}{s+3}}{1+\frac{1}{(s+3)(s-2)}}=\dfrac{s-2}{s^{2}+s-5}$.
+> - From $x_1$ to $y$ there are two **parallel** paths, $1$ and $\dfrac{k}{s-2}$, so $\dfrac{Y}{X_1}=\dfrac{s-2+k}{s-2}$ and the **transfer function** is $H(s)=\dfrac{Y}{U}=\dfrac{s+k-2}{s^{2}+s-5}$.
 > - The **denominator** $s^{2}+s-5$ (the **characteristic polynomial**) **does not contain $k$**: the gain $k$ lies **outside the feedback loop** and only moves the **zero** at $s=2-k$.
 > - The **poles** are $s=\dfrac{-1\pm\sqrt{21}}{2}$, i.e. $1.79$ and $-2.79$, so **one pole is in the right half-plane**.
 > - Hence the system is **unstable for every value of $k$ from 0 to 10**: increasing $k$ only moves the zero from $s=2$ to $s=-8$ and **cannot stabilise** the system.
@@ -922,7 +936,7 @@ $R$ 越小，鼓得越高；两头不变，仍然是低通。
 > - **Limits**: $\lvert H\rvert\to1$ and $\varphi\to0^{\circ}$ as $\omega\to0$; $\lvert H\rvert=\dfrac{1}{R}\sqrt{\dfrac{L}{C}}$ and $\varphi=-90^{\circ}$ at $\omega=\dfrac{1}{\sqrt{LC}}$; $\lvert H\rvert\to0$ and $\varphi\to-180^{\circ}$ as $\omega\to\infty$.
 > 	The circuit is a **low-pass** system.
 
-> 讲义里的详细版：[[A-II 系统响应与稳定性#7.2 幅值和相位怎么算|幅值和相位怎么算]]、[[A-II 系统响应与稳定性#7.3 例：RLC 电路|例：RLC 电路]]。
+> 讲义里的详细版：[[A-II 系统响应与稳定性#7.2 把 s 换成 jω，算出幅值和相位|把 s 换成 jω，算出幅值和相位]]、[[A-II 系统响应与稳定性#7.3 例：RLC 电路|例：RLC 电路]]。
 
 ## A7 方框图化简：开环与闭环传递函数
 
@@ -936,15 +950,18 @@ Tutorial A 用同一张图又问了一遍，另外还有一道比例控制的。
 ![[A-II 方框图三条规则.png|640]]
 - **串联**（series）：一个接一个经过，相乘。
 - **并联**（parallel）：同一个信号分头经过，再加起来，相加。
-- **单位负反馈**（unity negative feedback）：输出不经过方框，直接送回来减掉，合成 $\dfrac{L}{1+L}$。
+- **负反馈**（negative feedback）：去的路上有方框 $G$，回来的路上有方框 $H$，合成 $\dfrac{G}{1+GH}$。
+	分子是走到输出经过的方框，分母是 1 加上绕一圈经过的方框。
 
 第三条是这样来的。
-圆圈出来的是 $R-Y$，乘上 $L$ 就是输出：
+圆圈出来的是 $R-HY$，乘上 $G$ 就是输出：
 $$
-Y=L\,(R-Y)=LR-LY
+Y=G\,(R-HY)=GR-GHY
 $$
-把 $LY$ 移到左边，$(1+L)\,Y=LR$，两边除以 $(1+L)\,R$，就得到 $\dfrac{Y}{R}=\dfrac{L}{1+L}$。
+把 $GHY$ 移到左边，$(1+GH)\,Y=GR$，两边除以 $(1+GH)\,R$，就得到 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
 
+回来的路上没有方框时，输出直接送回来减掉，$H=1$，叫**单位负反馈**（unity negative feedback）：
+![[A-II 单位负反馈.png|640]]
 $L(s)$ 是从圆圈到输出、沿途所有方框相乘，叫**开环传递函数**（open-loop transfer function）。
 $T(s)=\dfrac{L(s)}{1+L(s)}$ 是接上反馈以后的，叫**闭环传递函数**（closed-loop transfer function）。
 

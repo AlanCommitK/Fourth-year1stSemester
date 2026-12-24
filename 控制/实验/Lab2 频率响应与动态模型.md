@@ -60,7 +60,7 @@ $$y_{\mathrm{ss}}(t)=A\,\lvert G(j\omega)\rvert\,\sin\!\big(\omega t+\angle G(j\
 > $$c\,e^{j\omega t}+\bar c\,e^{-j\omega t}=\frac{AM}{2j}\Big(e^{j(\omega t+\varphi)}-e^{-j(\omega t+\varphi)}\Big)=AM\sin(\omega t+\varphi)$$
 > 即式 (a)。整个推导只在一处用到稳定性：第一组求和项衰减到零。系统不稳定时那些项发散，稳态不存在，式 (a) 无意义。
 
-[[A-II 系统响应与稳定性#7.2 幅值和相位怎么算|A-II 算过的一阶环节稳态响应]]已经用过这条结论的一个特例：稳定的一阶滞后 $\dfrac{1}{s+k}$（$k>0$），其相角
+[[A-II 系统响应与稳定性#7.2 把 s 换成 jω，算出幅值和相位|A-II 算过的一阶环节稳态响应]]已经用过这条结论的一个特例：稳定的一阶滞后 $\dfrac{1}{s+k}$（$k>0$），其相角
 
 $$\angle\frac{1}{j\omega+k}=-\arctan\frac{\omega}{k}\tag{b}$$
 
