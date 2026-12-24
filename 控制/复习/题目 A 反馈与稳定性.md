@@ -1090,8 +1090,10 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 > 输出是 $\lvert H\rvert e^{j\angle H}\,e^{j\omega t}=\lvert H\rvert e^{j(\omega t+\angle H)}$，取实部是 $\lvert H\rvert\cos(\omega t+\angle H)$。
 > 和输入 $\cos\omega t$ 比：振幅乘了 $\lvert H\rvert$，就是幅值；角度多了 $\angle H$，就是相位。
 > 	$\cos(\omega t+\angle H)$ 比 $\cos\omega t$ 提前 $\angle H/\omega$ 秒，占一个周期 $2\pi/\omega$ 的 $\angle H/2\pi$，乘 $360^{\circ}$ 正好是 $\angle H$ 换成度数，和上面相位的定义一致。
+
 复数 $a+jb$（$a$ 是实部，$b$ 是虚部）画在平面上是一个点，它的角是从正实轴转到这个点的方向：
 - 模是 $\sqrt{a^{2}+b^{2}}$。
+
 - $a>0$ 时，角是 $\arctan\dfrac{b}{a}$（$b$ 为负时角也为负）。
 - $a=0$ 时，$b>0$ 角是 $90^{\circ}$，$b<0$ 角是 $-90^{\circ}$。
 - $a<0$、$b>0$ 时，角是 $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$；$a<0$、$b=0$ 时，角是 $180^{\circ}$。
