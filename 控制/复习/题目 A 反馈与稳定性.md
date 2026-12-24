@@ -8,8 +8,9 @@ status: 已完成
 > 从课程 Part A（反馈控制与稳定性，讲义 A-I～A-III）的考题出发，每一类题先把用到的知识讲清楚，再一步步做出来。
 > 不看讲义，只看这一篇也能做题。
 > 绿色框里的英文是考场答案，可以照着写在卷上；框里的中文只是说明，不用写。
+> 标注题例外：答案就是标好名字的图，框里逐条列出的英文只说明每个名字标在哪里，不用抄。
 > 绿色框里加粗的是答案的要点短语：往年卷没有官方答案，这些是按题目问的逐点拟的。
-> 正文里加粗的是新名词，或者题目要求标出的名字。
+> 正文里加粗的是新名词、题目要求标出的名字、小问的标题，以及要记住的结论。
 > 2022–2025 四份卷里，这一篇的题合计 99 分，是下表 A1–A7 七行的分数相加：34+17+14+14+10+6+4。
 > 题型按分数从高到低排。
 > A8–A10（Routh 阵列、微分控制、根轨迹）四份卷没有考过，只在 Tutorial A（课程配套的习题）里出现。
@@ -33,7 +34,7 @@ status: 已完成
 
 四份卷年年都考。
 题目拿一个生活里的东西举例：室温控制、电熨斗、打游戏、智能灯。
-要做的是三件事：认出系统里的部件；给方框图标名字，或者自己画出方框图；说清系统怎样自己纠正。
+要做的是三件事：认出系统里的部件；给方框图（把部件画成方框、用线连起来的图）标名字，或者自己画出方框图；说清系统怎样自己纠正。
 
 ### 一个闭环里有什么
 
@@ -45,7 +46,8 @@ status: 已完成
 4. 电热丝通电发热，底板的温度就变了。
 5. 回到第 1 步，再量一次。
 
-把这几步画成图，就是**方框图**（block diagram）：
+把这几步画成图，就是**方框图**（block diagram）。
+下面这张是 2025 卷 Q1(a) 电熨斗的方框图，名字已经标好：
 ![[A-I 2025 卷 Q1a 标注答案.png]]
 - 方框里的英文：Temperature regulator 是温控器，electric coil 是电热丝，sole plate of iron 是底板，Temperature sensor 是温度传感器。
 - 第 1、3、4 步的传感器、温控器、电热丝各画成一个方框；被加热的底板也画成一个方框，它的温度就是要控制的量。
@@ -64,6 +66,8 @@ status: 已完成
 | **传感器**（sensor） | 量出这个量现在是多少 | 温度传感器 |
 | **控制器**（controller） | 看还差多少，决定执行器怎样动 | 温控器 |
 
+再看一次这张图，这次看线：
+![[A-I 2025 卷 Q1a 标注答案.png]]
 图里的线是信号，标了名字的有五条，见下表。
 另有两段线不另起名字：执行器到过程的那条线；从输出分叉、往下通到传感器的那一段，送的还是实际输出。
 
@@ -76,7 +80,7 @@ status: 已完成
 | **控制信号**（control signal） | 控制器给执行器的命令 | 从控制器到执行器 |
 
 圆圈叫**求和点**（summing junction）：设定值带 +，反馈带 −，两者相加，就是设定值减去反馈。
-"反馈"有两个意思：表里指传感器送回圆圈的那条信号；说"负反馈""加反馈"时，指把输出量回来、和设定值比较的这种做法。
+"反馈"有两个意思：表里指传感器送回圆圈的那条信号；说"负反馈""加反馈"时，指把输出测量出来、送回去和设定值比较的这种做法。
 
 传感器量出实际输出，送回圆圈；控制器按比较的结果决定下一步怎么做。
 信号绕成了一圈，所以叫**闭环**（closed loop）。
@@ -108,12 +112,12 @@ status: 已完成
 	进去的线是**误差信号**，出来的线是**控制信号**。
 5. 最左边进圆圈、标 + 的线，是**设定值**，题目叫它 desired output。
 
-核对：拿题目列的八个英文名，逐个对上面 1–5 步认出的东西，再对"一个闭环里有什么"两张表的定义：
-- process、actual output 对第 1 步：The room 是被加热的东西，从它出来的线是室温。
-- actuator 对第 2 步：Heating element 直接让房间变热。
-- sensor、feedback 对第 3 步：Temperature measurement 量室温，量到的值送回圆圈。
-- error signal、control signal 对第 4 步：开关由误差决定通断，进去的是误差，出来的是给加热器的命令。
-- desired output 对第 5 步：进圆圈、标 + 的线。
+核对：拿题目列的八个英文名，逐个对上面 1–5 步认出的东西，再对一遍各自的定义：
+- process、actual output 对第 1 步：要控制的量是谁的，谁就是过程；室温是房间的，所以过程是 The room，从它出来的室温是实际输出。
+- actuator 对第 2 步：执行器直接改变要控制的量；Heating element 直接让房间变热。
+- sensor、feedback 对第 3 步：传感器量出这个量，量到的值送回圆圈就是反馈；Temperature measurement 量室温，送回圆圈。
+- error signal、control signal 对第 4 步：误差信号从圆圈出来、进控制器，控制信号是控制器给执行器的命令；开关由误差决定通断，进去的是误差，出来的是给加热器的命令。
+- desired output 对第 5 步：设定值从左边进圆圈、标 +；图上就是最左边那条线。
 
 八个都有位置，每个部件做的事也和定义对得上。
 
@@ -162,12 +166,12 @@ status: 已完成
 	碰到冷衣服，底板变凉，误差又出现，温控器就多通电，把温度补回来。
 	冷衣服这种不受控制器支配、却会改变输出的东西，叫**扰动**（disturbance）。
 
-考场答案照这六步写六句英文，最后加一句"这是负反馈"。
+考场答案照这六步各写一条英文，第六条带一句扰动的例子；最后加一条"这是负反馈"，一共七条。
 写到部件时，写这个系统里的具体名字（regulator、coil、sole plate），再在括号里写通用的名字（controller、actuator、process）。
 
 核对：
 - (a) 拿题目要的四个名字对上面四条：control signal 是温控器到电热丝的线，desired output 是进圆圈、标 + 的线，process 是底板，actuator 是电热丝；四个都和"一个闭环里有什么"两张表的定义对得上。
-- (b) 拿六句英文对六步：前五句各是一个部件或圆圈做一件事，第六句说回路重复和扰动；动词是 describe，只要文字，不用画图。
+- (b) 拿七条英文对六步：前五条各说一步是谁、对哪个量做了什么；第六条说回路重复，并用冷衣服说明扰动被纠正；第七条说这是负反馈。动词是 describe，只要文字，不用画图。
 
 > [!success] 考场答案
 > (a) 先把 Figure Q1a 抄进答题本，再按下图标出四个名字：
@@ -204,11 +208,11 @@ status: 已完成
 3. 谁看出它现在在哪里？眼睛，**传感器**。
 4. 谁决定下一步按哪个键？大脑，**控制器**。
 
-核对：拿题目要的四个部件，逐个对"一个闭环里有什么"表里的定义：
-- process：角色的位置是被控制的量，角色就是过程。
-- actuator：手指按键，直接让角色动。
-- sensor：眼睛看出角色现在在哪里。
-- controller：大脑看还差多少，决定按哪个键。
+核对：拿题目要的四个部件，逐个对方框的定义：
+- process：要控制的量是谁的，谁就是过程；位置是角色的，角色就是过程。
+- actuator：执行器直接改变这个量；手指按键，直接让角色动。
+- sensor：传感器量出这个量现在是多少；眼睛看出角色现在在哪里。
+- controller：控制器看还差多少，决定执行器怎样动；大脑看还差多少，决定按哪个键。
 
 四个都对得上。
 
@@ -227,7 +231,9 @@ status: 已完成
 
 角色的位置被量出来、送回去决定下一步，所以是闭环。
 
-核对 (ii)：方框图里五条线都标了名字，圆圈旁边有 + 和 −；六步说明里，每一步都对得上图上的一个方框、圆圈或一条线。
+核对 (ii)：方框图里五条线都标了名字，圆圈旁边有 + 和 −。
+六步说明的前五步，各对得上图上的一处：给定对设定值那条线，测量对眼睛和反馈线，比较对圆圈，决策对大脑和控制信号，执行对手指和角色。
+第六步说的是整圈回路一遍遍重复。
 
 部件的分法不止一种。
 把整个键盘当执行器，或者把屏幕加眼睛当传感器，都说得通。
@@ -270,7 +276,7 @@ status: 已完成
 3. 量亮度的是光线传感器，**传感器**。
 4. 比较亮度、发出调光命令的是 App 加中枢，**控制器**。
 
-(ii) 的方框图照固定的样子画，四个方框换成这四个部件。
+(ii) 的方框图照游戏那题的样子画：上面一排从左到右是圆圈、控制器、执行器、过程，传感器在下面、接在回到圆圈的路上；四个方框换成这四个部件。
 红色箭头是**扰动**（disturbance，不受控制器支配、却会改变输出的东西）：日光照进来，房间会比设定的亮。
 ![[A-I 2024 卷 Q1a 智能灯的方框图.png]]
 沿回路走六步：
@@ -289,7 +295,7 @@ status: 已完成
 - (i) 拿题目要的四个部件对方框的定义：
 	房间的亮度是被控的量，房间是过程；灯泡和调光器直接改变亮度，是执行器。
 	光线传感器量亮度，是传感器；App 加中枢比较、决定怎么调，是控制器。
-- (ii) 方框图五条线都有名字，六步里每一步都对得上图上的一个方框、圆圈或一条线。
+- (ii) 方框图五条线都有名字；六步的前五步各对得上图上的一条线、一个圆圈或一个方框，第六步说的是整圈回路重复。
 - 答案第一行写了假设，补上了题干没说的传感器和自动调节。
 
 > [!success] 考场答案
@@ -316,16 +322,18 @@ status: 已完成
 
 > [!note]- 另一种读法：人在回路里，用眼睛看亮度、用 App 调
 > 题干说 a person is controlling，也可以把人放进回路。两种读法都说得通，考场上选一种，开头一句说明按哪种读。
-> 正文按自动系统写，因为题目叫它 smart home lighting system（智能家居照明系统），这类系统一般能自己调光；按人在回路里写也行，部件就和 2023 卷打游戏一样，是眼睛、大脑和手。
+> 正文按自动系统写：把 a person is controlling 读成"人在 App 里设定想要的亮度"，之后由系统自己量、自己调。
+> 按人在回路里写也行，部件就和 2023 卷打游戏一样：传感器是眼睛，控制器是大脑，执行器是手连同它操作的 App 和灯泡。
 > 人在回路里时，各个部件是：
 > - 设定值：人想要的亮度。
 > - 传感器：人的眼睛，看房间现在有多亮。
 > - 控制器：人的大脑，比较想要的亮度和看到的亮度，决定怎么调。
-> - 执行器：人的手、App 和智能灯泡：手在 App 上操作，App 把命令发给灯，灯改变发光。
+> - 执行器：人的手、App 和智能灯泡。手在 App 上操作，App 把命令发给灯泡，灯泡改变发光。
 > - 过程：被照亮的房间，实际输出是房间的亮度。
 >
 > 方框图的连法和正文那张一样，只是方框里换成这几个部件：
 > ![[A-I 2024 卷 Q1a 智能灯 人在回路的方框图.png]]
+> 红色箭头还是日光这个扰动：日光照进来，房间变亮，眼睛看到，就把灯调暗。
 > 沿回路走六步：
 > 1. 给定：人心里有一个想要的亮度。
 > 2. 测量：眼睛看房间现在有多亮。
@@ -335,13 +343,13 @@ status: 已完成
 > 6. 重复：再看一眼。太亮就调低，太暗就调高，总往偏离的反方向纠正，这是负反馈。
 >
 > 亮度被眼睛量出来、送回大脑决定下一步，所以也是闭环。
-> 核对：四个部件逐个对方框的定义（眼睛量亮度；大脑比较、决定；手、App 和灯泡直接改变亮度；房间是被控的），六步各对得上图上的一个方框、圆圈或一条线。
+> 核对：四个部件逐个对方框的定义（眼睛量亮度；大脑比较、决定；手、App 和灯泡直接改变亮度；房间是被控的），六步的前五步各对得上图上的一处，第六步是整圈回路重复。
 > 按这种读法作答，开头先写一句说明读法：
 > - **Interpretation**: the **person is part of the loop**; they judge the brightness by eye and adjust it with the app.
 >
 > (i) 四个部件：
-> - **Controller**: the person's **brain**, which compares the desired brightness with the brightness seen and decides how to change the setting.
-> - **Actuator**: the person's **hand on the app, the app and the smart lights**: the hand operates the app, the app sends the command and the lights change their output.
+> - **Controller**: the person's **brain**, which compares the desired brightness with the brightness seen and decides whether to make the light brighter or dimmer.
+> - **Actuator**: the person's **hand, the app and the smart bulb** together; the hand operates the app, the app sends the command and the bulb changes its light output.
 > - **Process**: the **room being lit**, whose brightness is the controlled output.
 > - **Sensor**: the person's **eyes**, which observe the actual brightness of the room.
 >
@@ -351,9 +359,10 @@ status: 已完成
 > - The person has a **desired brightness** in mind, which is the **desired output (reference input)**.
 > - The **eyes (sensor)** observe the **actual brightness** of the room and **feed it back**.
 > - The **brain (controller)** compares the desired and observed brightness (the summing junction in the diagram) to get the **error**.
-> - The brain then decides how to change the setting; this decision is the **control signal**.
-> - The person's **hand operates the app**, and the **smart lights** change their output (hand, app and lights together are the **actuator**), so the brightness of the **room (process)** changes.
-> - The person looks again and repeats until the error is close to zero: if the room is too bright the setting is lowered, and if it is too dim the setting is raised (**negative feedback**).
+> - The brain then decides whether to make the light brighter or dimmer, and by how much; this decision is the **control signal**.
+> - The person's **hand operates the app**, and the **smart bulb** changes its output (hand, app and bulb together are the **actuator**), so the brightness of the **room (process)** changes.
+> - The person looks again and repeats until the error is close to zero: if the room is too bright the light is dimmed, and if it is too dim the light is brightened (**negative feedback**).
+> - If **daylight (a disturbance)** makes the room brighter, the person sees it and dims the light, so the brightness returns to the desired value.
 > - Because the **actual brightness is observed and fed back** to decide the next adjustment, the system is **closed-loop**.
 
 ### 换一个没见过的系统
@@ -365,7 +374,7 @@ status: 已完成
 | 系统与控制的量 | Process | Actuator | Sensor | Controller |
 | --- | --- | --- | --- | --- |
 | 冰箱，冷藏室的温度 | refrigerator compartment | compressor | temperature sensor | thermostat |
-| 汽车巡航，车速 | car | engine throttle | speed sensor | cruise-control computer |
+| 汽车巡航，车速 | car | throttle and engine | speed sensor | cruise-control computer |
 | 无人机定高，高度 | drone | motors and propellers | altitude sensor | flight controller |
 | 人开车不偏出车道，车的位置 | car | hands and steering wheel | driver's eyes | driver's brain |
 | 水箱自动补水，液位 | water tank | inlet valve | level sensor | level controller |
@@ -373,7 +382,7 @@ status: 已完成
 
 > [!example]- 每一行为什么这样认
 > - 冰箱：压缩机（compressor）制冷，直接让冷藏室变凉，是执行器；温度传感器量冷藏室的温度；温控器（thermostat）拿量到的温度和设定的比，决定压缩机开还是停。
-> - 汽车巡航：节气门（engine throttle）开大开小，发动机的出力跟着变，直接改变车速；车速传感器量车速；巡航电脑比较车速，决定节气门开多大。
+> - 汽车巡航：节气门（throttle）开大开小，发动机的出力跟着变，车速随之改变，所以节气门连同发动机是执行器；车速传感器量车速；巡航电脑比较车速，决定节气门开多大。
 > - 无人机定高：电机带动螺旋桨，升力直接改变高度；高度传感器量高度；飞控比较高度，决定电机转多快。
 > - 人开车不偏出车道：手转方向盘，直接改变车的位置；眼睛看车在车道里的位置；大脑比较，决定往哪边打方向。
 > - 水箱自动补水：进水阀开大开小，直接改变液位；液位传感器量液位；液位控制器比较，决定阀门开多大。
@@ -394,20 +403,22 @@ status: 已完成
 - **可加性**（additivity）：两个输入加在一起送进去，输出正好是各自的输出相加，$T[x_1+x_2]=T[x_1]+T[x_2]$。
 - **齐次性**（homogeneity）：输入变成 $c$ 倍（$c$ 是任意常数），输出也正好变成 $c$ 倍，$T[cx]=c\,T[x]$。
 
-两条合起来叫**叠加原理**（superposition），也可以写成一条（$c_1$、$c_2$ 是任意常数）：先用可加性拆开，$T[c_1x_1+c_2x_2]=T[c_1x_1]+T[c_2x_2]$；再用齐次性提出常数，得到 $c_1T[x_1]+c_2T[x_2]$。
-合起来就是 $T[c_1x_1+c_2x_2]=c_1T[x_1]+c_2T[x_2]$。
+两条合起来叫**叠加原理**（superposition）。
+两条也可以合成一条式子（$c_1$、$c_2$ 是任意常数）。
+先用可加性拆开：$T[c_1x_1+c_2x_2]=T[c_1x_1]+T[c_2x_2]$。
+再用齐次性提出常数，右边变成 $c_1T[x_1]+c_2T[x_2]$，所以 $T[c_1x_1+c_2x_2]=c_1T[x_1]+c_2T[x_2]$。
 用弹簧看最清楚：
 ![[A-II 弹簧的叠加.png|640]]
 第二、三根弹簧分别只挂重物 $x_1$、$x_2$，伸长 $y_1$、$y_2$。
 第四根同时挂 $x_1$ 和 $x_2$，伸长正好是 $y_1+y_2$，这是可加性。
-第五根挂两个 $x_1$，挂的重量是第二根的 2 倍，伸长也是 2 倍（$2y_1$），这是齐次性。
+第五根挂两个 $x_1$，挂的重量是第二根的 2 倍，伸长也是 2 倍（$2y_1$），这是齐次性在 $c=2$ 时的样子；齐次性要求任何倍数都这样，例如只挂半个 $x_1$，伸长就是 $y_1/2$。
 
 齐次性里取 $c=0$：$T[0\cdot x]=0\cdot T[x]=0$，也就是 $T[0]=0$。
 所以有一个很快的检查：
 **输入为零时，输出必须为零。做不到，就一定不是线性的。**
 
 反过来不一定：输入为零时输出为零，也可能不是线性的。
-例如 $y=x^{2}$：$x=0$ 时 $y=0$，通过了这个检查；可是输入加倍，输出变成 4 倍，齐次性不成立，所以不是线性的。
+例如 $y=x^{2}$：$x=0$ 时 $y=0$，通过了这个检查；可是输入加倍时 $(2x)^{2}=4x^{2}$，输出变成 4 倍，不是齐次性要的 2 倍，所以不是线性的。
 
 ### 什么叫时不变
 
@@ -454,6 +465,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 卷积的例子用 $\dot{y}+3y=x$，先求它的冲激响应 $h(t)$。
 敲一下，就是 $x$ 取单位冲激。
 方程两边在敲的这一瞬间积分：$\dot{y}$ 的积分是 $y$ 跳了多少；$3y$ 来不及积出东西；$x$ 的积分是 1。
+两边的积分相等：$y$ 跳了多少 $+\,0=1$，所以 $y$ 跳了 1。
 敲之前系统静止，$y=0$；所以敲完这一瞬间，$y$ 从 0 跳到 1。
 此后没有输入，$x=0$，方程变成 $\dot{y}=-3y$：变化率和自己成正比、方向相反，解是 $y=Ce^{-3t}$。
 	代回验证：$\dot{y}=-3Ce^{-3t}=-3y$。
@@ -462,7 +474,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 
 核对：
 - 拿题目要求对答案：两条特性（linearity、time invariance）各有说法、式子、例子三样，卷积那一条也有式子和例子。
-- $h(t)=e^{-3t}$ 代回方程：$t>0$ 时没有输入，$\dot{y}+3y=-3e^{-3t}+3e^{-3t}=0$，等于右边的 $x=0$。
+- $h(t)=e^{-3t}$ 代回方程：$t>0$ 时没有输入，$\dot{y}+3y=-3e^{-3t}+3e^{-3t}=0$，等于右边的 $x=0$；$t=0$ 时 $h(0)=e^{0}=1$，和敲完跳到 1 对得上。
 
 > [!success] 考场答案
 > - **Characteristic 1: linearity (superposition).**
@@ -600,8 +612,8 @@ $$
 > - **Disturbance rejection** is the ability of a control system to **keep the output at (or close to) the desired value despite disturbances**, which are unwanted internal or external influences, not chosen by the controller, that push the output away from that value.
 > - **Example: a room thermostat.**
 > 	Opening a window lets cold air in (the **disturbance**), so the room temperature falls.
-> - The **sensor detects the drop**, the **error** (setpoint minus measured temperature) becomes positive, and the controller **increases the heater power**.
-> - The room temperature **returns to (or close to) the setpoint**, so the effect of the disturbance is rejected.
+> 	The **sensor detects the drop**, the **error** (setpoint minus measured temperature) becomes positive, and the controller **increases the heater power**.
+> 	The room temperature **returns to (or close to) the setpoint**, so the effect of the disturbance is rejected.
 
 ### 2025 卷 Q1(c)：电熨斗的两个扰动（6 分）
 
@@ -635,7 +647,8 @@ $$
 > Suggest a suitable control system design approach to minimise the impact of disturbances affecting the temperature control performance of an electric iron, and briefly explain how it compensates for them. [4]
 
 电熨斗本来就是闭环，所以要写的是怎样让闭环更好地抵抗扰动。
-思路：任何扰动都会让温度偏离、出现误差，控制器改变电热丝的功率，把误差消掉。
+思路：任何扰动都会让温度偏离、出现误差，控制器照着误差改变电热丝的功率，把温度往回拉。
+拉回多少、多快，看控制器怎样设计。
 办法有三种，图里用 ①②③ 标出各改在哪里：
 ![[A-I 前馈与反馈.png|620]]
 图里 $r$ 是设定值，$e$ 是误差，$u$ 是送给执行器的控制信号，$y$ 是输出，$w$ 是扰动。
@@ -646,21 +659,23 @@ $$
 偏得少多少，可以算出来。
 
 每个方框都有增益：方框的输出除以输入。
-停稳以后，把每个方框都当成一个固定的倍数；沿回路走一圈（控制器、执行器、过程、传感器），各方框的增益相乘，叫**回路增益**（loop gain）$L$。
-设定值不变，只看偏差：没有反馈时，扰动会让输出偏 $d$；加上反馈以后，输出实际偏了 $Y$。
-	这里的 $d$、$Y$ 是偏了多少，不是图里的 $w$、$y$ 本身。
-各方框都是固定倍数，系统是线性的，几部分造成的偏差可以分开算再相加（A2 的叠加原理）：
+停稳以后（扰动来了一段时间，各个量都不再变化），把每个方框都当成一个固定的倍数；沿回路走一圈（控制器、执行器、过程、传感器），各方框的增益相乘，叫**回路增益**（loop gain）$L$。
+设定值不变，只看偏差：没有反馈时，扰动会让输出偏 $d$；加上反馈以后，输出实际偏了 $\Delta y$。
+	这里的 $d$、$\Delta y$ 是偏了多少，不是图里的 $w$、$y$ 本身。
+各方框都是固定倍数，系统是线性的，几部分造成的偏差可以分开算再相加（A2 的叠加原理：几个输入一起作用的结果，等于各自单独作用的结果相加）：
 - 扰动造成的偏差是 $d$。
-- 偏差 $Y$ 被传感器量到，绕回路一圈放大 $L$ 倍，在左边带 − 的圆圈处被减掉。所以反馈造成的偏差是 $-LY$。
+- 偏差 $\Delta y$ 被传感器量到，绕回路一圈放大 $L$ 倍，在左边带 − 的圆圈处被减掉。所以反馈造成的偏差是 $-L\,\Delta y$。
 
-两部分相加，$Y=d-LY$。
-移项，$Y+LY=d$，$Y(1+L)=d$，所以 $Y=\dfrac{d}{1+L}$。
-控制器的增益是 $L$ 里的一个因子：增益越大，$L$ 越大，$Y$ 越小。
+两部分相加，$\Delta y=d-L\,\Delta y$。
+移项，$\Delta y+L\,\Delta y=d$，$\Delta y\,(1+L)=d$，所以 $\Delta y=\dfrac{d}{1+L}$。
+控制器的增益是 $L$ 里的一个因子：增益越大，$L$ 越大，$\Delta y$ 越小。
 
 增益也不能太大。
 回路里的东西都要一点时间才反应过来：电热丝要先把底板烧热，传感器才量得到。
-增益太大时，等量到的温度回到设定值，电热丝已经多加了很多热，温度冲过头，然后来回振荡；再大，振荡越摆越大，叫**不稳定**。
-$Y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看不出增益的上限。
+增益太大时，等量到的温度回到设定值，电热丝已经多加了很多热，温度冲过头，然后来回振荡。
+再大，每次冲过头以后反方向的纠正也更猛，下一次冲得比上一次还远。
+振荡越摆越大，温度再也回不到设定值，这是**不稳定**（unstable）的一种。
+$\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看不出增益的上限。
 
 **② 加积分作用**（integral action），也改在控制器里，用来消掉只按误差大小通电时总会留下的一点误差。
 保温要一直通电，因为底板一直在向空气散热。
@@ -671,28 +686,27 @@ $Y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看�
 扰动一直在（例如一直熨冷衣服）时也是这样，会留下稳态误差。
 积分作用把误差累加起来，按累加的总量通电。
 只要还差一点，总量就继续增加，通的电跟着增加，直到误差是零。
-误差到零以后，总量不再增加，但也不归零，所以电照样通着，刚好补上散热。
-这一点和只按误差大小通电不同：那样误差一到零，电就断了。
+误差到零以后，总量不再增加，但也不归零，所以电照样通着，刚好补上散热；只按误差大小通电做不到这一点。
 
 **③ 加前馈**（feedforward）：直接量出扰动，不等它影响输出就先补偿。
 电源电压能直接测到，电压一变就马上补偿，不等底板变凉。
-	图里扰动画在过程上；电压波动改变的其实是执行器（电热丝）的功率，补偿的道理一样：量到扰动，提前补上。
+	图里扰动 $w$ 进的是过程（底板）；电压波动改变的其实是执行器（电热丝）的功率，补偿的道理一样：量到扰动，提前补上。
 
-控制器按用了哪几种作用，有三个名字，和上面的 ①②③ 不是一一对应：
-- 只按误差的大小决定控制信号，叫比例作用（proportional action，P），这样的控制器叫 P 控制器。
-- 加上积分作用（I），叫 PI 控制器。
-- 再加微分作用（derivative action，D），叫 PID 控制器。
+控制器按它用了哪几种作用，有三个名字。① 调的是比例作用的增益，② 就是下面的 I，③ 前馈是控制器以外另加的一条路，不算在这三个名字里：
+- 只按误差的大小决定控制信号，叫**比例作用**（proportional action，P），这样的控制器叫 **P 控制器**。
+- 加上积分作用（I），叫 **PI 控制器**。
+- 再加**微分作用**（derivative action，D），叫 **PID 控制器**。
 	微分作用按误差变化的快慢决定控制信号：误差减小得快时，提前减小纠正，免得冲过头，用来压住振荡。
 
 答案里先写反馈加 PI 或 PID，再说增益和积分各起什么作用，最后补一句前馈。
 
 核对：
-- 拿 $Y=\dfrac{d}{1+L}$ 看两头：$L=0$（没有反馈）时 $Y=d$，扰动造成多少偏差就留多少；$L$ 很大时 $Y$ 接近 0。和"增益越大，偏得越少"一致。
+- 拿 $\Delta y=\dfrac{d}{1+L}$ 看两头：$L=0$（没有反馈）时 $\Delta y=d$，扰动造成多少偏差就留多少；$L$ 很大时 $\Delta y$ 接近 0。和"增益越大，偏得越少"一致。
 - 题目两个动词：suggest 对答案第一条（反馈加 PI 或 PID），briefly explain 对后三条（怎样抵消扰动）。
 
 > [!success] 考场答案
 > - Use **feedback (closed-loop) control with a PI or PID controller** acting on the **error** between the set and the measured sole-plate temperature.
-> - Any disturbance that moves the temperature produces an **error**; the controller **changes the coil power to remove the error**, so the temperature returns to the set value.
+> - Any disturbance that moves the temperature produces an **error**; the controller **changes the coil power to reduce the error**, so the temperature is pulled back towards the set value.
 > - A **higher controller gain** (within the limit set by stability) **reduces the effect of a disturbance** on the temperature, and **integral action removes the steady-state error** left by a constant disturbance such as a cold load.
 > - A **feedforward** term can be added: a measurable disturbance such as a supply-voltage change is **compensated as soon as it occurs**, before the temperature is affected.
 
@@ -710,23 +724,29 @@ $Y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看�
 这样正好说明误差可正可负，纠正也有两个方向。
 	误差 $e$ 等于设定值 $r$ 减去量到的室温；传感器准确时，量到的就是室温 $y$，所以 $e=r-y$。
 	室温降了，$e$ 为正，加大暖气；室温升了，$e$ 为负，减小或关掉暖气。
-还可以补一句：控制器按误差的大小连续调节时，反馈把扰动造成的偏差缩小到原来的 $\dfrac{1}{1+L}$。
+还可以补一句定量的，前提是控制器不是一开一关，而是按误差的大小连续调节。
+这时停稳以后，反馈把扰动造成的偏差缩小到原来的 $\dfrac{1}{1+L}$。
 	这是 2025 卷 Q1(d) 推出的：$L$ 是回路增益（沿回路各方框的增益相乘），没有反馈时偏 $d$，有反馈时只偏 $\dfrac{d}{1+L}$。
+	一开一关的控制器只有全开、全关两档，不是一个固定的倍数，这个式子用不上。
 
 (ii) 问：抗扰做得很完美，住户为什么还不满意？
 抗扰只管一个数，就是传感器量到的室温。
 人觉得舒不舒服，不只看这个数。
 
 第一个原因是暖气怎样开关。
-题干没说暖气是哪一种；普通家用恒温器多是开关式，下面再放一次 A3 开头那张室温图：
+题干没说暖气是哪一种，这里按开关式写（家用恒温器常见这种），答案里要写明这个假设。
+下面再放一次 A3 开头那张室温图：
 ![[A-I 室温控制典型响应.png]]
 - 灰线是开关式：暖气一会儿全开，一会儿全关，室温在 21～23 °C 之间来回摆。
-- 70 分钟开窗以后，灰线仍然围着 22 °C 摆，没有往下掉：扰动已经抵消掉了，这就是抗扰做得很好。
-- 留下的摆动是开关本身造成的，不是扰动造成的；开关时有响声，风也一阵热一阵凉，住户会觉得不舒服。
+- 70 分钟开窗以后，灰线仍然在 22 °C 上下摆，整体只低了约 0.3 °C：开关式一偏冷就全功率加热，开窗这个扰动几乎被抵消掉，这就是题目说的抗扰做得很好。
+- 留下的摆动是开关本身造成的，不是扰动造成的；室温忽高忽低，暖气开关时有响声，送热风的暖气还会一阵热一阵凉，住户会觉得不舒服。
 
 第二个原因是有些东西量不到：恒温器的传感器只量空气温度，湿度、冷墙、穿堂风都量不到。
 
-改进只要写一项：把开关式换成连续调节的 PI 控制，暖气的功率平滑地变，就没有一开一关的响声和冷热交替。
+改进只要写一项：把开关式换成连续调节的 PI 控制，就是图里黑线那种功率能连续调的暖气。
+暖气的功率平滑地变，就没有一开一关的摆动和响声。
+用 PI 而不是只用 P：只按误差大小调，室温会停在比设定值低一点的地方（A3 的稳态误差），积分作用把这一点消掉。
+代价是扰动来时室温会先掉一截再回来：图上黑线开窗后掉了约 1.2 °C，约 20 分钟才回到 22 °C；增益调大一些掉得少一些（A3 的 ①），但不能大到来回振荡。
 
 核对：题目五个要求逐个对答案：explain（抗扰的定义）、two examples（例 1、例 2）、discuss（每个例子怎样纠正，再加 $1+L$ 一句）、explain why（开关式的摆动、量不到舒适度）、suggest one improvement（PI 连续调节）。
 
@@ -738,13 +758,13 @@ $Y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看�
 > - **Example 2: more occupants** (or direct sunlight) add heat.
 > 	The temperature **rises**, the error becomes negative, and the controller **reduces or switches off the heating**.
 > - The loop does not need to know the cause: any disturbance shows up as a **change in the measured temperature**, and **feedback** corrects it.
-> - With a controller that adjusts the heating in proportion to the error, the effect of a disturbance on the temperature is **reduced by the factor $1+L$**, where $L$ is the loop gain.
+> - If the controller adjusts the heating **in proportion to the error** (rather than switching it on and off), the steady-state effect of a constant disturbance on the temperature is **reduced by the factor $1+L$**, where $L$ is the loop gain.
 >
 > (ii) 不满意的原因和一项改进：
 > - Disturbance rejection only constrains the **measured air temperature**, not how comfortable the room feels or how the heater behaves.
 > - Assuming **on–off control** (the question does not say which heater is used), the heater **switches on and off frequently**: the average temperature stays at the setpoint, but the temperature **swings around it**, and the occupants notice **noise and alternating hot and cool air**.
 > - The sensor also **does not capture comfort**, such as humidity, cold walls and windows, and draughts.
-> - **Improvement**: use **continuous (PI) control** that **modulates the heating power smoothly** instead of switching on and off, which removes the frequent switching and the temperature swings it causes.
+> - **Improvement**: use **continuous (PI) control** that **modulates the heating power smoothly** instead of switching on and off, which removes the frequent switching and the temperature swings it causes; the **integral action** keeps the temperature at the setpoint, and the gains are tuned so that the room still **recovers quickly** after a disturbance.
 
 > 讲义里的详细版：[[A-I 控制系统导论#4.1 扰动从哪里来|扰动从哪里来]]、[[A-I 控制系统导论#4.2 抗扰|抗扰]]、[[A-I 控制系统导论#4.4 把扰动的影响压得更小|把扰动的影响压得更小]]。
 
@@ -754,20 +774,22 @@ $Y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所以看�
 
 ### 极点决定系统稳不稳
 
+判断系统稳不稳，要先写出它的传递函数，再看传递函数的极点；写传递函数要用拉普拉斯变换。
 **拉普拉斯变换**（Laplace transform）把随时间变的量 $y(t)$ 换成复数 $s$ 的函数 $Y(s)$，变换以后的量写成大写字母：
 $$
 Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t
 $$
 由这个定义能推出下面要用的三件事：
-- **求导变成乘 $s$**：分部积分，$\dot{y}$ 的变换是 $sY(s)-y(0)$；初始值为零时就是 $sY(s)$。
+- **求导变成乘 $s$**：$\dot{y}$ 的变换是 $sY(s)-y(0)$；初始值为零时就是 $sY(s)$。
+	分部积分：$\displaystyle\int_{0}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0}^{\infty}+s\int_{0}^{\infty}y\,e^{-st}\,\mathrm{d}t=-y(0)+sY(s)$（$t\to\infty$ 时 $y\,e^{-st}\to0$）。
 - **单位冲激的变换是 1**：冲激只在 $t=0$ 那一瞬间有、总量是 1，积分只取到 $e^{-s\cdot0}=1$。
 - **$e^{pt}$ 的变换是 $\dfrac{1}{s-p}$**：$\displaystyle\int_{0}^{\infty}e^{pt}e^{-st}\,\mathrm{d}t=\int_{0}^{\infty}e^{-(s-p)t}\,\mathrm{d}t=\frac{1}{s-p}$（$s$ 的实部大于 $p$ 的实部时积分收敛）。
 	反过来，$\dfrac{1}{s-p}$ 变回时间就是 $e^{pt}$。
 
 **传递函数**（transfer function）$H(s)$ 是初始值为零时，输出的拉普拉斯变换除以输入的拉普拉斯变换。
-系统可以用常系数的线性微分方程描述：每一项都是常数乘输出或输入的某一阶导数。
-这时传递函数是一个分式：
-- 每一项变换以后都是常数乘 $s$ 的几次方，再乘 $Y$ 或 $X$。
+常系数的线性微分方程，每一项都是常数乘输出或输入的某一阶导数。
+系统能用这种方程描述时，传递函数是一个分式：
+- 初始值都取零，求 $n$ 次导就把"求导变成乘 $s$"连用 $n$ 次，变成乘 $s^{n}$；所以每一项变换以后都是常数乘 $s$ 的几次方，再乘 $Y$ 或 $X$。
 - 输出的各项合起来是"$s$ 的多项式乘 $Y$"，输入的各项合起来是"$s$ 的多项式乘 $X$"。
 - 两边相除，$H(s)=\dfrac{Y}{X}$ 的分子、分母都是 $s$ 的多项式。
 
@@ -778,14 +800,16 @@ $$
 判断稳不稳，看系统自己怎样动：系统原来静止，敲它一下（A2 的单位冲激，时间极短、总量是 1），看输出最后回不回到零。
 回到零，叫**稳定**（stable）。
 敲一下的输出，变换以后正好是 $H(s)$：传递函数的定义倒过来用，输出的变换等于 $H(s)$ 乘输入的变换，而冲激的变换是 1。
-把 $H(s)$ 拆成**部分分式**（partial fractions，几个简单的分式相加），每个极点 $p$ 对应一项 $\dfrac{A}{s-p}$，$A$ 是一个常数。
-	例如 $\dfrac{1}{(s+1)(s+2)}=\dfrac{1}{s+1}-\dfrac{1}{s+2}$，右边通分就回到左边。
-	极点重复时，还会多出 $\dfrac{A}{(s-p)^{2}}$ 这样的项，它变回时间是 $t\,e^{pt}$，变大还是变小仍由 $e^{pt}$ 决定。
+把 $H(s)$ 拆成**部分分式**（partial fractions，几个简单的分式相加）：分子的次数比分母低、极点不重复时，每个极点 $p$ 对应一项 $\dfrac{A}{s-p}$，$A$ 是一个常数。
+	例如 $\dfrac{1}{(s+1)(s+2)}=\dfrac{1}{s+1}-\dfrac{1}{s+2}$：右边通分，$\dfrac{(s+2)-(s+1)}{(s+1)(s+2)}=\dfrac{1}{(s+1)(s+2)}$，回到左边。
+	极点重复时，还会多出 $\dfrac{A}{(s-p)^{2}}$ 这样的项，它变回时间是 $t\,e^{pt}$（分部积分可得 $\int_{0}^{\infty}t\,e^{pt}e^{-st}\,\mathrm{d}t=\dfrac{1}{(s-p)^{2}}$）。
+	$p$ 的实部小于零时，$e^{pt}$ 变小得比 $t$ 变大得快，这一项最后仍是零；$p$ 的实部等于零时，$e^{pt}$ 不变小，乘上 $t$ 就越来越大。
 $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$：
 - 极点是 $-2$，就有一项 $e^{-2t}$，很快变成零。
 - 极点是 $2$，就有一项 $e^{2t}$，越来越大。
 - 极点是一对共轭复数 $\sigma\pm j\omega$：两个极点各出一项，$e^{(\sigma+j\omega)t}=e^{\sigma t}e^{j\omega t}$，而 $e^{j\omega t}=\cos\omega t+j\sin\omega t$。
-	两项的系数也互为共轭，相加以后虚部抵消，剩下 $e^{\sigma t}$ 乘一个正弦（$\cos\omega t$ 和 $\sin\omega t$ 的组合）。
+	$H(s)$ 的系数都是实数，所以两项的系数也互为共轭，相加以后虚部抵消。
+	剩下 $e^{\sigma t}$ 乘 $\cos\omega t$ 和 $\sin\omega t$ 的组合，这个组合仍是一个角频率为 $\omega$ 的正弦。
 	$\omega$ 是**角频率**（angular frequency），每秒转过的弧度；每秒振荡 $\dfrac{\omega}{2\pi}$ 次。
 	所以输出按 $e^{\sigma t}$ 变小或变大，同时来回振荡。
 
@@ -795,13 +819,15 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 图里每一行是一种位置，stable 是稳定，marginal 是临界，unstable 是不稳定。
 左两列是一个实数极点（real pole），右两列是一对共轭复数极点（complex pair）；灰虚线是包络 $\pm e^{\sigma t}$，振荡被它夹着。
 - 极点的实部小于零，在**左半平面**（left half-plane）：这一项越来越小。
-- 实部等于零，在虚轴上：这一项不变小，也不变大。
+- 实部等于零，在虚轴上：这一项不变小，也不变大（极点重复时例外：上面的 $t\,e^{pt}$ 越来越大）。
 - 实部大于零，在**右半平面**（right half-plane）：这一项越来越大。
 
 所以**所有极点都在左半平面，系统才稳定**：敲一下以后，输出最后回到零。
 只要有一个极点在右半平面，就不稳定：不管它带来的是一直变大的 $e^{2t}$，还是越摆越大的振荡。
-极点在虚轴上，叫**临界稳定**（marginally stable），不算稳定：极点是 0 时，那一项是一个不变的常数；极点是 $\pm j\omega$ 时，输出一直等幅地晃。
+极点在虚轴上、而且不重复，叫**临界稳定**（marginally stable），不算稳定：极点是 0 时，那一项是一个不变的常数；极点是 $\pm j\omega$ 时，输出一直等幅地晃。
+虚轴上的极点重复时，那一项是 $t\,e^{pt}$，越来越大，就是不稳定。
 零点只改变每一项前面的系数 $A$，不改变 $e^{pt}$ 本身，所以和稳不稳没有关系。
+零点碰巧和某个极点重合时，分子、分母里的这个因子约掉，那一项从这个输出里消失。
 
 ### 2023 卷 Q1(c)：画零极点图并判稳（6 分）
 
@@ -830,7 +856,7 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 
 核对：把求出的根代回各自的因子。
 - $s=-2$：$s+2=0$。
-- $s=-1+j$：$(-1+j)^{2}=1-2j+j^{2}=-2j$，所以 $s^{2}+2s+2=-2j+(-2+2j)+2=0$；$-1-j$ 是它的共轭，也满足。
+- $s=-1+j$：$(-1+j)^{2}=1-2j+j^{2}=-2j$，所以 $s^{2}+2s+2=-2j+(-2+2j)+2=0$；$-1-j$ 是它的共轭，也满足（多项式的系数都是实数，复数根总是共轭成对出现）。
 - 零点 $-1$、$-3$ 分别让 $s+1$、$s+3$ 等于零。
 
 > [!success] 考场答案
@@ -842,7 +868,8 @@ $\dfrac{1}{s-p}$ 变回时间是 $e^{pt}$，所以输出里有一项 $A\,e^{pt}$
 
 ### 质量、弹簧、阻尼各管什么
 
-2023 卷 Q3(d) 的对象，是一个用弹簧和阻尼器连着的质量块。
+2023 卷 Q3(d) 的对象，是一个用弹簧和阻尼器连着的质量块，卷面上的 Figure Q3 是这样的：
+![[真题 2023 卷 Figure Q3.png|220]]
 先看这三个零件怎样影响运动。
 
 图里质量块竖着挂，质量记作 $m$，离开平衡位置的距离记作 $y$（向下为正）。
@@ -870,7 +897,7 @@ $$
 	A3 室温图里的 overshoot 是冲过设定值的一段；输出最后停在设定值时，终值就是设定值，两种说法一样。
 
 分母是 $s$ 的二次式，这样的系统叫二阶系统。
-二阶系统的分母都写成统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，用两个参数 $\zeta$、$\omega_n$ 描述所有的二阶系统。
+分母各项系数都是正数时，二阶系统的分母都能写成统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，用两个参数 $\zeta$、$\omega_n$ 描述。
 质量块的分母 $ms^{2}+bs+k$ 先除以 $m$（分子也除以 $m$，极点不变），得 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，和统一的样子逐项对照：
 - $\omega_n^{2}=\dfrac{k}{m}$，所以 $\omega_n=\sqrt{\dfrac{k}{m}}$。
 - $2\zeta\omega_n=\dfrac{b}{m}$，所以 $\zeta=\dfrac{b}{2m\omega_n}=\dfrac{b}{2m\sqrt{k/m}}=\dfrac{b}{2\sqrt{mk}}$（因为 $m\sqrt{k/m}=\sqrt{mk}$）。
@@ -880,6 +907,7 @@ $$
 $$
 s=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^{2}-1}
 $$
+根号里提出 $4\omega_n^{2}$：$\sqrt{4\omega_n^{2}(\zeta^{2}-1)}=2\omega_n\sqrt{\zeta^{2}-1}$，和前面的 $-2\zeta\omega_n$ 一起除以 2，就是等号右边。
 $0<\zeta<1$ 时根号里是负数，两个极点是一对共轭复数，$s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^{2}}$：
 - $\omega_n$ 是**无阻尼自然频率**（undamped natural frequency），管快慢。
 	极点到原点的距离是 $\sqrt{(\zeta\omega_n)^{2}+\omega_n^{2}(1-\zeta^{2})}=\sqrt{\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}}=\omega_n$。
@@ -891,22 +919,31 @@ $0<\zeta<1$ 时根号里是负数，两个极点是一对共轭复数，$s=-\zet
 冲过头多少可以算出来。
 阶跃响应的振荡部分是 $e^{-\zeta\omega_nt}$ 乘一个正弦，正弦的角频率是极点的虚部 $\omega_n\sqrt{1-\zeta^{2}}$。
 从 0 开始，过半个周期，即 $t_p=\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}$，输出到达第一个峰。
-第一个峰冲过终值的比例记作 $M_p$，正好等于 $e^{-\zeta\omega_nt}$ 在 $t_p$ 这一刻的值；把 $t_p$ 代进去，$\omega_n$ 约掉，$\zeta\omega_n\cdot\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}=\dfrac{\pi\zeta}{\sqrt{1-\zeta^{2}}}$：
+第一个峰冲过终值的比例记作 $M_p$。
+它正好等于 $e^{-\zeta\omega_nt}$ 在 $t_p$ 这一刻的值。
+把 $t_p$ 代进指数，$\omega_n$ 约掉：$\zeta\omega_n\cdot\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}=\dfrac{\pi\zeta}{\sqrt{1-\zeta^{2}}}$，所以
 $$
 M_p=e^{-\zeta\omega_nt_p}=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}\qquad(0<\zeta<1)
 $$
 
 > [!example]- 为什么峰在半个周期处，峰值又正好是 e 的这一次方
-> 把终值当作 1，用统一的样子 $H(s)=\dfrac{\omega_n^{2}}{s^{2}+2\zeta\omega_ns+\omega_n^{2}}$，记 $a=\zeta\omega_n$，$\omega_d=\omega_n\sqrt{1-\zeta^{2}}$，分母就是 $(s+a)^{2}+\omega_d^{2}$。
-> 1. 冲激响应：两个极点 $-a\pm j\omega_d$ 各对应 $e^{(-a\pm j\omega_d)t}$，两项相减再除以 $2j$，得 $e^{-at}\sin\omega_dt$，它的变换是 $\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。所以冲激响应 $h(t)=\dfrac{\omega_n^{2}}{\omega_d}e^{-at}\sin\omega_dt$。
-> 2. 阶跃是冲激的积分，系统是线性时不变的，所以阶跃响应的导数就是冲激响应 $h(t)$。
-> 3. 峰在导数为零的地方：$\sin\omega_dt=0$。$0<t<\dfrac{\pi}{\omega_d}$ 时 $h>0$，输出一直上升；过了 $\dfrac{\pi}{\omega_d}$，$h<0$，输出开始下降。所以第一个峰在 $t_p=\dfrac{\pi}{\omega_d}$，正好是半个周期。
-> 4. 峰值是 $h$ 从 0 积到 $t_p$：$\displaystyle\int_{0}^{\pi/\omega_d}e^{-at}\sin\omega_dt\,\mathrm{d}t=\frac{\omega_d\,(1+e^{-a\pi/\omega_d})}{a^{2}+\omega_d^{2}}$（取 $e^{(-a+j\omega_d)t}$ 积分的虚部可得）。
-> 5. $a^{2}+\omega_d^{2}=\zeta^{2}\omega_n^{2}+\omega_n^{2}(1-\zeta^{2})=\omega_n^{2}$，所以峰值是 $\dfrac{\omega_n^{2}}{\omega_d}\cdot\dfrac{\omega_d\,(1+e^{-at_p})}{\omega_n^{2}}=1+e^{-\zeta\omega_nt_p}$，冲过终值 1 的比例就是 $e^{-\zeta\omega_nt_p}$。
+> 1. 把终值当作 1：用统一的样子 $H(s)=\dfrac{\omega_n^{2}}{s^{2}+2\zeta\omega_ns+\omega_n^{2}}$，对应的方程是 $\ddot{y}+2\zeta\omega_n\dot{y}+\omega_n^{2}y=\omega_n^{2}u$。阶跃输入 $u=1$，停稳以后 $\dot{y}$、$\ddot{y}$ 都是零，只剩 $\omega_n^{2}y=\omega_n^{2}$，终值 $y=1$。
+> 2. 记 $a=\zeta\omega_n$，$\omega_d=\omega_n\sqrt{1-\zeta^{2}}$。$a^{2}+\omega_d^{2}=\zeta^{2}\omega_n^{2}+\omega_n^{2}-\zeta^{2}\omega_n^{2}=\omega_n^{2}$，所以 $(s+a)^{2}+\omega_d^{2}=s^{2}+2as+a^{2}+\omega_d^{2}=s^{2}+2\zeta\omega_ns+\omega_n^{2}$，分母可以写成 $(s+a)^{2}+\omega_d^{2}$。
+> 3. 要用两个变换，都由 $e^{pt}$ 的变换 $\dfrac{1}{s-p}$ 取 $p=-a\pm j\omega_d$ 得到（用到 $e^{j\theta}+e^{-j\theta}=2\cos\theta$，$e^{j\theta}-e^{-j\theta}=2j\sin\theta$）：
+> 	两项相加再除以 2，$e^{-at}\cos\omega_dt$ 的变换是 $\dfrac{1}{2}\Bigl(\dfrac{1}{s+a-j\omega_d}+\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}$。
+> 	两项相减再除以 $2j$，$e^{-at}\sin\omega_dt$ 的变换是 $\dfrac{1}{2j}\Bigl(\dfrac{1}{s+a-j\omega_d}-\dfrac{1}{s+a+j\omega_d}\Bigr)=\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
+> 4. 阶跃输入是常数 1，即 $e^{pt}$ 取 $p=0$，变换是 $\dfrac{1}{s}$；输出 $Y=\dfrac{\omega_n^{2}}{s\,[(s+a)^{2}+\omega_d^{2}]}$。拆成部分分式：
+> 	$Y=\dfrac{1}{s}-\dfrac{s+2a}{(s+a)^{2}+\omega_d^{2}}=\dfrac{1}{s}-\dfrac{s+a}{(s+a)^{2}+\omega_d^{2}}-\dfrac{a}{\omega_d}\cdot\dfrac{\omega_d}{(s+a)^{2}+\omega_d^{2}}$。
+> 	核对拆法：前两项通分，分子是 $(s+a)^{2}+\omega_d^{2}-s(s+2a)=a^{2}+\omega_d^{2}=\omega_n^{2}$，回到原式。
+> 5. 按第 3 步变回时间：$y(t)=1-e^{-at}\Bigl(\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt\Bigr)$。
+> 6. 求导找峰：$\dot{y}=e^{-at}\Bigl(a\cos\omega_dt+\dfrac{a^{2}}{\omega_d}\sin\omega_dt+\omega_d\sin\omega_dt-a\cos\omega_dt\Bigr)=\dfrac{\omega_n^{2}}{\omega_d}e^{-at}\sin\omega_dt$。
+> 	$0<t<\dfrac{\pi}{\omega_d}$ 时 $\dot{y}>0$，输出一直上升；过了 $\dfrac{\pi}{\omega_d}$，$\dot{y}<0$，开始下降。所以第一个峰在 $t_p=\dfrac{\pi}{\omega_d}$，正好是半个周期。
+> 7. 代入 $t_p$：$\cos\pi=-1$，$\sin\pi=0$，$y(t_p)=1+e^{-at_p}$，冲过终值 1 的比例就是 $e^{-at_p}=e^{-\zeta\omega_nt_p}$。
+> 8. 第 5 步括号里的 $\cos\omega_dt+\dfrac{a}{\omega_d}\sin\omega_dt$ 可以合成一个正弦，振幅是 $\sqrt{1+\dfrac{a^{2}}{\omega_d^{2}}}=\dfrac{\sqrt{\omega_d^{2}+a^{2}}}{\omega_d}=\dfrac{\omega_n}{\omega_d}=\dfrac{1}{\sqrt{1-\zeta^{2}}}$；所以真正夹住阶跃响应的线是 $1\pm\dfrac{e^{-at}}{\sqrt{1-\zeta^{2}}}$。
 
 常取 $\zeta\approx0.7$：$\sqrt{1-0.49}=0.714$，指数是 $-\pi\times0.7/0.714=-3.08$，$e^{-3.08}=0.046$，超调是终值的 4.6 %。
-超调已经很小，上升又不太慢，是快和稳之间的折中。
-$\zeta$ 再大，超调更小，但阻尼器拖得更用力，上升（从 0 升到终值附近）变慢。
+超调已经很小，上升又不太慢，是"升得快"和"冲得少"之间的折中。
+$\zeta$ 再大，超调更小，但阻尼器拖得更用力，上升（从 0 升到终值附近）变慢：$\omega_n=5$ 时，升到终值的 90 %，$\zeta=0.7$ 约要 0.53 s，$\zeta=1$ 约要 0.78 s（计算机算的阶跃响应）。
 $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，响应里没有正弦，不再振荡。
 
 两个系统对比着看：黑线 $\omega_n=5$、$\zeta=0.7$；蓝线 $m$、$b$ 不变，换了更硬的弹簧，$\omega_n=10$、$\zeta=0.35$。
@@ -914,7 +951,7 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 左图是极点，虚线圆的半径就是 $\omega_n$；两对极点的实部都是 $-\zeta\omega_n$：$5\times0.7=3.5$，$10\times0.35=3.5$，都是 $-3.5$。
 右图是对阶跃输入的输出（除以终值）。
 两条灰虚线是 $1\pm e^{-3.5t}$，画的是衰减的快慢：两条曲线离 1 的偏差都按 $e^{-3.5t}$ 缩小，所以收拢得一样快。
-	真正夹住曲线的线，还要乘一个和 $\zeta$ 有关的常数 $\dfrac{1}{\sqrt{1-\zeta^{2}}}$。所以曲线可以稍微越出灰虚线，黑线开头一段就在下面那条虚线的下方。
+	真正夹住曲线的线，还要乘一个和 $\zeta$ 有关的常数 $\dfrac{1}{\sqrt{1-\zeta^{2}}}$（上面折叠框的第 8 步）。所以曲线可以稍微越出灰虚线，黑线开头一段就在下面那条虚线的下方。
 	$t_p$ 是到达第一个峰的时间；$t_s$ 是进入终值 ±2 % 的绿色带、不再出来的时间，叫停稳时间。
 
 黑线 $\zeta=0.7$，几乎不冲过头。
@@ -941,10 +978,11 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 	弹簧变硬，$\zeta=\dfrac{b}{2\sqrt{mk}}$ 会变小，冲得更高，所以阻尼要跟着加大。
 	由 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 解出 $b=2\zeta\sqrt{mk}$：要保持 $\zeta\approx0.7$，$b=1.4\sqrt{mk}$，$b$ 要和 $\sqrt{k}$ 一起增大。
 	阻尼要跟着加大这一点最容易漏。
-- **停在哪里**：恒力 $F_0$ 推着，停下来以后速度、加速度都是零，阻尼力 $b\dot{y}=0$，运动方程只剩 $ky=F_0$，所以停在 $F_0/k$。
+- **停在哪里**：恒力 $F_0$ 推着，运动方程 $m\ddot{y}+b\dot{y}+ky=u$ 里 $u=F_0$；停下来以后速度、加速度都是零，只剩 $ky=F_0$，所以停在 $F_0/k$。
 	如果 $m$、$b$、$k$ 都改不了，就加反馈控制：量出位置 $y$ 和速度 $\dot{y}$，推力取 $u=K_p(r-y)-K_d\dot{y}$（$r$ 是想要的位置，$K_p$、$K_d$ 是控制器的两个增益）。
-	代进运动方程 $m\ddot{y}+b\dot{y}+ky=u$，移项得 $m\ddot{y}+(b+K_d)\dot{y}+(k+K_p)y=K_pr$，闭环的分母是 $ms^{2}+(b+K_d)s+(k+K_p)$。
-	$K_p$ 相当于加硬弹簧，$K_d$ 相当于加大阻尼；两个一起选，就能把闭环极点（加了反馈以后的极点）放到 $\zeta\approx0.7$、$\omega_n$ 合适的位置。
+	代进运动方程：$m\ddot{y}+b\dot{y}+ky=K_pr-K_py-K_d\dot{y}$，含 $y$ 的项移到左边，得 $m\ddot{y}+(b+K_d)\dot{y}+(k+K_p)y=K_pr$。
+	两边做拉普拉斯变换（初始值为零），$\dfrac{Y}{R}=\dfrac{K_p}{ms^{2}+(b+K_d)s+(k+K_p)}$；加了反馈以后，传递函数的分母（闭环的分母）是 $ms^{2}+(b+K_d)s+(k+K_p)$。
+	$K_p$ 相当于加硬弹簧，$K_d$ 相当于加大阻尼。和统一的样子对照：$\omega_n=\sqrt{\dfrac{k+K_p}{m}}$，$\zeta=\dfrac{b+K_d}{2\sqrt{m(k+K_p)}}$。两个一起选，就能把闭环极点（加了反馈以后的极点）放到 $\zeta\approx0.7$、$\omega_n$ 合适的位置。
 	只用 $K_p$ 不够：$\zeta=\dfrac{b}{2\sqrt{m(k+K_p)}}$ 反而变小，冲得更高。
 
 核对：
@@ -967,19 +1005,18 @@ $\zeta\ge1$ 时，根号里的 $\zeta^{2}-1\ge0$，两个极点都是实数，�
 按原卷 Figure 3b 重画的方框图：
 ![[A-II 2025 卷 Q3b 方框图.png]]
 
-这里的 $k$ 是控制器的增益，不是上一题的弹簧系数。
+这里的 $k$ 是题目说的控制增益（control gain），也就是方框 $k$ 把输入放大的倍数，不是上一题的弹簧系数。
 看到"可调增益"，容易以为调 $k$ 就能改变稳不稳。
 先求从 $u$（整个系统的输入）到 $y$ 的传递函数，看 $k$ 出现在哪里。
 
 求传递函数，就是把方框一个一个合并，主要用三条规则：
 ![[A-II 方框图三条规则.png|520]]
-$G_1$、$G_2$、$G$、$H$ 都是方框的传递函数；信号经过一个方框，就是它的变换乘这个方框的传递函数（传递函数的定义倒过来用）。
+$G_1$、$G_2$、$G$、$H$ 都是方框的传递函数；信号经过一个方框，它的变换就乘上这个方框的传递函数（传递函数的定义倒过来用）。
 - 首尾相接（串联）的相乘：信号先乘 $G_1$ 再乘 $G_2$，等于乘 $G_1G_2$。
 - 并排（并联）的相加：两路分别乘 $G_1$、$G_2$ 再相加，等于乘 $G_1+G_2$。
 - 一去一回的负反馈合成 $\dfrac{G}{1+GH}$，$G$ 是去的路上的方框，$H$ 是回来的路上的方框，$R$ 是这个回路的输入。
-	输出 $Y=G(R-HY)$，移项 $Y+GHY=GR$，提出 $Y$ 得 $Y(1+GH)=GR$，所以 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
-	这里的 $G$、$H$ 只是去路、回路上的方框。
-	上一题质量块的 $G(s)$、2023 卷 Q1(c) 的 $H(s)$ 是整个系统的传递函数，和这里不是一回事。
+	输出 $Y=G(R-HY)=GR-GHY$，移项 $Y+GHY=GR$，提出 $Y$ 得 $Y(1+GH)=GR$，所以 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
+	这里的 $G$、$H$ 只是去路、回路上的方框，和上一题质量块的 $G(s)$、2023 卷 Q1(c) 的 $H(s)$ 不是一回事：那两个是整个系统的传递函数。
 
 每合并一次，图就重画一次。
 
@@ -994,8 +1031,10 @@ $$
 **第 2 步，蓝色框里是并联，相加。**
 ![[A-II 2025 卷 Q3b 化简 2.png|620]]
 从 $x_1$ 到 $y$ 有两条路：上面一条直接过去，等于乘 1；下面一条经过 $\dfrac{1}{s-2}$ 和 $k$，乘 $\dfrac{k}{s-2}$。
-	黄色框合并以后，图里没有 $x_2$ 这个点了。下面一条路原来从 $x_2$ 出发；$x_2$ 是 $x_1$ 经过 $\dfrac{1}{s-2}$ 得到的（$X_2=\dfrac{1}{s-2}X_1$），所以改成从 $x_1$ 出发、先经过 $\dfrac{1}{s-2}$，结果一样。
-	这一步叫挪分支点，不在上面三条规则里。
+	原图里，下面一条路从 $x_2$ 出发；$x_2$ 是 $x_1$ 经过 $\dfrac{1}{s-2}$ 得到的（$X_2=\dfrac{1}{s-2}X_1$）。
+	黄色框合并以后，$x_1$ 经过 $\dfrac{1}{s-2}$ 的那一段已经包进黄色方框里。
+	所以重画时，让下面一条路从 $x_1$ 出发、先经过 $\dfrac{1}{s-2}$，得到的还是 $x_2$（图里 $x_2$ 标在这个方框后面），结果一样。
+	一条线分成两条的那个点叫**分支点**（branch point）；这一步叫挪分支点，不在上面三条规则里。
 两条路相加，通分：
 $$
 1+\frac{k}{s-2}=\frac{s-2}{s-2}+\frac{k}{s-2}=\frac{s-2+k}{s-2}
@@ -1007,14 +1046,18 @@ $s-2$ 上下约掉：
 $$
 \frac{Y}{U}=\frac{s-2}{s^{2}+s-5}\cdot\frac{s-2+k}{s-2}=\frac{s-2+k}{s^{2}+s-5}
 $$
-约掉以前先查一下，系统里有没有哪个信号含 $s=2$ 这个极点：
-- 第一个求和点出来的信号 $E_1=U-X_2$；$X_2=\dfrac{1}{s-2}X_1=\dfrac{1}{s-2}\cdot\dfrac{s-2}{s^{2}+s-5}U=\dfrac{U}{s^{2}+s-5}$，所以 $E_1=\dfrac{s^{2}+s-6}{s^{2}+s-5}U$。
+约分会把 $s-2$ 从式子里拿掉；如果系统里某个信号的分母含 $s-2$，约掉以后就看不到这个极点了。
+所以约掉以前先查一下，系统里有没有哪个信号含 $s=2$ 这个极点：
+- 第一个求和点（原图里 $u$ 进去的那个圆圈）出来的信号记作 $E_1$，$E_1=U-X_2$。
+	$X_2=\dfrac{1}{s-2}X_1=\dfrac{1}{s-2}\cdot\dfrac{s-2}{s^{2}+s-5}U=\dfrac{U}{s^{2}+s-5}$。
+	所以 $E_1=U-\dfrac{U}{s^{2}+s-5}=\dfrac{s^{2}+s-5-1}{s^{2}+s-5}U=\dfrac{s^{2}+s-6}{s^{2}+s-5}U$。
 - $X_1=\dfrac{s-2}{s^{2}+s-5}U$，$Y=\dfrac{s-2+k}{s^{2}+s-5}U$。
 
-每个信号的分母都只有 $s^{2}+s-5$，没有 $s-2$，所以约掉 $s-2$ 不会藏起什么。
+每个信号的分母都只有 $s^{2}+s-5$，没有 $s-2$，所以约掉 $s-2$ 不会藏起哪个极点。
 
 分母里没有 $k$。
 分母 $s^{2}+s-5$ 是系统里每个信号共同的分母，叫**特征多项式**（characteristic polynomial），它的根就是系统的极点。
+	输出的传递函数分子、分母没有约掉公因子时，它的分母就是特征多项式；约掉了公因子，就要回到每个信号去找。
 $k$ 只在分子里，只能移动零点：零点由 $s-2+k=0$ 得 $s=2-k$，$k$ 从 0 到 10，零点从 2 移到 $-8$。
 极点是分母的根，$k$ 怎样调都不动。
 第 1 步的图里也看得出来：$k$ 接在黄色框的外面，信号经过 $k$ 就去了输出，不再绕回来。
@@ -1026,14 +1069,15 @@ $1.79$ 在右半平面（这个极点带来的 $e^{1.79t}$ 越来越大），所
 核对：两根代回 $s^{2}+s-5$，$1.79^{2}+1.79-5=3.20+1.79-5\approx0$，$(-2.79)^{2}-2.79-5=7.78-2.79-5\approx0$；两根之和 $-1$ 等于一次项系数取负号，之积 $1.79\times(-2.79)\approx-5$ 等于常数项。
 
 还有一个陷阱。
-令零点 $2-k$ 等于极点 $\dfrac{-1+\sqrt{21}}{2}$，得 $k=2-\dfrac{-1+\sqrt{21}}{2}=\dfrac{5-\sqrt{21}}{2}\approx0.21$。
+令零点 $2-k$ 等于极点 $\dfrac{-1+\sqrt{21}}{2}$，得 $k=2-\dfrac{-1+\sqrt{21}}{2}=\dfrac{4+1-\sqrt{21}}{2}=\dfrac{5-\sqrt{21}}{2}\approx0.21$。
 分母可以分解成 $s^{2}+s-5=(s-1.79)(s+2.79)$，这时分子也是 $s-1.79$，约掉以后 $\dfrac{Y}{U}=\dfrac{1}{s+2.79}$，看上去是稳定的。
 可是 $X_1=\dfrac{s-2}{s^{2}+s-5}\,U$，$X_2=\dfrac{1}{s^{2}+s-5}\,U$，分母里都还有 $1.79$ 这个极点。
-输出 $y=x_1+k\,x_2$，$Y=\dfrac{s-2+k}{s^{2}+s-5}U$；$k\approx0.21$ 时分子正好是 $s-1.79$，把 $e^{1.79t}$ 这一项的系数变成零。
+输出 $y=x_1+k\,x_2$（图里 $y$ 是 $x_1$ 和 $k\,x_2$ 相加），$Y=\dfrac{s-2+k}{s^{2}+s-5}U$；$k\approx0.21$ 时分子正好是 $s-1.79$，和分母里的 $s-1.79$ 约掉，$Y$ 里就没有 $\dfrac{1}{s-1.79}$ 这一项，$e^{1.79t}$ 不出现在 $y$ 里。
 方框里面的 $x_1$、$x_2$ 含 $e^{1.79t}$，一直在变大，只是在输出 $y$ 里正好抵消。
 这种里面发散、输出看不出来的情形叫**内部不稳定**（internally unstable），$e^{1.79t}$ 这一项叫一个模态（mode）。
 	第 3 步约掉 $s-2$ 时查过，系统里没有哪个信号含 $s=2$ 这个极点，约掉没有藏起什么。
 	这里约掉的 1.79 却是黄色框那个内回路的极点，$x_1$、$x_2$ 里都有它。
+	内回路就是 $u$ 进去、经过 $\dfrac{1}{s+3}$、再经 $\dfrac{1}{s-2}$ 绕回来的那一圈。
 判断稳不稳，要看系统里所有信号的分母（这里都是 $s^{2}+s-5$），不能只看输出 $y$ 约分以后剩下的分母。
 
 > [!success] 考场答案
@@ -1111,7 +1155,7 @@ $1.79$ 在右半平面（这个极点带来的 $e^{1.79t}$ 越来越大），所
 
 **(ii) 跟踪。** 跟踪的意思是输出一直贴住参考输入。
 这一题可以从两层看：
-- 车距：要求的安全距离一般随车速变，车越快，要留的距离越长。所以参考输入在变，实际距离要跟着它变。
+- 车距：自适应巡航要求的安全距离一般随车速变（按"保持几秒的车程"来定），车越快，要留的距离越长。所以参考输入在变，实际距离要跟着它变。
 - 车速：两车距离每秒的变化 = 前车速度 − 本车速度；要让距离不变，本车速度必须等于前车速度。前车速度一直在变，本车速度就得跟着它变。
 
 对车距来说，前车速度的变化是扰动；对本车的车速来说，前车速度是它要跟上的目标。
@@ -1140,13 +1184,14 @@ $1.79$ 在右半平面（这个极点带来的 $e^{1.79t}$ 越来越大），所
 ## A6 频率响应
 
 2024 卷考过 1 问，6 分：求 LRC 电路（电感 $L$、电阻 $R$、电容 $C$ 串联）频率响应的幅值和相位。
+这一节的 $L$、$R$ 指电感和电阻，和 A3 的回路增益 $L$、A4 方框图规则里的输入 $R$ 无关。
 
 ### 频率响应是什么
 
 给一个线性时不变、稳定的系统（A2、A4）送一个正弦输入，等它平稳下来，输出也是同样频率的正弦。
 输出和输入只有两处不同：振幅变了，时间上错开了一点：
 ![[A-II 正弦输入的稳态输出.png]]
-图里的系统是 $H(s)=\dfrac{1}{s+1}$；左边灰线是输入，彩色线是输出。
+图里的系统是 $H(s)=\dfrac{1}{s+1}$；左边灰线是输入，彩色线是输出，右边两幅先不看。
 - 上面一幅输入的角频率是 1 rad/s，一个周期是 $\dfrac{2\pi}{1}=6.28$ s；输出小一点、晚一点。
 - 下面一幅是 10 rad/s，一个周期是 $\dfrac{2\pi}{10}=0.628$ s（看横轴的刻度）；输出更小，晚的时间占一个周期的比例也更大。
 
@@ -1156,8 +1201,6 @@ $1.79$ 在右半平面（这个极点带来的 $e^{1.79t}$ 越来越大），所
 	图里两幅的输出都落后，相位是 $-45^{\circ}$ 和 $-84.3^{\circ}$。
 
 两个数都随角频率变化，怎样变化就叫**频率响应**（frequency response）。
-图的右边画的就是 $\dfrac{1}{s+1}$ 的频率响应：横轴是角频率 $\omega$，用对数刻度（每一大格大 10 倍）；上面一条是幅值 $\lvert H(j\omega)\rvert$，下面一条是相位，记作 $\varphi(\omega)$。
-	两条线上的圆点，就是左边两幅量出来的数：$\omega=1$ 时 0.707 和 $-45^{\circ}$，$\omega=10$ 时 0.0995 和 $-84.3^{\circ}$。
 
 ### 怎样算：把 s 换成 jω
 
@@ -1166,33 +1209,41 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 
 为什么这样算，分三步看。
 
-**第 1 步，用 $e^{j\omega t}$ 代替正弦。** 欧拉公式 $e^{j\omega t}=\cos\omega t+j\sin\omega t$（A4 讲复数极点时用过），$\cos\omega t$ 是 $e^{j\omega t}$ 的实部。
-系统是线性的，冲激响应 $h(t)$ 是实数，所以输入取实部，输出也取实部：先算输入 $e^{j\omega t}$ 的输出，最后取实部就行。
+**第 1 步，用 $e^{j\omega t}$ 代替正弦。** 欧拉公式 $e^{j\omega t}=\cos\omega t+j\sin\omega t$（A4 讲复数极点时用过；那里的 $\omega$ 是极点的虚部，这里的 $\omega$ 是输入正弦的角频率），$\cos\omega t$ 是 $e^{j\omega t}$ 的实部。
+系统是线性的：输入 $\cos\omega t+j\sin\omega t$ 的输出，等于 $\cos\omega t$ 的输出加上 $j$ 乘 $\sin\omega t$ 的输出（卷积 $y=\int x(\tau)\,h(t-\tau)\,\mathrm{d}\tau$ 里的倍数 $j$ 也能提出来）。
+冲激响应 $h(t)$ 是实数，这两个输出都是实数，所以 $\cos\omega t$ 的输出就是总输出的实部：先算输入 $e^{j\omega t}$ 的输出，最后取实部就行。
 
 **第 2 步，输入 $e^{st}$ 时，输出是 $H(s)\,e^{st}$。** A2 的卷积是 $y(t)=\int x(\tau)\,h(t-\tau)\,\mathrm{d}\tau$。
-把积分变量换成 $\tau'=t-\tau$，就是 $y(t)=\int_{0}^{\infty}h(\tau')\,x(t-\tau')\,\mathrm{d}\tau'$（$h$ 在负的时刻是零，所以从 0 积起）。
+把积分变量换成 $\tau'=t-\tau$：$\mathrm{d}\tau=-\mathrm{d}\tau'$，上下限跟着对调，负号和对调抵消。
+敲之前系统不动，$h$ 在负的时刻是零，所以从 0 积起，得 $y(t)=\int_{0}^{\infty}h(\tau')\,x(t-\tau')\,\mathrm{d}\tau'$。
 代入 $x(t-\tau')=e^{s(t-\tau')}=e^{st}e^{-s\tau'}$；$e^{st}$ 和积分变量无关，提到外面：
 $$
 y(t)=e^{st}\int_{0}^{\infty}h(\tau')\,e^{-s\tau'}\,\mathrm{d}\tau'=H(s)\,e^{st}
 $$
-后一个积分正是冲激响应的拉普拉斯变换（A4 的定义），也就是传递函数 $H(s)$。
+后一个积分正是冲激响应的拉普拉斯变换（A4 的定义 $Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t$）；冲激的变换是 1，冲激响应的变换就是传递函数 $H(s)$。
 输入如果从 $t=0$ 才开始，输出里还多出系统自己的 $e^{pt}$ 项；系统稳定，极点都在左半平面，这些项慢慢变成零，剩下的就是 $H(s)\,e^{st}$。
 
 **第 3 步，取 $s=j\omega$。** $H(j\omega)$ 是一个复数，写成"模 × $e^{j\cdot\text{角}}$"，即 $\lvert H\rvert e^{j\angle H}$。
 输出是 $\lvert H\rvert e^{j\angle H}\,e^{j\omega t}=\lvert H\rvert e^{j(\omega t+\angle H)}$，取实部是 $\lvert H\rvert\cos(\omega t+\angle H)$。
 和输入 $\cos\omega t$ 比：振幅乘了 $\lvert H\rvert$，就是幅值；角度多了 $\angle H$，就是相位。
+	$\cos(\omega t+\angle H)$ 比 $\cos\omega t$ 提前 $\angle H/\omega$ 秒，占一个周期 $2\pi/\omega$ 的 $\angle H/2\pi$，乘 $360^{\circ}$ 正好是 $\angle H$ 换成度数，和上面相位的定义一致。
 
-下面用到的分母，虚部总是正的，所以只列虚部大于零的情形。
-复数 $a+jb$（$a$ 是实部，$b$ 是虚部，$b>0$）的模和角这样算：
+复数 $a+jb$（$a$ 是实部，$b$ 是虚部）画在平面上是一个点，它的角是从正实轴转到这个点的方向：
 - 模是 $\sqrt{a^{2}+b^{2}}$。
-- $a>0$ 时，角是 $\arctan\dfrac{b}{a}$。
-- $a=0$ 时，角是 $90^{\circ}$。
-- $a<0$ 时，角是 $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$。
+- $a>0$ 时，角是 $\arctan\dfrac{b}{a}$（$b$ 为负时角也为负）。
+- $a=0$ 时，$b>0$ 角是 $90^{\circ}$，$b<0$ 角是 $-90^{\circ}$。
+- $a<0$、$b>0$ 时，角是 $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$；$a<0$、$b=0$ 时，角是 $180^{\circ}$。
 
 分式的模是分子的模除以分母的模，分式的角是分子的角减去分母的角。
-例如 $\omega=1$：$H(j1)=\dfrac{1}{1+j}$。
+拿开头那张图的系统 $H(s)=\dfrac{1}{s+1}$ 试一下，先取 $\omega=1$：$H(j1)=\dfrac{1}{1+j}$。
 分母 $1+j$ 的模是 $\sqrt{1^{2}+1^{2}}=\sqrt{2}$，角是 $\arctan1=45^{\circ}$；分子 1 的模是 1，角是 $0^{\circ}$。
-所以幅值是 $\dfrac{1}{\sqrt{2}}=0.707$，相位是 $0^{\circ}-45^{\circ}=-45^{\circ}$，和图里上面那幅量出来的一样。
+所以幅值是 $\dfrac{1}{\sqrt{2}}=0.707$，相位是 $0^{\circ}-45^{\circ}=-45^{\circ}$。
+再取 $\omega=10$：$H(j10)=\dfrac{1}{1+10j}$，幅值 $\dfrac{1}{\sqrt{1+100}}=0.0995$，相位 $0^{\circ}-\arctan10=-84.3^{\circ}$。
+再看一次开头那张图：
+![[A-II 正弦输入的稳态输出.png]]
+左边两幅量出来的振幅和错开的角度，正是这两组数。
+右边两幅画的是 $\dfrac{1}{s+1}$ 的频率响应：横轴是角频率 $\omega$，用对数刻度（每一大格大 10 倍）；上面一条是幅值 $\lvert H(j\omega)\rvert$，下面一条是相位 $\varphi(\omega)$。
+	两条线上的圆点，就是上面算的两组数。
 
 ### 2024 卷 Q2(b)(iii)：LRC 电路的频率响应（6 分）
 
@@ -1202,9 +1253,9 @@ $$
 按原卷 Figure 2 重画的电路，输出是电容两端的电压：
 ![[A-II RLC 电路图.png|560]]
 
-这道题的 i、ii 两问是由电路求传递函数（题目 B 的 B2 讲过完整的过程），结果是 $H(s)=\dfrac{1}{LCs^{2}+RCs+1}$，简单回顾：
-- 电容两端的电压是输出，随时间变的电压记作小写 $v_o$（图里写作 $V_o(t)$），电流 $i=C\dot{v}_o$。
-- 沿回路，电源电压等于三个元件的电压之和：$v_i=L\dot{i}+Ri+v_o=LC\ddot{v}_o+RC\dot{v}_o+v_o$。
+这道题的 i、ii 两问是由电路求传递函数，过程简单回顾一下：
+- 电容两端的电压是输出，随时间变的电压记作小写 $v_o$（图里写作 $V_o(t)$）；电容的电流等于电容乘它两端电压的变化率，$i=C\dot{v}_o$。
+- 沿回路，电源电压等于三个元件的电压之和；电感两端的电压等于电感乘电流的变化率，所以 $v_i=L\dot{i}+Ri+v_o=LC\ddot{v}_o+RC\dot{v}_o+v_o$。
 - 两边做拉普拉斯变换（初始值为零，每求一次导乘一个 $s$，变换以后写成大写），$V_i=(LCs^{2}+RCs+1)\,V_o$，所以 $H(s)=\dfrac{V_o}{V_i}=\dfrac{1}{LCs^{2}+RCs+1}$。
 
 **第 1 步，代入 $s=j\omega$。** $s^{2}=(j\omega)^{2}=-\omega^{2}$，所以 $LCs^{2}+1$ 变成 $1-LC\omega^{2}$，是实部；$RCs$ 变成 $jRC\omega$，虚部是 $RC\omega$：
@@ -1219,7 +1270,7 @@ $$
 
 **第 3 步，求相位。** 分子是 1，角是 $0^{\circ}$，所以相位等于分母的角取负号。
 分母的虚部 $RC\omega$ 总是正的，实部 $1-LC\omega^{2}$ 却会变号。
-分界在 $LC\omega^{2}=1$，也就是 $\omega=\dfrac{1}{\sqrt{LC}}$。
+分界在 $LC\omega^{2}=1$：$\omega^{2}=\dfrac{1}{LC}$，$\omega$ 取正值，$\omega=\dfrac{1}{\sqrt{LC}}$。
 所以要分三段写，对应复数 $a+jb$ 的角的三种情形：$a>0$ 时 $\arctan\dfrac{b}{a}$，$a=0$ 时 $90^{\circ}$，$a<0$ 时 $180^{\circ}-\arctan\dfrac{b}{\lvert a\rvert}$。
 	英文答案里相位记作 $\varphi(\omega)$，$\tan^{-1}$ 就是 arctan。
 
@@ -1234,7 +1285,7 @@ $$
 	arctan 里的分母是负数，算出负角 $-\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$，前面再取负号，成了正的相位 $+\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$。
 	正确值是 $-180^{\circ}+\arctan\dfrac{RC\omega}{LC\omega^{2}-1}$，两者正好差 $180^{\circ}$。
 
-**第 4 步，核对：看两头和中间。** 题目只问幅值和相位，这一步不用写进答案，只是拿算出的式子和电路的道理对一对。
+**第 4 步，核对：看两头和中间。** 拿算出的式子和电路的道理对一对；两头和中间的值，答案的最后一条也要写上。
 幅值是 $\dfrac{1}{\sqrt{(1-LC\omega^{2})^{2}+(RC\omega)^{2}}}$：
 - 频率很低，$\omega\to0$：幅值 $\dfrac{1}{\sqrt{1+0}}=1$，相位 $-\arctan0=0^{\circ}$，信号原样通过。
 	低频时电容像断开，没有电流，电阻、电感上都没有电压，输出等于输入，对得上。
@@ -1244,7 +1295,7 @@ $$
 中间 $\omega=\dfrac{1}{\sqrt{LC}}$ 处，分母 $(1-LC\omega^{2})+jRC\omega$ 的实部是零，只剩虚部 $RC\omega=\dfrac{RC}{\sqrt{LC}}$。
 所以幅值是 $\dfrac{\sqrt{LC}}{RC}=\dfrac{1}{R}\cdot\dfrac{\sqrt{LC}}{C}=\dfrac{1}{R}\sqrt{\dfrac{L}{C}}$（$C=\sqrt{C^{2}}$，所以 $\dfrac{\sqrt{LC}}{C}=\sqrt{\dfrac{LC}{C^{2}}}=\sqrt{\dfrac{L}{C}}$），相位是 $-90^{\circ}$。
 - 拿相位和两头比：$-90^{\circ}$ 正好在低频的 $0^{\circ}$ 和高频的 $-180^{\circ}$ 中间。
-- 拿幅值和电路比：$R$ 越小，这里的幅值越大；电阻小、耗掉的能量少，电感和电容来回交换能量，输出电压就被放大，对得上。
+- 拿幅值和电路比：$R$ 越小，这里的幅值越大；电阻小、耗掉的能量少，电感和电容来回交换能量（叫谐振，resonance），输出电压就被放大，对得上。
 
 低频通过、高频通不过，叫**低通**（low-pass）系统：
 ![[A-II RLC 电路的频率响应.png|540]]
@@ -1297,7 +1348,8 @@ $$
 下面 2024 卷 Q1(c)、Tutorial A 的两道题让你写开环传递函数。
 这几道题回来的路上都没有方框，输出直接送回来减掉，相当于 $H=1$，叫**单位负反馈**（unity negative feedback）：
 ![[A-II 单位负反馈.png|640]]
-这时 $GH$ 就等于 $G$，所以开环传递函数就是上面那一排方框相乘，记作 $L(s)$（这里的 $L$ 不是 A6 的电感）。
+这时 $GH$ 就等于 $G$，开环传递函数就是去的路上的方框，几个方框时相乘。
+它记作 $L(s)$，这里的 $L$ 不是 A6 的电感。
 	$L$ 和 A3 的回路增益是同一个意思：绕回路一圈，经过的方框乘起来。
 把 $G$ 换成 $L$、$H=1$ 代进 $\dfrac{G}{1+GH}$，闭环传递函数就是 $T(s)=\dfrac{L(s)}{1+L(s)}$。
 	这里的 $T$ 是闭环传递函数，和 A2 的 $T[x]$ 不是一回事。
@@ -1309,7 +1361,7 @@ $$
 卷面上的 Figure 1：
 ![[真题 2024 卷 Figure 1.png]]
 
-按原卷重画的图，上半张是原样，下半张是第 1 步合并以后的样子：
+按原卷重画的图，上半张是原样，下半张是把两个控制器方框并起来以后的样子：
 ![[A-II 2024 卷 Q1c 方框图.png]]
 - $r$ 是设定值，$e$ 是误差，$y$ 是输出，下半张的 $u$ 是控制信号。
 - $k_ds$ 是微分作用（D）：乘 $s$ 就是求导，按误差变化的快慢决定控制信号。
@@ -1370,7 +1422,8 @@ Tutorial A 的 Figure Q2a，和 2024 卷是同一张图：
 控制算法里 $e$ 的系数是 $k_p$、$\dfrac{\mathrm{d}e}{\mathrm{d}t}$ 的系数是 $k_d$，和图上两个方框对得上。
 
 (b) 和 2024 卷 Q1(c) 一模一样：两路并联合成 $k_ds+k_p$，和被控对象串联，得开环 $L(s)=\dfrac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1}$。
-再代入 $\dfrac{L}{1+L}$，分子、分母同乘 $s^{3}+s^{2}+1$，展开合并，得闭环：
+再代入 $\dfrac{L}{1+L}$，分子、分母同乘 $s^{3}+s^{2}+1$，得 $T=\dfrac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1+(k_ds+k_p)(s+1)}$。
+展开 $(k_ds+k_p)(s+1)=k_ds^{2}+(k_d+k_p)s+k_p$，加到分母上、同次幂合并，得闭环：
 $$
 T(s)=\frac{k_ds^{2}+(k_d+k_p)\,s+k_p}{s^{3}+(1+k_d)\,s^{2}+(k_d+k_p)\,s+(1+k_p)}
 $$
@@ -1413,7 +1466,7 @@ $$
 
 核对：
 - 令 $K=0$，相当于没有控制器、回路断开，闭环的分母应该变回开环的分母 $s(s^{2}+5s-6)=s^{3}+5s^{2}-6s$，对得上。
-- 含 $K$ 的部分代一组数验：$K=1$、$s=1$ 时，$s(s^{2}+5s-6)+K(s+1)=1\times0+2=2$，展开式 $1+5+(1-6)+1=2$，一样。
+- 整条分母代一组数验：$K=1$、$s=1$ 时，$s(s^{2}+5s-6)+K(s+1)=1\times0+2=2$，展开式 $1+5+(1-6)+1=2$，一样。
 
 > [!success] 考场答案
 > - (i) $L(s)=K\,G_P(s)=\dfrac{K(s+1)}{s\,(s^{2}+5s-6)}=\dfrac{K(s+1)}{s\,(s+6)(s-1)}$.
@@ -1427,10 +1480,11 @@ $$
 
 ### 不求根，也能判稳
 
-闭环稳不稳，看闭环传递函数的分母的根（就是闭环极点，A4）：全部在左半平面才稳定；有根在右半平面就不稳定；有根在虚轴上是临界稳定，也不算稳定。
+闭环稳不稳，看闭环极点（A4：系统里每个信号共同的分母的根；闭环传递函数的分子、分母没有约掉公因子时，就是它的分母的根）：全部在左半平面才稳定；有根在右半平面就不稳定；有根在虚轴上是临界稳定，也不算稳定。
 三次、四次的式子手算求根很麻烦，**Routh 判据**（Routh stability criterion）只用加减乘除就能判断。
 
-先认两个名字：闭环的分母叫**特征多项式**（characteristic polynomial），令它等于零就是**特征方程**（characteristic equation）。
+先认两个名字。A4 说过，系统里每个信号共同的分母叫**特征多项式**（characteristic polynomial）；闭环传递函数的分子、分母没有公因子可约时，它就是闭环传递函数的分母。
+令特征多项式等于零，就是**特征方程**（characteristic equation）。
 
 以某个闭环的分母 $s^{4}+2s^{3}+3s^{2}+4s+5$ 为例，列一张表，叫 **Routh 阵列**（Routh array）。
 每一行的行名按 $s$ 的次数从最高次往下标：$s^{4}$ 行、$s^{3}$ 行……$s^{0}$ 行：
@@ -1464,12 +1518,13 @@ $$
 A7 最后一题（Tutorial A Q1(b)(ii)）求出的闭环分母是 $s^{3}+5s^{2}+(K-6)s+K$。
 
 **(iii)** 令分母等于零，就是特征方程。
-特征方程也可以写成 $1+L(s)=0$：开环 $L(s)=\dfrac{K(s+1)}{s(s^{2}+5s-6)}$（A7），$1+L=0$ 两边乘 $s(s^{2}+5s-6)$，得 $s(s^{2}+5s-6)+K(s+1)=0$，展开就是同一个式子。
+特征方程也可以写成 $1+L(s)=0$：开环 $L(s)=\dfrac{K(s+1)}{s(s^{2}+5s-6)}$（A7），$1+L=0$ 两边乘 $s(s^{2}+5s-6)$，得 $s(s^{2}+5s-6)+K(s+1)=0$；展开是 $s^{3}+5s^{2}-6s+Ks+K=s^{3}+5s^{2}+(K-6)s+K=0$，就是同一个式子。
 
 **(iv)** 列阵列，$K$ 当成普通的数往下算。
 前两行抄系数，隔一个抄一个：系数从最高次起是 $1,\ 5,\ K-6,\ K$，第 1、3 个放 $s^{3}$ 行，第 2、4 个放 $s^{2}$ 行。
 所以 $s^{3}$ 行是 $1,\ K-6$，$s^{2}$ 行是 $5,\ K$。
-往下每个数按"左下乘右上，减去左上乘右下，再除以左下"算：
+往下每个数按"左下乘右上，减去左上乘右下，再除以左下"算。
+左上、左下是上面两行的第 1 列，右上、右下是要填位置右边那一列：
 - $s^{1}$ 行第一个数：$\dfrac{5(K-6)-1\times K}{5}=\dfrac{5K-30-K}{5}=\dfrac{4K-30}{5}$；第二个数是 0（右边没有数）。
 - $s^{0}$ 行用 $s^{2}$、$s^{1}$ 两行：$\dfrac{\frac{4K-30}{5}\times K-5\times0}{\frac{4K-30}{5}}$，$K\neq7.5$ 时约掉 $\dfrac{4K-30}{5}$，得 $K$。
 
@@ -1478,14 +1533,14 @@ A7 最后一题（Tutorial A Q1(b)(ii)）求出的闭环分母是 $s^{3}+5s^{2}+
 
 核对：代两个 $K$，用计算器解出三个闭环极点，看实部。
 - $K=8$：$-4.92$、$-0.038\pm j1.274$，实部都小于零，稳定。
-- $K=7$：$-5.08$、$0.037\pm j1.174$，有一对实部大于零，不稳定。
+- $K=7$：$-5.07$、$0.037\pm j1.174$，有一对实部大于零，不稳定。
 
 和 $K>7.5$ 对得上。
 
 增益太小反而不稳定：被控对象的分母 $s(s^{2}+5s-6)=s(s+6)(s-1)$ 有一个根在 $s=1$，在右半平面，被控对象自己就不稳定。
 	开环 $L=KG_P$ 只多乘一个常数 $K$，分母不变，所以这几个根也是开环的极点，叫开环极点。
-闭环极点随 $K$ 移动。
-$K=0$ 时，闭环的分母 $s^{3}+5s^{2}+(K-6)s+K$ 就是开环的分母，闭环极点就是开环极点 0、$-6$、1。
+闭环极点随 $K$ 移动（下面的极点都是把 $K$ 代进 $s^{3}+5s^{2}+(K-6)s+K=0$，用计算器解出来的）。
+$K=0$ 时，闭环的分母 $s^{3}+5s^{2}+(K-6)s+K$ 变成 $s^{3}+5s^{2}-6s=s(s^{2}+5s-6)$，就是开环的分母，闭环极点就是开环极点 0、$-6$、1。
 $K$ 增大，从 0 和 1 出发的两个极点在右半平面里相向走、碰头，再分成一对复数。
 	例如 $K=0.5$ 时是 0.10 和 0.84，$K=5$ 时是 $0.18\pm j0.95$。
 $K$ 超过 7.5，这一对才越过虚轴，进入左半平面。
@@ -1496,7 +1551,7 @@ $K=7.5$ 代进 $\dfrac{4K-30}{5}$ 得 0，$s^{1}$ 行全是零。
 行名是 $s^{2}$，第一个数就是 $s^{2}$ 的系数；往右每一个数降两次方，第二个数是 $s^{0}$ 的系数。
 得 $5s^{2}+7.5$，叫**辅助多项式**（auxiliary polynomial）。
 $5s^{2}+7.5=5(s^{2}+1.5)$。
-$K=7.5$ 时特征多项式是 $s^{3}+5s^{2}+1.5s+7.5$；展开 $(s+5)(s^{2}+1.5)=s^{3}+1.5s+5s^{2}+7.5$，正好是它。
+$K=7.5$ 时特征多项式是 $s^{3}+5s^{2}+1.5s+7.5$，两项两项分组提公因式：$s^{3}+1.5s=s(s^{2}+1.5)$，$5s^{2}+7.5=5(s^{2}+1.5)$，所以它等于 $(s+5)(s^{2}+1.5)$。
 所以特征多项式含有 $s^{2}+1.5$ 这个因式，辅助多项式的两个根也是闭环极点。
 令 $5s^{2}+7.5=0$：$s^{2}=-1.5$，$s=\pm j\sqrt{1.5}=\pm j1.225$。
 这对极点正好在虚轴上（实部为零），输出等幅振荡（A4：极点在虚轴上，振荡的幅度不增也不减），角频率是虚部 1.225 rad/s（A4）。
@@ -1513,14 +1568,13 @@ $K=7.5$ 时特征多项式是 $s^{3}+5s^{2}+1.5s+7.5$；展开 $(s+5)(s^{2}+1.5)
 - $K$ 比 7.5 大（$K=8$ 时是 $-0.038\pm j1.274$，$K=20$ 时是 $-1.21\pm j2.51$），极点在左半平面，离虚轴越远，振荡衰减得越快。
 - $K$ 非常大（$K=750$ 时是 $-1.99\pm j27.1$），左图的两条蓝线几乎竖直往上下走，实部停在 $-2$ 附近，虚部却一直变大。
 	为什么停在 $-2$：特征方程写成 $s^{3}+5s^{2}-6s+K(s+1)=0$，两边除以 $K$，得 $\dfrac{s^{3}+5s^{2}-6s}{K}+(s+1)=0$；$K$ 很大时第一项很小（$s$ 不大时），所以有一个根靠近 $-1$。
-	三个根记作 $p_1$、$p_2$、$p_3$，展开 $(s-p_1)(s-p_2)(s-p_3)=s^{3}-(p_1+p_2+p_3)s^{2}+\cdots$；和特征多项式 $s^{3}+5s^{2}+\cdots$ 比，$-(p_1+p_2+p_3)=5$，三个根之和是 $-5$。
+	三个根记作 $q_1$、$q_2$、$q_3$，展开 $(s-q_1)(s-q_2)(s-q_3)=s^{3}-(q_1+q_2+q_3)s^{2}+\cdots$；和特征多项式 $s^{3}+5s^{2}+\cdots$ 比，$-(q_1+q_2+q_3)=5$，三个根之和是 $-5$。
 	剩下那一对的实部之和约 $-5-(-1)=-4$，各约 $-2$。
-	A4 里二阶系统的极点是 $-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}$：实部的绝对值 $\zeta\omega_n$ 是离虚轴的距离，模 $\omega_n$ 是离原点的距离，相除就是阻尼比 $\zeta$。
-	三阶系统里起主要作用的一对复数极点，也照这样读阻尼比。
+	实部停住、虚部变大，阻尼比跟着怎样变？A4 里二阶系统的极点是 $-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}$：实部的绝对值 $\zeta\omega_n$ 是离虚轴的距离，模 $\omega_n$ 是离原点的距离，相除就是阻尼比 $\zeta$。
+	这个三阶系统多出来的那个根靠近零点 $-1$，分子里的 $s+1$ 和分母里的这个因子几乎约掉。
+	A4 说过，零点和极点重合时，那一项从输出里消失；所以输出主要由那一对复数极点决定，照二阶的办法读它的阻尼比。
 	实部不动、虚部变大，离虚轴不变、离原点越来越远，阻尼比越来越小。
 	衰减快慢由实部决定（A4），实部不动，停稳的时间就短不下去；虚部是振荡的角频率，越来越大，同样的时间里摆的次数越来越多。
-
-这些极点都是把 $K$ 代进 $s^{3}+5s^{2}+(K-6)s+K=0$，用计算器解出来的。
 
 题干说 increasing K beyond the stability limit，是把 7.5 当成上限。
 这道题的 7.5 是下限：$K$ 增大反而稳定，降到 7.5 以下才不稳定。
@@ -1556,28 +1610,33 @@ $K=7.5$ 时特征多项式是 $s^{3}+5s^{2}+1.5s+7.5$；展开 $(s+5)(s^{2}+1.5)
 100 倍就是 $K=750$，比 7.5 大，所以稳定（按模型算是稳定的，叫名义上稳定，nominally stable）。
 但稳定不等于好用，看右图的红线（图例里的蓝线 PD 是 (d)(ii) 要用的，先不看）：
 ![[答案 A 极点位置与阶跃响应.png]]
-- 最高冲到约 1.8（终值是 1），也就是冲过头约 80 %，然后来回摆了九次左右。
+- 最高冲到约 1.82（终值是 1），也就是冲过头约 82 %；之后来回摆，冲出终值 2 % 以上的峰有九个左右。
 - 计算机算出的停稳时间（进到终值的 ±2 % 以内、不再出来）是 2.0 s。
 	绿线 $K=20$ 同样算出是 3.9 s：$K$ 加到 $750\div20=37.5$ 倍，停稳的时间只短了一半。
-	绿线也冲到约 1.78，可只冲过头两次；红线冲过头九次左右。
-	题目说持续不衰减的振荡（sustained oscillations）不能接受。红线的振荡虽然在衰减，但阻尼很小，摆九次左右才停，已经很接近持续振荡；回路里只要多一点模型没写进去的滞后，就可能变成持续振荡，甚至不稳定。
+	绿线也冲到约 1.78，可冲出 2 % 以上的峰只有两个；红线有九个左右。
+	题目说持续不衰减的振荡（sustained oscillations）不能接受。
+	红线的振荡虽然在衰减，但阻尼很小，摆九次左右才停，已经很接近持续振荡。
 
 从极点也看得出来。
 把 $K=750$ 代进闭环分母 $s^{3}+5s^{2}+744s+750$，用计算器解出三个极点：$-1.99\pm j27.1$ 和 $-1.01$。
 	实数极点 $-1.01$ 紧挨着零点 $-1$。
-	按部分分式算，阶跃响应里 $e^{-1.01t}$ 这一项的系数带着一个因子：分子 $s+1$ 在 $s=-1.01$ 处的值，只有 $-0.01$ 左右，所以这一项的系数只有约 0.014；那对复数极点两项合起来的振幅约 1。
+	闭环 $T=\dfrac{750(s+1)}{s^{3}+5s^{2}+744s+750}$ 的分子里有 $s+1$。
+	部分分式里 $\dfrac{A}{s-p}$ 的系数这样求：两边乘 $s-p$，再令 $s=p$，右边只剩 $A$。
+	左边剩下分子除以其余因子，在 $s=p$ 取值；所以 $A$ 正比于分子在 $s=p$ 的值。
+	这个实数极点更准是 $-1.0136$，分子的 $s+1$ 在这里只有 $-0.0136$。
+	所以阶跃响应里 $e^{-1.01t}$ 这一项的系数只有约 0.014（计算机算的）；那对复数极点两项合起来的振幅约 1。
 	所以输出主要由那对复数极点决定，叫主导极点（dominant poles）。
 - 虚部就是振荡的角频率，27 rad/s，很快。
-- 阻尼比用上一题 (vi) 的算法，离虚轴的距离除以离原点的距离：$\zeta=\dfrac{1.99}{\sqrt{1.99^{2}+27.1^{2}}}\approx0.07$，很小。
+- 阻尼比用上一题 (vi) 的算法，离虚轴的距离除以离原点的距离：$\zeta=\dfrac{1.99}{\sqrt{1.99^{2}+27.1^{2}}}=\dfrac{1.99}{27.17}\approx0.073$，很小。
 	A4 的超调公式是对没有零点的二阶系统推的；这里输出主要由主导极点决定，可以近似地套用。
-	代进 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$：$e^{-\pi\times0.07/0.998}=e^{-0.22}=0.80$，正是红线冲过头的 80 %。
+	代进 $M_p=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}$：$e^{-\pi\times0.073/0.997}=e^{-0.23}=0.79$，约 79 %，和红线冲过头的约 82 % 接近；差的一点是因为这不是纯粹的二阶系统，还有零点 $-1$ 和实数极点 $-1.01$。
 
 增益太大还有三个坏处：
 - 传感器量到的值里夹杂着随机的小抖动，叫**噪声**（noise）。噪声和输出一起在圆圈处被减，误差里就带着噪声，再乘上 $K$，被放大。
 - 同样的误差，控制器要的出力是 $K$ 倍，执行器的出力很快到了上限，叫**饱和**（saturation）。
 	饱和以后，执行器的输入再大，它的输出也不再涨，相当于执行器的增益（它的输出除以输入）变小。
-	整个回路的增益就往不稳定的 $K<7.5$ 那边靠。这是近似的说法，饱和本身不是线性的。
-- 真实装置里有模型没写进去的快速振动（例如机械结构的共振）。增益大，回路对快速的变化反应很猛，这些振动就会被激起来，甚至让系统不稳定。
+	相当于回路里多乘了一个小于 1 的倍数，等效的 $K$ 变小，往不稳定的 $K<7.5$ 那边靠。这是近似的说法，饱和本身不是线性的。
+- 真实装置里有模型没写进去的快速振动（例如机械结构的共振）。增益大，闭环本身就振得快（$K=750$ 时 27 rad/s），对快速的变化反应很猛；共振的频率在附近时，就会被激起来，甚至让系统不稳定。
 
 结论是不明智。
 想压住振荡，要改控制器的结构（补偿，compensation），例如加微分作用（A3、A7 讲过：按误差变化的快慢出力）。
@@ -1602,20 +1661,20 @@ $K=7.5$ 时特征多项式是 $s^{3}+5s^{2}+1.5s+7.5$；展开 $(s+5)(s^{2}+1.5)
 ### 微分作用好在哪里，坏在哪里
 
 **微分作用**（derivative action）按误差变化的快慢决定控制信号：控制信号 $u$ 里加上一项 $k_d\,\dfrac{\mathrm{d}e}{\mathrm{d}t}$（$e$ 是误差，$k_d$ 是微分作用的增益）。
-设定值 $r$ 不变时，$e=r-y$（$y$ 是输出）。
+误差 $e=r-y$（$y$ 是输出）；设定值 $r$ 不变时，$\dfrac{\mathrm{d}e}{\mathrm{d}t}=-\dfrac{\mathrm{d}y}{\mathrm{d}t}$。
 输出快速升向设定值，误差就快速变小，$\dfrac{\mathrm{d}e}{\mathrm{d}t}<0$，微分这一项是负的，控制信号比只用比例作用时小。
 所以输出冲得越快，微分作用越早收力，像开车快到停止线时先踩刹车，能压住振荡，减小超调。
 
 坏处也来自求导：
-- **放大噪声。** 传感器的读数带着很快的小抖动，叫噪声；误差 $e=r-$ 量到的值，噪声就进了误差。
+- **放大噪声。** 传感器的读数带着很快的小抖动，叫噪声；误差等于 $r$ 减去量到的值，噪声就进了误差。
 	抖得越快，求导以后越大：角频率为 $\omega$ 的抖动 $\sin\omega t$，求导是 $\omega\cos\omega t$，振幅乘了 $\omega$。执行器就跟着乱动，磨损加快，甚至打到出力的上限（饱和）。
 - **做不出来。** 纯微分的传递函数是 $k_ds$；按 A6 的求法把 $s$ 换成 $j\omega$，得 $k_dj\omega$，幅值是 $k_d\omega$：频率越高，放大得越多，没有上限。
 	分子的次数是 1，分母是常数 1、次数是 0，分子的次数比分母高，这样的传递函数叫 improper（非正则）。
 	真实的电路、执行器都只能放大到有限的倍数。纯微分要"频率越高放大越多、没有上限"，所以造不出来。
-	只能再乘一个**滤波**（filter）$\dfrac{1}{1+\tau s}$，把很快的变化滤掉，变成 $\dfrac{k_ds}{1+\tau s}$，$\tau$ 是一段很短的时间。
+	只能再乘一个**滤波**（filter）$\dfrac{1}{1+\tau s}$，把很快的变化滤掉，变成 $\dfrac{k_ds}{1+\tau s}$，$\tau$ 是一段很短的时间，叫时间常数（time constant）。
 	频率很高时 $\lvert j\omega\tau\rvert=\omega\tau$ 远大于 1，分母 $1+j\omega\tau\approx j\omega\tau$，$\dfrac{k_dj\omega}{j\omega\tau}=\dfrac{k_d}{\tau}$，放大有了上限。
 	分母的根 $s=-\dfrac{1}{\tau}$ 是加上去的一个极点，叫滤波极点（filter pole）。
-	它带来相位落后：按 A6 分式的角的算法，$\dfrac{1}{1+j\omega\tau}$ 的角是 $0^{\circ}-\arctan(\omega\tau)$，是负的。微分作用的好处正是让控制信号提前，这点落后抵掉一部分提前，好处打了折扣。
+	它带来相位落后：按 A6 分式的角的算法，$\dfrac{1}{1+j\omega\tau}$ 的角是 $0^{\circ}-\arctan(\omega\tau)$，是负的。微分作用的好处正是让控制信号提前：$k_dj\omega$ 的角是 $90^{\circ}$，控制信号比误差超前，叫相位超前（phase lead）。滤波的这点落后抵掉一部分超前，好处打了折扣。
 - **微分冲击**（derivative kick）。
 	设定值突然一跳，误差也一跳。
 	阶跃求导，在跳的那一瞬间是一个冲激（极窄极高、总量等于跳的高度）。所以控制信号里出现一个很大的尖峰，全部送给了执行器。
@@ -1631,9 +1690,12 @@ $e=r-y$，所以 $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d
 右图（derivative on output，只对输出求导）把微分那一项换成 $-2\dfrac{\mathrm{d}y}{\mathrm{d}t}$，其余不变：
 ![[答案 A 微分冲击.png]]
 左图对误差求导，$u$ 冲出一个尖峰，高约 $4+\dfrac{k_d}{\tau}=4+\dfrac{2}{0.02}=104$，超出了图的上边。
+	尖峰的高度这样来：误差跳 1，微分那一项的输出是 $\dfrac{k_ds}{1+\tau s}\cdot\dfrac{1}{s}=\dfrac{k_d}{1+\tau s}=\dfrac{k_d/\tau}{s+1/\tau}$，变回时间是 $\dfrac{k_d}{\tau}e^{-t/\tau}$：跳的那一刻是 $\dfrac{k_d}{\tau}=100$，再按 $e^{-t/0.02}$ 很快落下来；比例那一项是 $4\times1=4$。
 右图只对输出求导，尖峰没有了。
 	右图的 $u$ 在 0.5 s 仍然跳到 4：那是比例作用 $k_pe$，$k_p=4$，误差从 0 跳到 1，$4\times1=4$；跳的那一刻 $y$ 还没动，$-2\dfrac{\mathrm{d}y}{\mathrm{d}t}=0$。
-两边的 $y$ 最后都升到设定值 1，但右边升得慢一些：升到 0.9，左边约 1.2 s，右边约 1.9 s。去掉的那个尖峰本来会猛推一下，这是只对输出求导的代价。
+两边的 $y$ 最后都升到设定值 1，但右边升得慢一些。
+图上 $y$ 被纵轴压得很扁，看不清；按仿真的数据，$y$ 升到 0.9 的时刻（横轴读数），左边约 1.2 s，右边约 1.9 s。
+去掉的那个尖峰本来会猛推一下，这是只对输出求导的代价。
 
 ### Tutorial A Q1(c)：微分控制的缺点与微分冲击
 
@@ -1687,35 +1749,47 @@ $e=r-y$，所以 $\dfrac{\mathrm{d}e}{\mathrm{d}t}=\dfrac{\mathrm{d}r}{\mathrm{d
 	也就是比例增益 $k_p=K$、微分增益 $k_d=KT_d$；$T_d$ 叫微分时间。
 	控制器的分子 $1+T_ds$ 让开环多了一个零点 $s=-\dfrac{1}{T_d}$。
 
-**稳定鲁棒性。**
+**稳定鲁棒性**（stability robustness）：模型有误差、回路里多了模型没写进去的东西，系统仍然稳定。
 设定值不变时 $\dfrac{\mathrm{d}e}{\mathrm{d}t}=-\dfrac{\mathrm{d}y}{\mathrm{d}t}$，所以微分作用就是按输出变化的速度往回拉。
 这和 A4 质量—弹簧—阻尼系统里阻尼器按速度往回拖一样，相当于给回路加了阻尼。
 A4 里阻尼加大，阻尼比 $\zeta=\dfrac{b}{2\sqrt{mk}}$ 变大，振荡就少。
 下面的数只是帮助理解，题目说不用另外计算，考场上不写：
-- 以 $K=750$、$T_d=0.5$ 为例，闭环的分母是开环的分母加开环的分子：$s(s^{2}+5s-6)+750(1+0.5s)(s+1)$。
+- 以 $K=750$、$T_d=0.5$ 为例。单位负反馈 $T=\dfrac{L}{1+L}$，分子、分母同乘开环的分母，闭环的分母就是开环的分母加开环的分子：$s(s^{2}+5s-6)+750(1+0.5s)(s+1)$。
 	$750(1+0.5s)(s+1)=750(0.5s^{2}+1.5s+1)=375s^{2}+1125s+750$，加上 $s^{3}+5s^{2}-6s$，得 $s^{3}+380s^{2}+1119s+750$。
 - 用计算器解出三个极点：$-377$、$-1.93$、$-1.03$，全是实数，没有虚部，就不振荡（A4：实数极点带来的是 $e^{pt}$，没有正弦）。
 - 开环零点是 $-2$（$1+0.5s=0$，控制器的）和 $-1$（被控对象的 $s+1$）。
 	$K$ 很大时闭环极点靠近开环零点，道理和 A8 里"有一个根靠近 $-1$"一样：闭环的分母除以 $K$，剩下的主要是开环的分子。
-	原来那对振荡的复数极点 $-1.99\pm j27.1$，一个被拉到很远的 $-377$，一个停在新零点 $-2$ 旁边的 $-1.93$；实数极点 $-1.03$ 仍然紧挨着零点 $-1$。
+	只用比例控制时，三个极点是 $-1.99\pm j27.1$ 和 $-1.01$；加了微分作用，变成 $-377$、$-1.93$、$-1.03$。
+	那对振荡的复数极点没有了，换成两个实数极点：一个很远（$-377$，衰减极快），一个在新零点 $-2$ 旁边（$-1.93$）；实数极点 $-1.03$ 仍然紧挨着零点 $-1$。
 
 只用比例控制时，那对复数极点的阻尼比只有 0.07，离不稳定很近。
-回路里只要多一点模型没写进去的滞后，就会把它推过虚轴：例如传感器有 0.01 s 的反应时间（多乘一个 $\dfrac{1}{1+0.01s}$），比例控制 $K=750$ 的这对极点变成 $1.42\pm j26.3$，跑进了右半平面。
-加了微分作用以后，同样多乘 $\dfrac{1}{1+0.01s}$，三个极点都还在左半平面；滞后加到 0.05 s 也一样。
-对模型的误差不敏感，仍然稳定，这就是稳定鲁棒性。
+回路里只要多一点模型没写进去的滞后（信号晚一点才起作用），就会把它推过虚轴。
+例如传感器有 0.01 s 的反应时间：量到的值要约 0.01 s 才跟上真实值，像 A6 的 $\dfrac{1}{s+1}$ 那样让信号落后，回来的路上多乘一个 $\dfrac{1}{1+0.01s}$。
+	比例控制 $K=750$ 时，闭环的分母变成 $(1+0.01s)\,s(s^{2}+5s-6)+750(s+1)=0.01s^{4}+1.05s^{3}+4.94s^{2}+744s+750$。
+	计算机解出四个极点：$1.42\pm j26.3$、$-106.8$、$-1.01$；那对复数极点跑进了右半平面，不稳定。
+加了微分作用以后，同样多乘 $\dfrac{1}{1+0.01s}$，分母是 $0.01s^{4}+1.05s^{3}+379.94s^{2}+1119s+750$，四个极点 $-51.0\pm j187.3$、$-1.94$、$-1.03$ 都在左半平面。
+	滞后加到 0.05 s，四个极点是 $-11.0\pm j86.1$、$-1.94$、$-1.03$，也都在左半平面。
+多了模型没写进去的滞后仍然稳定，稳定鲁棒性就好。
 
 **抗扰。**
 阻尼够了，同样不振荡的前提下，增益可以开得更大（受噪声和执行器饱和的限制，不能无限大）。
-A3 推过：停稳以后，扰动本来让输出偏 $d$，加上反馈只偏 $\dfrac{d}{1+L}$，$L$ 是停稳以后的回路增益；增益大，$L$ 大，偏得少。
-扰动来了以后，输出也不再来回摆，很快回去。
+A3 的 $\dfrac{d}{1+L}$ 在这里套不上：那个式子要每个方框停稳后是固定的倍数、没有反馈时偏一个有限的 $d$；这个被控对象有极点 0 和 1，没有反馈时输出根本停不下来。
+直接看一个例子（只帮助理解，不写进答案）：恒定的扰动 $w$ 加在被控对象的输入上，和控制信号相加。
+	从 $w$ 到 $y$，去的路上是 $G_P$，绕回来的一圈是控制器 $C$ 乘 $G_P$，按 A7 的负反馈公式是 $\dfrac{G_P}{1+C\,G_P}$；分子、分母同乘 $s(s^{2}+5s-6)$，得 $\dfrac{s+1}{s(s^{2}+5s-6)+C(s)\,(s+1)}$。
+	停稳以后各个导数都是零，每个 $s$ 对应一次求导，所以 $s$ 都取 0：得 $\dfrac{1}{0+C(0)\times1}=\dfrac{1}{K}$，比例控制和 PD 控制在 $s=0$ 时都是 $K$。
+	所以输出停在偏了扰动的 $\dfrac{1}{K}$ 的地方：增益越大，偏得越少。
+加了微分作用，扰动来了以后输出也不再来回摆，很快停下。
 
-下图只看右边：红线是比例控制 $K=750$，蓝线是同样的增益加上微分作用（$T_d=0.5$）；左图是比例控制时的根轨迹，和这里无关：
+下图只看右边：红线是比例控制 $K=750$，蓝线是同样的增益加上微分作用（$T_d=0.5$）；左图是比例控制时闭环极点随 $K$ 走的路线（A8 看过），和这里无关：
 ![[答案 A 极点位置与阶跃响应.png]]
 计算机算出，红线超调约 82 %，蓝线只有 0.56 %，几乎看不出冲过头。
+	蓝线的极点全是实数，还冲过头 0.56 %，是因为零点 $-2$、$-1$ 和极点 $-1.93$、$-1.03$ 没有完全约掉，留下一点点影响。
 
-答案里的 phase lead（相位超前）是同一件事的另一种说法。
+答案里还用到 phase lead（相位超前），说的是同一个改动在正弦输入下的样子：
 	PD 控制器 $K(1+T_ds)$ 代 $s=j\omega$，角是 $\arctan(\omega T_d)$，是正的：频率越高，超前越多，最多接近 $90^{\circ}$（纯求导让正弦提前 $90^{\circ}$，$\dfrac{\mathrm{d}}{\mathrm{d}t}\sin\omega t=\omega\sin(\omega t+90^{\circ})$）。
-	回路里的方框都让信号落后（A6：$\dfrac{1}{s+1}$ 这样的方框让输出落后）；落后到 $180^{\circ}$ 时，送回来的信号正好反了号，负反馈变成正反馈，就会越摆越大。
+	这个被控对象让信号落后（A6：$\dfrac{1}{s+1}$ 这样的方框让输出落后；它的分母比分子高两次，频率高时落后接近 $180^{\circ}$），回来路上的传感器也让信号落后。
+	绕回路一圈落后到 $180^{\circ}$ 时，送回来的信号正好反了号。
+	这个频率上回路放大的倍数如果还不小于 1，送回来的信号就不再减小偏差，反而加大偏差（叫正反馈），越摆越大。
 	超前抵消了一部分落后，离这个 $180^{\circ}$ 远一些，所以更稳。
 lead compensator（超前补偿器）是加了滤波、造得出来的 PD 控制器。
 
@@ -1725,7 +1799,7 @@ lead compensator（超前补偿器）是加了滤波、造得出来的 PD 控制
 > - **Modification**: add **derivative (phase-lead) action**, i.e. replace the P controller with a **PD controller** $K(1+T_d s)$ (derivative time $T_d$) or a **lead compensator**.
 > - **Justification**: the derivative term acts like a **damper** on the output, and the extra **zero pulls the closed-loop poles to the left, towards the real axis**, so they get **more damping** and the oscillation is removed.
 > 	The loop therefore tolerates **unmodelled lag and model errors** much better, which is **stability robustness**.
-> - With the extra damping a **higher loop gain** can be used **without oscillation**, and the effect of a disturbance is reduced by the factor $1+L$ ($L$ is the loop gain), so **disturbance rejection also improves**.
+> - With the extra damping a **higher gain** can be used **without oscillation**; a higher gain makes the loop **correct a disturbance more strongly** (a smaller deviation), and the well-damped poles let the output **settle without ringing**, so **disturbance rejection also improves**.
 
 > 讲义里的详细版：[[A-II 系统响应与稳定性#5.2 例：带 PD 控制器的回路|例：带 PD 控制器的回路]]、[[A-III 增益、根轨迹与系统特性#6 加一个零点，把根轨迹往左拉|加一个零点，把根轨迹往左拉]]。
 
@@ -1806,6 +1880,7 @@ $-1$ 的模是 1，角是 $180^{\circ}$。
 - **上下对称**：$D+KN$ 的系数都是实数，复数根总是成对出现（$a+jb$ 和 $a-jb$）。
 - **实轴上的段**：实轴上的一段，如果这一段右边的实数开环零点和开环极点一共是奇数个，这一段就属于根轨迹。
 	在这一段上取一点 $\sigma$，用相角条件看。
+	$GH$ 可以写成一个正的常数乘 $\dfrac{(s-z_1)(s-z_2)\cdots}{(s-p_1)(s-p_2)\cdots}$（$z_i$ 是开环零点，$p_j$ 是开环极点），常数不改变角。
 	因子 $\sigma-z$ 是从零点 $z$ 画到 $\sigma$ 的箭头：复数相减，就是从 $z$ 指向 $\sigma$。它的角是这个箭头和正实轴的夹角；极点同样。
 	乘积的角是各因子的角相加，分式的角是分子的角减分母的角（A6）。所以 $\angle GH$ 是各零点箭头的角相加，减去各极点箭头的角。
 	$\sigma$ 左边的零点、极点画到 $\sigma$ 的箭头指向右，角是 $0^{\circ}$；右边的指向左，角是 $180^{\circ}$；一对共轭复数的两个角一正一负，互相抵消。
@@ -1821,7 +1896,8 @@ $-1$ 的模是 1，角是 $180^{\circ}$。
 	$n-m\ge2$ 时，$N$ 的次数比 $D$ 至少低 2，$D+KN$ 的 $s^{n-1}$ 项只来自 $D$。
 	$D$ 的最高次系数取成 1（不是 1 时先除掉），所以闭环极点之和总等于开环极点之和 $\sum p_j$，不随 $K$ 变。
 	$K$ 很大时，$m$ 个闭环极点靠近开环零点，和约是 $\sum z_i$；剩下 $n-m$ 个的和约是 $\sum p_j-\sum z_i$，平均位置就是 $\sigma_a$。
-	这 $n-m$ 个沿渐近线往外走，各条渐近线的角度均匀地分布在一圈上，关于平均位置对称。所以渐近线都从 $\sigma_a$ 出发。
+	这 $n-m$ 个沿渐近线往外走，渐近线的方向均匀地分布在一圈上，$n-m$ 个方向的单位箭头加起来是零。
+	所以这 $n-m$ 个极点离渐近线公共起点的位移加起来也约是零，它们的平均位置就是这个公共起点，也就是 $\sigma_a$。
 - **几个特殊点**，答题时点到即可。
 	分支在实轴上碰头、离开实轴的点叫**分离点**（breakaway point），从实轴外回到实轴的点叫**会合点**（break-in point）；A8 回路里从 0、1 出发的两个极点在 0 和 1 之间碰头，那里就是分离点。
 	根轨迹和虚轴的交点：闭环极点在虚轴上，输出等幅振荡，这时的 $K$ 是稳定与不稳定的分界，叫**临界增益**（critical gain）。
@@ -1911,8 +1987,8 @@ $$
 \sum_i\frac{1}{\sigma-z_i}=\sum_j\frac{1}{\sigma-p_j}
 $$
 $z_i$ 是开环零点，$p_j$ 是开环极点。
-这条公式是求导推出来的；记住它，考场上直接写出来代数，就不用自己再求导。
-题目要求 without using differentiation（不用求导），直接用这条公式就满足要求。
+这条公式是求导推出来的，但它本身是根轨迹的一条现成规则：考场上直接写出来、代数解方程，答案里就没有求导这一步，满足题目 without using differentiation（不用求导）的要求。
+另一种不求导的办法是在这一段上取几个 $\sigma$ 算 $K$，找 $K$ 最大（分离点）或最小（会合点）的位置，结果一样，只是慢。
 
 解 $\dfrac{1}{\sigma+1}+\dfrac{1}{\sigma+2}=\dfrac{1}{\sigma+3}+\dfrac{1}{\sigma+4}$。
 两边各自通分，左边分子是 $(\sigma+2)+(\sigma+1)=2\sigma+3$，右边分子是 $(\sigma+4)+(\sigma+3)=2\sigma+7$：
