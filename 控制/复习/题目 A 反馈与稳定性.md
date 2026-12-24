@@ -718,7 +718,7 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 > (ii) A thermostat that perfectly rejects disturbances may still be considered unsatisfactory by occupants.
 > Explain why this might occur and suggest one improvement to the control strategy. [2]
 
-(i) 和 2023 卷 Q1(b) 一样，只是要两个扰动：先写抗扰的定义，再举例写出整条链。
+(i) 和 2023 卷 Q1(b) 一样，只是要两个扰动：先写抗扰的定义（扰动来了，输出仍能留在设定值附近），再举例写出整条链。
 	整条链是：扰动 → 室温变化 → 传感器量到 → 误差出现 → 控制器纠正 → 回到设定值。
 两个扰动挑方向相反的：一个让室温下降（室外降温），一个让室温上升（屋里人变多，或者阳光照进来）。
 这样正好说明误差可正可负，纠正也有两个方向。
