@@ -300,8 +300,8 @@ $$
 ![[B-I 并联与串联.png]]
 - 左图：弹簧和阻尼器并排接在墙和小车之间，叫**并联**（parallel）。
 - 右图：弹簧和阻尼器首尾相接，叫**串联**（series）。
+	右图的黑点是弹簧和阻尼器的接头，上面没有质量。
 
-右图的黑点是弹簧和阻尼器的接头，上面没有质量。
 弹簧的力看两端之差，弹簧的左端接的是接头，不是墙，所以接头的位移也要设一个未知数 $z$。
 	$x$ 仍是小车的位移，要求的仍是 $\dfrac{X}{F}$。
 
@@ -318,15 +318,15 @@ $$
 **小车的方程。** 外力向右，弹簧的力向左，$m\ddot{x}+k(x-z)=f$。
 
 $z$ 是中间变量，要消掉。
-接头的方程换成 $s$ 的式子，解出 $Z$：
+接头的方程换成 $s$ 的式子，弹簧的力 $k(X-Z)$ 等于 $bsZ$， 解出 $Z$：
 $$
 k(X-Z)=bsZ\quad\Longrightarrow\quad kX=(bs+k)Z\quad\Longrightarrow\quad Z=\frac{k}{bs+k}X
 $$
-弹簧的力 $k(X-Z)$ 等于 $bsZ$，把 $Z$ 代进去，就只剩 $X$：
+把 $Z$ 代进去，就只剩 $X$：
 $$
 k(X-Z)=bsZ=\frac{kbs}{bs+k}X
 $$
-代入小车的方程 $ms^{2}X+k(X-Z)=F$，两边乘 $bs+k$：
+上式代入小车的方程 $ms^{2}X+k(X-Z)=F$，两边乘 $bs+k$：
 $$
 ms^{2}X+\frac{kbs}{bs+k}X=F\quad\Longrightarrow\quad\bigl[ms^{2}(bs+k)+kbs\bigr]X=(bs+k)F
 $$
