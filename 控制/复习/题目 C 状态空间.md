@@ -701,7 +701,13 @@ $$
 $$
 A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
 $$
-这四个矩阵和 [[#2023 卷 Q3(c)：质量-弹簧-阻尼系统的传递函数（7 分）|2023 卷 Q3(c)]] 的完全一样，六步照那里一步步写：行列式 $s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$，乘 $B$ 得 $\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}$，乘 $C$ 得 $\dfrac{1}{m}$，最后 $G(s)=\dfrac{1}{ms^{2}+bs+k}$。
+按六步算：
+1. **写 $sI-A$。** 对角线上是 $s$ 减原来的数，另外两个变号：$sI-A=\begin{bmatrix}s&-1\\\frac{k}{m}&s+\frac{b}{m}\end{bmatrix}$。
+2. **求行列式。** 左上乘右下，减去右上乘左下：$s\left(s+\dfrac{b}{m}\right)+\dfrac{k}{m}=s^{2}+\dfrac{b}{m}s+\dfrac{k}{m}$。
+3. **写伴随矩阵。** 对角线上两个对调，另外两个变号：$\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}$。
+4. **写逆矩阵。** 伴随矩阵除以行列式。
+5. **乘 $B$。** 先放下分母：$\begin{bmatrix}s+\frac{b}{m}&1\\-\frac{k}{m}&s\end{bmatrix}\begin{bmatrix}0\\\frac{1}{m}\end{bmatrix}=\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}$。
+6. **乘 $C$，加 $D$。** $\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}\frac{1}{m}\\\frac{s}{m}\end{bmatrix}=\dfrac{1}{m}$，除以行列式，分子、分母同乘 $m$：$G(s)=\dfrac{1}{ms^{2}+bs+k}$。
 
 **要记住**：质量-弹簧-阻尼系统的传递函数是 $\dfrac{1}{ms^{2}+bs+k}$。
 
