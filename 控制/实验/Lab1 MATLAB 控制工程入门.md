@@ -17,7 +17,7 @@ status: 已完成
 | 手册目标 | 对应讲义 | 这次要用的 MATLAB 函数 |
 | --- | --- | --- |
 | Setting up control problems in MATLAB | [[A-II 系统响应与稳定性#3.3 传递函数\|传递函数]] | `conv`、`tf`、`feedback`、`step`、`residue`、`pole`、`zero` |
-| Evaluate complex function via vectors | [[A-III 增益、根轨迹与系统特性#3.2 用箭头量出模和角\|向量法]] | `evalfr`、`abs`、`angle`、`rad2deg` |
+| Evaluate complex function via vectors | [[A-III 增益、根轨迹与系统特性#3.2 用箭头量出 GH 的模和角\|向量法]] | `evalfr`、`abs`、`angle`、`rad2deg` |
 | Create and analyse Root Locus plots | [[A-III 增益、根轨迹与系统特性#3.1 相角条件和幅值条件\|根轨迹]] | `rlocus`、`rlocfind`、`sgrid` |
 | Create and analyse frequency domain plots | [[A-II 系统响应与稳定性#7 频率响应\|频率响应]] | 本次手册里其实没出现（见下） |
 
