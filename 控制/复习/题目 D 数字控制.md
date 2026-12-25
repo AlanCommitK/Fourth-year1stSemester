@@ -75,6 +75,7 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 > 模拟控制器的增益由电阻、电容的值决定，会随温度、年月漂移；计算机里的增益是存在内存里的数，不会变。
 
 **要记住**：改起来容易（改程序）、成本低（一台计算机管多个回路）、抗噪声（信号是二进制的数）。
+	**怎么记**：「改、省、稳」：改程序就换功能，一台计算机管很多回路省钱，信号是数、不怕噪声。
 
 > [!success] 考场答案
 > - **Advantage 1: flexibility.**
@@ -126,6 +127,7 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 - 右图先保持住：ADC 一直看到橙色的定值，得到的数就是 $kT$ 时刻的电压。
 
 **要记住**：ADC 转换要时间；转换期间电压在变，得到的数说不清是哪一刻的；所以先保持成常数，转换完再放开。
+	**怎么记**：像拍照要先让人站住：转换要时间，先把电压按住再量。
 
 > [!success] 考场答案
 > - The **analog-to-digital converter (ADC) needs a finite time** to turn a voltage into a binary number.
@@ -146,6 +148,7 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 4. 所以闭环极点随 $T$ 变：闭环的性能和稳定性不只由被控对象和增益决定（**要记住**）。
 
 **要记住**：只在采样时刻有反馈；保持带来平均 $\dfrac{T}{2}$ 的延迟；相位滞后，稳定裕度变小；闭环极点随 $T$ 变。
+	**怎么记**：「看得少、晚半拍、易失稳、极点随 $T$ 走」；晚半拍就是平均晚 $\dfrac{T}{2}$。
 
 > [!success] 考场答案
 > - **Feedback acts only at the sampling instants** $t=kT$: between two samples the controller has **no new information**, so errors and disturbances are **not corrected until the next sample**.
@@ -169,6 +172,7 @@ DAC 每拍只收到一个数，在收到下一个数以前，一直输出这个�
 圆点是每次采样读到的输出，灰虚线是连续控制的输出。
 
 **要记住**：采样率高：延迟 $\dfrac{T}{2}$ 小、跟得上快的变化、极点留在单位圆里，代价是硬件更快更贵、取整误差占比更大；采样率低：延迟大、会混叠、极点可能被推出圆外；采样率要高于信号最高频率的两倍。
+	**怎么记**：采样率高「快、准、稳，但贵」，低「慢、会混叠、会失稳」；底线是信号最高频率的两倍。
 
 > [!success] 考场答案
 > - **Performance**: a **higher rate** (smaller $T$) makes the loop behave **almost like the continuous one**, because the hold delay $T/2$ is short; a **lower rate** gives a longer delay, so the response has **more overshoot and oscillation** and reacts late to disturbances.
@@ -191,6 +195,7 @@ this digital controller 是本大题 (a)–(c) 的回路：对象 $\dfrac{5}{s+2
 - **抗混叠滤波**（anti-aliasing filter）：采样之前要先滤掉太快的信号，防止混叠（**要记住**）。
 
 **要记住**：运算时间（三件事在一个 $T$ 里做完，延迟让控制信号晚到）、字长有限（取整误差）、输出有上限（饱和）、抗混叠滤波（采样前滤掉太快的信号）。
+	**怎么记**：四问「算得完吗、数够细吗、给得出吗、滤了吗」，对应运算时间、字长、饱和、抗混叠。
 
 > [!success] 考场答案
 > - **Computation time**: the ADC conversion, the control calculation and the DAC output must all be **finished within one sampling period** ($T=0.1$ s); any delay reduces the stability margin.
@@ -248,6 +253,7 @@ $$
 $\mathcal{Z}\{F(s)\}$ 就是在变换表里从 $F(s)$ 栏读到 $F(z)$ 栏，例如 $\mathcal{Z}\left\{\dfrac{1}{s+2}\right\}=\dfrac{z}{z-e^{-2T}}$。
 做法是把保持器拆成两份：
 ![[答案 D 保持器加被控对象的拆法.png]]
+**怎么记**：「除以 $s$ 去查表，乘 $\dfrac{z-1}{z}$ 回来」。
 
 #### 部分分式与遮盖法
 
@@ -256,6 +262,7 @@ $$
 \frac{K}{s(s+a)}=\frac{A}{s}+\frac{B}{s+a}
 $$
 **遮盖法**（cover-up method）（**要记住**）：求哪个系数，就在左边遮住它的分母，剩下的部分代入让这个分母等于零的 $s$。
+	**怎么记**：「遮住它，代它的根」。
 - 求 $A$：遮住 $s$，剩 $\dfrac{K}{s+a}$，代入 $s=0$，$A=\dfrac{K}{a}$。
 - 求 $B$：遮住 $s+a$，剩 $\dfrac{K}{s}$，代入 $s=-a$，$B=-\dfrac{K}{a}$。
 
@@ -271,6 +278,7 @@ $$
 $$
 G(z)=\frac{K}{a}\cdot\frac{1-e^{-aT}}{z-e^{-aT}}
 $$
+**怎么记**：分母是极点 $-a$ 映过来的 $z-e^{-aT}$；$z=1$ 时 $G(1)=\dfrac{K}{a}$，等于对象 $\dfrac{K}{s+a}$ 在 $s=0$ 的值。
 
 ### 2025 卷 Q4(a)：对象 5/(s+2)，T = 0.1 s（12 分）
 
@@ -585,6 +593,7 @@ $T=0.5$ s：$e^{-0.5}=0.606531$，取 0.607；$1-0.606531=0.393469$，取 0.393�
 $T=0.5$ s，$z^{-k}$ 对应 $t=0.5k$ 秒；展开式里没有不带 $z$ 的项，所以 $g(0)=0$。
 下一项的系数总是上一项乘 0.607；0.607 是让分母 $z-0.607$ 等于零的 $z$，叫 $G(z)$ 的**极点**（pole）。
 $G(z)=\dfrac{b}{z-p}$ 时，$g(kT)=b\,p^{\,k-1}$（$k\ge1$）（**要记住**）。
+	**怎么记**：第 0 拍是 0，第 1 拍是分子 $b$，以后每拍乘一次极点 $p$。
 这里 $g(kT)=0.393\times0.607^{\,k-1}$。
 考场答案写到第 5 项加「$\cdots$」，再写出这个通项：后面每一项都由它给出。
 
@@ -717,6 +726,8 @@ $$
 - 闭环的分子 = $K_P$ 乘开环的分子：$K_PN$。
 - 闭环的分母 = 开环的分母加上闭环的分子：$D+K_PN$。
 
+**怎么记**：「分子乘 $K_P$，分母加分子」。
+
 闭环的极点是让 $D+K_PN=0$ 的 $z$，也就是**特征方程**（characteristic equation）$1+K_PG(z)=0$ 的根。
 
 ### 2025 卷 Q4(c)：比例增益 2 加单位反馈（3 分）
@@ -816,6 +827,7 @@ $s=\sigma+j\omega$（$\sigma$ 是实部，$\omega$ 是虚部）时，$\lvert z\r
 s 平面的稳定区（左半边）正好映到单位圆里面（**要记住**）：
 ![[答案 D s 平面稳定区映到 z 平面.png]]
 左边 s 平面上的点映到右边同名的点：原点映到 $z=1$；负实轴上的 A 进了圆内的正实轴；左半边的一对复数 B 进了圆内；虚轴上的 C 落在圆上；正实轴上的 D 在圆外。
+**怎么记**：$\lvert z\rvert=e^{\sigma T}$，$e$ 的负数次方小于 1，所以左半平面（$\sigma<0$）进圆里。
 保持器加对象 $\dfrac{K}{s+a}$ 的 $G(z)$，极点就是对象的极点 $-a$ 映过去的 $e^{-aT}$，例如 $\dfrac{5}{s+2}$ 的 $-2$ 映到 $e^{-2T}$。
 
 #### 采样周期 T 移动闭环极点
