@@ -353,7 +353,7 @@ $$
 [[#相变量形与能控标准形|相变量形与能控标准形]]里那个例子画成信号流图，上面是相变量形，下面是能控标准形：
 ![[答案 C 两种标准形的信号流图.png]]
 - 灰色：三个积分器连成一串。
-- 蓝色：回到第一个节点的三条支路，增益是变了号的分母系数。
+- 蓝色：回到 $\dot{x}_3$（下图是 $\dot{x}_1$）的三条支路，增益是变了号的分母系数。
 - 橙色：到 $y$ 的三条支路，增益是分子的系数。
 
 两张图只差红字的编号：相变量形从右往左编，能控标准形从左往右编。
@@ -989,7 +989,7 @@ $$
 
 **可观测**（observable）（**要记住**）：由一段有限时间内的输入和输出，能唯一地求出开始那一刻的状态 $\mathbf{x}(t_0)$。
 - 检验：可观测性矩阵 $\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$ 满秩（full rank：互相独立的行数等于状态个数 $n$）；二阶时就是 $\begin{bmatrix}C\\CA\end{bmatrix}$ 的行列式不为零。
-- 例：小车只测速度，$y=x_2$；两辆车速度都是 2.0 m/s、一辆在 1 m、一辆在 5 m，读数完全一样，分不出位置，不可观测：
+- 例：一辆没有弹簧的小车（推力 $u$，摩擦力是速度的 0.5 倍），状态是位置 $x_1$、速度 $x_2$，只测速度，$y=x_2$。两辆车速度都是 2.0 m/s、一辆在 1 m、一辆在 5 m，读数完全一样，分不出位置，不可观测：
 	![[C-III 不可观测的小车.png]]
 - 系统可观测，$L$ 才能把观测器极点放到任意位置。
 
@@ -1054,7 +1054,7 @@ $$
 > You are tasked with designing a state-space control system for an electric vehicle (EV) that must simultaneously regulate both the vehicle's speed and battery energy consumption.
 > Explain your approach to solving this. [5]
 
-题目要**给电动车设计状态空间控制、同时调车速和电池能耗的思路**（explain your approach），没有给数据；两个输出、两个互相冲突的目标。
+题目要**给电动车设计状态空间控制、同时调车速和电池能耗的思路**（explain your approach），没有给数据；要同时管车速和能耗两样，两个目标互相冲突。
 答题分五步：
 1. **选状态、输入、输出**（**要记住**）：
 	状态：车速 $v$、电机电流 $i$、电池电量 $q$（state of charge）。
