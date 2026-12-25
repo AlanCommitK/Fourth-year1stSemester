@@ -544,7 +544,7 @@ $$
 \begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}=\begin{bmatrix}1\times5+2\times6\\3\times5+4\times6\end{bmatrix}=\begin{bmatrix}17\\39\end{bmatrix},\qquad \begin{bmatrix}1&2\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}=1\times5+2\times6=17
 $$
 - 数乘矩阵是每一格都乘这个数；矩阵相加减是逐格加减。
-- 几个矩阵连乘，左右的次序不能交换；连乘里的数可以挪到最前面。
+- 几个矩阵连乘，左右的次序不能交换；连乘里的系数可以挪到最前面。
 
 #### 传递函数的公式
 
@@ -988,7 +988,7 @@ $$
 #### 可观测性
 
 **可观测**（observable）（**要记住**）：由一段有限时间内的输入和输出，能唯一地求出开始那一刻的状态 $\mathbf{x}(t_0)$。
-- 检验：可观测性矩阵 $\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$ 满秩（秩等于状态个数 $n$）；二阶时就是 $\begin{bmatrix}C\\CA\end{bmatrix}$ 的行列式不为零。
+- 检验：可观测性矩阵 $\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$ 满秩（full rank：互相独立的行数等于状态个数 $n$）；二阶时就是 $\begin{bmatrix}C\\CA\end{bmatrix}$ 的行列式不为零。
 - 例：小车只测速度，$y=x_2$；两辆车速度都是 2.0 m/s、一辆在 1 m、一辆在 5 m，读数完全一样，分不出位置，不可观测：
 	![[C-III 不可观测的小车.png]]
 - 系统可观测，$L$ 才能把观测器极点放到任意位置。
