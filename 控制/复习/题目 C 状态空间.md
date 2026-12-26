@@ -168,9 +168,7 @@ $$
 > - **Output equation**: $y=x_1$.
 >
 > In **matrix form**:
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}u,\qquad y=\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}u,\qquad y=\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u$$
 
 ### 2024 卷 Q3(a)：由方框图写状态方程和输出方程（7 分）
 
@@ -213,13 +211,9 @@ $$
 > - **Output**: $y=x_1$.
 >
 > The **state equation** is
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}u
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}u$$
 > and the **output equation** is
-> $$
-> y=\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u
-> $$
+> $$y=\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u$$
 
 ### 2025 卷 Q3(a)：三个状态的方框图（5 分）
 
@@ -260,9 +254,7 @@ $$
 > - **Output equation**: $y=x_2+x_3$.
 >
 > In **matrix form**, with **state matrix** $A$ and **output matrix** $C$:
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\underbrace{\begin{bmatrix}-3&0&-1\\0.5&0&0\\1&1&2\end{bmatrix}}_{A}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\underbrace{\begin{bmatrix}1\\0\\0\end{bmatrix}}_{B}u,\qquad y=\underbrace{\begin{bmatrix}0&1&1\end{bmatrix}}_{C}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix},\qquad D=0
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\underbrace{\begin{bmatrix}-3&0&-1\\0.5&0&0\\1&1&2\end{bmatrix}}_{A}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\underbrace{\begin{bmatrix}1\\0\\0\end{bmatrix}}_{B}u,\qquad y=\underbrace{\begin{bmatrix}0&1&1\end{bmatrix}}_{C}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix},\qquad D=0$$
 
 ### 2025 卷 Q3(b)(i)：k = 2 时的状态方程（5 分）
 
@@ -297,9 +289,7 @@ $$
 > - **Output equation**: $y=x_1+k\,x_2=x_1+2x_2$ for $k=2$.
 >
 > In **matrix form**:
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}1\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\end{bmatrix}=\begin{bmatrix}-3&-1\\1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\begin{bmatrix}1\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}+0\,u$$
 
 > 讲义里的详细版：[[C-I 状态空间模型#3.1 四个步骤|写状态方程的四个步骤]]、[[C-I 状态空间模型#3.2 例：弹簧-质量-阻尼|例：弹簧-质量-阻尼]]、[[C-II 信号流图与标准形#2.2 一阶方框|一阶方框]]、[[C-II 信号流图与标准形#2.3 例：带反馈的方框图|例：带反馈的方框图]]。
 
@@ -363,9 +353,7 @@ $$
 ### 2022 卷 Q2(b)：能控标准形改写成相变量形，写方程，画信号流图（11 分）
 
 > (b) A system can be represented in controller canonical form as shown below:
-> $$
-> \dot{\underline{x}}=\begin{bmatrix}-6&-4&-2\\1&0&0\\0&1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}1\\0\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&4&6\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}
-> $$
+> $$\dot{\underline{x}}=\begin{bmatrix}-6&-4&-2\\1&0&0\\0&1&0\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}1\\0\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&4&6\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}$$
 > (i) Represent the system in phase-variable form. [5]
 > (ii) Write down the state equations and the output equation of the system from (i). [3]
 > (iii) Obtain a signal flow diagram corresponding to the phase-variable form from (i). [3]
@@ -400,13 +388,9 @@ $$
 > [!success] 考场答案 (i)
 > (i) The two forms use the same states **numbered in the opposite order**.
 > **Step 1**: **renumber the states in reverse order** ($x_1\to x_3$, $x_2\to x_2$, $x_3\to x_1$):
-> $$
-> \begin{bmatrix}\dot{x}_3\\\dot{x}_2\\\dot{x}_1\end{bmatrix}=\begin{bmatrix}-6&-4&-2\\1&0&0\\0&1&0\end{bmatrix}\begin{bmatrix}x_3\\x_2\\x_1\end{bmatrix}+\begin{bmatrix}1\\0\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&4&6\end{bmatrix}\begin{bmatrix}x_3\\x_2\\x_1\end{bmatrix}
-> $$
+> $$\begin{bmatrix}\dot{x}_3\\\dot{x}_2\\\dot{x}_1\end{bmatrix}=\begin{bmatrix}-6&-4&-2\\1&0&0\\0&1&0\end{bmatrix}\begin{bmatrix}x_3\\x_2\\x_1\end{bmatrix}+\begin{bmatrix}1\\0\\0\end{bmatrix}u,\qquad y=\begin{bmatrix}1&4&6\end{bmatrix}\begin{bmatrix}x_3\\x_2\\x_1\end{bmatrix}$$
 > **Step 2**: **rearrange in ascending order**, i.e. reverse the rows and columns of $A$, the rows of $B$ and the columns of $C$. This gives the **phase-variable form**:
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\begin{bmatrix}0&1&0\\0&0&1\\-2&-4&-6\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}0\\0\\1\end{bmatrix}u,\qquad y=\begin{bmatrix}6&4&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\begin{bmatrix}0&1&0\\0&0&1\\-2&-4&-6\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}0\\0\\1\end{bmatrix}u,\qquad y=\begin{bmatrix}6&4&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}$$
 
 #### (ii) 写出方程
 
@@ -500,31 +484,18 @@ $$
 
 > [!success] 考场答案
 > (a) The **open-loop** transfer function (feedback path cut) is $L(s)=\dfrac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1}$. With **unity negative feedback**, $Y=L(R-Y)$, so the **closed-loop** transfer function is
-> $$
-> \begin{aligned}
-> T(s)=\frac{L(s)}{1+L(s)}&=\frac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1+(k_ds+k_p)(s+1)}\\
-> &=\frac{k_ds^{2}+(k_d+k_p)s+k_p}{s^{3}+(1+k_d)s^{2}+(k_d+k_p)s+(1+k_p)}
-> \end{aligned}
-> $$
+> $$\begin{aligned} T(s)=\frac{L(s)}{1+L(s)}&=\frac{(k_ds+k_p)(s+1)}{s^{3}+s^{2}+1+(k_ds+k_p)(s+1)}\\ &=\frac{k_ds^{2}+(k_d+k_p)s+k_p}{s^{3}+(1+k_d)s^{2}+(k_d+k_p)s+(1+k_p)} \end{aligned}$$
 >
 > (b) **Step 1**: substitute $k_p=2$ and $k_d=1$:
-> $$
-> T(s)=\frac{Y(s)}{R(s)}=\frac{s^{2}+3s+2}{s^{3}+2s^{2}+3s+3}
-> $$
+> $$T(s)=\frac{Y(s)}{R(s)}=\frac{s^{2}+3s+2}{s^{3}+2s^{2}+3s+3}$$
 > **Step 2**: **separate the denominator and the numerator** with an intermediate variable $X_1(s)$:
-> $$
-> \frac{X_1(s)}{R(s)}=\frac{1}{s^{3}+2s^{2}+3s+3},\qquad Y(s)=(s^{2}+3s+2)\,X_1(s)
-> $$
+> $$\frac{X_1(s)}{R(s)}=\frac{1}{s^{3}+2s^{2}+3s+3},\qquad Y(s)=(s^{2}+3s+2)\,X_1(s)$$
 > **Step 3**: the denominator gives, with zero initial conditions, $\dddot{x}_1+2\ddot{x}_1+3\dot{x}_1+3x_1=r$.
 > Choose the **phase variables** $x_1$, $x_2=\dot{x}_1$, $x_3=\ddot{x}_1$; the **state equations** are
-> $$
-> \dot{x}_1=x_2,\qquad \dot{x}_2=x_3,\qquad \dot{x}_3=-3x_1-3x_2-2x_3+r
-> $$
+> $$\dot{x}_1=x_2,\qquad \dot{x}_2=x_3,\qquad \dot{x}_3=-3x_1-3x_2-2x_3+r$$
 > **Step 4**: the numerator gives the **output equation** $y=\ddot{x}_1+3\dot{x}_1+2x_1=2x_1+3x_2+x_3$.
 > **Step 5**: in **matrix form**
-> $$
-> \begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\begin{bmatrix}0&1&0\\0&0&1\\-3&-3&-2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}0\\0\\1\end{bmatrix}r,\qquad y=\begin{bmatrix}2&3&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+0\,r
-> $$
+> $$\begin{bmatrix}\dot{x}_1\\\dot{x}_2\\\dot{x}_3\end{bmatrix}=\begin{bmatrix}0&1&0\\0&0&1\\-3&-3&-2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+\begin{bmatrix}0\\0\\1\end{bmatrix}r,\qquad y=\begin{bmatrix}2&3&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}+0\,r$$
 >
 > (c) **Signal flow diagram** (to be drawn in the answer):
 > ![[答案 C Tutorial C Q2c 信号流图.png]]
@@ -600,34 +571,20 @@ $$
 
 > [!success] 考场答案
 > From part b(i):
-> $$
-> A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix},\quad B=\begin{bmatrix}1\\0\end{bmatrix},\quad C=\begin{bmatrix}1&2\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}-3&-1\\1&2\end{bmatrix},\quad B=\begin{bmatrix}1\\0\end{bmatrix},\quad C=\begin{bmatrix}1&2\end{bmatrix},\quad D=0$$
 > With zero initial conditions, $s\mathbf{X}=A\mathbf{X}+BU$ gives $\mathbf{X}=(sI-A)^{-1}BU$, and $Y=C\mathbf{X}+DU$, so $G(s)=C(sI-A)^{-1}B+D$.
 > **Step 1**: form $sI-A$:
-> $$
-> sI-A=\begin{bmatrix}s+3&1\\-1&s-2\end{bmatrix}
-> $$
+> $$sI-A=\begin{bmatrix}s+3&1\\-1&s-2\end{bmatrix}$$
 > **Step 2**: find the **determinant**:
-> $$
-> \det(sI-A)=(s+3)(s-2)-(1)(-1)=s^{2}+s-6+1=s^{2}+s-5
-> $$
+> $$\det(sI-A)=(s+3)(s-2)-(1)(-1)=s^{2}+s-6+1=s^{2}+s-5$$
 > **Step 3**: write the **adjoint matrix** (swap the main-diagonal elements, change the signs of the other two):
-> $$
-> \operatorname{adj}(sI-A)=\begin{bmatrix}s-2&-1\\1&s+3\end{bmatrix}
-> $$
+> $$\operatorname{adj}(sI-A)=\begin{bmatrix}s-2&-1\\1&s+3\end{bmatrix}$$
 > **Step 4**: write the **inverse** (adjoint matrix over determinant):
-> $$
-> (sI-A)^{-1}=\frac{1}{s^{2}+s-5}\begin{bmatrix}s-2&-1\\1&s+3\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}=\frac{1}{s^{2}+s-5}\begin{bmatrix}s-2&-1\\1&s+3\end{bmatrix}$$
 > **Step 5**: **multiply by $B$**:
-> $$
-> (sI-A)^{-1}B=\frac{1}{s^{2}+s-5}\begin{bmatrix}s-2\\1\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}B=\frac{1}{s^{2}+s-5}\begin{bmatrix}s-2\\1\end{bmatrix}$$
 > **Step 6**: **multiply by $C$ and add $D=0$**:
-> $$
-> G(s)=\frac{Y(s)}{U(s)}=C(sI-A)^{-1}B+D=\frac{1\cdot(s-2)+2\cdot1}{s^{2}+s-5}=\frac{s}{s^{2}+s-5}
-> $$
+> $$G(s)=\frac{Y(s)}{U(s)}=C(sI-A)^{-1}B+D=\frac{1\cdot(s-2)+2\cdot1}{s^{2}+s-5}=\frac{s}{s^{2}+s-5}$$
 
 ### 2023 卷 Q3(c)：质量-弹簧-阻尼系统的传递函数（7 分）
 
@@ -653,38 +610,22 @@ $$
 
 > [!success] 考场答案
 > From part (b), with $x_1=y$ and $x_2=\dot{y}$:
-> $$
-> A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0$$
 > With zero initial conditions, $s\mathbf{X}=A\mathbf{X}+BU$ gives $\mathbf{X}=(sI-A)^{-1}BU$, and $Y=C\mathbf{X}+DU$, so $G(s)=C(sI-A)^{-1}B+D$.
 > **Step 1**: form $sI-A$:
-> $$
-> sI-A=\begin{bmatrix}s&0\\0&s\end{bmatrix}-\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}=\begin{bmatrix}s&-1\\[6pt]\dfrac{k}{m}&s+\dfrac{b}{m}\end{bmatrix}
-> $$
+> $$sI-A=\begin{bmatrix}s&0\\0&s\end{bmatrix}-\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix}=\begin{bmatrix}s&-1\\[6pt]\dfrac{k}{m}&s+\dfrac{b}{m}\end{bmatrix}$$
 > **Step 2**: find the **determinant**:
-> $$
-> \det(sI-A)=s\left(s+\frac{b}{m}\right)-(-1)\left(\frac{k}{m}\right)=s^{2}+\frac{b}{m}s+\frac{k}{m}
-> $$
+> $$\det(sI-A)=s\left(s+\frac{b}{m}\right)-(-1)\left(\frac{k}{m}\right)=s^{2}+\frac{b}{m}s+\frac{k}{m}$$
 > **Step 3**: find the **adjoint matrix** (swap the main-diagonal elements, change the signs of the other two):
-> $$
-> \operatorname{adj}(sI-A)=\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}
-> $$
+> $$\operatorname{adj}(sI-A)=\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}$$
 > **Step 4**: write the **inverse**:
-> $$
-> (sI-A)^{-1}=\frac{\operatorname{adj}(sI-A)}{\det(sI-A)}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}=\frac{\operatorname{adj}(sI-A)}{\det(sI-A)}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}$$
 > **Step 5**: **multiply by $B$**:
-> $$
-> (sI-A)^{-1}B=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}B=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}$$
 > **Step 6**: **multiply by $C$ and add $D$**:
-> $$
-> G(s)=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}+0=\frac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}
-> $$
+> $$G(s)=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}1&0\end{bmatrix}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}+0=\frac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}$$
 > Multiplying the numerator and denominator by $m$ gives the **transfer function**
-> $$
-> G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}
-> $$
+> $$G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}$$
 
 ### 2024 卷 Q3(b)：由方框图得到的状态方程求传递函数（8 分）
 
@@ -702,34 +643,20 @@ $$
 
 > [!success] 考场答案
 > From part (a):
-> $$
-> A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}0&1\\[6pt]-\dfrac{k}{m}&-\dfrac{b}{m}\end{bmatrix},\quad B=\begin{bmatrix}0\\[6pt]\dfrac{1}{m}\end{bmatrix},\quad C=\begin{bmatrix}1&0\end{bmatrix},\quad D=0$$
 > With zero initial conditions, $s\mathbf{X}=A\mathbf{X}+BU$ gives $\mathbf{X}=(sI-A)^{-1}BU$, and $Y=C\mathbf{X}+DU$, so $G(s)=C(sI-A)^{-1}B+D$.
 > **Step 1**: form $sI-A$:
-> $$
-> sI-A=\begin{bmatrix}s&-1\\[6pt]\dfrac{k}{m}&s+\dfrac{b}{m}\end{bmatrix}
-> $$
+> $$sI-A=\begin{bmatrix}s&-1\\[6pt]\dfrac{k}{m}&s+\dfrac{b}{m}\end{bmatrix}$$
 > **Step 2**: find the **determinant**:
-> $$
-> \det(sI-A)=s\left(s+\frac{b}{m}\right)-(-1)\frac{k}{m}=s^{2}+\frac{b}{m}s+\frac{k}{m}
-> $$
+> $$\det(sI-A)=s\left(s+\frac{b}{m}\right)-(-1)\frac{k}{m}=s^{2}+\frac{b}{m}s+\frac{k}{m}$$
 > **Step 3**: find the **adjoint matrix** (swap the main-diagonal elements, change the signs of the other two):
-> $$
-> \operatorname{adj}(sI-A)=\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}
-> $$
+> $$\operatorname{adj}(sI-A)=\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}$$
 > **Step 4**: the **inverse** is the adjoint matrix divided by the determinant:
-> $$
-> (sI-A)^{-1}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}s+\dfrac{b}{m}&1\\[6pt]-\dfrac{k}{m}&s\end{bmatrix}$$
 > **Step 5**: **multiply by $B$**:
-> $$
-> (sI-A)^{-1}B=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}
-> $$
+> $$(sI-A)^{-1}B=\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}$$
 > **Step 6**: **multiply by $C$ and add $D=0$**:
-> $$
-> G(s)=\begin{bmatrix}1&0\end{bmatrix}\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}+0=\frac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}=\frac{1}{ms^{2}+bs+k}
-> $$
+> $$G(s)=\begin{bmatrix}1&0\end{bmatrix}\frac{1}{s^{2}+\frac{b}{m}s+\frac{k}{m}}\begin{bmatrix}\dfrac{1}{m}\\[6pt]\dfrac{s}{m}\end{bmatrix}+0=\frac{\frac{1}{m}}{s^{2}+\frac{b}{m}s+\frac{k}{m}}=\frac{1}{ms^{2}+bs+k}$$
 
 > 讲义里的详细版：[[C-III 状态反馈与观测器#1.2 二阶系统：六步|二阶系统：六步]]、[[C-III 状态反馈与观测器#1.3 三阶系统|三阶系统]]。
 
@@ -812,16 +739,12 @@ $$
 ### Tutorial C Q1(a)：超调 10%、调节时间 1 s 的极点配置
 
 > (a) Consider below the open-loop plant:
-> $$
-> G(s)=\frac{8}{(s+1)(s+3)(s+5)}
-> $$
+> $$G(s)=\frac{8}{(s+1)(s+3)(s+5)}$$
 > It is required to design a controller to yield a 10% overshoot and a 1 second settling time.
 > i) Obtain the characteristic polynomial of the plant with the feedback of each state variable. [3]
 > ii) Find the dominant pole pair of the desired characteristics equation.
 > Damping ratio, $\zeta$ and natural frequency $\omega_n$ can be obtained from:
-> $$
-> \zeta=\frac{-\ln(OS\%/100)}{\sqrt{\pi^{2}+\ln^{2}(OS\%/100)}},\qquad \omega_n=\frac{4}{T_s\zeta}
-> $$
+> $$\zeta=\frac{-\ln(OS\%/100)}{\sqrt{\pi^{2}+\ln^{2}(OS\%/100)}},\qquad \omega_n=\frac{4}{T_s\zeta}$$
 > where $OS$ is the overshoot and $T_s$ is the settling time. [6]
 > iii) Place the third pole 10 times as far from the imaginary axis as the dominant pole pair and obtain the desired characteristics equation of the system. [3]
 > iv) Hence estimate the gain values for the design. [2]
@@ -869,41 +792,24 @@ $$
 
 > [!success] 考场答案
 > (i) Expanding, $(s+1)(s+3)(s+5)=s^{3}+9s^{2}+23s+15$, so in **phase-variable form**
-> $$
-> A=\begin{bmatrix}0&1&0\\0&0&1\\-15&-23&-9\end{bmatrix},\quad B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad C=\begin{bmatrix}8&0&0\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}0&1&0\\0&0&1\\-15&-23&-9\end{bmatrix},\quad B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad C=\begin{bmatrix}8&0&0\end{bmatrix},\quad D=0$$
 > Each state is fed back to the input, $u=r-k_1x_1-k_2x_2-k_3x_3$:
 > ![[答案 C Tutorial C Q1a 带状态反馈的信号流图.png]]
 > so only the **last row** of the system matrix changes:
-> $$
-> A-BK=\begin{bmatrix}0&1&0\\0&0&1\\-(15+k_1)&-(23+k_2)&-(9+k_3)\end{bmatrix}
-> $$
+> $$A-BK=\begin{bmatrix}0&1&0\\0&0&1\\-(15+k_1)&-(23+k_2)&-(9+k_3)\end{bmatrix}$$
 > The **characteristic polynomial** is
-> $$
-> \det(sI-A+BK)=s^{3}+(9+k_3)s^{2}+(23+k_2)s+(15+k_1)
-> $$
+> $$\det(sI-A+BK)=s^{3}+(9+k_3)s^{2}+(23+k_2)s+(15+k_1)$$
 >
 > (ii) **Damping ratio** for 10% overshoot:
-> $$
-> \zeta=\frac{-\ln0.1}{\sqrt{\pi^{2}+\ln^{2}0.1}}=\frac{2.302585}{\sqrt{9.869604+5.301898}}=0.59116
-> $$
+> $$\zeta=\frac{-\ln0.1}{\sqrt{\pi^{2}+\ln^{2}0.1}}=\frac{2.302585}{\sqrt{9.869604+5.301898}}=0.59116$$
 > **Natural frequency** for $T_s=1$ s:
-> $$
-> \omega_n=\frac{4}{T_s\zeta}=\frac{4}{1\times0.59116}=6.7664\ \text{rad/s}
-> $$
+> $$\omega_n=\frac{4}{T_s\zeta}=\frac{4}{1\times0.59116}=6.7664\ \text{rad/s}$$
 > **Dominant pole pair**:
-> $$
-> s=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}=-4\pm j5.457
-> $$
+> $$s=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}=-4\pm j5.457$$
 > which are the roots of $s^{2}+2\zeta\omega_ns+\omega_n^{2}=s^{2}+8s+45.784=0$.
 >
 > (iii) The **third pole** is at $s=10\times(-4)=-40$, so the **desired characteristic equation** is
-> $$
-> \begin{aligned}
-> (s+40)(s^{2}+8s+45.784)&=s^{3}+48s^{2}+365.784s+1831.36\\
-> &\approx s^{3}+48s^{2}+365.8s+1831.4=0
-> \end{aligned}
-> $$
+> $$\begin{aligned} (s+40)(s^{2}+8s+45.784)&=s^{3}+48s^{2}+365.784s+1831.36\\ &\approx s^{3}+48s^{2}+365.8s+1831.4=0 \end{aligned}$$
 >
 > (iv) **Equating the coefficients** with (i):
 > - $s^{2}$: $9+k_3=48$, so $k_3=39$.
@@ -917,9 +823,7 @@ $$
 > An autonomous drone must descend and land on a charging station.
 > The controller must ensure that the altitude responds quickly while avoiding excessive overshoot that could cause a hard landing or instability.
 > System function:
-> $$
-> G(s)=\frac{20(s+5)}{s(s+1)(s+4)}
-> $$
+> $$G(s)=\frac{20(s+5)}{s(s+1)(s+4)}$$
 > Design Requirements
 > - Settling time = 0.74 s → rapid response to landing commands
 > - Overshoot = 9.5% → limits altitude fluctuations during touchdown
@@ -947,26 +851,16 @@ $$
 
 > [!success] 考场答案
 > **Step 1**: plant in **phase-variable form**. With $s(s+1)(s+4)=s^{3}+5s^{2}+4s$ and $20(s+5)=20s+100$:
-> $$
-> A=\begin{bmatrix}0&1&0\\0&0&1\\0&-4&-5\end{bmatrix},\quad B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad C=\begin{bmatrix}100&20&0\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}0&1&0\\0&0&1\\0&-4&-5\end{bmatrix},\quad B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad C=\begin{bmatrix}100&20&0\end{bmatrix},\quad D=0$$
 > **Step 2**: **feed back each state**, $u=r-K\mathbf{x}$. The **closed-loop characteristic equation** is
-> $$
-> s^{3}+(5+k_3)s^{2}+(4+k_2)s+k_1=0
-> $$
+> $$s^{3}+(5+k_3)s^{2}+(4+k_2)s+k_1=0$$
 > **Step 3**: **dominant poles** from the specification:
-> $$
-> \zeta=\frac{-\ln0.095}{\sqrt{\pi^{2}+\ln^{2}0.095}}=\frac{2.3539}{3.9256}\approx0.6,\qquad \omega_n=\frac{4}{T_s\zeta}=\frac{4}{0.74\times0.6}\approx9\ \text{rad/s}
-> $$
+> $$\zeta=\frac{-\ln0.095}{\sqrt{\pi^{2}+\ln^{2}0.095}}=\frac{2.3539}{3.9256}\approx0.6,\qquad \omega_n=\frac{4}{T_s\zeta}=\frac{4}{0.74\times0.6}\approx9\ \text{rad/s}$$
 > $s=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^{2}}=-5.4\pm j7.2$, i.e. $s^{2}+10.8s+81=0$.
 > **Step 4**: the **third pole** is at $-5.1$, next to the zero at $-5$, so that it **nearly cancels the zero**. The **desired characteristic equation** is
-> $$
-> (s+5.1)(s^{2}+10.8s+81)=s^{3}+15.9s^{2}+136.08s+413.1=0
-> $$
+> $$(s+5.1)(s^{2}+10.8s+81)=s^{3}+15.9s^{2}+136.08s+413.1=0$$
 > **Step 5**: **equate the coefficients**: $k_3=15.9-5=10.9$, $k_2=136.08-4=132.08$, $k_1=413.1-0=413.1$, so
-> $$
-> K=\begin{bmatrix}413.1&132.08&10.9\end{bmatrix}
-> $$
+> $$K=\begin{bmatrix}413.1&132.08&10.9\end{bmatrix}$$
 
 > 讲义里的详细版：[[C-III 状态反馈与观测器#2.3 把要求翻译成极点|把要求翻译成极点]]、[[C-III 状态反馈与观测器#2.4 极点配置的五个步骤|极点配置的五个步骤]]、[[C-III 状态反馈与观测器#2.5 例：无人机降落|例：无人机降落]]。
 
@@ -1107,9 +1001,7 @@ $v_{ref}$ 是设定车速；看重车速就加大 $w_1$，看重省电就加大 
 > While position can be measured directly using GPS and onboard sensors, some internal states such as velocity estimates may not be available with sufficient accuracy or frequency.
 > An observer is therefore used to estimate these states in real time.
 > To ensure accurate control, the observer must estimate the states much faster than the closed-loop controller dynamics.
-> $$
-> G(s)=\frac{(s+4)}{(s+1)(s+2)(s+5)}
-> $$
+> $$G(s)=\frac{(s+4)}{(s+1)(s+2)(s+5)}$$
 > Design Objective: the corresponding observer will respond 10 times faster than the controlled loop design which consist with a characteristic equation of $s^{2}+2s+5$.
 > Assume the third pole of the desired characteristic equation to be 10 times the real part of the dominant second-order poles.
 
@@ -1177,24 +1069,16 @@ $$
 
 > [!success] 考场答案
 > **Step 1**: plant in **observer canonical form**. With $(s+1)(s+2)(s+5)=s^{3}+8s^{2}+17s+10$:
-> $$
-> A=\begin{bmatrix}-8&1&0\\-17&0&1\\-10&0&0\end{bmatrix},\quad B=\begin{bmatrix}0\\1\\4\end{bmatrix},\quad C=\begin{bmatrix}1&0&0\end{bmatrix},\quad D=0
-> $$
+> $$A=\begin{bmatrix}-8&1&0\\-17&0&1\\-10&0&0\end{bmatrix},\quad B=\begin{bmatrix}0\\1\\4\end{bmatrix},\quad C=\begin{bmatrix}1&0&0\end{bmatrix},\quad D=0$$
 > **Step 2**: the estimation error obeys $\dot{\mathbf{e}}=(A-LC)\mathbf{e}$, with
-> $$
-> A-LC=\begin{bmatrix}-(8+l_1)&1&0\\-(17+l_2)&0&1\\-(10+l_3)&0&0\end{bmatrix}
-> $$
+> $$A-LC=\begin{bmatrix}-(8+l_1)&1&0\\-(17+l_2)&0&1\\-(10+l_3)&0&0\end{bmatrix}$$
 > so the **observer characteristic equation** is $s^{3}+(8+l_1)s^{2}+(17+l_2)s+(10+l_3)=0$.
 > **Step 3**: **desired observer poles**. The controlled loop $s^{2}+2s+5=0$ has poles $-1\pm j2$; **10 times faster** means $-10\pm j20$, i.e. $s^{2}+20s+500=0$.
 > The **third pole** is at $10\times(-10)=-100$.
 > **Step 4**: the **desired characteristic equation** is
-> $$
-> (s+100)(s^{2}+20s+500)=s^{3}+120s^{2}+2500s+50000=0
-> $$
+> $$(s+100)(s^{2}+20s+500)=s^{3}+120s^{2}+2500s+50000=0$$
 > **Step 5**: **equate the coefficients**: $l_1=120-8=112$, $l_2=2500-17=2483$, $l_3=50000-10=49990$, so
-> $$
-> L=\begin{bmatrix}112\\2483\\49990\end{bmatrix}
-> $$
+> $$L=\begin{bmatrix}112\\2483\\49990\end{bmatrix}$$
 
 > 讲义里的详细版：[[C-III 状态反馈与观测器#3.2 三步搭出观测器|三步搭出观测器]]、[[C-III 状态反馈与观测器#3.4 可观测性|可观测性]]、[[C-III 状态反馈与观测器#3.5 例：无人机导航|例：无人机导航]]、[[C-III 状态反馈与观测器#4.2 设计题的一般思路|设计题的一般思路]]。
 

@@ -310,9 +310,7 @@ $K_p$、$K_v$、$K_a$ 分别叫位置、速度、加速度误差常数（positio
 > [!example]- 斜坡、抛物线两行怎样算出来
 > 斜坡的变换是 $R(z)=\dfrac{Tz}{(z-1)^{2}}$，乘 $1-z^{-1}=\dfrac{z-1}{z}$，得 $\dfrac{T}{z-1}$。
 > 代进 3.1 的稳态误差公式：
-> $$
-> e^{*}(\infty)=\lim_{z\to1}\frac{T}{(z-1)\,[1+G(z)]}=\lim_{z\to1}\frac{T}{(z-1)+(z-1)G(z)}
-> $$
+> $$e^{*}(\infty)=\lim_{z\to1}\frac{T}{(z-1)\,[1+G(z)]}=\lim_{z\to1}\frac{T}{(z-1)+(z-1)G(z)}$$
 > $z\to1$ 时，分母的第一项 $z-1$ 变成零，只剩 $\lim(z-1)G(z)$。
 > 按表里 $K_v$ 的定义，$\lim(z-1)G(z)=T\,K_v$，所以误差是 $\dfrac{T}{T\,K_v}=\dfrac{1}{K_v}$。
 >

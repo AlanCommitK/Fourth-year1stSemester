@@ -410,9 +410,7 @@ $sX(s)=\dfrac{10}{ms^{2}+bs+k}$，代入 $s=0$ 得 $\dfrac{10}{k}=\dfrac{10}{50}
 > - 阻尼器：力 = $b$ × 拉开的速度；变换以后，速度是 $s$ 乘拉开量的变换，所以 $F_c=bs$ × 拉开量的变换，拉开量的变换是 $\dfrac{F_c}{bs}$。
 >
 > 墙不动，小车的位移就是弹簧的伸长加上阻尼器的拉开量；右边通分，$\dfrac{F_c}{k}+\dfrac{F_c}{bs}=\dfrac{bsF_c+kF_c}{kbs}$：
-> $$
-> X=\frac{F_c}{k}+\frac{F_c}{bs}=\frac{bs+k}{kbs}\,F_c\quad\Longrightarrow\quad F_c=\frac{kbs}{bs+k}\,X
-> $$
+> $$X=\frac{F_c}{k}+\frac{F_c}{bs}=\frac{bs+k}{kbs}\,F_c\quad\Longrightarrow\quad F_c=\frac{kbs}{bs+k}\,X$$
 > 小车受的弹簧力就是 $F_c$，小车的方程是 $ms^{2}X+F_c=F$。
 > 代入 $F_c$，两边乘 $bs+k$：$ms^{2}(bs+k)X+kbsX=(bs+k)F$。
 > 和正文消去 $z$ 时两边乘 $bs+k$ 得到的式子一模一样，所以 $\dfrac{X}{F}$ 也是 $\dfrac{bs+k}{s\,(mbs^{2}+mks+kb)}$。
@@ -493,14 +491,10 @@ $$
 > $A=m_1s^{2}+bs+k_s$ 和 $B=m_2s^{2}+bs+k_s+k_w$ 里都有 $C=bs+k_s$，所以可以写成 $A=m_1s^{2}+C$，$B=m_2s^{2}+k_w+C$。
 > 两个括号相乘，得四项：$AB=m_1s^{2}(m_2s^{2}+k_w)+m_1s^{2}C+C\,(m_2s^{2}+k_w)+C^{2}$。
 > 减去 $C^{2}$，$C^{2}$ 正好抵消，中间两项提出 $C$：
-> $$
-> AB-C^{2}=m_1s^{2}(m_2s^{2}+k_w)+C\,(m_1s^{2}+m_2s^{2}+k_w)
-> $$
+> $$AB-C^{2}=m_1s^{2}(m_2s^{2}+k_w)+C\,(m_1s^{2}+m_2s^{2}+k_w)$$
 > 把 $C=bs+k_s$ 代回去展开：$m_1m_2s^{4}+m_1k_ws^{2}+b(m_1+m_2)s^{3}+bk_ws+k_s(m_1+m_2)s^{2}+k_sk_w$。
 > 按 $s$ 的次数整理：
-> $$
-> AB-C^{2}=m_1m_2s^{4}+b(m_1+m_2)s^{3}+\bigl[k_s(m_1+m_2)+k_wm_1\bigr]s^{2}+bk_ws+k_sk_w
-> $$
+> $$AB-C^{2}=m_1m_2s^{4}+b(m_1+m_2)s^{3}+\bigl[k_s(m_1+m_2)+k_wm_1\bigr]s^{2}+bk_ws+k_sk_w$$
 > 代入数值：$m_1=375$ kg，$m_2=20$ kg，$k_s=1.3\times10^{5}$ N/m，$k_w=10^{6}$ N/m，$b=9800$ N·s/m。
 > 分子 $k_w(bs+k_s)$ 和分母都除以 $m_1m_2=375\times20=7500$，让 $s^{4}$ 的系数是 1：
 > - $s^{3}$ 的系数：$\dfrac{b(m_1+m_2)}{m_1m_2}=\dfrac{9800\times395}{7500}=516.1$。
@@ -508,9 +502,7 @@ $$
 > - $s$ 的系数：$\dfrac{bk_w}{m_1m_2}=\dfrac{9800\times10^{6}}{7500}=1.307\times10^{6}$；分子的 $s$ 项也是 $\dfrac{k_wb}{m_1m_2}$，同一个数。
 > - 常数项：$\dfrac{k_sk_w}{m_1m_2}=\dfrac{1.3\times10^{5}\times10^{6}}{7500}=1.733\times10^{7}$；分子的常数项也是 $\dfrac{k_wk_s}{m_1m_2}$，同一个数。
 >
-> $$
-> \frac{X_1(s)}{R(s)}=\frac{1.307\times10^{6}\,s+1.733\times10^{7}}{s^{4}+516.1\,s^{3}+5.685\times10^{4}\,s^{2}+1.307\times10^{6}\,s+1.733\times10^{7}}
-> $$
+> $$\frac{X_1(s)}{R(s)}=\frac{1.307\times10^{6}\,s+1.733\times10^{7}}{s^{4}+516.1\,s^{3}+5.685\times10^{4}\,s^{2}+1.307\times10^{6}\,s+1.733\times10^{7}}$$
 
 有了模型，不用造车就能算出过减速带时的情形。
 车速 30 km/h，也就是 8.33 m/s；减速带高 5 cm、宽 30 cm，$\dfrac{0.3}{8.33}=0.036$ s 就压过去了。

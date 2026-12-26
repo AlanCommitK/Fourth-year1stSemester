@@ -407,18 +407,12 @@ $$
 > [!example]- 这个公式是怎样来的
 > 极点走到 $\sigma$ 时，由幅值条件，$K=\dfrac{1}{\lvert GH\rvert}$。
 > $GH$ 的分子是每个 $(\sigma-z)$ 相乘，分母是每个 $(\sigma-p)$ 相乘，倒过来就是：
-> $$
-> K(\sigma)=\frac{\lvert\sigma-p_1\rvert\,\lvert\sigma-p_2\rvert\cdots}{\lvert\sigma-z_1\rvert\,\lvert\sigma-z_2\rvert\cdots}
-> $$
+> $$K(\sigma)=\frac{\lvert\sigma-p_1\rvert\,\lvert\sigma-p_2\rvert\cdots}{\lvert\sigma-z_1\rvert\,\lvert\sigma-z_2\rvert\cdots}$$
 > 这样的式子直接求导很麻烦，所以先取对数，相乘变成相加，相除变成相减：
-> $$
-> \ln K=\bigl(\ln\lvert\sigma-p_1\rvert+\ln\lvert\sigma-p_2\rvert+\cdots\bigr)-\bigl(\ln\lvert\sigma-z_1\rvert+\ln\lvert\sigma-z_2\rvert+\cdots\bigr)
-> $$
+> $$\ln K=\bigl(\ln\lvert\sigma-p_1\rvert+\ln\lvert\sigma-p_2\rvert+\cdots\bigr)-\bigl(\ln\lvert\sigma-z_1\rvert+\ln\lvert\sigma-z_2\rvert+\cdots\bigr)$$
 > $K$ 最大或最小的地方，$\ln K$ 也最大或最小，所以 $\ln K$ 的导数也等于零。
 > $\ln\lvert\sigma-p\rvert$ 的导数是 $\dfrac{1}{\sigma-p}$，所以逐项求导以后：
-> $$
-> \left(\frac{1}{\sigma-p_1}+\frac{1}{\sigma-p_2}+\cdots\right)-\left(\frac{1}{\sigma-z_1}+\frac{1}{\sigma-z_2}+\cdots\right)=0
-> $$
+> $$\left(\frac{1}{\sigma-p_1}+\frac{1}{\sigma-p_2}+\cdots\right)-\left(\frac{1}{\sigma-z_1}+\frac{1}{\sigma-z_2}+\cdots\right)=0$$
 > 把含 $z$ 的几项移到左边，就是这个公式。
 
 **例：$KGH=\dfrac{K(s-3)(s-5)}{(s+1)(s+2)}$，求分离点和会合点。**
@@ -723,9 +717,7 @@ $$
 
 > [!example]- 阶跃响应怎样算出来
 > 输出的变换是 $Y(s)=\dfrac{18(s+2)}{(s+7)^{2}}\cdot\dfrac{1}{s}$，拆成三项：
-> $$
-> Y(s)=\frac{a}{s}+\frac{b}{s+7}+\frac{c}{(s+7)^{2}}
-> $$
+> $$Y(s)=\frac{a}{s}+\frac{b}{s+7}+\frac{c}{(s+7)^{2}}$$
 > - $a$：两边乘 $s$，再令 $s=0$，$a=\dfrac{18\times2}{7^{2}}=\dfrac{36}{49}=0.73$。
 > - $c$：两边乘 $(s+7)^{2}$，再令 $s=-7$，$c=\dfrac{18\times(-5)}{-7}=\dfrac{90}{7}=12.9$。
 > - $b$：左边分子里没有 $s^{2}$ 项，右边通分以后 $s^{2}$ 项的系数是 $a+b$，所以 $a+b=0$，$b=-0.73$。

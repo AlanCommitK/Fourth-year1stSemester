@@ -283,9 +283,7 @@ $$
 ### 2025 卷 Q4(a)：对象 5/(s+2)，T = 0.1 s（12 分）
 
 > A continuous-time system is described by the transfer function:
-> $$
-> G_P(s)=\frac{5}{s+2}
-> $$
+> $$G_P(s)=\frac{5}{s+2}$$
 > Using a Zero-Order Hold (ZOH) with a sampling period $T=0.1$ s, derive the discrete-time transfer function $G(z)$.
 > Note that the transfer function of a ZOH is $(1-e^{-Ts})/s$. [12]
 
@@ -332,48 +330,27 @@ $$
 
 > [!success] 考场答案
 > **Step 1: cascade.** There is no sampler between the ZOH and the plant, so their transfer functions are multiplied in the $s$-domain:
-> $$
-> \frac{1-e^{-Ts}}{s}\cdot\frac{5}{s+2}=(1-e^{-Ts})\cdot\frac{5}{s(s+2)}
-> $$
+> $$\frac{1-e^{-Ts}}{s}\cdot\frac{5}{s+2}=(1-e^{-Ts})\cdot\frac{5}{s(s+2)}$$
 >
 > **Step 2: take out the factor $1-e^{-Ts}$.** The delay $e^{-Ts}$ is one sampling period, i.e. $z^{-1}$ (since $z=e^{sT}$):
-> $$
-> G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}
-> $$
+> $$G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}$$
 >
 > **Step 3: partial fractions** (cover-up method).
-> $$
-> \begin{aligned}
-> \frac{5}{s(s+2)}&=\frac{A}{s}+\frac{B}{s+2},\qquad A=\left.\frac{5}{s+2}\right|_{s=0}=2.5,\qquad B=\left.\frac{5}{s}\right|_{s=-2}=-2.5\\[6pt]
-> \frac{5}{s(s+2)}&=\frac{2.5}{s}-\frac{2.5}{s+2}
-> \end{aligned}
-> $$
+> $$\begin{aligned} \frac{5}{s(s+2)}&=\frac{A}{s}+\frac{B}{s+2},\qquad A=\left.\frac{5}{s+2}\right|_{s=0}=2.5,\qquad B=\left.\frac{5}{s}\right|_{s=-2}=-2.5\\[6pt] \frac{5}{s(s+2)}&=\frac{2.5}{s}-\frac{2.5}{s+2} \end{aligned}$$
 >
 > **Step 4: $z$-transform from Table 1.** $\frac{1}{s}\to\frac{z}{z-1}$ and $\frac{1}{s+a}\to\frac{z}{z-e^{-aT}}$ with $a=2$:
-> $$
-> \mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}=2.5\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)
-> $$
+> $$\mathcal{Z}\left\{\frac{5}{s(s+2)}\right\}=2.5\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)$$
 >
 > **Step 5: multiply by $\frac{z-1}{z}$ and simplify.**
-> $$
-> \begin{aligned}
-> G(z)&=2.5\cdot\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)\\[6pt]
-> &=2.5\left(1-\frac{z-1}{z-e^{-2T}}\right)=2.5\cdot\frac{(z-e^{-2T})-(z-1)}{z-e^{-2T}}\\[6pt]
-> &=\frac{2.5\,(1-e^{-2T})}{z-e^{-2T}}
-> \end{aligned}
-> $$
+> $$\begin{aligned} G(z)&=2.5\cdot\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)\\[6pt] &=2.5\left(1-\frac{z-1}{z-e^{-2T}}\right)=2.5\cdot\frac{(z-e^{-2T})-(z-1)}{z-e^{-2T}}\\[6pt] &=\frac{2.5\,(1-e^{-2T})}{z-e^{-2T}} \end{aligned}$$
 >
 > **Step 6: substitute $T=0.1$ s.** $e^{-0.2}=0.818731$, so $1-e^{-0.2}=0.181269$ and $2.5\times0.181269=0.453173\approx0.4532$:
-> $$
-> \boxed{G(z)=\frac{0.4532}{z-0.8187}}
-> $$
+> $$\boxed{G(z)=\frac{0.4532}{z-0.8187}}$$
 
 ### 2022 卷 Q4(a)(i)：对象 1/(s+1)（6 分）
 
 > Consider the digital system shown in Figure Q4a.
-> $$
-> Z.O.H.=\frac{(1-e^{-Ts})}{s}
-> $$
+> $$Z.O.H.=\frac{(1-e^{-Ts})}{s}$$
 > (i) For the cascade system of Z.O.H and $(s+1)^{-1}$, find the sampled-data transfer function, $G(z)$.
 > Make sure that you show intermediate steps. [6]
 
@@ -396,46 +373,27 @@ $$
 
 > [!success] 考场答案
 > **Step 1: cascade of the hold and the plant.**
-> $$
-> \frac{1-e^{-Ts}}{s}\cdot\frac{1}{s+1}=(1-e^{-Ts})\cdot\frac{1}{s(s+1)}
-> $$
+> $$\frac{1-e^{-Ts}}{s}\cdot\frac{1}{s+1}=(1-e^{-Ts})\cdot\frac{1}{s(s+1)}$$
 >
 > **Step 2: $e^{-Ts}\to z^{-1}$.**
-> $$
-> G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{1}{s(s+1)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{1}{s(s+1)}\right\}
-> $$
+> $$G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{1}{s(s+1)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{1}{s(s+1)}\right\}$$
 >
 > **Step 3: partial fractions.**
-> $$
-> \frac{1}{s(s+1)}=\frac{A}{s}+\frac{B}{s+1},\qquad A=\left.\frac{1}{s+1}\right|_{s=0}=1,\qquad B=\left.\frac{1}{s}\right|_{s=-1}=-1
-> $$
+> $$\frac{1}{s(s+1)}=\frac{A}{s}+\frac{B}{s+1},\qquad A=\left.\frac{1}{s+1}\right|_{s=0}=1,\qquad B=\left.\frac{1}{s}\right|_{s=-1}=-1$$
 >
 > **Step 4: $z$-transform from Table 1** with $a=1$.
-> $$
-> \mathcal{Z}\left\{\frac{1}{s}-\frac{1}{s+1}\right\}=\frac{z}{z-1}-\frac{z}{z-e^{-T}}
-> $$
+> $$\mathcal{Z}\left\{\frac{1}{s}-\frac{1}{s+1}\right\}=\frac{z}{z-1}-\frac{z}{z-e^{-T}}$$
 >
 > **Step 5: multiply and simplify.**
-> $$
-> \begin{aligned}
-> G(z)&=\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-T}}\right)\\[6pt]
-> &=1-\frac{z-1}{z-e^{-T}}=\frac{(z-e^{-T})-(z-1)}{z-e^{-T}}
-> \end{aligned}
-> $$
-> $$
-> \boxed{G(z)=\frac{1-e^{-T}}{z-e^{-T}}}
-> $$
+> $$\begin{aligned} G(z)&=\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-T}}\right)\\[6pt] &=1-\frac{z-1}{z-e^{-T}}=\frac{(z-e^{-T})-(z-1)}{z-e^{-T}} \end{aligned}$$
+> $$\boxed{G(z)=\frac{1-e^{-T}}{z-e^{-T}}}$$
 
 ### 2023 卷 Q4(b)：对象 2/(s+a)，T 不给数值（8 分）
 
 > Derive the sampled-data transfer function of the following continuous-time plant G(s).
 > Use a zero-order hold (Z.O.H.) and assume sample time T to be known. [8]
-> $$
-> G(s)=\frac{2}{s+a}
-> $$
-> $$
-> Z.O.H.=\frac{(1-e^{-Ts})}{s}
-> $$
+> $$G(s)=\frac{2}{s+a}$$
+> $$Z.O.H.=\frac{(1-e^{-Ts})}{s}$$
 
 题目要保持器加对象 $\dfrac{2}{s+a}$ 的**数字传递函数** $G(z)$，$a$、$T$ 都没有数值，全程带着字母做：
 1. **相乘：** $\dfrac{1-e^{-Ts}}{s}\cdot\dfrac{2}{s+a}=(1-e^{-Ts})\cdot\dfrac{2}{s(s+a)}$。
@@ -452,35 +410,20 @@ $$
 
 > [!success] 考场答案
 > **Step 1: cascade of the hold and the plant.**
-> $$
-> \frac{1-e^{-Ts}}{s}\cdot\frac{2}{s+a}=(1-e^{-Ts})\cdot\frac{2}{s(s+a)}
-> $$
+> $$\frac{1-e^{-Ts}}{s}\cdot\frac{2}{s+a}=(1-e^{-Ts})\cdot\frac{2}{s(s+a)}$$
 >
 > **Step 2: $e^{-Ts}$ is a delay of one period, i.e. $z^{-1}$.**
-> $$
-> G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}
-> $$
+> $$G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}$$
 >
 > **Step 3: partial fractions** ($a\neq0$).
-> $$
-> \frac{2}{s(s+a)}=\frac{A}{s}+\frac{B}{s+a},\qquad A=\left.\frac{2}{s+a}\right|_{s=0}=\frac{2}{a},\qquad B=\left.\frac{2}{s}\right|_{s=-a}=-\frac{2}{a}
-> $$
+> $$\frac{2}{s(s+a)}=\frac{A}{s}+\frac{B}{s+a},\qquad A=\left.\frac{2}{s+a}\right|_{s=0}=\frac{2}{a},\qquad B=\left.\frac{2}{s}\right|_{s=-a}=-\frac{2}{a}$$
 >
 > **Step 4: $z$-transform from Table 1.**
-> $$
-> \mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}=\frac{2}{a}\left(\frac{z}{z-1}-\frac{z}{z-e^{-aT}}\right)
-> $$
+> $$\mathcal{Z}\left\{\frac{2}{s(s+a)}\right\}=\frac{2}{a}\left(\frac{z}{z-1}-\frac{z}{z-e^{-aT}}\right)$$
 >
 > **Step 5: multiply and simplify.**
-> $$
-> \begin{aligned}
-> G(z)&=\frac{2}{a}\cdot\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-aT}}\right)\\[6pt]
-> &=\frac{2}{a}\left(1-\frac{z-1}{z-e^{-aT}}\right)=\frac{2}{a}\cdot\frac{(z-e^{-aT})-(z-1)}{z-e^{-aT}}
-> \end{aligned}
-> $$
-> $$
-> \boxed{G(z)=\frac{2}{a}\cdot\frac{1-e^{-aT}}{z-e^{-aT}}}
-> $$
+> $$\begin{aligned} G(z)&=\frac{2}{a}\cdot\frac{z-1}{z}\left(\frac{z}{z-1}-\frac{z}{z-e^{-aT}}\right)\\[6pt] &=\frac{2}{a}\left(1-\frac{z-1}{z-e^{-aT}}\right)=\frac{2}{a}\cdot\frac{(z-e^{-aT})-(z-1)}{z-e^{-aT}} \end{aligned}$$
+> $$\boxed{G(z)=\frac{2}{a}\cdot\frac{1-e^{-aT}}{z-e^{-aT}}}$$
 
 ### Tutorial D Q1(b)(i)(ii)：对象 4/(s+2)，再代 T = 0.4 s
 
@@ -517,22 +460,14 @@ Tutorial D 的 Figure Q1：
 
 > [!success] 考场答案
 > (i) $G(s)$ already contains the hold: $G(s)=\frac{1-e^{-Ts}}{s}\cdot G_1(s)$ with $G_1(s)=\frac{4}{s+2}$. Hence
-> $$
-> G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}
-> $$
+> $$G(z)=(1-z^{-1})\,\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}=\frac{z-1}{z}\,\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}$$
 > Partial fractions ($A=\frac{4}{0+2}=2$, $B=\frac{4}{-2}=-2$) and Table 1:
-> $$
-> \frac{4}{s(s+2)}=\frac{2}{s}-\frac{2}{s+2}\quad\Rightarrow\quad\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}=2\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)
-> $$
+> $$\frac{4}{s(s+2)}=\frac{2}{s}-\frac{2}{s+2}\quad\Rightarrow\quad\mathcal{Z}\left\{\frac{4}{s(s+2)}\right\}=2\left(\frac{z}{z-1}-\frac{z}{z-e^{-2T}}\right)$$
 > Multiply by $\frac{z-1}{z}$ and simplify:
-> $$
-> G(z)=2\left(1-\frac{z-1}{z-e^{-2T}}\right)=2\cdot\frac{(z-e^{-2T})-(z-1)}{z-e^{-2T}}=\frac{2\,(1-e^{-2T})}{z-e^{-2T}}
-> $$
+> $$G(z)=2\left(1-\frac{z-1}{z-e^{-2T}}\right)=2\cdot\frac{(z-e^{-2T})-(z-1)}{z-e^{-2T}}=\frac{2\,(1-e^{-2T})}{z-e^{-2T}}$$
 >
 > (ii) For $T=0.4$ s, $e^{-2T}=e^{-0.8}=0.4493$ and $2\,(1-0.4493)=1.101$:
-> $$
-> \boxed{G(z)=\frac{1.101}{z-0.4493}}
-> $$
+> $$\boxed{G(z)=\frac{1.101}{z-0.4493}}$$
 
 > 讲义里的详细版：[[D-II 数字传递函数与稳定性#2.1 公式与五个步骤|公式与五个步骤]]、[[D-II 数字传递函数与稳定性#2.2 例：一阶对象|例：一阶对象]]。
 
@@ -615,40 +550,16 @@ $$
 
 > [!success] 考场答案
 > **Step 1: numbers.** From part (i), $G(z)=\frac{1-e^{-T}}{z-e^{-T}}$. For $T=0.5$ s, $e^{-0.5}=0.607$, so
-> $$
-> G(z)=\frac{0.393}{z-0.607}
-> $$
+> $$G(z)=\frac{0.393}{z-0.607}$$
 >
 > **Step 2: long division.**
-> $$
-> \begin{array}{r|lllll}
->  & \phantom{+}0.393z^{-1} & +0.239z^{-2} & +0.145z^{-3} & +0.088z^{-4} & +\cdots \\
-> \hline
-> \rule{0pt}{2.7ex}z-0.607 & \phantom{+}0.393 & & & & \\
->  & \phantom{+}0.393 & -0.239z^{-1} & & & \\
-> \hline
-> \rule{0pt}{2.7ex} & & \phantom{+}0.239z^{-1} & & & \\
->  & & \phantom{+}0.239z^{-1} & -0.145z^{-2} & & \\
-> \hline
-> \rule{0pt}{2.7ex} & & & \phantom{+}0.145z^{-2} & & \\
->  & & & \phantom{+}0.145z^{-2} & -0.088z^{-3} & \\
-> \hline
-> \rule{0pt}{2.7ex} & & & & \phantom{+}0.088z^{-3} & \cdots
-> \end{array}
-> $$
+> $$\begin{array}{r|lllll} & \phantom{+}0.393z^{-1} & +0.239z^{-2} & +0.145z^{-3} & +0.088z^{-4} & +\cdots \\ \hline \rule{0pt}{2.7ex}z-0.607 & \phantom{+}0.393 & & & & \\ & \phantom{+}0.393 & -0.239z^{-1} & & & \\ \hline \rule{0pt}{2.7ex} & & \phantom{+}0.239z^{-1} & & & \\ & & \phantom{+}0.239z^{-1} & -0.145z^{-2} & & \\ \hline \rule{0pt}{2.7ex} & & & \phantom{+}0.145z^{-2} & & \\ & & & \phantom{+}0.145z^{-2} & -0.088z^{-3} & \\ \hline \rule{0pt}{2.7ex} & & & & \phantom{+}0.088z^{-3} & \cdots \end{array}$$
 >
 > **Step 3: power series.** Each new coefficient is the previous one times 0.607:
-> $$
-> G(z)=0.393z^{-1}+0.239z^{-2}+0.145z^{-3}+0.088z^{-4}+0.053z^{-5}+\cdots
-> $$
+> $$G(z)=0.393z^{-1}+0.239z^{-2}+0.145z^{-3}+0.088z^{-4}+0.053z^{-5}+\cdots$$
 >
 > **Step 4: sampled-time function.** The coefficient of $z^{-k}$ is the value at $t=kT$, with $T=0.5$ s, so each $z^{-k}$ is replaced by $\delta(t-0.5k)$:
-> $$
-> \begin{aligned}
-> g^{*}(t)={}&0.393\,\delta(t-0.5)+0.239\,\delta(t-1)+0.145\,\delta(t-1.5)\\
-> &+0.088\,\delta(t-2)+0.053\,\delta(t-2.5)+\cdots
-> \end{aligned}
-> $$
+> $$\begin{aligned} g^{*}(t)={}&0.393\,\delta(t-0.5)+0.239\,\delta(t-1)+0.145\,\delta(t-1.5)\\ &+0.088\,\delta(t-2)+0.053\,\delta(t-2.5)+\cdots \end{aligned}$$
 > In general, $g(0)=0$ and $g(kT)=0.393\times0.607^{\,k-1}$ for $k\ge1$.
 
 ### Tutorial D Q1(b)(iii)：T = 0.4 s 的长除
@@ -677,33 +588,11 @@ $$
 
 > [!success] 考场答案
 > From part (ii), $G(z)=\frac{1.101}{z-0.4493}$. Long division:
-> $$
-> \begin{array}{r|lllll}
->  & \phantom{+}1.101z^{-1} & +0.495z^{-2} & +0.222z^{-3} & +0.100z^{-4} & +\cdots \\
-> \hline
-> \rule{0pt}{2.7ex}z-0.4493 & \phantom{+}1.101 & & & & \\
->  & \phantom{+}1.101 & -0.495z^{-1} & & & \\
-> \hline
-> \rule{0pt}{2.7ex} & & \phantom{+}0.495z^{-1} & & & \\
->  & & \phantom{+}0.495z^{-1} & -0.222z^{-2} & & \\
-> \hline
-> \rule{0pt}{2.7ex} & & & \phantom{+}0.222z^{-2} & & \\
->  & & & \phantom{+}0.222z^{-2} & -0.100z^{-3} & \\
-> \hline
-> \rule{0pt}{2.7ex} & & & & \phantom{+}0.100z^{-3} & \cdots
-> \end{array}
-> $$
+> $$\begin{array}{r|lllll} & \phantom{+}1.101z^{-1} & +0.495z^{-2} & +0.222z^{-3} & +0.100z^{-4} & +\cdots \\ \hline \rule{0pt}{2.7ex}z-0.4493 & \phantom{+}1.101 & & & & \\ & \phantom{+}1.101 & -0.495z^{-1} & & & \\ \hline \rule{0pt}{2.7ex} & & \phantom{+}0.495z^{-1} & & & \\ & & \phantom{+}0.495z^{-1} & -0.222z^{-2} & & \\ \hline \rule{0pt}{2.7ex} & & & \phantom{+}0.222z^{-2} & & \\ & & & \phantom{+}0.222z^{-2} & -0.100z^{-3} & \\ \hline \rule{0pt}{2.7ex} & & & & \phantom{+}0.100z^{-3} & \cdots \end{array}$$
 > Each new coefficient is the previous one times 0.4493:
-> $$
-> G(z)=1.101z^{-1}+0.495z^{-2}+0.222z^{-3}+0.100z^{-4}+0.045z^{-5}+\cdots
-> $$
+> $$G(z)=1.101z^{-1}+0.495z^{-2}+0.222z^{-3}+0.100z^{-4}+0.045z^{-5}+\cdots$$
 > With $T=0.4$ s, the coefficient of $z^{-k}$ is the value at $t=0.4k$, so each $z^{-k}$ is replaced by $\delta(t-0.4k)$:
-> $$
-> \begin{aligned}
-> g^{*}(t)={}&1.101\,\delta(t-0.4)+0.495\,\delta(t-0.8)+0.222\,\delta(t-1.2)\\
-> &+0.100\,\delta(t-1.6)+0.045\,\delta(t-2)+\cdots
-> \end{aligned}
-> $$
+> $$\begin{aligned} g^{*}(t)={}&1.101\,\delta(t-0.4)+0.495\,\delta(t-0.8)+0.222\,\delta(t-1.2)\\ &+0.100\,\delta(t-1.6)+0.045\,\delta(t-2)+\cdots \end{aligned}$$
 > In general, $g(0)=0$ and $g(kT)=1.101\times0.4493^{\,k-1}$ for $k\ge1$.
 
 > 讲义里的详细版：[[D-I 采样与 z 变换#4.1 幂级数法：长除|幂级数法：长除]]。
@@ -716,20 +605,15 @@ $$
 
 #### 单位负反馈的闭环传递函数
 
-输出原样送回来和设定值相减，叫**单位负反馈**（unity negative feedback）；相减得到的误差乘比例增益 $K_P$（proportional gain），再送进 $G(z)$：
+闭环传递函数在 [[题目 A 反馈与稳定性#方框图化简的三条规则|题目 A 的 A7]] 讲过：单位负反馈时，闭环传递函数是 $\dfrac{L}{1+L}$，$L$ 是去的路上各方框的乘积。
+数字控制里照样用，只是信号换成 z 变换；去的路上是比例增益 $K_P$ 乘 $G(z)$，所以 $L=K_PG(z)$：
 ![[答案 D 2025 卷 Q4c 闭环方框图.png]]
 图里 $R$、$E$、$C$ 是设定值、误差、输出那三串数的 z 变换。
-
-**闭环传递函数**（closed-loop transfer function）（**要记住**）：
 $$
 G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{K_PG(z)}{1+K_PG(z)}
 $$
-没有比例增益时 $K_P=1$；没接反馈的 $G(z)$ 叫**开环传递函数**（open-loop transfer function）。
-开环 $G(z)=\dfrac{N}{D}$ 时直接写（**要记住**）：
-- 闭环的分子 = $K_P$ 乘开环的分子：$K_PN$。
-- 闭环的分母 = 开环的分母加上闭环的分子：$D+K_PN$。
-
-**怎么记**：「分子乘 $K_P$，分母加分子」。
+没有比例增益时 $K_P=1$。
+开环 $G(z)=\dfrac{N}{D}$ 时，分子分母同乘 $D$，得 $G_{cl}=\dfrac{K_PN}{D+K_PN}$：闭环分子是 $K_P$ 乘开环分子，闭环分母是开环分母加闭环分子。
 
 闭环的极点是让 $D+K_PN=0$ 的 $z$，也就是**特征方程**（characteristic equation）$1+K_PG(z)=0$ 的根。
 
@@ -748,16 +632,10 @@ $$
 
 > [!success] 考场答案
 > From part (a), $G(z)=\frac{0.4532}{z-0.8187}$. With the proportional gain and **unity negative feedback**, $E=R-C$ and $C=K_PG\,E$ ($R$, $E$, $C$ are the $z$-transforms of the setpoint, the error and the output). Substituting, $C=K_PG\,(R-C)$, so $C\,(1+K_PG)=K_PG\,R$ and
-> $$
-> G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{K_PG(z)}{1+K_PG(z)}
-> $$
+> $$G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{K_PG(z)}{1+K_PG(z)}$$
 > With $K_PG(z)=\frac{2\times0.45317}{z-0.8187}=\frac{0.9063}{z-0.8187}$, multiply the numerator and the denominator by $(z-0.8187)$:
-> $$
-> G_{cl}(z)=\frac{0.9063}{(z-0.8187)+0.9063}
-> $$
-> $$
-> \boxed{G_{cl}(z)=\frac{0.9063}{z+0.0876}}
-> $$
+> $$G_{cl}(z)=\frac{0.9063}{(z-0.8187)+0.9063}$$
+> $$\boxed{G_{cl}(z)=\frac{0.9063}{z+0.0876}}$$
 
 ### 2023 卷 Q4(c)：接上单位反馈，T = 1 s（4 分）
 
@@ -780,19 +658,13 @@ $$
 
 > [!success] 考场答案
 > From part (b) with $T=1$ s:
-> $$
-> G(z)=\frac{2}{a}\cdot\frac{1-e^{-a}}{z-e^{-a}}=\frac{2(1-e^{-a})}{a(z-e^{-a})}
-> $$
+> $$G(z)=\frac{2}{a}\cdot\frac{1-e^{-a}}{z-e^{-a}}=\frac{2(1-e^{-a})}{a(z-e^{-a})}$$
 > **Block diagram** with **unity negative feedback**:
 > ![[答案 D 2023 卷 Q4c 闭环方框图.png]]
 > From the diagram, $C(z)=G(z)\,[R(z)-C(z)]$, so $C(z)\,[1+G(z)]=G(z)\,R(z)$ and
-> $$
-> G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{G(z)}{1+G(z)}
-> $$
+> $$G_{cl}(z)=\frac{C(z)}{R(z)}=\frac{G(z)}{1+G(z)}$$
 > Multiply the numerator and the denominator by $a(z-e^{-a})$:
-> $$
-> \boxed{G_{cl}(z)=\frac{2(1-e^{-a})}{a(z-e^{-a})+2(1-e^{-a})}=\frac{2(1-e^{-a})}{az+2-(a+2)e^{-a}}}
-> $$
+> $$\boxed{G_{cl}(z)=\frac{2(1-e^{-a})}{a(z-e^{-a})+2(1-e^{-a})}=\frac{2(1-e^{-a})}{az+2-(a+2)e^{-a}}}$$
 
 > 讲义里的详细版：[[D-II 数字传递函数与稳定性#3.1 单位反馈的闭环传递函数|单位反馈的闭环传递函数]]。
 
@@ -915,14 +787,10 @@ $$
 ### 2024 卷 Q4(b)：用给定的变换把 G(z) 换成 G(s)（7 分）
 
 > You are given a discrete-time transfer function in the z-domain:
-> $$
-> G(z)=\frac{z-0.5}{z^2-1.2z+0.7}
-> $$
+> $$G(z)=\frac{z-0.5}{z^2-1.2z+0.7}$$
 > Use the inverse bilinear transformation to convert this digital transfer function to its equivalent continuous-time transfer function in the s-plane.
 > The bilinear transformation is given by:
-> $$
-> z=\frac{(1+s/2)}{(1-s/2)}
-> $$
+> $$z=\frac{(1+s/2)}{(1-s/2)}$$
 > [7]
 
 题目要用给定的双线性变换，把 $G(z)$ **换成 s 的传递函数** $G(s)$：inverse 是说从 $z$ 换回 $s$；给的式子已经是"$z$ 等于多少"，直接代进 $G(z)$ 就行，不用先解出 $s$。
@@ -961,36 +829,21 @@ $$
 
 > [!success] 考场答案
 > **Step 1: simplify the substitution** (multiply top and bottom by 2).
-> $$
-> z=\frac{1+s/2}{1-s/2}=\frac{2+s}{2-s}
-> $$
+> $$z=\frac{1+s/2}{1-s/2}=\frac{2+s}{2-s}$$
 >
 > **Step 2: numerator.**
-> $$
-> z-0.5=\frac{(2+s)-0.5(2-s)}{2-s}=\frac{1+1.5s}{2-s}
-> $$
+> $$z-0.5=\frac{(2+s)-0.5(2-s)}{2-s}=\frac{1+1.5s}{2-s}$$
 >
 > **Step 3: denominator**, over the common denominator $(2-s)^{2}$.
-> $$
-> z^{2}-1.2z+0.7=\frac{(2+s)^{2}-1.2(2+s)(2-s)+0.7(2-s)^{2}}{(2-s)^{2}}
-> $$
+> $$z^{2}-1.2z+0.7=\frac{(2+s)^{2}-1.2(2+s)(2-s)+0.7(2-s)^{2}}{(2-s)^{2}}$$
 > The three terms are $(2+s)^{2}=s^{2}+4s+4$, $\;-1.2(4-s^{2})=1.2s^{2}-4.8$ and $0.7(2-s)^{2}=0.7s^{2}-2.8s+2.8$, so
-> $$
-> \begin{aligned}
-> z^{2}-1.2z+0.7&=\frac{(1+1.2+0.7)s^{2}+(4-2.8)s+(4-4.8+2.8)}{(2-s)^{2}}\\[4pt]
-> &=\frac{2.9s^{2}+1.2s+2}{(2-s)^{2}}
-> \end{aligned}
-> $$
+> $$\begin{aligned} z^{2}-1.2z+0.7&=\frac{(1+1.2+0.7)s^{2}+(4-2.8)s+(4-4.8+2.8)}{(2-s)^{2}}\\[4pt] &=\frac{2.9s^{2}+1.2s+2}{(2-s)^{2}} \end{aligned}$$
 >
 > **Step 4: divide; one factor $(2-s)$ cancels.**
-> $$
-> G(s)=\frac{1+1.5s}{2-s}\cdot\frac{(2-s)^{2}}{2.9s^{2}+1.2s+2}=\frac{(1+1.5s)(2-s)}{2.9s^{2}+1.2s+2}
-> $$
+> $$G(s)=\frac{1+1.5s}{2-s}\cdot\frac{(2-s)^{2}}{2.9s^{2}+1.2s+2}=\frac{(1+1.5s)(2-s)}{2.9s^{2}+1.2s+2}$$
 >
 > **Step 5: expand the numerator**, $(1+1.5s)(2-s)=2-s+3s-1.5s^{2}$.
-> $$
-> \boxed{G(s)=\frac{-1.5s^{2}+2s+2}{2.9s^{2}+1.2s+2}}
-> $$
+> $$\boxed{G(s)=\frac{-1.5s^{2}+2s+2}{2.9s^{2}+1.2s+2}}$$
 
 ### 2024 卷 Q4(d)：判断 (b) 给的系统是否稳定（3 分）
 
@@ -1092,28 +945,15 @@ $e(\infty)=\dfrac{1}{1+K_p}$，$K_p=G(1)$（**要记住**）：$K_p=G(1)=\dfrac{
 
 > [!success] 考场答案
 > (iv) From part (i), $G(z)=\frac{2(1-e^{-2T})}{z-e^{-2T}}$. The **characteristic equation** of the closed loop is $1+G(z)=0$; multiplying by $(z-e^{-2T})$:
-> $$
-> z-e^{-2T}+2(1-e^{-2T})=0\quad\Rightarrow\quad z=3e^{-2T}-2
-> $$
+> $$z-e^{-2T}+2(1-e^{-2T})=0\quad\Rightarrow\quad z=3e^{-2T}-2$$
 > For **stability the pole must lie inside the unit circle**:
-> $$
-> -1<3e^{-2T}-2<1\quad\Rightarrow\quad\frac{1}{3}<e^{-2T}<1
-> $$
+> $$-1<3e^{-2T}-2<1\quad\Rightarrow\quad\frac{1}{3}<e^{-2T}<1$$
 > The inequality $e^{-2T}<1$ gives $T>0$; the inequality $e^{-2T}>\frac{1}{3}$ gives $2T<\ln3$. Therefore
-> $$
-> \boxed{0<T<\frac{\ln3}{2}=0.549\ \text{s}}
-> $$
+> $$\boxed{0<T<\frac{\ln3}{2}=0.549\ \text{s}}$$
 >
 > (v) The loop must be stable, i.e. $0<T<0.549$ s. For a unit step, $R(z)=\frac{z}{z-1}$, and $E(z)=\frac{R(z)}{1+G(z)}$. By the **final value theorem**:
-> $$
-> \begin{aligned}
-> e(\infty)&=\lim_{z\to1}(1-z^{-1})E(z)=\lim_{z\to1}\frac{z-1}{z}\cdot\frac{1}{1+G(z)}\cdot\frac{z}{z-1}=\frac{1}{1+K_p}\\[6pt]
-> K_p&=\lim_{z\to1}G(z)=\frac{2(1-e^{-2T})}{1-e^{-2T}}=2
-> \end{aligned}
-> $$
-> $$
-> \boxed{e(\infty)=\frac{1}{1+2}=\frac{1}{3}\approx0.333}
-> $$
+> $$\begin{aligned} e(\infty)&=\lim_{z\to1}(1-z^{-1})E(z)=\lim_{z\to1}\frac{z-1}{z}\cdot\frac{1}{1+G(z)}\cdot\frac{z}{z-1}=\frac{1}{1+K_p}\\[6pt] K_p&=\lim_{z\to1}G(z)=\frac{2(1-e^{-2T})}{1-e^{-2T}}=2 \end{aligned}$$
+> $$\boxed{e(\infty)=\frac{1}{1+2}=\frac{1}{3}\approx0.333}$$
 > The error does not depend on $T$ (as long as the loop is stable); the output settles at $\frac{2}{3}$.
 
 > 讲义里的详细版：[[D-III 采样周期、增益与稳态误差#1.2 例：求稳定的采样周期范围|例：求稳定的采样周期范围]]、[[D-III 采样周期、增益与稳态误差#3.2 三种输入与三个误差常数|三种输入与三个误差常数]]。

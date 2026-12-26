@@ -318,18 +318,14 @@ $$
 > [!example]- 推导：求导为什么变成乘 s
 > 把 $\dot{y}$ 代进变换的定义，做一次分部积分。
 > 分部积分是 $\int\dot{y}\,v\,\mathrm{d}t=[\,y\,v\,]-\int y\,\dot{v}\,\mathrm{d}t$，这里 $v=e^{-st}$，$\dot{v}=-s\,e^{-st}$，两个负号抵消：
-> $$
-> \int_{0^{-}}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0^{-}}^{\infty}+s\int_{0^{-}}^{\infty}y\,e^{-st}\,\mathrm{d}t
-> $$
+> $$\int_{0^{-}}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0^{-}}^{\infty}+s\int_{0^{-}}^{\infty}y\,e^{-st}\,\mathrm{d}t$$
 > 右边第一项：$s$ 的实部取得足够大，$t\to\infty$ 时 $y\,e^{-st}\to0$；$t=0^{-}$ 时 $e^{-st}=1$。
 > 所以等于 $0-y(0^{-})$。
 > 右边第二项的积分就是 $Y(s)$，所以等于 $s\,Y(s)$。
 > 合起来，$\dot{y}$ 的变换是 $s\,Y(s)-y(0^{-})$。
 >
 > $\ddot{y}$ 是 $\dot{y}$ 的导数，把这条规则再用一次：
-> $$
-> s\,\bigl[s\,Y(s)-y(0^{-})\bigr]-\dot{y}(0^{-})=s^{2}Y(s)-s\,y(0^{-})-\dot{y}(0^{-})
-> $$
+> $$s\,\bigl[s\,Y(s)-y(0^{-})\bigr]-\dot{y}(0^{-})=s^{2}Y(s)-s\,y(0^{-})-\dot{y}(0^{-})$$
 
 ### 3.3 传递函数
 

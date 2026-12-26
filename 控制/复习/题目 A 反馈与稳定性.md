@@ -467,9 +467,7 @@ LTI 系统只要试一次，就能算出任何输入对应的输出。
 ### 2022 卷 Q1(c)：y = x·dx/dt + a，证明非线性并检验齐次性（6 分）
 
 > A system is modelled by the differential equation:
-> $$
-> y = x\frac{dx}{dt} + a
-> $$
+> $$y = x\frac{dx}{dt} + a$$
 > Show that the system is non-linear.
 > Also, check the homogeneity of the system. [6]
 
@@ -778,9 +776,7 @@ $\Delta y=\dfrac{d}{1+L}$ 只管停稳以后，没算这段反应的时间，所
 
 > [!example]- 为什么每个极点带来一项 e^(pt)（理解用，考场不写）
 > **拉普拉斯变换**（Laplace transform）把随时间变的量 $y(t)$ 换成复数 $s$ 的函数 $Y(s)$，变换以后的量写成大写字母：
-> $$
-> Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t
-> $$
+> $$Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t$$
 > 由这个定义能推出三件事：
 > - **求导变成乘 $s$**：$\dot{y}$ 的变换是 $sY(s)-y(0)$；初始值为零时就是 $sY(s)$。
 > 	分部积分：$\displaystyle\int_{0}^{\infty}\dot{y}\,e^{-st}\,\mathrm{d}t=\Bigl[y\,e^{-st}\Bigr]_{0}^{\infty}+s\int_{0}^{\infty}y\,e^{-st}\,\mathrm{d}t=-y(0)+sY(s)$（$t\to\infty$ 时 $y\,e^{-st}\to0$）。
@@ -850,9 +846,7 @@ $$
 > 求传递函数，两边做拉普拉斯变换。
 > 初始位置和速度都是零时，每求一次导换成乘一个 $s$：$ms^{2}Y+bsY+kY=U$。
 > 提出 $Y$，$(ms^{2}+bs+k)\,Y=U$：
-> $$
-> G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}
-> $$
+> $$G(s)=\frac{Y(s)}{U(s)}=\frac{1}{ms^{2}+bs+k}$$
 >
 > 分母是 $s$ 的二次式，这样的系统叫二阶系统。
 > 分母各项系数都是正数时，二阶系统的分母都能写成统一的样子 $s^{2}+2\zeta\omega_ns+\omega_n^{2}$，用两个参数 $\zeta$、$\omega_n$ 描述。
@@ -862,9 +856,7 @@ $$
 >
 > 两个参数各管一件事。
 > 用求根公式解 $s^{2}+2\zeta\omega_ns+\omega_n^{2}=0$：
-> $$
-> s=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^{2}-1}
-> $$
+> $$s=\frac{-2\zeta\omega_n\pm\sqrt{4\zeta^{2}\omega_n^{2}-4\omega_n^{2}}}{2}=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^{2}-1}$$
 > 	根号里提出 $4\omega_n^{2}$：$\sqrt{4\omega_n^{2}(\zeta^{2}-1)}=2\omega_n\sqrt{\zeta^{2}-1}$，和前面的 $-2\zeta\omega_n$ 一起除以 2，就是等号右边。
 > $0<\zeta<1$ 时根号里是负数，两个极点是一对共轭复数，$s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^{2}}$：
 >
@@ -881,9 +873,7 @@ $$
 > 第一个峰冲过终值的比例记作 $M_p$。
 > 它正好等于 $e^{-\zeta\omega_nt}$ 在 $t_p$ 这一刻的值。
 > 把 $t_p$ 代进指数，$\omega_n$ 约掉：$\zeta\omega_n\cdot\dfrac{\pi}{\omega_n\sqrt{1-\zeta^{2}}}=\dfrac{\pi\zeta}{\sqrt{1-\zeta^{2}}}$，所以
-> $$
-> M_p=e^{-\zeta\omega_nt_p}=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}\qquad(0<\zeta<1)
-> $$
+> $$M_p=e^{-\zeta\omega_nt_p}=e^{-\pi\zeta/\sqrt{1-\zeta^{2}}}\qquad(0<\zeta<1)$$
 >
 > > [!example]- 为什么峰在半个周期处，峰值又正好是 e 的这一次方
 > > 1. 把终值当作 1：用统一的样子 $H(s)=\dfrac{\omega_n^{2}}{s^{2}+2\zeta\omega_ns+\omega_n^{2}}$，对应的方程是 $\ddot{y}+2\zeta\omega_n\dot{y}+\omega_n^{2}y=\omega_n^{2}u$。阶跃输入 $u=1$，停稳以后 $\dot{y}$、$\ddot{y}$ 都是零，只剩 $\omega_n^{2}y=\omega_n^{2}$，终值 $y=1$。
@@ -1135,9 +1125,7 @@ $j$ 是虚数单位（$j^{2}=-1$），$\omega$ 是输入正弦的角频率（rad
 > 把积分变量换成 $\tau'=t-\tau$：$\mathrm{d}\tau=-\mathrm{d}\tau'$，上下限跟着对调，负号和对调抵消。
 > 敲之前系统不动，$h$ 在负的时刻是零，所以从 0 积起，得 $y(t)=\int_{0}^{\infty}h(\tau')\,x(t-\tau')\,\mathrm{d}\tau'$。
 > 代入 $x(t-\tau')=e^{s(t-\tau')}=e^{st}e^{-s\tau'}$；$e^{st}$ 和积分变量无关，提到外面：
-> $$
-> y(t)=e^{st}\int_{0}^{\infty}h(\tau')\,e^{-s\tau'}\,\mathrm{d}\tau'=H(s)\,e^{st}
-> $$
+> $$y(t)=e^{st}\int_{0}^{\infty}h(\tau')\,e^{-s\tau'}\,\mathrm{d}\tau'=H(s)\,e^{st}$$
 > 后一个积分正是冲激响应的拉普拉斯变换（拉普拉斯变换的定义 $Y(s)=\int_{0}^{\infty}y(t)\,e^{-st}\,\mathrm{d}t$）；冲激的变换是 1，冲激响应的变换就是传递函数 $H(s)$。
 > 输入如果从 $t=0$ 才开始，输出里还多出系统自己的 $e^{pt}$ 项；系统稳定，极点都在左半平面，这些项慢慢变成零，剩下的就是 $H(s)\,e^{st}$。
 >
@@ -1250,9 +1238,7 @@ Tutorial A 用和 2024 卷同一张图又问了一遍，另外还有一道比例
 > [!example]- 负反馈公式怎样来（理解用，考场不写）
 > 设回路输入的变换是 $R$，输出的变换是 $Y$。
 > $Y$ 经过 $H$ 回到圆圈被减掉，圆圈出来的是 $R-HY$，乘上 $G$ 就是输出：
-> $$
-> Y=G\,(R-HY)
-> $$
+> $$Y=G\,(R-HY)$$
 > 移项得 $(1+GH)\,Y=GR$，所以 $\dfrac{Y}{R}=\dfrac{G}{1+GH}$。
 
 题目问开环、闭环传递函数，要先分清各走哪一段：
